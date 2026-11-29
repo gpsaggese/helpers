@@ -58,7 +58,11 @@ model: sonnet
 ## Build the Fields
 
 - **PR link**: `url` from the metadata
-- **Title**: `title` from the metadata
+- **Title**: `title` from the metadata, used only in the H1 title
+- **PR name**: `headRefName` from the metadata, used only in the output file name
+  - Replace each character other than letters, digits, `.`, `_`, `-` with `_`
+  - If two PRs in the list give the same name, append `_<PR_NUM>`
+  - If the PR cannot be fetched, use `PR<PR_NUM>`
 - **How to check it out**:
   - If `headRepository.nameWithOwner` equals `<OWNER>/<REPO>`:
     ```bash
@@ -69,7 +73,7 @@ model: sonnet
     ```bash
     > gh pr checkout <PR_NUM> --repo <OWNER>/<REPO>
     ```
-  - Print the commands in a fenced block, never run them
+  - Write the commands in a fenced block, never run them
 - **Author**: `author.name`, falling back to `author.login`
   - Do not prefix with `@`
 - **Size**: `<changedFiles> files, +<additions> / -<deletions>`
@@ -106,36 +110,48 @@ model: sonnet
 - Shorten a check name over 40 characters to its tool or job identifier
   - E.g., `Run pytest_log on class content dirs` becomes `pytest_log`
 
-## Write the Short Description
+## Write What Changes
 
 - Write exactly 5 bullets, one line each
 - Describe what changes and why, not a file-by-file list
 - Base the bullets on the diff, not only on the PR body
   - If the body claims something the diff does not show, trust the diff
 
-## Write the Assessment of Quality
+## Assess the Quality
 
-- Write exactly 3 bullets, one per axis:
+- Check these axes:
   - **Scope and clarity**: one purpose, size matches the purpose, title and body
     match the diff
-  - **Correctness, tests, and docs**: code changes come with tests, docs match the
-    code, CI result, risky spots
-  - **Conformity to repo rules**: read `.claude/rules.md` and apply the rules for the
-    file types in the diff
-- Each bullet gives a judgment plus evidence (file path, line count, check name)
+  - **Correctness**: bugs and risky spots
+  - **Tests and docs**: code changes come with tests, docs match the code
+  - **CI**: failing checks, and if the PR is the likely cause
+  - **Repo rules**: read `.claude/rules.md` and apply the rules for the file types
+    in the diff
+- Write each problem in `Problems to Check`, grouped by axis
+  - Omit an axis with no problem
+  - If there is no problem at all, write `- none`
+- Write each strength in `Strengths`, grouped under `Scope and clarity`, `Tests`,
+  or `Code and docs`
+  - Omit a group with no strength
+  - If there is no strength at all, write `- none`
+- Write in `Limits of This Review` what was not verified
+  - E.g., tests not run, CI logs not read, diff or rules only partially checked
+- Each finding gives evidence (file path, line count, check name)
 - Report problems as plainly as strengths
 - **Bad** (vague, no evidence)
   ```
   - Good quality PR, well written
   ```
-- **Good** (judgment with evidence)
+- **Good** (finding with evidence)
   ```
-  - Docs-only change with one purpose, but `spec.PR_S4.md` is 390 lines: long to review
+  - **Scope and clarity**
+    - Docs-only change, but `spec.PR_S4.md` is 390 lines: long to review
   ```
 
 ## Score the Review Complexity
 
-- Write `<SCORE>/5, <REASON>`, with a whole number from 1 to 5
+- Write `<SCORE>/5`, with a whole number from 1 to 5, and the reasons as nested
+  bullets
   - 1 is simple to review, 5 is difficult to review
 - Measures review effort, not PR quality: a big, high-quality PR can still score 5
 - Start from the size, then adjust by at most 1 point for the nature of the change
@@ -157,17 +173,20 @@ model: sonnet
   - The PR is stacked, and the reviewer must read the parent PR first
 - Lower the score by 1 point when most of the lines are repetitive, e.g., a mechanical
   rename across many files
-- The reason cites the evidence
+- The reasons cite the evidence
   - **Good**
     ```
-    - Review complexity: 4/5, 1200 changed lines across 9 modules, new retry logic in `hllm.py`
+    - **Review complexity**: 4/5
+      - 1200 changed lines across 9 modules
+      - New retry logic in `hllm.py`
     ```
 
 ## Score the Quality
 
-- Write `<SCORE>/5, <REASON>`, with a whole number from 1 to 5
+- Write `<SCORE>/5`, with a whole number from 1 to 5, and the reasons as nested
+  bullets
   - 1 is low quality, 5 is high quality
-- Derive the score from the 3 `Assessment of quality` bullets and `Status`
+- Derive the score from `Problems to Check`, `Strengths`, and `Status`
   - Add no new findings to the score
 - Use this scale:
   - **5**: one purpose, code has tests, docs match the code, CI passed, no rule
@@ -180,10 +199,12 @@ model: sonnet
   - **1**: not fit to merge, e.g., broken code, conflicts, unrelated changes, no
     description
 - A draft PR with open work scores at most 3
-- The reason cites the main strength and the main problem, with evidence
+- The reasons cite the main strength and the main problem, with evidence
   - **Good**
     ```
-    - Quality score: 3/5, one purpose and clear title, but no tests for new `_parse_range()` in `hdates.py`
+    - **Quality score**: 3/5
+      - One purpose and clear title
+      - No tests for new `_parse_range()` in `hdates.py`
     ```
 
 ## Suggest the Review Order
@@ -212,37 +233,43 @@ model: sonnet
 
 ## Write the Output
 
-- For one PR:
+- Write one file per PR in the current directory:
+  `github.describe_pr_for_review.<PR_NAME>.txt`
   - Follow the template `.claude/templates/github_PR_review.template.md`
-- For a list of PRs:
+- For 2 or more PRs, also write
+  `github.describe_pr_for_review.review_order.txt`
   - Follow the template `.claude/templates/github_PR_review_order.template.md`
-  - Put `# Suggested Review Order` first, with one line per PR in review order
-  - Then write one `# PR #<PR_NUM>: <TITLE>` section per PR, in review order
-  - Fill each section as in the single-PR template
-- Print the result in the terminal
-- Save it to `pr_review_plan.md`
-- Say in the file `pr_review_plan.md` how it was generated, with this line right
-  after the title:
-  ```markdown
-  - Generated by `.claude/skills/github.describe_pr_for_review/SKILL.md`
-  ```
+  - List one entry per PR, in review order
+- Overwrite a file that already exists
+- Do not print the review on the screen
+  - Print only the names of the written files, one per line
+  - For 2 or more PRs, print the review order file first
+  - Also print the errors, e.g., a PR that cannot be fetched
 - If a field cannot be fetched, write `unknown` and do not guess
-- Format the printed text and the saved file following
-  `.claude/skills/markdown.rules.md`
-  - Write every field as a bullet and every sub-point as a nested bullet
-  - Wrap each prose line to ~85 characters
-    - Indent a continuation line to align with the text after its bullet marker
-    - Do not break a URL, an inline code span, or a fenced code block
-  - Put each shell command in a fenced `bash` block, one command per line, with a
-    `> ` prefix
-- **Bad** (one long line)
+
+## Format the Output
+
+- Format each file following `.claude/skills/markdown.rules.md`
+- Keep the H2 sections of the template, with the same names and order
+- Use bullets, never paragraphs
+  - Write one fact per bullet
+  - Move reasons and details to nested bullets
+  - Keep each bullet within 2 lines
+- Wrap each line to ~85 characters
+  - Indent a continuation line to align with the text after its bullet marker
+  - Do not break a URL, an inline code span, or a fenced code block
+- Put each shell command in a fenced `bash` block, one command per line, with a
+  `> ` prefix
+- **Bad** (several facts in one bullet)
   ```
-  - Review complexity: 3/5, 390-line spec to read, no code, but it needs context from stacked PR #749
-  ```
-- **Good** (wrapped, continuation aligned with the text)
-  ```
-  - Review complexity: 3/5, 390-line spec to read, no code, but it needs context
+  - **Review complexity**: 3/5, 390-line spec to read, no code, but it needs context
     from stacked PR #749
+  ```
+- **Good** (one fact per bullet)
+  ```
+  - **Review complexity**: 3/5
+    - 390-line spec to read, no code
+    - Needs context from stacked PR #749
   ```
 
 # Conventions
@@ -261,81 +288,119 @@ model: sonnet
 
 # Examples
 
-- Output for `https://github.com/gpsaggese/gpsaggese.github.io/pull/742`:
-  ````
-  - **Title**: UmdTask640_Noesis_PR_S4_spec
+- File `github.describe_pr_for_review.UmdTask640_Noesis_PR_S4_spec.txt` for
+  `https://github.com/gpsaggese/gpsaggese.github.io/pull/742`:
+  ````markdown
+  # PR #742: UmdTask640_Noesis_PR_S4_spec
+
+  - Generated by `.claude/skills/github.describe_pr_for_review/SKILL.md`
+
+  ## Verdict
+
+  - **Quality score**: 3/5
+    - One clear purpose and good links
+    - CI `pytest_log` fails and the tests are in #749
+  - **Review complexity**: 3/5
+    - 390-line spec to read, no code
+    - Needs context from stacked PR #749
+  - **Status**: ready, mergeable
+    - CI `pytest_log` failed
+
+  ## Overview
+
   - **PR link**: https://github.com/gpsaggese/gpsaggese.github.io/pull/742
-  - **How to check it out**:
-    ```bash
-    > git fetch origin UmdTask640_Noesis_PR_S4_spec
-    > git checkout UmdTask640_Noesis_PR_S4_spec
-    ```
   - **Author**: Javin Ahuja
   - **Issue**: #640
   - **Issue link**: https://github.com/gpsaggese/gpsaggese.github.io/issues/640
-  - **Short description**:
-    - Adds spec `spec.PR_S4.md` for contract-window monitoring and market
-      reporting
-    - Defines window readiness: collection targets reached or deadline reached
-    - Defines atomic finalization, so only one worker persists and publishes a
-      verdict
-    - Defines the `VerdictSink` interface, mocked until `PR_M3`
-    - Splits the work into three follow-up PRs: #744, #747, #749
-  - **Assessment of quality**:
-    - Docs-only with one purpose, but 390 of 396 added lines sit in
-      `spec.PR_S4.md`
-    - No code, so no tests needed: the 82-test claim depends on stacked PR #749
-    - Adds links in `README.md`, `design.checker.md`, `plan.md`, so the spec is
-      found
-  - **Review complexity**: 3/5, 390-line spec to read, no code, but it needs context
-    from stacked PR #749
-  - **Quality score**: 3/5, one clear purpose and good links, but CI `pytest_log`
-    fails and the tests are in #749
-  - **Status**: ready, mergeable. CI `pytest_log` failed
-  - **Reference material**: `research/Noesis/docs/06-spec.PR_S4.md`
   - **Base**: `master`
   - **Size**: 4 files, +396 / -2
+  - **Reference material**: `research/Noesis/docs/06-spec.PR_S4.md`
+
+  ## How to Check It Out
+
+  ```bash
+  > git fetch origin UmdTask640_Noesis_PR_S4_spec
+  > git checkout UmdTask640_Noesis_PR_S4_spec
+  ```
+
+  ## What Changes
+
+  - Adds spec `spec.PR_S4.md` for contract-window monitoring and market reporting
+  - Defines window readiness: collection targets reached or deadline reached
+  - Defines atomic finalization, so only one worker publishes a verdict
+  - Defines the `VerdictSink` interface, mocked until `PR_M3`
+  - Splits the work into three follow-up PRs: #744, #747, #749
+
+  ## Problems to Check
+
+  - **Scope and clarity**
+    - 390 of 396 added lines sit in `spec.PR_S4.md`: long to review
+  - **Tests and docs**
+    - The 82-test claim depends on stacked PR #749
+  - **CI**
+    - `pytest_log` fails
+
+  ## Strengths
+
+  - **Scope and clarity**
+    - Docs-only with one purpose
+  - **Code and docs**
+    - Links in `README.md`, `design.checker.md`, `plan.md` point to the spec
+
+  ## Limits of This Review
+
+  - Tests were not run
+  - CI logs were not read
   ````
 
-- Output for the list `742 744 747`, where #744 and #747 are stacked on #742:
+- Screen output for the list `742 744 747`, where #744 and #747 are stacked:
+  ```text
+  github.describe_pr_for_review.review_order.txt
+  github.describe_pr_for_review.UmdTask640_Noesis_PR_S4_spec.txt
+  github.describe_pr_for_review.UmdTask640_Noesis_PR_S4_sink.txt
+  github.describe_pr_for_review.UmdTask640_Noesis_PR_S4_worker.txt
   ```
+
+- File `github.describe_pr_for_review.review_order.txt` for the same list:
+  ```markdown
   # Suggested Review Order
 
-  1. #742 UmdTask640_Noesis_PR_S4_spec: spec that #744 and #747 implement
-  2. #744 UmdTask640_Noesis_PR_S4_sink: stacked on #742, adds the interface used
-     by #747
-  3. #747 UmdTask640_Noesis_PR_S4_worker: stacked on #744, uses the interface
-     from #744
+  - Generated by `.claude/skills/github.describe_pr_for_review/SKILL.md`
 
-  # PR #742: UmdTask640_Noesis_PR_S4_spec
-
-  - **Title**: UmdTask640_Noesis_PR_S4_spec
-  ...
-
-  # PR #744: UmdTask640_Noesis_PR_S4_sink
-
-  - **Title**: UmdTask640_Noesis_PR_S4_sink
-  ...
+  1. #742 UmdTask640_Noesis_PR_S4_spec
+     - Spec that #744 and #747 implement
+     - Review: `github.describe_pr_for_review.UmdTask640_Noesis_PR_S4_spec.txt`
+  2. #744 UmdTask640_Noesis_PR_S4_sink
+     - Stacked on #742
+     - Adds the interface used by #747
+     - Review: `github.describe_pr_for_review.UmdTask640_Noesis_PR_S4_sink.txt`
+  3. #747 UmdTask640_Noesis_PR_S4_worker
+     - Stacked on #744
+     - Uses the interface from #744
+     - Review: `github.describe_pr_for_review.UmdTask640_Noesis_PR_S4_worker.txt`
   ```
 
 # Verification
 
-- [ ] Output has all 14 fields of the template, in the same order, for every PR
-- [ ] `Short description` has exactly 5 bullets and `Assessment of quality` exactly 3
+- [ ] Every PR in the input list has its own file
+      `github.describe_pr_for_review.<PR_NAME>.txt`
+- [ ] Each file has the H2 sections of the template, with the same names and order
+- [ ] Each file has the line
+      `Generated by .claude/skills/github.describe_pr_for_review/SKILL.md`, with the
+      path in backticks
+- [ ] `What Changes` has exactly 5 bullets
 - [ ] `Review complexity` and `Quality score` are whole numbers from 1 to 5, each with
-      a reason that cites evidence
-- [ ] `Quality score` is consistent with the 3 bullets of `Assessment of quality`
-- [ ] Every PR in the input list has a section in the output, in review order
-- [ ] For 2 or more PRs, `Suggested Review Order` lists every PR once, and every
+      reasons that cite evidence
+- [ ] `Quality score` is consistent with `Problems to Check` and `Strengths`
+- [ ] For 2 or more PRs, the review order file lists every PR once, and every
       parent PR comes before its children
-- [ ] Each line of `Suggested Review Order` gives a reason
-- [ ] Prose lines in `pr_review_plan.md` are at most ~85 characters, with continuation
-      lines aligned to the bullet text
-- [ ] Every field is a bullet, and the checkout commands sit in a fenced `bash` block
+- [ ] Each entry of the review order file gives a reason
+- [ ] No paragraphs: every fact is a bullet, and no bullet is longer than 2 lines
+- [ ] Prose lines are at most ~85 characters, with continuation lines aligned to the
+      bullet text
+- [ ] The screen shows only the file names and the errors, not the review
 - [ ] `Issue link` is the `url` returned by `gh issue view`
 - [ ] `Size` matches `changedFiles`, `additions`, and `deletions` from the metadata
 - [ ] `Status` CI result matches `gh pr checks <PR_URL>`
 - [ ] Every path in `Reference material` exists in the PR `files` list
 - [ ] The branch was not checked out and nothing was posted to GitHub
-- [ ] The file `pr_review_plan.md` says that it was generated by
-      `.claude/skills/github.describe_pr_for_review/SKILL.md`
