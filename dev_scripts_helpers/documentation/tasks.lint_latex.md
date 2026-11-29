@@ -37,7 +37,7 @@
 
 ### Solution
 
-- [ ] PR1: Keep periods in `tex`, and never write a lost placeholder (helpers)
+- [.] PR1: Keep periods in `tex`, and never write a lost placeholder (helpers)
   - Depends on: nothing
 - [ ] PR2: Protect whole math blocks in `tex`
   - Depends on: PR1
@@ -60,6 +60,14 @@
 - First reproduce the blank line in a test, to confirm its cause
 - Update `lint_text.README.md`
 - Until PR2 is merged, a file with `$$` math aborts instead of losing content
+
+### PR1: Result
+
+- Implemented and tested, not committed yet. 223 tests pass, 5 skipped
+- Reproduced the blank line: `prettier` puts `.` alone on a line in `equation`
+- Two golden `tex` outputs changed: they keep their periods
+- On Noesis, sections `03`, `04`, `05`, and `08` now abort on `$$` math, as
+  expected until PR2
 
 ## PR2: Protect Whole Math Blocks in `tex`
 
@@ -152,7 +160,17 @@
 
 ### PR2: Result (to Fill in Once Implemented)
 
-- Not implemented yet
+- Stopped before the code, as the spec asks in "First step"
+  - `prettier` keeps `%<<<PROTECTED_MATH_NNN>>>` alone on its line
+  - It adds a blank line between the placeholder and a following `\item`
+  - It adds the same blank line after any comment line, so the placeholder is not
+    the cause
+- This also breaks the PR3 rule "The number of paragraphs changed"
+  - Noesis sections that lint go from 147 to 170 paragraphs
+  - All 23 new blank lines are before an `\item`
+- Proposed revision, to confirm
+  - PR2: accept a blank line before `\item`
+  - PR3: do not count a blank line directly before `\item` as a paragraph break
 
 ## PR3: Add `--check` for `tex` Sources
 

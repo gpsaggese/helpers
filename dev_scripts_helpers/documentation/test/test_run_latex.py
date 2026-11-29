@@ -160,6 +160,8 @@ class Test__render_images(hunitest.TestCase):
         *,
         force_rebuild: bool = False,
         use_sudo: bool = False,
+        num_threads: str = "serial",
+        image_format: str = "png",
     ) -> None:
         """
         Test helper for `_render_images()`.
@@ -170,6 +172,8 @@ class Test__render_images(hunitest.TestCase):
             placeholder for the scratch dir
         :param force_rebuild: whether to force rebuild the Docker container
         :param use_sudo: whether to use sudo for Docker commands
+        :param num_threads: number of diagrams rendered in parallel
+        :param image_format: format of the figures
         """
         # Prepare inputs.
         scratch_dir = self.get_scratch_space()
@@ -193,14 +197,19 @@ class Test__render_images(hunitest.TestCase):
             mock.patch.object(dshdrula.hsystem, "system") as mock_system,
         ):
             dshdrula._render_images(
-                in_file_path, force_rebuild=force_rebuild, use_sudo=use_sudo
+                in_file_path,
+                force_rebuild=force_rebuild,
+                use_sudo=use_sudo,
+                num_threads=num_threads,
+                image_format=image_format,
             )
         # Check outputs.
         self.assert_equal(str(list(mock_system.call_args_list)), str(expected))
 
     def test1(self) -> None:
         """
-        Test that only the `.tex` files with image code are rendered, sorted.
+        Test that only the `.tex` files with image code are rendered, sorted,
+        in one call.
         """
         # Prepare inputs.
         files = {
@@ -212,8 +221,10 @@ class Test__render_images(hunitest.TestCase):
         }
         # Prepare outputs.
         expected_cmds = [
-            "render_images.py --input {dir}/appendix.tex",
-            "render_images.py --input {dir}/section.tex",
+            (
+                "render_images.py --input {dir}/appendix.tex "
+                "--input {dir}/section.tex"
+            ),
         ]
         # Run test.
         self.helper(files, expected_cmds)
@@ -237,11 +248,39 @@ class Test__render_images(hunitest.TestCase):
         files = {"paper.tex": "% ```graphviz\n% digraph {}\n% ```"}
         # Prepare outputs.
         expected_cmds = [
-            "render_images.py --input {dir}/paper.tex "
-            "--dockerized_force_rebuild --dockerized_use_sudo"
+            (
+                "render_images.py --input {dir}/paper.tex "
+                "--dockerized_force_rebuild --dockerized_use_sudo"
+            )
         ]
         # Run test.
         self.helper(files, expected_cmds, force_rebuild=True, use_sudo=True)
+
+    def test4(self) -> None:
+        """
+        Test that the number of threads is passed to `render_images.py`.
+        """
+        # Prepare inputs.
+        files = {"paper.tex": "% ```graphviz\n% digraph {}\n% ```"}
+        # Prepare outputs.
+        expected_cmds = [
+            "render_images.py --input {dir}/paper.tex --num_threads -1"
+        ]
+        # Run test.
+        self.helper(files, expected_cmds, num_threads="-1")
+
+    def test5(self) -> None:
+        """
+        Test that `--image_format pdf` passes `--output_format pdf`.
+        """
+        # Prepare inputs.
+        files = {"paper.tex": "% ```graphviz\n% digraph {}\n% ```"}
+        # Prepare outputs.
+        expected_cmds = [
+            "render_images.py --input {dir}/paper.tex --output_format pdf"
+        ]
+        # Run test.
+        self.helper(files, expected_cmds, image_format="pdf")
 
 
 # #############################################################################

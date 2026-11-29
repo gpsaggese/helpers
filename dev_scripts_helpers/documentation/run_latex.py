@@ -23,6 +23,13 @@ files in the directory of the input are processed. This replaces the obsolete
 - Build without rendering the diagrams:
 > run_latex.py --input book.tex --skip_action render_images
 
+- Render the diagrams in parallel, using all the CPUs:
+> run_latex.py --input book.tex --num_threads -1
+
+- Include the diagrams as vector PDF figures, to compile faster and get a
+  smaller PDF. It rewrites the image paths in the `.tex` files:
+> run_latex.py --input book.tex --image_format pdf
+
 - Two-pass build (resolves cross-references):
 > run_latex.py --input book.tex --num_passes 2
 
@@ -101,10 +108,12 @@ def _render_images(
     *,
     force_rebuild: bool = False,
     use_sudo: bool = False,
+    num_threads: str = "serial",
+    image_format: str = "png",
 ) -> None:
     """
-    Render the diagrams in the `.tex` files next to the input via
-    `render_images.py`.
+    Render the diagrams in the `.tex` files next to the input via a single
+    `render_images.py` call.
 
     A paper can be split into several `.tex` files included by the main one,
     so all the `.tex` files in the directory of the input are processed, in
@@ -114,6 +123,9 @@ def _render_images(
     :param in_file_path: path to the `.tex` file to compile
     :param force_rebuild: whether to force rebuild the Docker container
     :param use_sudo: whether to use sudo for Docker commands
+    :param num_threads: number of diagrams rendered in parallel, see
+        `render_images.py`
+    :param image_format: format of the figures, "png" or "pdf"
     """
     _LOG.debug(hprint.func_signature_to_str())
     in_dir_name = os.path.dirname(os.path.abspath(in_file_path))
@@ -132,9 +144,15 @@ def _render_images(
         opts.append("--dockerized_force_rebuild")
     if use_sudo:
         opts.append("--dockerized_use_sudo")
-    for tex_file_path in tex_file_paths:
-        cmd = " ".join([exec_file, "--input", tex_file_path] + opts)
-        hsystem.system(cmd, suppress_output=False, log_level=logging.DEBUG)
+    if num_threads != "serial":
+        opts.append(f"--num_threads {num_threads}")
+    if image_format != "png":
+        opts.append(f"--output_format {image_format}")
+    # Pass all the files to one process to pay the startup cost only once. Use
+    # repeated `--input`, since `--files` splits paths on commas.
+    input_opts = [f"--input {tex_file_path}" for tex_file_path in tex_file_paths]
+    cmd = " ".join([exec_file] + input_opts + opts)
+    hsystem.system(cmd, suppress_output=False, log_level=logging.DEBUG)
 
 
 # #############################################################################
@@ -321,6 +339,24 @@ def _parse() -> argparse.ArgumentParser:
             "2 (resolve cross-references), 3 (full build with bibliography)"
         ),
     )
+    parser.add_argument(
+        "--num_threads",
+        type=str,
+        default="serial",
+        help=(
+            "Number of diagrams rendered in parallel: 'serial' (default), -1 "
+            "for all the CPUs, or a positive number"
+        ),
+    )
+    parser.add_argument(
+        "--image_format",
+        choices=["png", "pdf"],
+        default="png",
+        help=(
+            "Format of the rendered diagrams: 'png' (default) or 'pdf' (vector "
+            "figures)"
+        ),
+    )
     hdaemon.add_daemon_arg(parser)
     hselacti.add_action_arg(parser, _VALID_ACTIONS, _DEFAULT_ACTIONS)
     hdocker.add_dockerized_script_arg(parser)
@@ -365,6 +401,8 @@ def _main(parser: argparse.ArgumentParser) -> None:
                     in_file_path,
                     force_rebuild=args.dockerized_force_rebuild,
                     use_sudo=args.dockerized_use_sudo,
+                    num_threads=args.num_threads,
+                    image_format=args.image_format,
                 )
             elif action == "compile":
                 _compile_latex(

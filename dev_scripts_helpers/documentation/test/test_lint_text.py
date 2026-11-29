@@ -2415,6 +2415,134 @@ class Test_lint_text2(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_perform_actions_tex1
+# #############################################################################
+
+
+class Test_perform_actions_tex1(hunitest.TestCase):
+    """
+    Test that `_perform_actions()` doesn't lose content of `.tex` files.
+    """
+
+    def helper(self, txt: str) -> str:
+        """
+        Process a `.tex` file with all the default actions.
+
+        :param txt: content of the file
+        :return: processed content
+        """
+        # Prepare inputs.
+        scratch_dir = self.get_scratch_space()
+        file_name = os.path.join(scratch_dir, "test.tex")
+        txt = hprint.dedent(txt, remove_lead_trail_empty_lines_=True)
+        # Run test.
+        lines = dshdllite._perform_actions(
+            txt.split("\n"), file_name, tmp_dir=scratch_dir
+        )
+        return "\n".join(lines)
+
+    @pytest.mark.superslow
+    def test1(self) -> None:
+        """
+        Test that a period in a math environment doesn't become a blank line.
+        """
+        # Prepare inputs.
+        txt = r"""
+        The measured reliability is
+        \begin{equation}
+          \label{eq:measured_reliability}
+          \hat r(\kappa, W) = \frac{1}{|W|} \sum_{x \in W} s(x).
+        \end{equation}
+        """
+        # Run test.
+        actual = self.helper(txt)
+        # Check outputs.
+        # A blank line in `equation` stops `pdflatex`.
+        self.assertNotIn("\n\n", actual)
+        # The period is still the last character of the formula.
+        formula = actual.split(r"\end{equation}")[0]
+        self.assertTrue(formula.rstrip().endswith("."), actual)
+
+    @pytest.mark.superslow
+    def test2(self) -> None:
+        """
+        Test that `$$` math, which `prettier` rewrites, aborts the processing.
+        """
+        # Prepare inputs.
+        txt = r"""
+        A buyer is feasible if
+        $$
+        H_0 = \sum_i x_i.
+        $$
+        """
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            self.helper(txt)
+        # Check outputs.
+        self.assertIn("Protected content would be lost", str(cm.exception))
+
+
+# #############################################################################
+# Test__dassert_protected_content_restored
+# #############################################################################
+
+
+class Test__dassert_protected_content_restored(hunitest.TestCase):
+    """
+    Test `_dassert_protected_content_restored()`.
+    """
+
+    def helper(
+        self, lines_before_restore: List[str], out_lines: List[str]
+    ) -> None:
+        """
+        Test helper for `_dassert_protected_content_restored()`.
+
+        :param lines_before_restore: processed lines with the placeholders
+        :param out_lines: lines after the restore
+        """
+        # Prepare inputs.
+        protected_map = {
+            "<<<PROTECTED_MATH_001>>>": "x",
+            "<<<PROTECTED_FENCE_LENGTH_001>>>": "4",
+        }
+        # Run test.
+        dshdllite._dassert_protected_content_restored(
+            ["x"], lines_before_restore, out_lines, protected_map
+        )
+
+    def test1(self) -> None:
+        """
+        Test that restored placeholders pass.
+        """
+        self.helper(["<<<PROTECTED_MATH_001>>>"], ["x"])
+
+    def test2(self) -> None:
+        """
+        Test that a placeholder changed by a formatter is detected.
+        """
+        mangled = "<<<PROTECTED_{M}ATH_{0}01>>>"
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            self.helper([mangled], [mangled])
+        # Check outputs.
+        self.assertIn("Protected content would be lost", str(cm.exception))
+
+    def test3(self) -> None:
+        """
+        Test that a new placeholder in the output is detected.
+        """
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            self.helper(
+                ["<<<PROTECTED_MATH_001>>>"],
+                ["x", "<<<PROTECTED_{M}ATH_{0}02>>>"],
+            )
+        # Check outputs.
+        self.assertIn("A placeholder was left in the output", str(cm.exception))
+
+
+# #############################################################################
 # Test_prettier_on_str
 # #############################################################################
 
@@ -2625,14 +2753,14 @@ class Test_lint_text_py1(hunitest.TestCase):
           This is a test LaTeX document with some text. Lorem ipsum dolor sit amet, consectetur
           adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna
           aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris
-          nisi ut aliquip ex ea commodo consequat
+          nisi ut aliquip ex ea commodo consequat.
 
         % ##############################################################################
           \section{Content}
 
           Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
           fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
-          culpa qui officia deserunt mollit anim id est laborum
+          culpa qui officia deserunt mollit anim id est laborum.
         \end{document}
         """
         expected = hprint.dedent(expected, remove_lead_trail_empty_lines_=True)
@@ -2672,13 +2800,13 @@ class Test_lint_text_py1(hunitest.TestCase):
           This is a test LaTeX document with some text. Lorem ipsum dolor sit amet, consectetur
           adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna
           aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris
-          nisi ut aliquip ex ea commodo consequat
+          nisi ut aliquip ex ea commodo consequat.
 
           \section{Content}
 
           Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
           fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
-          culpa qui officia deserunt mollit anim id est laborum
+          culpa qui officia deserunt mollit anim id est laborum.
         \end{document}
         """
         expected = hprint.dedent(expected, remove_lead_trail_empty_lines_=True)

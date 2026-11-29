@@ -95,6 +95,7 @@
   - Useful for markdown lists and headers
   - Removes all periods at line end, except after `e.g.` and `i.e.`, since the
     sentence continues on the next line
+  - Not for `.tex` files, where a period belongs to a sentence or a formula
 
 - **replace_em_dash_with_colon**: Convert em dash to colon in list definitions
   - Pattern: `text — description` becomes `text: description`
@@ -269,6 +270,9 @@
     since `prettier` shortens it to 3
   - An unclosed code block, math block, or HTML comment extends to the end of
     the file and is kept, not dropped
+  - If a placeholder is changed or removed during the processing, or one is left
+    in the output, the processing aborts and the file is not written
+    - E.g., `prettier` rewrites `$$` math in `.tex` files, so those files abort
 - Comments and math blocks are protected from markdown removal
 - YAML front matter (markdown files) is extracted and reattached
 - Preserves literal content that should not be modified by formatters
@@ -282,6 +286,8 @@
   - Handles markdown-specific transformations
 
 - **LaTeX files** (`.tex`):
+  - Only the actions that support `tex` run, also when no action is specified
+    (e.g., from `hlint.py`)
   - Sections handled by frame_chapters action
   - Code blocks protected during formatting
   - Math mode content preserved

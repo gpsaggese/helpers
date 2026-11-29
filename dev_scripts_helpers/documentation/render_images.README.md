@@ -3,6 +3,8 @@
 - [`render_images.py` tool](#render_imagespy-tool)
   * [How to use](#how-to-use)
     + [Processing Multiple Files](#processing-multiple-files)
+    + [Batch Rendering](#batch-rendering)
+    + [Vector PDF Figures](#vector-pdf-figures)
 
 <!-- tocstop -->
 
@@ -75,6 +77,52 @@ The tool supports three ways to process multiple files:
 **Notes**:
 - When processing multiple files, rendering is always done in-place
   - The `-o` option causes an error when used together with multiple files
+  - Each file stores its images in its own `<file>.figs` dir, so `--dst_dir`
+    causes an error too
+- `run_latex.py` renders all the `.tex` files of a paper with one call, using the
+  repeated `--input` argument
 - The tool shows a progress bar when processing multiple files.
 - All three methods are mutually exclusive: you can only use one at a time.
 - The single `-i` option works for processing one file.
+
+### Batch Rendering
+
+- All the Graphviz, SVG, TikZ, and LaTeX diagrams of all the input files are
+  rendered in a single container, so that the container starts only once
+  - With only Graphviz and SVG diagrams, the container uses a small image
+  - With at least one TikZ or LaTeX diagram, the container uses a TeX Live
+    image for all the diagrams. Its Graphviz version is older, so adding a TikZ
+    diagram can change the layout of the Graphviz diagrams
+- Mermaid and PlantUML diagrams use their own containers, one per diagram
+- `--num_threads` renders the diagrams of the batch in parallel, in the same
+  container: `serial` (default), `-1` for all the CPUs of the container, or a
+  positive number
+  ```bash
+  > render_images.py -i doc.md --action render --num_threads -1
+  ```
+  - `run_latex.py` accepts the same option
+- A `<image>.hash` file next to each image records what the image was rendered
+  from (e.g., code, format, DPI, container image)
+  - A diagram is rendered again only if its image is missing or the hash changed
+  - No container starts if all the images are up to date
+  - `--dockerized_force_rebuild` renders all the diagrams again
+- The files are written only after all the diagrams are rendered
+  - If some diagrams fail, the others are still rendered, the error lists every
+    failed diagram, and no input file is rewritten
+  - The work dirs, with the logs, are kept under `tmp.render_images/`
+
+### Vector PDF Figures
+
+- For `.tex` files, diagrams can be rendered as vector PDF figures, which make
+  `pdflatex` faster and the PDF smaller
+  ```bash
+  > render_images.py -i paper.tex --action render --output_format pdf
+  > run_latex.py --input paper.tex --image_format pdf
+  ```
+- The default is `png`
+- The option rewrites the image paths in the `.tex` files, so a following run
+  without it changes them back to `png`
+- Graphviz diagrams go through SVG and `rsvg-convert`, which lays out the text,
+  so labels can move slightly compared to PNG
+- `--dpi` has no effect
+- Mermaid, PlantUML, and AI images don't support `pdf`

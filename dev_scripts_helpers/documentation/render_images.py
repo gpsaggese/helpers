@@ -12,8 +12,17 @@ Supports the following diagram types:
 - plantuml
 - AI-generated images (image blocks)
 
-Note: TikZ and LaTeX diagrams only support PNG format. Other diagram types
-(PlantUML, Mermaid, Graphviz, SVG input) support both PNG and SVG formats.
+Note:
+- TikZ, LaTeX, and SVG input diagrams support PNG format
+- PlantUML, Mermaid, and Graphviz diagrams support both PNG and SVG formats
+
+For `.tex` files, Graphviz, SVG input, TikZ, and LaTeX diagrams also support
+vector PDF figures.
+
+All the Graphviz, SVG, TikZ, and LaTeX diagrams of all the input files are
+rendered in a single container. A `<image>.hash` file next to each image
+records what it was rendered from, so only new or changed diagrams are
+rendered.
 
 See `dev_scripts_helpers/documentation/render_images.README.md`.
 
@@ -44,6 +53,12 @@ See `dev_scripts_helpers/documentation/render_images.README.md`.
 - Render images in PNG format (default):
 > render_images.py -i ABC.md --action render --output_format png
 
+- Render the diagrams in parallel, using all the CPUs:
+> render_images.py -i ABC.md --action render --num_threads -1
+
+- Render the diagrams of a LaTeX file as vector PDF figures:
+> render_images.py -i ABC.tex --action render --output_format pdf
+
 - Set the size of the Mermaid canvas in pixels. A larger width makes a C4
   diagram wider and shorter (shapes wrap at the canvas width):
 > render_images.py -i ABC.md --action render --canvas_width 1600 --canvas_height 900
@@ -58,7 +73,7 @@ import logging
 import os
 import re
 import tempfile
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 from tqdm import tqdm
 
@@ -73,7 +88,12 @@ import helpers.hselect_action as hselacti
 import helpers.hselect_input_output as hseinout
 import helpers.hsystem as hsystem
 
+import dev_scripts_helpers.dockerize.lib_diagrams as dshdlidi
+
 _LOG = logging.getLogger(__name__)
+
+# Diagram types that can't be rendered as PDF.
+_NO_PDF_CODE_TYPES = ("mermaid", "plantuml", "image")
 
 # Number of AI-generated images to create per prompt.
 _AI_IMAGE_COUNT = 1
@@ -213,10 +233,26 @@ def _generate_ai_images_from_prompt(
 # #############################################################################
 
 
-@hcacsimp.simple_cache(
-    # Save cache to disk for persistence.
-    write_through=True
-)
+def _get_container_image_name(image_code_type: str) -> str:
+    """
+    Get the name of the container image rendering a diagram outside a batch.
+
+    :param image_code_type: type of the diagram, "plantuml" or "mermaid"
+    :return: name of the container image
+    """
+    if image_code_type == "plantuml":
+        import dev_scripts_helpers.dockerize.lib_plantum as dshdlipl
+
+        image_name = dshdlipl.get_plantuml_container_image_name()
+    elif image_code_type == "mermaid":
+        import dev_scripts_helpers.dockerize.lib_mermaid as dshdlime
+
+        image_name = dshdlime.get_mermaid_container_image_name()
+    else:
+        raise ValueError(f"Invalid type: {image_code_type}")
+    return image_name
+
+
 def _render_image_code(
     image_code_txt: str,
     image_code_idx: int,
@@ -233,9 +269,12 @@ def _render_image_code(
     canvas_width: int = 0,
     canvas_height: int = 0,
     mermaid_config_txt: str = "",
+    jobs: Optional[List[dshdlidi.RenderJob]] = None,
 ) -> List[str]:
     """
     Render the image code into one or more image files.
+
+    An image that is up to date is not rendered again.
 
     :param image_code_txt: the code of the image (or AI prompt for "image" type)
     :param image_code_idx: order number of the image code block in the
@@ -251,8 +290,9 @@ def _render_image_code(
     :param dst_dir: absolute path to directory for storing rendered images
     :param dpi: DPI for rendered images (default: 300). Affects Mermaid,
         Graphviz, SVG, TikZ, and LaTeX image types.
-    :param output_format: force output format (png or svg), overriding
-        `dst_ext`. If "", `dst_ext` is used as the output format.
+    :param output_format: force output format (png, svg, or pdf), overriding
+        `dst_ext`. If "", `dst_ext` is used as the output format. PDF is only
+        supported for `.tex` files
     :param canvas_width: Mermaid only. Width of the browser page and of the
         screen in pixels. If 0, `mmdc` uses its default (800). A larger width
         makes C4 diagrams wider and shorter, since they wrap shapes into a new
@@ -262,7 +302,11 @@ def _render_image_code(
     :param mermaid_config_txt: Mermaid only. Content of a Mermaid JSON config
         file, e.g., `{"c4": {"width": 400}}` to set the size of C4 shapes. If
         "", no config is used. It is the content (not the path) so that it is part of
-        the cache key
+        the image hash
+    :param jobs: only for the types in `dshdlidi.BATCH_CODE_TYPES`. If `None`,
+        render the diagram before returning. Otherwise, only append the job
+        rendering it to this list, so that the caller can render all of them in
+        one batch
     :return: list of paths to the rendered images (usually 1 image, but 3 for
         "image" type)
     """
@@ -274,15 +318,27 @@ def _render_image_code(
     # Validate and override output format for specific diagram types.
     hdbg.dassert_in(
         output_format,
-        ["png", "svg"],
+        ["png", "svg", "pdf"],
         f"Invalid output_format: {output_format}",
     )
-    # TikZ and LaTeX currently only support PNG output via ImageMagick.
+    # TikZ and LaTeX don't support SVG.
     if image_code_type in ("tikz", "latex", "raw_latex"):
-        hdbg.dassert_eq(
+        hdbg.dassert_in(
             output_format,
-            "png",
-            f"{image_code_type} diagrams only support PNG format",
+            ["png", "pdf"],
+            f"{image_code_type} diagrams only support PNG and PDF formats",
+        )
+    if output_format == "pdf":
+        # Only LaTeX can include PDF figures.
+        hdbg.dassert_eq(
+            os.path.splitext(out_file)[1],
+            ".tex",
+            "PDF figures are only supported for `.tex` files",
+        )
+        hdbg.dassert_not_in(
+            image_code_type,
+            _NO_PDF_CODE_TYPES,
+            "PDF output is not supported for this diagram type",
         )
     # Override dst_ext with the requested output format.
     dst_ext = output_format
@@ -380,6 +436,57 @@ def _render_image_code(
         )
     )
     hio.create_dir(abs_img_dir_path, incremental=True)
+    # This function is not wrapped in `@hcacsimp.simple_cache`: up-to-date images
+    # are detected through `<image>.hash` files. See "Image hashes" in
+    # `lib_diagrams.py` for the reasons.
+    # Build absolute path for the image file (docker runner needs host-absolute).
+    abs_img_file_path = (
+        out_img_file_path
+        if os.path.isabs(out_img_file_path)
+        else os.path.join(abs_img_dir_path, os.path.basename(out_img_file_path))
+    )
+    # Diagrams that can be rendered together in one container.
+    if image_code_type in dshdlidi.BATCH_CODE_TYPES:
+        if dry_run:
+            _LOG.warning("Skipping image generation because dry_run is set")
+        else:
+            job = dshdlidi.RenderJob(
+                image_code_type,
+                image_code_txt,
+                abs_img_file_path,
+                output_format,
+                dpi,
+                source=f"{out_file}: diagram {image_code_idx}",
+            )
+            if jobs is None:
+                dshdlidi.run_dockerized_render_batch(
+                    [job], force_rebuild=force_rebuild, use_sudo=use_sudo
+                )
+            else:
+                jobs.append(job)
+        return [out_img_file_path]
+    # The other diagrams are rendered one at a time. AI-generated images have
+    # their own cache, in `_generate_ai_images_from_prompt()`.
+    render_hash = ""
+    if image_code_type != "image" and not dry_run:
+        render_hash = dshdlidi.get_render_hash(
+            [
+                image_code_type,
+                image_code_txt,
+                output_format,
+                str(dpi),
+                str(canvas_width),
+                str(canvas_height),
+                mermaid_config_txt,
+                _get_container_image_name(image_code_type),
+            ]
+        )
+        if not force_rebuild and dshdlidi.is_image_up_to_date(
+            abs_img_file_path, render_hash
+        ):
+            _LOG.info("Image '%s' is up to date", abs_img_file_path)
+            return [out_img_file_path]
+        dshdlidi.remove_image_hash(abs_img_file_path)
     hio.create_dir(os.path.dirname(in_code_file_path), incremental=True)
     # Save the image code to a temporary file.
     hio.to_file(in_code_file_path, image_code_txt)
@@ -388,12 +495,6 @@ def _render_image_code(
         "Creating the image from '%s' source and saving image to '%s'",
         in_code_file_path,
         abs_img_dir_path,
-    )
-    # Build absolute path for the image file (docker runner needs host-absolute).
-    abs_img_file_path = (
-        out_img_file_path
-        if os.path.isabs(out_img_file_path)
-        else os.path.join(abs_img_dir_path, os.path.basename(out_img_file_path))
     )
     if dry_run:
         _LOG.warning("Skipping image generation because dry_run is set")
@@ -454,43 +555,10 @@ def _render_image_code(
             )
             if config_file_path:
                 os.remove(config_file_path)
-        elif image_code_type in ("tikz", "latex", "raw_latex"):
-            cmd_opts: List[str] = [f"-density {dpi}", "-quality 95"]
-            import dev_scripts_helpers.dockerize.lib_png as dshdlipn
-
-            dshdlipn.run_dockerized_tikz_to_bitmap(
-                in_code_file_path,
-                cmd_opts,
-                abs_img_file_path,
-                force_rebuild=force_rebuild,
-                use_sudo=use_sudo,
-            )
-        elif image_code_type == "graphviz":
-            cmd_opts: List[str] = []
-            import dev_scripts_helpers.dockerize.lib_graphviz as dshdligr
-
-            dshdligr.run_dockerized_graphviz(
-                in_code_file_path,
-                cmd_opts,
-                abs_img_file_path,
-                force_rebuild=force_rebuild,
-                use_sudo=use_sudo,
-                dpi=dpi,
-                output_format=output_format,
-            )
-        elif image_code_type == "svg":
-            import dev_scripts_helpers.dockerize.lib_svg as dshdlisv
-
-            dshdlisv.run_dockerized_svg_with_rsvg_convert(
-                in_code_file_path,
-                abs_img_file_path,
-                output_format=output_format,
-                force_rebuild=force_rebuild,
-                use_sudo=use_sudo,
-                dpi=dpi,
-            )
         else:
             raise ValueError(f"Invalid type: {image_code_type}")
+        if os.path.exists(abs_img_file_path):
+            dshdlidi.save_image_hash(abs_img_file_path, render_hash)
     # Remove the temp file.
     os.remove(in_code_file_path)
     # Return list of image paths (single image for most types).
@@ -824,6 +892,7 @@ def _render_images(
     canvas_width: int = 0,
     canvas_height: int = 0,
     mermaid_config_txt: str = "",
+    jobs: Optional[List[dshdlidi.RenderJob]] = None,
 ) -> List[str]:
     r"""
     Insert rendered images instead of image code blocks.
@@ -872,10 +941,15 @@ def _render_images(
     :param dst_dir: absolute path to directory for storing rendered images
     :param dpi: DPI for rendered images (default: 300). Affects Mermaid,
         Graphviz, SVG, TikZ, and LaTeX image types.
-    :param output_format: force output format (png or svg).
+    :param output_format: force output format (png, svg, or pdf), see
+        `_render_image_code()`
     :param canvas_width: Mermaid only, see `_render_image_code()`
     :param canvas_height: Mermaid only, see `_render_image_code()`
     :param mermaid_config_txt: Mermaid only, see `_render_image_code()`
+    :param jobs: if `None`, render all the diagrams before returning.
+        Otherwise, append the jobs rendering the types in
+        `dshdlidi.BATCH_CODE_TYPES` to this list, and the caller must run them
+        with `dshdlidi.run_dockerized_render_batch()`
     :return: updated lines of the file
     """
     _LOG.debug(hprint.func_signature_to_str("in_lines"))
@@ -886,6 +960,8 @@ def _render_images(
     comment_prefix, _ = _get_comment_prefix_postfix(extension)
     # Store the output of the code
     out_lines: List[str] = []
+    # Diagrams of this file to render in a batch.
+    file_jobs: List[dshdlidi.RenderJob] = []
     # Store the image code found in the file.
     image_code_lines: List[str] = []
     # Store the order number of the current image code block.
@@ -1034,15 +1110,15 @@ def _render_images(
                     canvas_width=canvas_width,
                     canvas_height=canvas_height,
                     mermaid_config_txt=mermaid_config_txt,
+                    jobs=file_jobs,
                 )
-                # Verify the images actually exist on disk.
-                # `_render_image_code` is wrapped by `@hcacsimp.simple_cache`,
-                # so a cache hit returns a previously-recorded path without
-                # re-rendering; if the file was since deleted (e.g., a cleaned
-                # `.figs` dir, a stale `tmp.cache_simple.*` cache), that would
-                # otherwise go unnoticed until the downstream `typst compile`
-                # fails.
-                if not dry_run:
+                # Verify the images actually exist on disk, otherwise it would
+                # go unnoticed until the downstream `typst compile` fails.
+                # The batch verifies its own images, after rendering them.
+                if (
+                    not dry_run
+                    and image_code_type not in dshdlidi.BATCH_CODE_TYPES
+                ):
                     out_file_dir = os.path.dirname(os.path.abspath(out_file))
                     for rel_img_path in rel_img_paths:
                         img_path = (
@@ -1180,6 +1256,12 @@ def _render_images(
                     image_code_type=image_code_type,
                 )
             )
+    if jobs is None:
+        dshdlidi.run_dockerized_render_batch(
+            file_jobs, force_rebuild=force_rebuild, use_sudo=use_sudo
+        )
+    else:
+        jobs.extend(file_jobs)
     return out_lines
 
 
@@ -1239,9 +1321,19 @@ def _parse() -> argparse.ArgumentParser:
         "--output_format",
         type=str,
         default="png",
-        choices=["png", "svg"],
+        choices=["png", "svg", "pdf"],
         help="Output format for rendered images (default: png). "
-        "Forces all images to be rendered in the specified format.",
+        "Forces all images to be rendered in the specified format. 'pdf' "
+        "(vector figures) is only valid for `.tex` files, and not for "
+        "Mermaid, PlantUML, and AI images.",
+    )
+    parser.add_argument(
+        "--num_threads",
+        type=str,
+        default="serial",
+        help="Number of diagrams rendered in parallel in the batch container: "
+        "'serial' (default), -1 for all the CPUs, or a positive number. It "
+        "doesn't affect Mermaid, PlantUML, and AI images",
     )
     parser.add_argument(
         "--remove_figs",
@@ -1260,7 +1352,7 @@ def _parse() -> argparse.ArgumentParser:
         default=300,
         help="DPI for rendered images (default: 300). Affects Mermaid, "
         "Graphviz, SVG, TikZ, and LaTeX image types. A higher DPI "
-        "produces higher resolution output.",
+        "produces higher resolution output. It has no effect on 'pdf'.",
     )
     parser.add_argument(
         "--canvas_width",
@@ -1290,7 +1382,7 @@ def _parse() -> argparse.ArgumentParser:
     return parser
 
 
-def _process_single_file(
+def _parse_single_file(
     in_file: str,
     out_file: str,
     actions: List[str],
@@ -1304,9 +1396,10 @@ def _process_single_file(
     canvas_width: int = 0,
     canvas_height: int = 0,
     mermaid_config_txt: str = "",
-) -> None:
+    jobs: Optional[List[dshdlidi.RenderJob]] = None,
+) -> Tuple[str, str, List[str]]:
     """
-    Process a single file for image rendering.
+    Parse a single file and compute its updated content, without writing it.
 
     :param in_file: input file path
     :param out_file: output file path
@@ -1321,8 +1414,15 @@ def _process_single_file(
     :param canvas_width: Mermaid only, see `_render_image_code()`
     :param canvas_height: Mermaid only, see `_render_image_code()`
     :param mermaid_config_txt: Mermaid only, see `_render_image_code()`
+    :param jobs: see `_render_images()`
+    :return:
+        - path of the file to write, which differs from `out_file` for the
+          preview
+        - content of the input file, as read
+        - lines to write
     """
-    _LOG.info(hprint.func_signature_to_str())
+    # Skip `jobs` since it accumulates the code of the diagrams of all files.
+    _LOG.debug(hprint.func_signature_to_str("jobs"))
     in_file_ext = os.path.splitext(in_file)[1]
     # Verify that the input and output file types are valid and equal.
     hdbg.dassert_file_extension(in_file, ["md", "tex", "txt", "typ"])
@@ -1356,12 +1456,32 @@ def _process_single_file(
         canvas_width=canvas_width,
         canvas_height=canvas_height,
         mermaid_config_txt=mermaid_config_txt,
+        jobs=jobs,
     )
     # Remove empty consecutive lines.
     out_lines = hprint.remove_empty_lines(
         out_lines, mode="no_consecutive_empty_lines"
     )
-    # `_render_images()` can be slow so when writing back in place (e.g., the
+    return out_file, in_content, out_lines
+
+
+def _write_single_file(
+    in_file: str,
+    out_file: str,
+    in_content: str,
+    out_lines: List[str],
+    actions: List[str],
+) -> None:
+    """
+    Write the updated content of a file, once its images are rendered.
+
+    :param in_file: input file path
+    :param out_file: output file path
+    :param in_content: content of the input file, as parsed
+    :param out_lines: lines to write
+    :param actions: list of actions to execute
+    """
+    # Rendering can be slow so when writing back in place (e.g., the
     # `render` action), guard against clobbering an edit the user saved to
     # `in_file` while this was running: only overwrite if the source is still
     # exactly what we read at the start, otherwise skip the write and let the
@@ -1426,10 +1546,11 @@ def _main(parser: argparse.ArgumentParser) -> None:
     out_file = ""
     # Handle output file for multi-file mode.
     if len(in_files) > 1:
-        # Multi-file mode.
+        # Multi-file mode: every file is rendered in place, so `--output` must
+        # be left at its default.
         hdbg.dassert_eq(
             args.output,
-            None,
+            "",
             "You can't specify output file with multiple input files",
         )
     else:
@@ -1477,6 +1598,9 @@ def _main(parser: argparse.ArgumentParser) -> None:
             mermaid_config_txt = hio.from_file(args.mermaid_config)
         for name in ("canvas_width", "canvas_height"):
             hdbg.dassert_lte(0, getattr(args, name), "--%s must be >= 0", name)
+        # Parse all the files first, to render all the diagrams in one batch.
+        jobs: List[dshdlidi.RenderJob] = []
+        parsed_files = []
         for in_file in iterator:
             # For multi-file mode, compute dst_dir per file if using default.
             if len(in_files) > 1:
@@ -1490,7 +1614,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
             else:
                 dst_dir = default_dst_dir
             _LOG.info("Processing file '%s' to '%s'", in_file, out_file)
-            _process_single_file(
+            parsed_file = _parse_single_file(
                 in_file,
                 out_file,
                 actions,
@@ -1503,6 +1627,19 @@ def _main(parser: argparse.ArgumentParser) -> None:
                 canvas_width=args.canvas_width,
                 canvas_height=args.canvas_height,
                 mermaid_config_txt=mermaid_config_txt,
+                jobs=jobs,
+            )
+            parsed_files.append((in_file, *parsed_file))
+        dshdlidi.run_dockerized_render_batch(
+            jobs,
+            force_rebuild=args.dockerized_force_rebuild,
+            use_sudo=args.dockerized_use_sudo,
+            num_threads=args.num_threads,
+        )
+        # Write the files only after all the diagrams are rendered.
+        for in_file, parsed_out_file, in_content, out_lines in parsed_files:
+            _write_single_file(
+                in_file, parsed_out_file, in_content, out_lines, actions
             )
     if len(in_files) > 1:
         _LOG.info("%s Files saved in place", len(in_files))
