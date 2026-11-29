@@ -21,10 +21,10 @@ model: haiku
 
 - Identify the repos the change affects. This decides whether a PR spans
   multiple repos
-  - Update the `* Repo:` checklist in `.claude/templates/auto_task.template.md`,
+  - Update the `### Repo` checklist of the plan,
     following `.claude/skills/auto_task.rules.md` section "Multi-Repo Issues,
     Branches, and PRs"
-  - If more than one repo is checked, each `PR<NUM>` block in "Solution" must name
+  - If more than one repo is checked, each `PR<NUM>` line in `### Solution` must name
     its target repo. An unlabeled `PR<NUM>` in a multi-repo task is an unclear
     plan (see "Ask for Clarification Before Executing an Unclear Plan" in
     `.claude/skills/auto_task.rules.md`)

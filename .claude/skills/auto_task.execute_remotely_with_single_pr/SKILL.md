@@ -57,25 +57,7 @@ model: haiku
 
 ### Confirm the Task List
 
-- Read `<FILE>`, wrapped around the task list like
-
-  ```text
-  # Title
-  <TITLE>
-
-  # Goal
-  <High level goal>
-
-  # Workflow
-
-  ### [ ] <Goal of first task>
-  - <Change 1>
-  - <Change 2>
-
-  ### [ ] <Goal of second task>
-  - <Change 1>
-  - <Change 2>
-  ```
+- Read `<FILE>`, in the format of `.claude/templates/auto_task.template.md`
 
 - Follow `.claude/skills/auto_task.rules.md` section "Confirm the Task List Before
   Executing" for the format and the problem/solution check

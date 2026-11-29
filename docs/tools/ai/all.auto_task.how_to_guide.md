@@ -65,6 +65,9 @@
 - See `.claude/skills/auto_task.create_specs_from_todos/SKILL.md` for the
   TODO-to-plan skill
 
+- One file holds the whole plan, including the specs: `#` for the feature, `##` for
+  each PR, `###` for each section
+
 ## Step 2: Criticize the Plan
 
 - Review the task list before execution:

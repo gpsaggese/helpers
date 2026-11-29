@@ -26,7 +26,9 @@ model: sonnet
 ## Write the Fix Plan
 - Create a plan `tasks.md` using the template
   `.claude/templates/auto_task.template.md`
-- Fill in the template's `* Repo:` checklist per
+- Write one `#` block per TODO, and number the PRs across the whole file, so that
+  each PR header is unique
+- Fill in the template's `### Repo` checklist per
   `.claude/skills/auto_task.rules.md` section "Multi-Repo Issues, Branches,
   and PRs" (how to tell which repo a `<FILE>` belongs to, and how to handle
   TODOs spanning more than one repo)
