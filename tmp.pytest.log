@@ -1,0 +1,2 @@
+16:21:12 - [36mINFO [0m hdbg.py init_logger:1167                               16:21:12 - [36mINFO [0m hdbg.py init_logger:1167                               Saving log to file 'tmp.pytest.log'
+16:21:12 - [36mINFO [0m hdbg.py init_logger:1177                               16:21:12 - [36mINFO [0m hdbg.py init_logger:1177                               [94m> /home/rhysw/bounty-hunter/drafts/gpsaggese_helpers_673/.bounty_venv/lib/python3.14/site-packages/pytest/__main__.py -q --tb=short[0m
