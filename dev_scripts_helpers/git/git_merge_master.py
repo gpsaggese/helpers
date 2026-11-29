@@ -67,24 +67,6 @@ def _get_tree_hash(ref: str) -> str:
     return tree_hash
 
 
-def _is_master_checked_out_elsewhere() -> bool:
-    """
-    Return whether `master` is checked out in another worktree.
-
-    Git refuses to fetch into a branch that is checked out in a worktree, so in
-    this case local `master` can't be updated from the current one.
-
-    :return: True if the current branch is not `master` and some worktree has
-        `master` checked out
-    """
-    # `%(worktreepath)` is empty when `master` is not checked out anywhere.
-    cmd = "git for-each-ref --format='%(worktreepath)' refs/heads/master"
-    _, worktree_path = hsystem.system_to_string(cmd)
-    is_elsewhere = worktree_path != "" and hgit.get_branch_name() != "master"
-    _LOG.debug(hprint.to_str("worktree_path is_elsewhere"))
-    return is_elsewhere
-
-
 def _reset_master_if_local_commits_empty(*, dry_run: bool) -> None:
     """
     Reset local `master` to `origin/master` if its extra commits are empty.
@@ -177,7 +159,7 @@ def _fetch_master(submodules: bool, *, dry_run: bool) -> str:
     :return: ref to merge, i.e., `origin/master` if local master is checked out
         in another worktree, `master` otherwise
     """
-    if _is_master_checked_out_elsewhere():
+    if hgit.is_master_checked_out_elsewhere("."):
         _LOG.warning(
             "'master' is checked out in another worktree: using "
             "'origin/master' and leaving local 'master' unchanged"
