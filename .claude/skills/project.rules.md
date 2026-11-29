@@ -30,7 +30,6 @@
   | `03`   | `03-decisions.md`              | Why it is built this way                            | Specs      |
   | `04`   | `04-plan.md`                   | What to build, in which order, who does it, by when | Plans      |
   | `05`   | `05-tasks.md`                  | Which PRs the `auto_task` flow runs next            | Plans      |
-  | `06`   | `06-spec.<PR_ID>.md`           | How one complex PR is built                         | Specs      |
   | `07`   | `07-progress.md`               | What is done, learned, next                         | Plans      |
   | `08`   | `08-how_we_work.md`            | How the team works on it                            | Onboarding |
   | `09`   | `09-onboarding.md`             | How to set up, run, and test it                     | Onboarding |
@@ -51,8 +50,9 @@
 - Use the slots of the table in "Use One Doc per Question": a slot is fixed per kind
   of doc
   - Every project uses the same number for the same kind of doc
-  - The slots follow the flow: PRD, design, decisions, plan, tasks, specs, progress,
+  - The slots follow the flow: PRD, design, decisions, plan, tasks, progress,
     onboarding
+  - Slot `06` is not used: the specs live in `05-tasks.md`
 - Skip the slot of a missing doc: do not shift the other docs
   - E.g., a project with no plan has `03-decisions.md` and `07-progress.md`, and no
     `04-plan.md`
@@ -64,7 +64,6 @@
     components
   - When you add a component in the middle, renumber the later ones and fix the links
     in the same PR, e.g., with `/git.move`
-- Tell apart the specs of the same slot by their PR id, e.g., `06-spec.PR_M10.md`
 - Do not number:
   - `README.md`, the index of `docs/`
   - `idea.md`, which sits in the root of the project, not in `docs/`
@@ -83,7 +82,7 @@
   - **Plans**: what to build and what is done
     - E.g., `04-plan.md`, `07-progress.md`, other plans, e.g., a marketing plan
   - **Specs**: what each piece must do and why
-    - E.g., `01-prd.md`, `03-decisions.md`, `06-spec.<PR_ID>.md`
+    - E.g., `01-prd.md`, `03-decisions.md`
   - **Notes**: working notes and open TODOs
 - The slot gives the order of the docs, not the cluster: list the docs in
   `docs/README.md` in slot order, then the unnumbered docs
@@ -234,8 +233,9 @@
 
 ## Write a Spec for a Complex PR
 
-- Write a spec `06-spec.<PR_ID>.md` for a complex PR instead of growing its plan
-  entry
+- Write the spec of a complex PR as sections of its `## <PR_ID>` block in
+  `05-tasks.md`, instead of growing its entry in `04-plan.md`
+- Do not create a separate file per spec
 - Follow the template `.claude/templates/specs.template.md`
 
 ## Write the Meta-Doc
@@ -299,7 +299,7 @@
 - The id is stable: never reuse it and never renumber it
 - List the PRs in roadmap order, not in id order
 - Use the plan id in the files derived from the plan
-  - **Spec**: `06-spec.PR_M10.md`
+  - **Spec**: headers `### PR_M10: <Section>` in `05-tasks.md`
   - **Task list**: label the PR block `PR_M10`, not `PR1`, when the task list comes
     from `04-plan.md`
 
