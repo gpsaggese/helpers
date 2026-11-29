@@ -31,14 +31,53 @@ model: haiku
 
 - Follow `.claude/skills/auto_task.rules.md` section "Confirm the Task List Before
   Executing". Each ordered task is one branch
-- Confirm task `<ID+1>` depends only on `<ID>`, not on `master` or earlier tasks
+- Keep the stack linear: branch `<ID+1>` from `<ID>`, in plan order
+- A task can depend on an earlier task and not on the one just before it (e.g.,
+  `PR3` and `PR4` both depend only on `PR2`)
+  - Stack it on the task just before it (`PR4` on `PR3`). Do not ask
+  - Do not fork a sibling branch: sibling tasks often edit the same files and
+    conflict at merge time
 - If the order or a dependency is unclear, ask before starting. A wrong dependency
   means rebasing the whole stack above it
+
+## Pick the Repo That Stacks
+
+- If the outer repo has changes, the outer repo stacks
+  - See "Conventions" when a submodule also has changes
+- If all the changes are in a submodule (e.g., `helpers_root`), the submodule
+  stacks. Do not ask
+  - File the issue in the outer repo tracker
+  - The outer repo gets only the issue and a `<BASE>_1` branch, with no PR:
+
+    ```bash
+    > git_create_issue_and_branch.py \
+        --gh_issue_title "<TITLE>" --gh_issue_body "<Description of entire stack>" \
+        --suffix 1 --no_create_pr
+    ```
+
+  - Create `<BASE>_1` to `<BASE>_<N>` and their PRs in the submodule repo
+  - Create those branches by hand with `git`, since the tool does not stack
+    submodule branches:
+
+    ```bash
+    > cd helpers_root
+    # Create the first branch from `master`.
+    > git fetch origin
+    > git checkout -b <BASE>_1 origin/master
+    # Create each following branch while on `<BASE>_<ID-1>`.
+    > git checkout -b <BASE>_<ID>
+    # After the commits of task `<ID>`, push and open the PR.
+    # The base of the `<BASE>_1` PR is `master`.
+    > git push -u origin <BASE>_<ID>
+    > gh pr create --base <BASE>_<ID-1> --head <BASE>_<ID> --title "<TITLE>"
+    ```
 
 ## Create the Issue and the First Branch (`_1`)
 
 - Follow `.claude/skills/auto_task.rules.md` section "One GitHub Issue Is the Unit
   of Work": one issue covers the whole stack
+- For a stack in a submodule, use the commands in "Pick the Repo That Stacks"
+  instead of the commands in this section and the next one
 - Create the issue and the first branch / PR `<BASE>_1`
 
   ```bash
@@ -106,8 +145,9 @@ model: haiku
 - Follow `.claude/skills/auto_task.rules.md` for queue, spec, naming, and coding and
   testing conventions
 - If a task needs splitting mid-run, use `.claude/templates/auto_task.template.md`
-- If the issue also spans a submodule (see `.claude/skills/auto_task.rules.md`
-  "Multi-Repo Issues, Branches, and PRs"), only the outer repo stacks
+- If the issue changes both the outer repo and a submodule (see
+  `.claude/skills/auto_task.rules.md` "Multi-Repo Issues, Branches, and PRs"), only
+  the outer repo stacks
   - The submodule gets one companion branch and PR, since
     `invoke git_branch_create --suffix` does not fan out to submodules
   - Pass `--submodules` with `--suffix 1` on the first
@@ -132,6 +172,8 @@ model: haiku
 # Verification
 
 - [ ] Every branch is named `<BASE>_<ID>`, with `ID` rising by 1 from `<BASE>_1`
+- [ ] The stack is in the repo that has the changes: for submodule-only changes, the
+  outer repo has no PR
 - [ ] Each branch's merge base is the previous branch, and `<BASE>_1`'s is `master`
 - [ ] Each PR's base is its parent branch, and `<BASE>_1`'s PR base is `master`
 - [ ] Every branch and PR sits under the one GH issue created with `<BASE>_1`

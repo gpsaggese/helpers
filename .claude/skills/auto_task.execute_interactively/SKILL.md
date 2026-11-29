@@ -35,7 +35,8 @@ model: haiku
 
 - Read `<FILE>` and follow `.claude/skills/auto_task.rules.md` section "Confirm the
   Task List Before Executing" for the format and the problem/solution check
-- Make sure each task is clear. Add a plan of 5 markdown bullets under each task
+- Make sure each task is clear. Add a plan of 5 markdown bullets to each task, in a
+  `### PR<NUM>: Execution Plan` section
 - If the order or a dependency is unclear, follow the "Ask for Clarification Before
   Executing an Unclear Plan" section of `.claude/skills/auto_task.rules.md` before
   starting
