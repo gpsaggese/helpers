@@ -982,6 +982,7 @@ def git_branch_subset_copy(  # type: ignore
     pr=0,
     method="auto",
     dst_dir="",
+    files="",
     dry_run=False,
 ):
     """
@@ -994,6 +995,7 @@ def git_branch_subset_copy(  # type: ignore
         - 'github_api': use only GitHub API method (fast)
         - 'linear_scan': use only linear scan method (always works)
     :param dst_dir: destination directory where new branch will be created
+    :param files: space-separated list of files to copy
     :param dry_run: if True, log the actions the script would take without
         creating the branch or copying files
     """
@@ -1002,6 +1004,8 @@ def git_branch_subset_copy(  # type: ignore
     cmd = str(script_path)
     if from_file:
         cmd += f" --from_file {shlex.quote(from_file)}"
+    if files:
+        cmd += f" --files {shlex.quote(files)}"
     if pr:
         cmd += f" --pr {pr}"
     if method != "auto":

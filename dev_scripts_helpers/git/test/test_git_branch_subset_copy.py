@@ -55,13 +55,15 @@ class Test__copy_branch_subset(hunitest.TestCase):
 
     def test1(self) -> None:
         """
-        Test that missing both `from_file` and `--pr` raises.
+        Test that missing `from_file`, `files`, and `--pr` raises.
         """
         # Run test and check output.
         with self.assertRaises(AssertionError) as cm:
             dsggibsc._copy_branch_subset(dst_dir=self.get_scratch_space())
         actual = str(cm.exception)
-        self.assertIn("from_file or --pr must be provided", actual)
+        self.assertIn(
+            "Exactly one of from_file, files, or --pr must be provided", actual
+        )
 
     def test2(self) -> None:
         """
@@ -93,7 +95,7 @@ class Test__copy_branch_subset(hunitest.TestCase):
         expected = f"""
         call('git checkout master', suppress_output=False)
         call("invoke git_branch_create --branch-name '{branch_name}'", suppress_output=False)
-        call('copy_across_clients.py --dir1 {orig_dir} --dir2 {dst_dir} --from_file {from_file}')
+        call('copy_across_clients.py --dir1 {orig_dir} --dir2 {dst_dir} --files a.py b.py')
         """
         # Run test.
         with (
@@ -120,13 +122,8 @@ class Test__copy_branch_subset(hunitest.TestCase):
         orig_dir = os.path.join(scratch_dir, "orig")
         hio.create_dir(orig_dir, incremental=True)
         pr = 17
-        # `_copy_branch_subset()` reads `from_file` (its basename, once
-        # overridden by `--pr`) both before `chdir(dst_dir)` (relative to
-        # `orig_dir`) and after (relative to `dst_dir`), so the fixture
-        # file must exist in both places.
-        from_file_name = f"pr{pr}.files.txt"
-        hio.to_file(os.path.join(orig_dir, from_file_name), "a.py\n")
-        hio.to_file(os.path.join(dst_dir, from_file_name), "a.py\n")
+        from_file = os.path.join(orig_dir, f"pr{pr}.files.txt")
+        hio.to_file(from_file, "a.py\n")
         pytest_src = os.path.join(orig_dir, f"pr{pr}.pytest.sh")
         hio.to_file(pytest_src, "pytest a.py\n")
         branch_name = "gp_scratch_1"
@@ -178,6 +175,88 @@ class Test__copy_branch_subset(hunitest.TestCase):
             )
         # Check outputs.
         self.assertEqual(sys_calls, [])
+
+    def test6(self) -> None:
+        """
+        Test that a relative `from_file` and `dst_dir` are resolved against
+        the current dir.
+        """
+        # Prepare inputs.
+        scratch_dir = self.get_scratch_space()
+        dst_dir = os.path.join(scratch_dir, "dst")
+        hio.create_dir(dst_dir, incremental=True)
+        orig_dir = os.path.join(scratch_dir, "orig")
+        hio.create_dir(orig_dir, incremental=True)
+        hio.to_file(os.path.join(orig_dir, "files.txt"), "a.py\n")
+        from_file = "files.txt"
+        rel_dst_dir = "../dst"
+        branch_name = "HelpersTask1_Foo_2"
+        # Prepare outputs.
+        # `getcwd()` resolves symlinks, so resolve them in the expected paths.
+        real_orig_dir = os.path.realpath(orig_dir)
+        real_dst_dir = os.path.realpath(dst_dir)
+        expected = (
+            f"copy_across_clients.py --dir1 {real_orig_dir} "
+            f"--dir2 {real_dst_dir} --files a.py"
+        )
+        # Run test.
+        with (
+            umock.patch.object(
+                hgit, "get_branch_next_name", return_value=branch_name
+            ),
+            hunteuti.capture_sys_calls() as sys_calls,
+        ):
+            self.helper(orig_dir, from_file=from_file, dst_dir=rel_dst_dir)
+        # Check outputs.
+        actual = sys_calls[-1]["args"][0]
+        self.assert_equal(actual, expected)
+
+    def test7(self) -> None:
+        """
+        Test that `files` passes the listed files to the copy command.
+        """
+        # Prepare inputs.
+        scratch_dir = self.get_scratch_space()
+        dst_dir = os.path.join(scratch_dir, "dst")
+        hio.create_dir(dst_dir, incremental=True)
+        orig_dir = os.path.join(scratch_dir, "orig")
+        hio.create_dir(orig_dir, incremental=True)
+        files = "a.py dir/b.md"
+        branch_name = "HelpersTask1_Foo_2"
+        # Prepare outputs.
+        # `getcwd()` resolves symlinks, so resolve them in the expected paths.
+        real_orig_dir = os.path.realpath(orig_dir)
+        expected = (
+            f"copy_across_clients.py --dir1 {real_orig_dir} "
+            f"--dir2 {os.path.abspath(dst_dir)} --files a.py dir/b.md"
+        )
+        # Run test.
+        with (
+            umock.patch.object(
+                hgit, "get_branch_next_name", return_value=branch_name
+            ),
+            hunteuti.capture_sys_calls() as sys_calls,
+        ):
+            self.helper(orig_dir, files=files, dst_dir=dst_dir)
+        # Check outputs.
+        actual = sys_calls[-1]["args"][0]
+        self.assert_equal(actual, expected)
+
+    def test8(self) -> None:
+        """
+        Test that passing both `from_file` and `files` raises.
+        """
+        # Prepare inputs.
+        from_file = "files.txt"
+        files = "a.py"
+        dst_dir = self.get_scratch_space()
+        # Run test and check output.
+        with self.assertRaises(AssertionError) as cm:
+            dsggibsc._copy_branch_subset(
+                from_file=from_file, files=files, dst_dir=dst_dir
+            )
+        actual = str(cm.exception)
+        self.assertIn("Exactly one of from_file, files, or --pr", actual)
 
 
 # #############################################################################

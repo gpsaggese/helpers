@@ -1577,6 +1577,21 @@ class Test_git_branch_subset_copy(hunitest.TestCase):
         # Run test.
         self.helper(kwargs, expected)
 
+    def test3(self) -> None:
+        """
+        Test that `files` is quoted and passed as a single CLI option.
+        """
+        # Prepare inputs.
+        kwargs = {
+            "files": "a.py b.py",
+        }
+        # Prepare outputs.
+        expected = """
+        call("/repo/git_branch_subset_copy.py --files 'a.py b.py'", echo=False)
+        """
+        # Run test.
+        self.helper(kwargs, expected)
+
 
 # #############################################################################
 # Test_git_branch_diff
