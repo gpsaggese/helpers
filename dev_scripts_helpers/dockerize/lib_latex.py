@@ -26,11 +26,11 @@ import helpers.hsystem as hsystem
 _LOG = logging.getLogger(__name__)
 
 # Version pins for tools
-_TEXLIVE_FULL_IMAGE = "mfisherman/texlive-full:2024"
+TEXLIVE_FULL_IMAGE = "mfisherman/texlive-full:2024"
 
 _CONTAINER_PREFIX = "tmp.latex"
 _DOCKERFILE = rf"""
-FROM {_TEXLIVE_FULL_IMAGE}
+FROM {TEXLIVE_FULL_IMAGE}
 
 # Verify LaTeX is installed.
 RUN latex --version

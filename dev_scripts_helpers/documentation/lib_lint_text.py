@@ -1232,7 +1232,10 @@ VALID_ACTIONS = {
     # Remove trailing periods from bullet points and list items.
     # - `- item.` -> `- item`
     # - `1) numbered.` -> `1) numbered`
-    "remove_trailing_periods": ["md", "tex", "txt", "smd"],
+    # Not for `tex`: a period is part of a sentence or of a formula, and
+    # removing a `.` that `prettier` put alone on a line leaves a blank line,
+    # which breaks math environments.
+    "remove_trailing_periods": ["md", "txt", "smd"],
     # Replace em dash (`—`) with colon (`:`) in list items.
     # - `- term — definition` -> `- term: definition`
     "replace_em_dash_with_colon": ["md", "tex", "txt", "smd"],
@@ -1343,6 +1346,45 @@ def _filter_actions_by_format(
     return filtered
 
 
+def _dassert_protected_content_restored(
+    in_lines: List[str],
+    lines_before_restore: List[str],
+    out_lines: List[str],
+    protected_map: Dict[str, str],
+) -> None:
+    """
+    Abort if some protected content was lost, so that nothing is written.
+
+    E.g., a formatter changes a placeholder, which then can't be restored.
+
+    :param in_lines: lines before the processing
+    :param lines_before_restore: processed lines, still with the placeholders
+    :param out_lines: lines after restoring the protected content
+    :param protected_map: mapping of placeholders to original content
+    """
+    txt_before_restore = "\n".join(lines_before_restore)
+    unused = [
+        key
+        for key in protected_map
+        # The fence lengths are metadata, not placeholders in the text.
+        if "PROTECTED_FENCE_LENGTH_" not in key and key not in txt_before_restore
+    ]
+    hdbg.dassert_eq(
+        len(unused),
+        0,
+        "Protected content would be lost, since these placeholders were "
+        "changed or removed: %s",
+        unused,
+    )
+    # A document can mention placeholders, so compare with the input.
+    tag = "<<<PROTECTED"
+    num_in = "\n".join(in_lines).count(tag)
+    num_out = "\n".join(out_lines).count(tag)
+    hdbg.dassert_lte(
+        num_out, num_in, "A placeholder was left in the output of the processing"
+    )
+
+
 def _perform_actions(
     lines: List[str],
     in_file_name: str,
@@ -1378,8 +1420,13 @@ def _perform_actions(
             extension.startswith("."), "Invalid extension='%s'", extension
         )
         extension = extension[1:]
+    # `None` means all the actions, but for `.tex` running the ones that don't
+    # support it damages the file.
+    if actions is None and extension == "tex":
+        actions = get_actions_for_format(extension)
     # Filter actions based on file format.
     actions = _filter_actions_by_format(actions, extension)
+    in_lines = lines
     # `.typ` (Typst) files use a syntax with nothing in common with
     # markdown/tex/txt/smd, so none of the actions below apply: delegate
     # entirely to `typstyle` instead.
@@ -1509,7 +1556,11 @@ def _perform_actions(
         else:
             _LOG.debug("Skipping link check for non-text file type")
     # Restore protected content.
+    lines_before_restore = lines
     lines = htexprot.restore_protected_content(lines, protected_map)
+    _dassert_protected_content_restored(
+        in_lines, lines_before_restore, lines, protected_map
+    )
     # Remove extra indentation from code blocks (after restore).
     action = "remove_code_block_extra_indentation"
     if _to_execute_action(action, actions):

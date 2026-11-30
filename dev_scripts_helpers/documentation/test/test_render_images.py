@@ -1,5 +1,6 @@
 import logging
 import os
+from typing import List
 
 import pytest
 
@@ -10,6 +11,7 @@ import helpers.hserver as hserver
 import helpers.hsystem as hsystem
 import helpers.hunit_test as hunitest
 
+import dev_scripts_helpers.dockerize.lib_diagrams as dshdlidi
 import dev_scripts_helpers.documentation.render_images as dshdreim
 
 _LOG = logging.getLogger(__name__)
@@ -1924,6 +1926,120 @@ class Test_render_images2(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_render_images_jobs1
+# #############################################################################
+
+
+class Test_render_images_jobs1(hunitest.TestCase):
+    """
+    Test that `_render_images()` collects the jobs without rendering them.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that two input files produce one job list with all the diagrams.
+        """
+        # Prepare inputs.
+        scratch_space = self.get_scratch_space()
+        in_lines = ["```graphviz", "digraph { A -> B }", "```"]
+        jobs: List[dshdlidi.RenderJob] = []
+        # Run test.
+        for name in ("first", "second"):
+            out_file = os.path.join(scratch_space, f"{name}.tex")
+            dst_dir = f"{out_file}.figs"
+            dshdreim._render_images(
+                in_lines, out_file, "png", dst_dir, jobs=jobs
+            )
+        # Check outputs.
+        actual = "\n".join(
+            f"{job.code_type} {os.path.relpath(job.out_img_path, scratch_space)}"
+            for job in jobs
+        )
+        expected = """
+        graphviz first.tex.figs/first.1.png
+        graphviz second.tex.figs/second.1.png
+        """
+        self.assert_equal(actual, expected, dedent=True)
+        # No image is rendered.
+        self.assertFalse(os.path.exists(jobs[0].out_img_path))
+
+
+# #############################################################################
+# Test_render_images_pdf1
+# #############################################################################
+
+
+class Test_render_images_pdf1(hunitest.TestCase):
+    """
+    Test `_render_images()` with PDF figures.
+    """
+
+    def helper(self, code_type: str, file_name: str) -> List[str]:
+        """
+        Render one diagram as PDF, without rendering the image.
+
+        :param code_type: type of the diagram
+        :param file_name: name of the output file
+        :return: updated lines of the file
+        """
+        out_file = os.path.join(self.get_scratch_space(), file_name)
+        in_lines = [f"```{code_type}", "digraph { A -> B }", "```"]
+        out_lines = dshdreim._render_images(
+            in_lines,
+            out_file,
+            "pdf",
+            f"{out_file}.figs",
+            output_format="pdf",
+            dry_run=True,
+        )
+        return out_lines
+
+    def test1(self) -> None:
+        """
+        Test that a `.tex` file references the PDF figure.
+        """
+        # Run test.
+        actual = "\n".join(self.helper("graphviz", "doc.tex"))
+        # Check outputs.
+        expected = r"""
+        % rendered_images:begin
+        % ```graphviz
+        % digraph { A -> B }
+        % ```
+        % rendered_images:end
+        % render_images:begin
+        \begin{figure}[H]
+          \includegraphics[width=\linewidth]{doc.tex.figs/doc.1.pdf}
+        \end{figure}
+        % render_images:end
+        """
+        self.assert_equal(actual, expected, dedent=True)
+
+    def test2(self) -> None:
+        """
+        Test that PDF figures are rejected for a Markdown file.
+        """
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            self.helper("graphviz", "doc.md")
+        # Check outputs.
+        self.assertIn("only supported for `.tex` files", str(cm.exception))
+
+    def test3(self) -> None:
+        """
+        Test that PDF output is rejected for Mermaid diagrams.
+        """
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            self.helper("mermaid", "doc.tex")
+        # Check outputs.
+        self.assertIn(
+            "PDF output is not supported for this diagram type",
+            str(cm.exception),
+        )
+
+
+# #############################################################################
 # Test_render_images_script1
 # #############################################################################
 
@@ -2102,3 +2218,51 @@ class Test_render_images_script1(hunitest.TestCase):
         rc = hsystem.system(cmd, abort_on_error=False)
         # Check outputs.
         self.assertNotEqual(rc, 0)
+
+    def test9(self) -> None:
+        """
+        Test script renders multiple `.tex` files in one call, in place, each
+        with its own figures directory.
+        """
+        # Prepare inputs.
+        scratch_space = self.get_scratch_space()
+        test_content = "```graphviz\ndigraph G { A -> B; }\n```\n"
+        file_names = ["first", "second"]
+        test_files = []
+        for file_name in file_names:
+            test_file = os.path.join(scratch_space, f"{file_name}.tex")
+            hio.to_file(test_file, test_content)
+            test_files.append(test_file)
+        input_opts = [f"--input {test_file}" for test_file in test_files]
+        cmd = " ".join(
+            [self._get_exec_path()]
+            + input_opts
+            + ["--action render", "--dry_run"]
+        )
+        # Run test.
+        hsystem.system(cmd)
+        # Check outputs.
+        actual = "".join(hio.from_file(test_file) for test_file in test_files)
+        expected = r"""
+        % rendered_images:begin
+        % ```graphviz
+        % digraph G { A -> B; }
+        % ```
+        % rendered_images:end
+        % render_images:begin
+        \begin{figure}[H]
+          \includegraphics[width=\linewidth]{first.tex.figs/first.1.png}
+        \end{figure}
+        % render_images:end
+        % rendered_images:begin
+        % ```graphviz
+        % digraph G { A -> B; }
+        % ```
+        % rendered_images:end
+        % render_images:begin
+        \begin{figure}[H]
+          \includegraphics[width=\linewidth]{second.tex.figs/second.1.png}
+        \end{figure}
+        % render_images:end
+        """
+        self.assert_equal(actual, expected, dedent=True)
