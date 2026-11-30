@@ -1,6 +1,7 @@
 ---
 description: Rename the issues of a GitHub project to start with a tag, after review
 model: haiku
+argument-hint: "<TAG> <PROJECT_URL>"
 ---
 
 # Goal
@@ -8,7 +9,8 @@ model: haiku
   `https://github.com/users/gpsaggese/projects/2`), rename every issue in the GitHub
   project so its title starts with `<TAG>: `
 - Propose first, apply only after the user approves
-- Follow the rules in `.claude/skills/github.rules.md`
+- Follow the rules in `.claude/skills/github_project.rules.md` and
+  `.claude/skills/github.rules.md`
 
 # Inputs
 - `<TAG>`: the prefix word, without colon (e.g., `Noesis`)

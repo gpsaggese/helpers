@@ -1,13 +1,24 @@
 ---
-description: Find a title and a description for the current Pull Request
+description: Find a title and a description for a Pull Request
 model: haiku
+argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 ---
 
 # Goal
-- Given the current Git branch, find a title and a short description to push the
+- Given a Git branch or its PR, find a title and a short description to push the
   changes as a Pull Request
 
 # Workflow
+
+## Resolve the Input
+
+- Resolve the argument following `.claude/skills/github.rules.md`
+  `## Resolve the PR Argument`
+  - A PR is not needed
+- If the PR exists and its branch is not checked out locally, read the changes
+  with `gh pr diff <PR_URL>` and do not switch branch
+- Otherwise get the code following `.claude/skills/github.rules.md`
+  `## Get the Local Code of the PR`
 
 ## Read Rules
 
@@ -15,7 +26,9 @@ model: haiku
   - **Coding**: `.claude/skills/coding.rules.md`
   - **Unit tests**: `.claude/skills/testing.rules.md`
 
-## Read the Changes in the Current Git Client
+## Read the Changes
+
+- In the commands below, replace `master` with `<BASE_BRANCH>`
 
 - Get the changed files:
   ```bash

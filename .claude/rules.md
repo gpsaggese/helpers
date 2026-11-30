@@ -72,6 +72,8 @@ Based on the files that you need to operate, read and follow the corresponding r
 
 - For GitHub issues, projects, branches, and PRs you MUST follow the rules
   `.claude/skills/github.rules.md`
+- For GitHub issue titles, fields, projects, and pipelines you MUST also follow
+  the rules `.claude/skills/github_project.rules.md`
 
 ## GitHub PR Plan
 

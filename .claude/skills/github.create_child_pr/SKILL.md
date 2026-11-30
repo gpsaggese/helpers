@@ -1,13 +1,22 @@
 ---
-description: Write instructions to build a child PR from the current branch
+description: Write instructions to build a child PR from a branch or PR
 model: haiku
+argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 ---
 
 # Goal
-- Given the current `<SRC>` Git branch, write instructions to build a child PR on a
+- Given a `<SRC>` Git branch, write instructions to build a child PR on a
   new `<DST>` branch
 
 # Workflow
+
+## Resolve the Input
+- Resolve the argument following `.claude/skills/github.rules.md`
+  `## Resolve the PR Argument`
+  - A PR is not needed
+  - `<SRC>` is `<BRANCH_NAME>`
+- Get the code following `.claude/skills/github.rules.md`
+  `## Get the Local Code of the PR`
 
 ## Find the Next Branch Name
 - Find which branch name is next available:

@@ -1,14 +1,22 @@
 ---
-description: Get the current PR to a state where it can be reviewed and merged
+description: Get a PR to a state where it can be reviewed and merged
 model: sonnet
+argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 ---
 
 # Goal
 
-- Run the AI lint, the standard linter, the local tests, and GitHub CI for the
-  current PR, and fix anything that comes up, so the PR is ready to review and merge
+- Run the AI lint, the standard linter, the local tests, and GitHub CI for a PR,
+  and fix anything that comes up, so the PR is ready to review and merge
 
 # Workflow
+
+## Resolve the Input
+
+- Resolve the argument following `.claude/skills/github.rules.md`
+  `## Resolve the PR Argument`
+- Get the code following `.claude/skills/github.rules.md`
+  `## Get the Local Code of the PR`
 
 ## Create and Update a Plan
 
@@ -18,7 +26,7 @@ model: sonnet
   ```
   # Plan: get PR #... ready to merge
 
-  - [ ] Get PR number and branch name
+  - [ ] Resolve the input and get the code
   - [ ] Make sure PR is ready (not draft)
   - [ ] Run AI lint with --add_todos, commit TODOs
   - [ ] Resolve added TODO(ai_gp) items
@@ -28,20 +36,6 @@ model: sonnet
   - [ ] Run and monitor GitHub CI
   - [ ] Report status on PR
   - [ ] Fix any CI failures
-  ```
-
-## Get the PR Number and Branch Name
-
-- Get the PR number:
-
-  ```bash
-  > GH_PR_NUM=$(gh pr view --json number -q .number)
-  ```
-
-- Get the branch name:
-
-  ```bash
-  > BRANCH_NAME=$(git branch --show-current)
   ```
 
 ## Run the AI Lint and Add TODOs
@@ -120,7 +114,7 @@ model: sonnet
 - [ ] No unresolved `TODO(ai_gp)` items remain in the branch's modified files
 - [ ] `linters2/lint.py --branch` reports no issues
 - [ ] Local unit tests pass (per `/github.get_pr_to_pass_local_tests`)
-- [ ] `gh pr checks --watch $GH_PR_NUM` reports all checks successful (per
+- [ ] `gh pr checks --watch <PR_NUM>` reports all checks successful (per
       `/github.get_pr_to_pass_ci_tests`)
 - [ ] A PR comment reports the final CI status
 - [ ] `git status --short` shows only the intended files staged before commit

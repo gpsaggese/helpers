@@ -1,27 +1,24 @@
 ---
-description: Make the local unit tests pass for the current PR
+description: Make the local unit tests pass for a PR
 model: sonnet
+argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 ---
 
 # Goal
-- Run, monitor, and fix the local unit tests for the current PR
+- Run, monitor, and fix the local unit tests for a PR
 
 # Workflow
+
+## Resolve the Input
+
+- Resolve the argument following `.claude/skills/github.rules.md`
+  `## Resolve the PR Argument`
+- Get the code following `.claude/skills/github.rules.md`
+  `## Get the Local Code of the PR`
 
 ## Create and Update a Plan
 - Create `plan-github.get_pr_to_pass_local_tests.md`: a bullet list of actions
 - Keep it updated, marking each action `[.]` in progress, `[x]` done, `[F]` failed
-
-## Get the PR Number and Branch Name
-- Get the PR number
-  ```bash
-  > GH_PR_NUM=$(gh pr view --json number -q .number)
-  ```
-
-- Get the branch name
-  ```bash
-  > BRANCH_NAME=$(git branch --show-current)
-  ```
 
 ## Run Local Regressions
 - Run full test suite locally:
@@ -40,11 +37,11 @@ model: sonnet
 ## Report Status on the PR
 - If local regressions are passing:
   ```bash
-  > gh pr comment $GH_PR_NUM --body "Local tests passing"
+  > gh pr comment <PR_NUM> --body "Local tests passing"
   ```
 - If any failures, document error and post:
   ```bash
-  > gh pr comment $GH_PR_NUM --body "Local test failures found: [error summary]. Investigating..."
+  > gh pr comment <PR_NUM> --body "Local test failures found: [error summary]. Investigating..."
   ```
 
 ## Fix the Failures

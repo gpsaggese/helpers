@@ -1,6 +1,7 @@
 ---
 description: Find and run the tests related to the code changed by a PR
 model: sonnet
+argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 ---
 
 # Goal
@@ -9,14 +10,12 @@ model: sonnet
 
 # Workflow
 
-## Check Out the PR
-- Use the PR number `<PR_NUM>` passed by the user, otherwise the PR of the
-  current branch
-  ```bash
-  > gh pr view --json number --jq .number
-  ```
-- The code of the PR must be checked out
-  - Ask the user before switching branch with `gh pr checkout <PR_NUM>`
+## Resolve the Input
+
+- Resolve the argument following `.claude/skills/github.rules.md`
+  `## Resolve the PR Argument`
+- Get the code following `.claude/skills/github.rules.md`
+  `## Get the Local Code of the PR`
 
 ## Find the Tests
 - Get the first selection of test files
@@ -49,7 +48,7 @@ model: sonnet
   ```bash
   > pytest_pr_related_tests.py --pr <PR_NUM> \
       --extra_targets <TEST_FILE_1> <TEST_FILE_2> 2>&1 \
-      | tee tmp.github_pr.run_related_tests.log
+      | tee tmp.github.run_pr_related_tests.log
   ```
   - Omit `--extra_targets` if there is nothing to add
   - Run in the background and wait for the script to terminate, since it runs

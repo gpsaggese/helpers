@@ -1,37 +1,34 @@
 ---
-description: Monitor GitHub CI checks for the current PR and fix any failures until they pass
+description: Monitor GitHub CI checks for a PR and fix any failures until they pass
 model: haiku
+argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 ---
 
 # Goal
-- Monitor GitHub CI checks for the current PR, fix any failures, and report status
+- Monitor GitHub CI checks for a PR, fix any failures, and report status
   on the PR
 
 # Workflow
 
-## Get the PR Number and Branch Name
-- Get the PR number
-  ```bash
-  > GH_PR_NUM=$(gh pr view --json number -q .number)
-  ```
+## Resolve the Input
 
-- Get the branch name
-  ```bash
-  > BRANCH_NAME=$(git branch --show-current)
-  ```
+- Resolve the argument following `.claude/skills/github.rules.md`
+  `## Resolve the PR Argument`
+- Get the code following `.claude/skills/github.rules.md`
+  `## Get the Local Code of the PR`
 
 ## Make Sure the PR Is Ready
 
 - Run
 
   ```bash
-  > gh pr view $GH_PR_NUM
+  > gh pr view <PR_NUM>
   ```
 
 - If the PR is a draft and not ready, it looks like this
 
   ```bash
-  > gh pr view $GH_PR_NUM
+  > gh pr view <PR_NUM>
   gp_5 causify-ai/helpers#1353
   Draft • gpsaggese (GP Saggese) wants to merge 2 commits into master from gp_5 • about 10 minutes ago
   +1499 -240 • ✓ Checks passing
@@ -40,7 +37,7 @@ model: haiku
   run
 
   ```bash
-  > gh pr ready
+  > gh pr ready <PR_NUM>
   ```
 
 ## Make Sure Local Tests Pass
@@ -53,7 +50,7 @@ model: haiku
 - Start monitoring GitHub CI checks:
 
   ```bash
-  > gh pr checks --watch $GH_PR_NUM
+  > gh pr checks --watch <PR_NUM>
   All checks were successful
   0 cancelled, 0 failing, 5 successful, 2 skipped, and 0 pending checks
 
@@ -72,11 +69,11 @@ model: haiku
 ## Report Status on the PR
 - If GitHub CI is passing:
   ```bash
-  > gh pr comment $GH_PR_NUM --body "GitHub CI checks passing"
+  > gh pr comment <PR_NUM> --body "GitHub CI checks passing"
   ```
 - If there are failures, document them and post:
   ```bash
-  > gh pr comment $GH_PR_NUM --body "GitHub CI failures found: [error summary]. Investigating..."
+  > gh pr comment <PR_NUM> --body "GitHub CI failures found: [error summary]. Investigating..."
   ```
 
 ## Fix the Failures
@@ -92,5 +89,5 @@ model: haiku
 
 # Verification
 
-- [ ] `gh pr checks --watch $GH_PR_NUM` reports all checks successful
+- [ ] `gh pr checks --watch <PR_NUM>` reports all checks successful
 - [ ] A PR comment reports the final CI status

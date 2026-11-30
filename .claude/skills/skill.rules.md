@@ -20,20 +20,23 @@
   ---
   description: Brief action-oriented description of what the skill does
   model: haiku
+  argument-hint: "[<FILE>] [--dry_run]"
   ---
   ```
-- **Required fields**: Both `description` and `model` are required:
-  - **Bad**: missing `model`
+- **Required fields**: every skill must have `description`, `model`, and
+  `argument-hint`:
+  - **Bad**: missing `model` and `argument-hint`
     ```yaml
     ---
     description: Check the references in all the skill files
     ---
     ```
-  - **Good**: both fields present
+  - **Good**: all fields present
     ```yaml
     ---
     description: Check the references in all the skill files
     model: haiku
+    argument-hint: "[<FILE>...]"
     ---
     ```
 - **Guidelines for description**:
@@ -42,6 +45,27 @@
   - Be specific about what transformation or task the skill performs
   - Example:
     `description: Format Python code according to project coding conventions and style rules`
+- **Guidelines for argument-hint**:
+  - Write the interface of the skill on one line, which Claude Code shows in
+    autocomplete
+  - Quote the value, since YAML reads a leading `[` as a list
+  - Use this notation
+    - `<NAME>`: a value that the user replaces
+    - `[...]`: an optional argument; without brackets the argument is required
+    - `A|B`: a choice between `A` and `B`
+    - `<NAME>...`: one or more values
+    - `--<FLAG>`: an option
+  - Write `"(no arguments)"` for a skill that takes none
+  - Keep the hint and the skill text consistent: the text says what each argument
+    and option of the hint does, and the hint lists all of them
+  - **Bad** (not quoted, so YAML reads a list)
+    ```yaml
+    argument-hint: [<DIR>|<PR_NAME>|<URL>|<PR_NUM>]
+    ```
+  - **Good**
+    ```yaml
+    argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
+    ```
 
 ## Naming Conventions
 
