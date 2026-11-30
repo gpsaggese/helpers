@@ -103,6 +103,6 @@ are in scope
 
 - [ ] Lint the file: `typstyle --inplace --wrap-text -l 85 <TYP_FILE>`
 - [ ] Compile and check the PDF looks right: see
-      `.claude/skills/book.fix_rendered_pdf/SKILL.md`
+      `.claude/skills/book_chapter.fix_rendered_pdf/SKILL.md`
 - [ ] Confirm no prose beyond the in-scope title lines and their opening
       sentence was changed

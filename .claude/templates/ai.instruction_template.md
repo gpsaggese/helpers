@@ -41,7 +41,7 @@ next step
 
 ## Step 3)
 - Generate unit tests for the code following the instructions in
-  `.claude/skills/testing.format.md`
+  `.claude/skills/testing.rules.md`
   - Write test class and methods
   - Preview unit tests that need to be written by creating input and expected
     outputs
@@ -49,7 +49,7 @@ next step
 
 ## Step 4)
 - Implement unit test code for the code following the instructions in
-  `.claude/skills/testing.format.md`
+  `.claude/skills/testing.rules.md`
 
 # Implement Notebook Script
 
@@ -59,7 +59,7 @@ script = `msml610/tutorials/L5_01_Learning_Theory.Bin_Analogy_ML.md
 
 ## Build the Notebook Script
 - Read $source and understand the bin analogy
-- Execute `.claude/skills/notebook.create_visual_script.md` to create the script
+- Execute `.claude/skills/notebook.create_outline/SKILL.md` to create the script
   for the concept
 
 ## Build the Notebook
@@ -68,7 +68,7 @@ script = `msml610/tutorials/L5_01_Learning_Theory.Bin_Analogy_ML.md
   > cp ./msml610/tutorials/template.ipynb $notebook
   > git add $notebook
   ```
-- Execute `.claude/skills/notebook.implement_script.md` for cells between
+- Execute `.claude/skills/notebook.implement_outline/SKILL.md` for cells between
   <start> and <end> of $script
 - Update $notebook
 
@@ -78,7 +78,7 @@ Given the passed code
 
 ## Step 1)
 - Generate unit tests for the code following the instructions in
-  `.claude/skills/testing.format.md`
+  `.claude/skills/testing.rules.md`
 - Focus on writing test class and methods and their docstring without implement
   testing code
 
@@ -129,11 +129,11 @@ Given the passed code
 
 ## Step 4) Come Up with a Plan for the Tests
   - Implement unit tests following the instructions in 
-    `.claude/skills/testing.format.md`
+    `.claude/skills/testing.rules.md`
 
 ## Step 5) Implement Tests
   - Implement unit tests following the instructions in 
-    `.claude/skills/testing.format.md`
+    `.claude/skills/testing.rules.md`
 
 ## Step 6) Create New README
   - If it's a new script, find where the documentation of this change should go
@@ -146,6 +146,6 @@ Given the passed code
 
 # Write Short Tutorial
 
-- Execute .claude/skills/blog.write_tutorial.md about ripgrep
+- Execute `.claude/skills/blog.write_tutorial_readme/SKILL.md` about ripgrep
 
 - Write the result in `website/docs/blog/drafts/ripgrep.md

@@ -129,7 +129,7 @@ argument-hint: "<TARGET> [<SCOPE>] [<BASE>] [--only_plan]"
 
 # Conventions
 - Follow the slide conventions in `.claude/skills/slides.rules.md`
-- The related skill `.claude/skills/book.update_from_source/SKILL.md` does the same
+- The related skill `.claude/skills/book_chapter.update_from_source/SKILL.md` does the same
   synchronization for a book chapter (`.typ`, `.tex`, `.md`) instead of `.smd`
   slides
 
