@@ -109,6 +109,18 @@
     hands-on debugging
   - See `.claude/skills/auto_task.execute_remotely_with_single_pr/SKILL.md`
 
+### Preview an Execution with `--only_plan`
+
+- Pass `--only_plan` to an execution skill or to `/auto_task.restack` to write what
+  it would do to a file, without executing it:
+
+  ```text
+  claude> /auto_task.execute_with_stacked_prs tasks.md --only_plan
+  ```
+
+- See `.claude/skills/auto_task.rules.md` section "Create Only a Plan with
+  `--only_plan`"
+
 ## Step 4: Propagate Changes Down a Stack (When Needed)
 
 - After a PR in the middle (or bottom) of an existing stack gets reviewed and
