@@ -543,8 +543,9 @@
 ### How to Split Large PRs
 
 - When a single PR becomes too large or covers multiple independent features, split
-  it into stacked PRs for easier review and faster merging
-- This workflow uses Claude Code skills to automate the process as in the following
+  it into smaller PRs for easier review and faster merging
+- This workflow uses Claude Code skills to plan the split and to write the commands
+  that build each PR
 - **Start with your large branch** containing multiple independent changes
 - **Run the split skill** to analyze and plan PR divisions:
 
@@ -552,30 +553,36 @@
   claude> /github_pr.split_branch
   ```
 
-  - This generates a `plan-github_pr.split_branch.md` file with:
-    - Proposed PR divisions (files grouped by feature/concern)
-    - Stack order (dependencies and merge order)
-    - Description for each PR
-- **Review and edit the plan** in `plan-github_pr.split_branch.md`:
+  - This generates:
+    - `plan-github_pr.split_branch.md`: the risk and description of each PR, in the
+      proposed order
+    - `pr<NUM>.files.txt`: the files of each PR
+    - `pr<NUM>.pytest.sh`: the tests of each PR
+- **Review and edit the plan**:
   - Adjust which files go into each PR
   - Reorder PRs if needed
-  - Update titles and descriptions
-  - Mark dependencies if PR2 depends on PR1, etc
-- **Create child PRs** for each planned branch:
+  - Update descriptions
+- **Write the instructions for one child PR**, from the large branch:
 
   ```bash
-  claude> /github_pr.create_child PR2
-  cluade> /github_pr.create_child PR3
+  claude> /github_pr.create_child PR1
   ```
 
-  For each PR number in the plan, this:
-  - Creates a new branch with selected files
-  - Opens a draft PR with the planned description
-  - Maintains dependency links via PR body references
-- **Review and merge sequentially**:
-  - Merge PR1 first (base PR, usually depends on nothing)
-  - Then merge PR2, PR3, etc. in order
-  - Later PRs automatically include commits from earlier ones
+  - This generates `plan-pr_merge.txt`, `plan-pr_title.txt`, and
+    `plan-pr_commit_msg.txt`
+  - It does not create the branch or the PR
+- **Build the child PR** by running the commands in `plan-pr_merge.txt`
+  - The commands create a branch from `origin/master`, copy the files, commit, run
+    the tests, and open the PR
+- **Repeat for the next PR**:
+  - Switch back to the large branch first, since the skill copies the files from the
+    current branch
+  - Each run overwrites the `plan-pr_*` files
+- **Review and merge in the order of the plan**
+  - Each child branch starts from `origin/master`, so it does not include the changes
+    of the other child PRs
+  - If PR2 needs PR1, merge PR1, then run `invoke git_merge_master` on the large
+    branch, and only then build PR2
 
 ### How to Peel Off a PR From a Personal Branch
 

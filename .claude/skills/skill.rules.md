@@ -25,6 +25,14 @@
   ```
 - **Required fields**: every skill must have `description`, `model`, and
   `argument-hint`:
+  - There are no exceptions: a skill that takes no input has the hint
+    `"(no arguments)"`
+  - Add the hint when you create a skill, and update it when the inputs change
+  - List the skills without a hint with the command below, which must print
+    nothing
+    ```bash
+    > grep -L '^argument-hint:' .claude/skills/*/SKILL.md
+    ```
   - **Bad**: missing `model` and `argument-hint`
     ```yaml
     ---
@@ -90,36 +98,83 @@
 
 ## Generated File Naming
 
-- A skill's workflow often creates a file that refers back to the skill itself (e.g.,
-  a plan, an output, a report); name it
+### Write an Output File
+
+- A skill that produces a result for the user writes it to an output file
+  - E.g., a plan, report, review, proposal, explanation, summary, or generated
+    artifact
+  - Printing the result only on the screen is not enough, since it is lost when
+    the session ends
+- Create the output file in the current dir
+  - Not next to the input file and not under `.claude/`
+- Print the path of every output file when the skill ends
+- Do not `git add` or commit an output file, unless the user asks
+
+### Name the Output File
+
+- Name an output file
   ```
-  <TYPE>-<TOPIC>.<ACTION>.<EXT>
+  <TOPIC>.<ACTION>.<INPUT_REF>.<EXT>
   ```
-  - `<TYPE>` says what the file is: `plan`, `output`, `report`, `spec`, etc
   - `<TOPIC>.<ACTION>` is the skill's own name, copied unchanged from its directory
     name
-  - `<EXT>` is the file extension (`md`, `txt`, etc.)
-- Separate `<TYPE>` from `<TOPIC>.<ACTION>` with `-`, never `.` or `_`
-  - `.` already separates `<TOPIC>` from `<ACTION>`, and `_` already appears inside
-    multi-word actions (e.g., `pass_ci_tests`), so reusing either character
-    as the outer separator makes the file name ambiguous to parse
-  - `-` never appears inside a topic or action name, so it stays unambiguous
-  - **Bad** (`_` collides with the underscores inside `pass_ci_tests`)
+  - `<INPUT_REF>` says which inputs the file comes from
+  - `<EXT>` is the file extension, `md` unless the content needs another format
+    (e.g., `dot`, `svg`, `cfile`)
+- Build `<INPUT_REF>` from the input
+
+  | Input                | `<INPUT_REF>`                       | Example                  |
+  | -------------------- | ----------------------------------- | ------------------------ |
+  | File                 | File name without extension         | `Lesson01.1-Intro`       |
+  | Dir                  | Dir name (resolve `.` to its name)  | `Noesis`                 |
+  | GitHub PR            | `PR<NUM>`                           | `PR123`                  |
+  | GitHub issue         | `Issue<NUM>`                        | `Issue123`               |
+  | Git branch           | Branch name                         | `HelpersTask123_Fix_bug` |
+  | URL                  | Last non-empty component of the URL | `2412.01234`             |
+  | Free text or a topic | 2-4 lowercase words joined by `_`   | `causal_inference`       |
+  | Several inputs       | First one plus `_and_<N>_more`      | `hdbg_and_2_more`        |
+
+  - Replace every character other than letters, digits, `.`, `_`, `-` with `_`
+  - If the skill takes no input, or the user passes none and the skill has no
+    default, drop the field: `<TOPIC>.<ACTION>.<EXT>`
+- If one run creates several files, add `<PART>` before the extension
+  ```
+  <TOPIC>.<ACTION>.<INPUT_REF>.<PART>.<EXT>
+  ```
+- A new run on the same input writes the same file
+- Examples
+  - **Bad** (no input reference, so a run on a second deck overwrites the first)
     ```
-    plan_github_pr.pass_ci_tests.md
+    plan-slides.criticize.md
     ```
-  - **Bad** (`.` collides with the dot between topic and action)
+  - **Bad** (no skill name, so the origin of the file is unknown)
     ```
-    plan.github_pr.pass_ci_tests.md
+    Lesson01.1-Intro.CRITICIZE.md
     ```
   - **Good**
     ```
-    plan-github_pr.pass_ci_tests.md
+    slides.criticize.Lesson01.1-Intro.md
     ```
-- This naming makes the file's purpose (`<TYPE>`) and its owning skill
-  (`<TOPIC>.<ACTION>`) both recoverable by inspection, e.g.,
-  `plan-slides.reorganize.md` is unambiguously the plan produced by
-  `.claude/skills/slides.reorganize/SKILL.md`
+  - **Good** (two files from one run)
+    ```
+    github_pr.write_title_and_description.PR123.title.txt
+    github_pr.write_title_and_description.PR123.description.md
+    ```
+
+### When the Rule Does Not Apply
+
+- A skill whose result is the change to existing files (code, notebooks, slides,
+  docs) or to a remote service needs no extra output file
+- A file whose name is fixed by a convention or read by another tool keeps that
+  name
+  - E.g., `README.md`, `<FILE>.README.md`, `docs/01-prd.md`, `related_books.md`,
+    `code_tour.md`, `DONE.md`, `SKILL.md`, source files
+- Temporary files of a run are not output files: keep them in a `tmp.*` file
+- Every skill that writes an output file states its name in the `SKILL.md` and
+  checks it in `# Verification`
+  ```
+  - [ ] The output file is `<TOPIC>.<ACTION>.<INPUT_REF>.<EXT>` in the current dir
+  ```
 
 ## Generated File Provenance
 

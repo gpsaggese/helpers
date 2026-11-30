@@ -32,6 +32,8 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [PR<PLAN_NUM>]"
 - Set `<FILES_TXT>`, the list of the files of the child PR
   - If `pr<PLAN_NUM>.files.txt` exists, use it and do not rewrite it
   - Otherwise, create `plan-pr_files.txt` with one file per line
+  - For a renamed file, `<FILES_TXT>` must list both the old and the new path; if
+    one is missing, tell the user
 - Set `<PYTEST_SH>`, the script with the tests that check the behavior of the PR
   - If `pr<PLAN_NUM>.pytest.sh` exists, use it and do not rewrite it
   - Otherwise, create `plan-pr_pytest.sh` and make it executable
@@ -100,7 +102,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [PR<PLAN_NUM>]"
   > export SRC_DIR=/Users/saggese/src/csfy1/helpers_root
   > export DST_DIR=/Users/saggese/src/notes1/helpers_root
   > diff_to_vimdiff.py --dir1 $SRC_DIR --dir2 $DST_DIR
-  > rsync -avr --files-from=$SRC_DIR/pr2.files.txt $SRC_DIR/ $DST_DIR/
+  > copy_across_clients.py --dir1 $SRC_DIR --dir2 $DST_DIR --from_file $SRC_DIR/pr2.files.txt
   > cp $SRC_DIR/plan-pr_* $SRC_DIR/pr2.pytest.sh $DST_DIR/
   > cd $DST_DIR
   > git add $FILES

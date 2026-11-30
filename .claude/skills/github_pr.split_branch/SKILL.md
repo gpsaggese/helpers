@@ -63,6 +63,7 @@ model: sonnet
     .claude/notify.sh
     .claude/settings.local.json
     ```
+    - For a renamed file, list both the old path and the new path
   - A file `pr<NUM>.pytest.sh` with the pytest command to run to exercise the
     changes by running the tests in all the modified files and make sure the PR
     is running successfully, e.g.,
