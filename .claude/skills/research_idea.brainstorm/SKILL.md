@@ -1,6 +1,7 @@
 ---
 description: Brainstorm 5 new research ideas along the lines of existing ones
 model: opus
+argument-hint: "(no arguments)"
 ---
 
 # Goal

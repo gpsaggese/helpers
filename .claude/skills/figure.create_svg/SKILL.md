@@ -1,6 +1,7 @@
 ---
 description: Generate a SVG code for an image or a description
 model: sonnet
+argument-hint: "<IMAGE>|<DESCRIPTION>"
 ---
 
 # Goal

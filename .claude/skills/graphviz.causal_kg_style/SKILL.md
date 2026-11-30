@@ -1,6 +1,7 @@
 ---
 description: Generate a Graphviz DOT causal knowledge graph per causal inference conventions
 model: opus
+argument-hint: "<IMAGE>|<DESCRIPTION>"
 ---
 
 You are an expert in causal inference and graphical models

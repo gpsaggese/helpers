@@ -1,6 +1,7 @@
 ---
 description: Find unused packages in requirements.txt not needed by the project code
 model: haiku
+argument-hint: "<TARGET_DIR>"
 ---
 
 # Goal

@@ -1,6 +1,7 @@
 ---
 description: Reorganize test classes and functions to match the order of the tested code
 model: haiku
+argument-hint: "<TEST_FILE>"
 ---
 
 # Goal

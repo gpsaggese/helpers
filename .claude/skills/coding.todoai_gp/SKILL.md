@@ -1,6 +1,7 @@
 ---
-description: Implement TODO(ai_gp) items in a file: renames, code updates, references
+description: "Implement TODO(ai_gp) items in a file: renames, code updates, references"
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal

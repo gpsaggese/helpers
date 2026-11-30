@@ -1,11 +1,14 @@
 ---
 description: Analyze and fix failure of tests in GitHub CI
 model: haiku
+argument-hint: "[<RUN>]"
 ---
 
 # Goal
 
 - Given a run of the GitHub CI, analyze the failures and fix the failing tests
+- `<RUN>`: the GitHub CI run to analyze, optional
+  - If missing, use the latest failed runs of the current branch
 
 # Workflow
 

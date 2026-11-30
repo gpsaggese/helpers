@@ -1,6 +1,7 @@
 ---
 description: Add visuals to a blog post
 model: haiku
+argument-hint: "<BLOG_FILE>"
 ---
 
 # Goal

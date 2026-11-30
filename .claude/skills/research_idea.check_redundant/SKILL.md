@@ -1,6 +1,7 @@
 ---
 description: Find and merge redundant or highly overlapping research ideas
 model: haiku
+argument-hint: "(no arguments)"
 ---
 
 # Goal

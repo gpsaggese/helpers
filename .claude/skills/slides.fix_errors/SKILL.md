@@ -1,6 +1,7 @@
 ---
 description: Fix errors in slides without changing their structure
 model: haiku
+argument-hint: "<FILE>|<TEXT>"
 ---
 
 # Goal

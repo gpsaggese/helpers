@@ -1,6 +1,7 @@
 ---
 description: Review a plan or GitHub issue for an `auto_task` before execution
 model: haiku
+argument-hint: "<FILE>|<GITHUB_ISSUE_NUM>"
 ---
 
 # Goal

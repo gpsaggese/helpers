@@ -1,10 +1,12 @@
 ---
 description: Check the references in all the skill files
 model: haiku
+argument-hint: "[<FILE>...]"
 ---
 
 # Goal
 - Check that all the skill and rule files have references
+- The user can pass files `<FILE>` to limit all the steps and checks to them
 
 # Workflow
 

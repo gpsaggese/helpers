@@ -1,6 +1,7 @@
 ---
 description: Summarize a Hacker News discussion on a topic in bullet points
 model: haiku
+argument-hint: "<URL>"
 ---
 
 # Goal

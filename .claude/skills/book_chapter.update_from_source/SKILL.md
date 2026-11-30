@@ -1,6 +1,7 @@
 ---
 description: Update a book's content to match changes in its source file
 model: opus
+argument-hint: "<TARGET> <SOURCE>"
 ---
 
 # Goal

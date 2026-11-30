@@ -1,6 +1,7 @@
 ---
 description: Update slides to match changes in the source slides they cite
 model: sonnet
+argument-hint: "<TARGET> [<SCOPE>] [<BASE>]"
 ---
 
 # Goal

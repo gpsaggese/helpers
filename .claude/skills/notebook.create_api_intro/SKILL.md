@@ -1,6 +1,7 @@
 ---
 description: Create a notebook to present the API of a package
 model: sonnet
+argument-hint: "<PACKAGE_NAME> [<FILE>]"
 ---
 
 # Goal

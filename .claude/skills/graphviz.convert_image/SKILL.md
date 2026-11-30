@@ -1,6 +1,7 @@
 ---
 description: Convert an image of a graph into a Graphviz Dot in an accurate way
 model: haiku
+argument-hint: "<IMAGE>"
 ---
 
 # Goal

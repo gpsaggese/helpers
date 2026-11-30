@@ -1,6 +1,7 @@
 ---
 description: Resolve git merge, rebase, or cherry-pick conflicts and finalize the operation
 model: haiku
+argument-hint: "(no arguments)"
 ---
 
 # Goal

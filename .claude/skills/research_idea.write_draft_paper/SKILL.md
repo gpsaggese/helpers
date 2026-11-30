@@ -1,6 +1,7 @@
 ---
 description: Write a conference paper draft from a research idea
 model: opus
+argument-hint: "<IDEA_FILE>|<TEXT>"
 ---
 
 # Goal

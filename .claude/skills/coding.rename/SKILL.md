@@ -1,11 +1,13 @@
 ---
 description: Rename files, functions, and variables and update all references
 model: haiku
+argument-hint: "<RENAME_SPEC>..."
 ---
 
 # Goal
 I will give a list of files, functions, variables to rename in a codebase.
 
+- Each `<RENAME_SPEC>` is one of these objects and its new name
 - In `TODO: -> <NEW_NAME>` the `->` means rename
 - For files use `git mv`
 

@@ -1,6 +1,7 @@
 ---
 description: Apply the conventions usually not followed in the unit test
 model: haiku
+argument-hint: "<FILE>..."
 ---
 
 # Goal

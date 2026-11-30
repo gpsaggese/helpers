@@ -88,6 +88,12 @@
 - The three execution modes trade off supervision, review granularity, and PR shape
 - **Interactively** (`/auto_task.execute_interactively`):
   - Runs locally in a loop: execute, review, commit, one task at a time
+  - By default, each task gets its own stacked branch and PR
+  - Pass `--commits` to execute the tasks as commits in one branch and PR:
+
+    ```text
+    claude> /auto_task.execute_interactively tasks.md --commits
+    ```
   - Best for exploratory tasks that need a tight local feedback loop
   - See `.claude/skills/auto_task.execute_interactively/SKILL.md`
 - **Stacked PRs** (`/auto_task.execute_with_stacked_prs`):

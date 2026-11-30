@@ -1,6 +1,7 @@
 ---
 description: Reorganize the Python functions in a file
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Reorganize Python Functions Within a File

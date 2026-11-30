@@ -1,6 +1,7 @@
 ---
 description: Summarize markdown content into bullet points while preserving header structure
 model: sonnet
+argument-hint: "<INPUT> <NUM_WORDS>|<FRACTION> [<MAX_HEADER_LEV>] [<TAG>]"
 ---
 
 # Interface Specification

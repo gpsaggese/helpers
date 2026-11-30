@@ -1,6 +1,7 @@
 ---
 description: Rate an academic paper from 1 to 5 by page length, affiliation, citations
 model: sonnet
+argument-hint: "<PDF>|<URL>|<ARXIV_ID>|<DOI>"
 ---
 
 # Goal

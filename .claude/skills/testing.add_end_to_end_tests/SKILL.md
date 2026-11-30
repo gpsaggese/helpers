@@ -1,9 +1,11 @@
 ---
 description: Add end-to-end unit tests for CLI commands
 model: haiku
+argument-hint: "<FILE>..."
 ---
 
 # Goal
+- The user passes one or more files `<FILE>` with the command-line tools
 - Add end-to-end tests for command-line tools using the rules in
   `.claude/skills/testing.rules.md`
   `# End-to-end Unit Tests for Executables`

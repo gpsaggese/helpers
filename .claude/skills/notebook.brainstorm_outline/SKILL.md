@@ -1,12 +1,14 @@
 ---
 description: Create a set of ideas for Jupyter notebooks to explore ideas and concepts
 model: opus
+argument-hint: "<FILE>|<TEXT>"
 ---
 
 # Goal
 
 - Given technical material, come up with 5 ideas for interactive Jupyter notebooks
   that teach its concepts through visualization, interaction, and exploration
+- The technical material is a file `<FILE>` or a free-text request `<TEXT>`
 - When possible, use "famous" examples, data, experiments, and problems related to
   the material
 

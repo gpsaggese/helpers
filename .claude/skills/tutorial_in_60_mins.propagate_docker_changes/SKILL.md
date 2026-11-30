@@ -1,10 +1,13 @@
 ---
 description: Sync tutorial and class-project Docker files to match project_template
 model: haiku
+argument-hint: "[full|last_commit]"
 ---
 
 # Overview
 - `<SRC_DIR>` = `class_project/project_template`
+- The user can pass the mode: `full` (Mode A, default) or `last_commit`
+  (Mode B)
 
 This skill supports two modes:
 - **Full sync**: Make all Docker files across projects match project_template

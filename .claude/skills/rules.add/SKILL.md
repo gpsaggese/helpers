@@ -1,6 +1,7 @@
 ---
 description: Add a rule to the set of rules
 model: haiku
+argument-hint: "<CONTENT> [<TARGET_RULE_FILE>]"
 ---
 
 # Goal

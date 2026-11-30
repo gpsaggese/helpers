@@ -1,6 +1,7 @@
 ---
 description: Add labels, captions, and text references to every figure in a LaTeX paper
 model: haiku
+argument-hint: "<DIR>"
 ---
 
 # Check References

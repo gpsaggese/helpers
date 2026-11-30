@@ -1,6 +1,7 @@
 ---
 description: Explain a lecture slide
 model: haiku
+argument-hint: "<FILE>|<TEXT> [<SLIDE>...]"
 ---
 
 # Goal

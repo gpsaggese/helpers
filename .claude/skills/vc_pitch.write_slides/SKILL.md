@@ -1,6 +1,7 @@
 ---
 description: Write a VC pitch deck of at most 12 slides as smd slides
 model: opus
+argument-hint: "<TOPIC> [<COMPANY>] [<FOUNDERS>] [<ROUND>] [<ASK>] [<NUM_SLIDES>] [<LOGO_PATH>] [<OUTPUT_FILE>]"
 ---
 
 # Goal

@@ -1,6 +1,7 @@
 ---
 description: Split a raw idea dump file into titled ideas and create idea files
 model: sonnet
+argument-hint: "<FILE>"
 ---
 
 # Goal

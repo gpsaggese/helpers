@@ -1,6 +1,7 @@
 ---
 description: Write graduate-level lecture slides in academic, pedagogical style
 model: opus
+argument-hint: "<TOPIC>|<FILE> [<NUM_SLIDES>]"
 ---
 
 # Goal

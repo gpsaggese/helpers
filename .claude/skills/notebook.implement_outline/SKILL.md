@@ -1,6 +1,7 @@
 ---
 description: Implement a Jupyter notebook with widgets from an outline description
 model: opus
+argument-hint: "<OUTLINE_FILE>"
 ---
 
 # Goal

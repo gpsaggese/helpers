@@ -1,6 +1,7 @@
 ---
 description: Split notebook header cells so each cell has a single header and comment
 model: haiku
+argument-hint: "<NOTEBOOK>"
 ---
 
 # Goal

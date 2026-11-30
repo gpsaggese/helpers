@@ -1,6 +1,7 @@
 ---
 description: Write or update the README of a single executable or script
 model: sonnet
+argument-hint: "<FILE>"
 ---
 
 # Goal

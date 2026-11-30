@@ -1,6 +1,7 @@
 ---
 description: Read, criticize, and propose improvements for a table of content of a book
 model: opus
+argument-hint: "<CHAPTER>..."
 ---
 
 # Goal

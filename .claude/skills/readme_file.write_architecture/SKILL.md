@@ -1,6 +1,7 @@
 ---
 description: Write architecture documentation for a Python file
 model: sonnet
+argument-hint: "<FILE>"
 ---
 
 # Goal

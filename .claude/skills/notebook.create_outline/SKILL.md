@@ -1,6 +1,7 @@
 ---
 description: Outline a Jupyter notebook that teaches concepts through example and discovery
 model: sonnet
+argument-hint: "<CONCEPT>"
 ---
 
 # Goal

@@ -1,6 +1,7 @@
 ---
 description: Renumber a book map, reorder its Detailed TOC to follow the Short TOC, and rename the matching lecture and tutorial files
 model: opus
+argument-hint: "<BOOK_MAP>"
 ---
 
 # Goal

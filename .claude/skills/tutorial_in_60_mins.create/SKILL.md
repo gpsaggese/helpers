@@ -1,6 +1,7 @@
 ---
 description: Create a tutorial directory for the Learn X in 60 Minutes conventions
 model: sonnet
+argument-hint: "<TOPIC> <DIR>"
 ---
 
 # Goal

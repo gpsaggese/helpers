@@ -1,6 +1,7 @@
 ---
 description: Execute a sequence of tasks by dispatching them to Claude on GitHub
 model: haiku
+argument-hint: "<FILE>|<ISSUE_NUM>|<ISSUE_URL>"
 ---
 
 # Goal

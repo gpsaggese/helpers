@@ -1,6 +1,7 @@
 ---
 description: Split current Git changes into small, cohesive PRs to simplify merging
 model: sonnet
+argument-hint: "(no arguments)"
 ---
 
 # Goal

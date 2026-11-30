@@ -1,5 +1,7 @@
 ---
 description: Move completed tasks from ai_task_queue.md into DONE.md, organized by the topics in ai_task_queue.md's ALL TOPICS section
+model: haiku
+argument-hint: "(no arguments)"
 ---
 
 # Goal

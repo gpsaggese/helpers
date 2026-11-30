@@ -1,9 +1,11 @@
 ---
 description: Read, criticize, and propose improvements for text
 model: opus
+argument-hint: "<FILE>"
 ---
 
 # Goal
+- The user passes a file `<FILE>` with the text to review
 - Review and criticize the text (markdown, blog posts, documentation)
 - Identify mistakes and improvement opportunities, focusing on factual errors,
   rather than style suggestions

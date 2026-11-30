@@ -1,10 +1,12 @@
 ---
 description: Improve blog text from some basic content
 model: haiku
+argument-hint: "<FILE>|<TEXT>"
 ---
 
 # Goal
 - Use the passed text to write a blog
+  - The passed text is `<TEXT>`, or the content of `<FILE>`
 
 # Workflow
 

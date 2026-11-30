@@ -1,6 +1,7 @@
 ---
 description: Increase unit test coverage toward 100 percent for a function or file
 model: haiku
+argument-hint: "<FUNCTION>|<FILE>..."
 ---
 
 # Goal

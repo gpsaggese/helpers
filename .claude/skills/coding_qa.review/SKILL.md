@@ -1,6 +1,7 @@
 ---
 description: Review Python files for bugs, suggest fixes, and provide test cases
 model: opus
+argument-hint: "<INPUT_FILE>..."
 ---
 
 - You are a senior Python engineer

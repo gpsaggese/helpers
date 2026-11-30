@@ -1,6 +1,7 @@
 ---
 description: Create a plan for fixing a list of TODOs
 model: sonnet
+argument-hint: "<TODO_FILE>"
 ---
 
 # Goal

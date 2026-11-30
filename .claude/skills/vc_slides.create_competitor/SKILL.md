@@ -1,6 +1,7 @@
 ---
 description: Create a competitor matrix and reference list from a VC pitch
 model: opus
+argument-hint: "[<PITCH_FILE>] [<OUTPUT_FILE>] [<RELATED_WORK_FILE>]"
 ---
 
 # Goal

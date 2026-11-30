@@ -1,6 +1,7 @@
 ---
 description: Update references in other Git repos to files moved, renamed, or deleted here
 model: haiku
+argument-hint: "(no arguments)"
 ---
 
 # Goal

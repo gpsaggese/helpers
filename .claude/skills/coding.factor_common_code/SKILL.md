@@ -1,6 +1,7 @@
 ---
 description: Identify and refactor duplicated code into shared functions across Python files
 model: haiku
+argument-hint: "<FILE>... [--dry_run]"
 ---
 
 # Role

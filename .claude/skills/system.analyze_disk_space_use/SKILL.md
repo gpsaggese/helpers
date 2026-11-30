@@ -1,6 +1,7 @@
 ---
 description: Analyze disk usage to find the largest space consumers and reclaim options
 model: haiku
+argument-hint: "(no arguments)"
 ---
 
 # Goal

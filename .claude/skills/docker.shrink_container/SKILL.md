@@ -1,6 +1,7 @@
 ---
 description: Propose ways to shrink and speed up a Docker container, same behavior
 model: haiku
+argument-hint: "<TARGET>"
 ---
 
 # Goal

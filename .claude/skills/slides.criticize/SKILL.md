@@ -1,6 +1,7 @@
 ---
 description: Read, criticize, and propose improvements for one or more lectures slides
 model: opus
+argument-hint: "<FILE> [<SLIDE_RANGE>]"
 ---
 
 # Goal

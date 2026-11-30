@@ -1,6 +1,7 @@
 ---
 description: Keep the Docker container aligned with the template and install Python packages directly in the notebook
 model: haiku
+argument-hint: "<TARGET_DIR> [<NOTEBOOK>...]"
 ---
 
 # Goal

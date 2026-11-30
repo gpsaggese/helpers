@@ -1,6 +1,7 @@
 ---
 description: Create a 15-slide presentation storyboard script for a narrated explainer video
 model: haiku
+argument-hint: "<SOURCE_INFO>"
 ---
 
 # Goal

@@ -1,6 +1,7 @@
 ---
 description: Find and summarize documentation for a dir, file, class, or function
 model: haiku
+argument-hint: "<OBJECT>"
 ---
 
 - Given the passed object (e.g., dir, file, class, function)

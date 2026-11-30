@@ -1,6 +1,7 @@
 ---
 description: Gather information about books
 model: haiku
+argument-hint: "<TABLE>|<LIST>"
 ---
 
 # Goal

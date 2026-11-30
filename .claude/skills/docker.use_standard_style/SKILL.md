@@ -1,6 +1,7 @@
 ---
 description: Align Docker files in a project to the standard project template style
 model: haiku
+argument-hint: "<TARGET>"
 ---
 
 # Goal

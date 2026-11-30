@@ -1,6 +1,7 @@
 ---
 description: Execute a sequence of tasks as one stack of branches and PRs
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal
@@ -16,6 +17,7 @@ model: haiku
 ## Input
 
 - The user passes a task in the format
+  - `<FILE>`: file with the ordered task list (e.g., `tasks.md`)
 
 # When to Use This Skill
 

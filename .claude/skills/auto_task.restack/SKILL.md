@@ -1,6 +1,7 @@
 ---
 description: Propagate reviewed changes down an existing PR stack, keeping every PR mergeable
 model: sonnet
+argument-hint: "(no arguments)"
 ---
 
 # Goal

@@ -1,6 +1,7 @@
 ---
 description: Move or add notebook code to a *_utils.py library file
 model: haiku
+argument-hint: "<FILE> [<DESCRIPTION>]"
 ---
 
 # Goal
@@ -8,6 +9,9 @@ model: haiku
 
 - I will pass you a Python file paired with a Jupyter notebook using jupytext
   in `py:percent` format
+
+- I can also pass a description `<DESCRIPTION>` of new code to add
+  - With `<DESCRIPTION>` follow Scenario 2, otherwise follow Scenario 1
 
 # Constraints
 - Follow `.claude/skills/coding.rules.md` for all code

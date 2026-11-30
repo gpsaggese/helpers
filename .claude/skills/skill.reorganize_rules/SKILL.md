@@ -1,6 +1,7 @@
 ---
 description: Reorganize the rules in a skill rules file
 model: haiku
+argument-hint: "<RULE_FILE>"
 ---
 
 # Goal

@@ -1,7 +1,7 @@
 ---
 description: Update a skill or prompt using lessons learned from a file's Git history
-argument-hint: <FILE> <PROMPT>
 model: sonnet
+argument-hint: "<FILE> <PROMPT>"
 ---
 
 # Goal

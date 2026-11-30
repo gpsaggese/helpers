@@ -1,6 +1,7 @@
 ---
 description: Add content to the docs without redundancy and report skipped parts
 model: sonnet
+argument-hint: "<CONTENT> [<TARGET>]"
 ---
 
 # Goal

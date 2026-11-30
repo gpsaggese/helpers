@@ -1,6 +1,7 @@
 ---
 description: Generate image prompts per storyboard slide and write them to demo_images.md
 model: haiku
+argument-hint: "<STORYBOARD>"
 ---
 
 # Goal

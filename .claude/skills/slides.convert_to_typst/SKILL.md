@@ -1,6 +1,7 @@
 ---
 description: Convert markdown slides to Typst-compatible format via pandoc
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal

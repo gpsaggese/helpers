@@ -1,6 +1,7 @@
 ---
 description: Describe a diagram for a technical book, from either an image or a concept
 model: opus
+argument-hint: "<IMAGE>|<CONCEPT>"
 ---
 
 # Role

@@ -1,6 +1,7 @@
 ---
 description: Write a blog post about an ML library or technique for a technical audience
 model: opus
+argument-hint: "<LIBRARY>|<TECHNIQUE>"
 ---
 
 # Goal

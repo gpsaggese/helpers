@@ -1,5 +1,7 @@
 ---
 description: Move tasks out of ai_task_queue.md's TO REORG section into the right H1 stage and H2 topic, using an optional Priority tag, after user confirmation
+model: haiku
+argument-hint: "(no arguments)"
 ---
 
 # Goal

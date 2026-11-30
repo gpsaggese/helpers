@@ -1,6 +1,7 @@
 ---
 description: Propose a plan for unit testing a file and then implement it
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal

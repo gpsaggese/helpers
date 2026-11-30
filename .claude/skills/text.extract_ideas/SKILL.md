@@ -1,10 +1,12 @@
 ---
 description: Extract the most interesting ideas from the text
 model: opus
+argument-hint: "<FILE>"
 ---
 
 # Goal
 - You are an expert reader and critical thinker
+- The user passes a file `<FILE>` with the text to analyze
 - Print each step before executing it
 
 # Workflow

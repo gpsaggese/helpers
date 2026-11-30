@@ -120,6 +120,7 @@ fi
 #   A = exists in DST_BRANCH but not SRC_BRANCH -> delete it
 #   D = exists in SRC_BRANCH but not DST_BRANCH -> restore it
 #   M = modified -> overwrite with SRC_BRANCH version
+#   T = type changed (e.g., file <-> symlink) -> overwrite with SRC_BRANCH version
 # `--no-renames` reports a rename as one `A` plus one `D`.
 git diff --no-renames --name-status "$SRC_BRANCH" "$DST_BRANCH" -- $FILES | while read -r status file; do
   case "$status" in
@@ -127,7 +128,7 @@ git diff --no-renames --name-status "$SRC_BRANCH" "$DST_BRANCH" -- $FILES | whil
       echo "Deleting (not in $SRC_BRANCH): $file"
       git rm -q "$file"
       ;;
-    M|D)
+    M|D|T)
       echo "Restoring/updating from $SRC_BRANCH: $file"
       git checkout "$SRC_BRANCH" -- "$file"
       ;;

@@ -1,6 +1,7 @@
 ---
 description: Add relevant bibliography entries to a LaTeX paper and cite them in the text
 model: haiku
+argument-hint: "<TEX_FILE>"
 ---
 
 # Goal

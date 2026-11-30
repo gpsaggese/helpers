@@ -1,6 +1,7 @@
 ---
 description: Incorporate content into other material (books, slides, papers, blog ideas)
 model: sonnet
+argument-hint: "<CONTENT> [<TARGET>]"
 ---
 
 # Goal

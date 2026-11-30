@@ -1,6 +1,7 @@
 ---
 description: Check a PR for file size, binaries, directory, title, and conventions
 model: sonnet
+argument-hint: "<PR_URL>|<PR_NUM>"
 ---
 
 # Goal

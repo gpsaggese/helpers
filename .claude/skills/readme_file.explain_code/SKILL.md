@@ -1,6 +1,7 @@
 ---
 description: Document a Python file's classes, functions, and relationships in markdown
 model: sonnet
+argument-hint: "<FILE>..."
 ---
 
 # Goal

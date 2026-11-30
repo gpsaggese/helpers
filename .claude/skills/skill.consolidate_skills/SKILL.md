@@ -1,6 +1,7 @@
 ---
 description: Consolidate and rename skills by topic to remove redundancy
 model: haiku
+argument-hint: "(no arguments)"
 ---
 
 # Goal

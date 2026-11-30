@@ -1,6 +1,7 @@
 ---
 description: Review slide structure and content, then propose and apply improvements
 model: opus
+argument-hint: "<FILE>"
 ---
 
 # Goal

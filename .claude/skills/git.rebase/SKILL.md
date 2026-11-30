@@ -1,6 +1,7 @@
 ---
 description: Rebase the current branch on master and resolve the conflicts
 model: haiku
+argument-hint: "(no arguments)"
 ---
 
 # Goal

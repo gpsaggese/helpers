@@ -1,6 +1,7 @@
 ---
 description: Propose and add visuals for the slides
 model: haiku
+argument-hint: "<FILE>|<TEXT>"
 ---
 
 # Goal

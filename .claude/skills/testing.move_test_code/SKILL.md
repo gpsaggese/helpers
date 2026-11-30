@@ -1,6 +1,7 @@
 ---
 description: Split test classes into separate files based on the functions they test
 model: haiku
+argument-hint: "<TEST_FILE>"
 ---
 
 # Goal

@@ -1,6 +1,7 @@
 ---
 description: Move a file or directory in the Git repo and update all references to it
 model: haiku
+argument-hint: "<SRC> <DST>"
 ---
 
 # Goal

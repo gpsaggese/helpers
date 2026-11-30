@@ -1,6 +1,7 @@
 ---
 description: Check the format of a blog file
 model: haiku
+argument-hint: "(no arguments)"
 ---
 
 # Goal

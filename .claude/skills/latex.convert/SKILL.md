@@ -1,6 +1,7 @@
 ---
 description: Convert formulas in the image to their Latex equivalent
 model: haiku
+argument-hint: "<IMAGE>"
 ---
 
 # Goal

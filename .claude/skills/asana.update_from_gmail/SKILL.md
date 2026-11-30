@@ -1,6 +1,7 @@
 ---
 description: Copy project emails from Gmail into Asana tasks for Noesis, Tyrn, Tymes
 model: sonnet
+argument-hint: "[<PROJECTS>...] [<SINCE>]"
 ---
 
 # Goal

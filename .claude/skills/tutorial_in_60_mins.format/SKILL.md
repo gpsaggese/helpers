@@ -1,6 +1,7 @@
 ---
 description: Format a directory to follow the "Learn X in 60 Minutes" tutorial conventions
 model: haiku
+argument-hint: "<TARGET>"
 ---
 
 # Goal

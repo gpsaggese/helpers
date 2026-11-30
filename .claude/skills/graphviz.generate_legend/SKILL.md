@@ -1,6 +1,7 @@
 ---
 description: Generate a Graphviz legend template with node types and edge styles
 model: haiku
+argument-hint: "(no arguments)"
 ---
 
 # Goal

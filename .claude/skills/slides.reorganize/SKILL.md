@@ -1,6 +1,7 @@
 ---
 description: Propose a reorganization of the slides, without removing any content
 model: sonnet
+argument-hint: "<FILE>"
 ---
 
 # Goal

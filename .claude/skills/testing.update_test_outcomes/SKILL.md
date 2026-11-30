@@ -1,6 +1,7 @@
 ---
 description: Update the expected outcome of failing unit tests
 model: haiku
+argument-hint: "<FAILING_TESTS>"
 ---
 
 # Goal

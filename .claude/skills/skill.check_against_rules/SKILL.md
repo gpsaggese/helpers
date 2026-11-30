@@ -1,6 +1,7 @@
 ---
 description: Check a file against applicable convention rules and list violations
 model: opus
+argument-hint: "<FILE> [<RULE_FILE>...]"
 ---
 
 # Goal

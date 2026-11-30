@@ -1,6 +1,7 @@
 ---
 description: Write a "today I learned" blog
 model: haiku
+argument-hint: "<TOPIC>"
 ---
 
 # Goal

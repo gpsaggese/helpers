@@ -1,6 +1,7 @@
 ---
 description: Identify private or public functions in a file and rename with underscore
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal

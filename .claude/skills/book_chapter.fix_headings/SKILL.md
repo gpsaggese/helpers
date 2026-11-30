@@ -1,6 +1,7 @@
 ---
 description: Fix Typst book chapter headings and slide titles to match its .smd source
 model: sonnet
+argument-hint: "<SMD_FILE> <TYP_FILE>"
 ---
 
 # Goal

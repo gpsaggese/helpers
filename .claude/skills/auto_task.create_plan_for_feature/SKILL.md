@@ -1,6 +1,7 @@
 ---
 description: Break a complex feature into an ordered PR plan, with specs for complex PRs
 model: opus
+argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
 ---
 
 # Goal

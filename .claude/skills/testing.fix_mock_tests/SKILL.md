@@ -1,6 +1,7 @@
 ---
 description: Remove mocking approach from unit tests
 model: haiku
+argument-hint: "<TEST_FILE>"
 ---
 
 # Goal

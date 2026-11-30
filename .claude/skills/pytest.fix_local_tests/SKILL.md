@@ -1,6 +1,7 @@
 ---
 description: Analyze and fix failure of local tests
 model: haiku
+argument-hint: "<FAILURE_INFO>"
 ---
 
 # Goal

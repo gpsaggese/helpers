@@ -1,6 +1,7 @@
 ---
 description: Remove a function, file, or directory from the repo and clean up all references
 model: haiku
+argument-hint: "<SRC>"
 ---
 
 # Goal

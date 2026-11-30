@@ -1,6 +1,7 @@
 ---
 description: Write the design docs of a project from its PRD, before the code
 model: opus
+argument-hint: "<PRD> [<DOCS_DIR>]"
 ---
 
 # Goal
