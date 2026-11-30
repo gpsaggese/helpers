@@ -6,7 +6,7 @@ argument-hint: "<FILE>|<GITHUB_ISSUE_NUM>"
 
 # Goal
 
-- The user passes a file `<FILE>` (e.g., `tasks.md`) or a GitHub issue number
+- The user passes a file `<FILE>` (e.g., `05-tasks.md`) or a GitHub issue number
   `<GITHUB_ISSUE_NUM>`
 - Read the content carefully. Make sure the problem and the solution are clear
   and complete
@@ -39,7 +39,10 @@ argument-hint: "<FILE>|<GITHUB_ISSUE_NUM>"
 ## Output Results
 
 - Follow `.claude/skills/auto_task.rules.md`
-- Write the output as a file in the format `.claude/templates/auto_task.template.md`
+- Write the output to `auto_task.criticize.<INPUT_REF>.md` in the current dir, in
+  the format `.claude/templates/auto_task.template.md`
+  - `<INPUT_REF>` comes from `<FILE>`, or is `Issue<GITHUB_ISSUE_NUM>`, as in
+    `.claude/skills/skill.rules.md` `### Name the Output File`
 
 # Conventions
 
@@ -48,6 +51,7 @@ argument-hint: "<FILE>|<GITHUB_ISSUE_NUM>"
 
 # Verification
 
+- [ ] The output file is `auto_task.criticize.<INPUT_REF>.md` in the current dir
 - [ ] The problem statement is clear and unambiguous
 - [ ] The proposed solution is clear and unambiguous
 - [ ] Any needed clarification was requested before the task moves to execution

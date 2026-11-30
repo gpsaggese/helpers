@@ -14,6 +14,15 @@ argument-hint: "<FILE>"
 
 - Read the conventions in `.claude/skills/slides.rules.md`
 
+## Name the Output Files
+- Name the files of both flows after this skill, not after the two flows
+  - `slides.review.<INPUT_REF>.md`: structural proposal and content findings
+  - `slides.review.<INPUT_REF>.before.txt` and
+    `slides.review.<INPUT_REF>.after.txt`: table of content before and after the
+    reorganization
+  - `<INPUT_REF>` comes from `<FILE>`, as in
+    `.claude/skills/skill.rules.md` `### Name the Output File`
+
 ## Propose Structural Improvements
 - Run the flow from `.claude/skills/slides.reorganize/SKILL.md` through its
   `## Wait for User` section, and save the proposal
@@ -38,6 +47,7 @@ argument-hint: "<FILE>"
   together, in place
 
 # Verification
+- [ ] The output file is `slides.review.<INPUT_REF>.md` in the current dir
 - [ ] Make sure the updated slides render correctly, e.g.,
   ```bash
   > gen_slides.py -i <FILE> --notes_to_pdf_args="--skip_action open_pdf"

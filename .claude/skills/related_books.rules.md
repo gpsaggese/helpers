@@ -33,7 +33,7 @@
 - A `book_map.md`, a `resources.md`, or a slide file can keep its own short list of
   books for a chapter
   - Keep the `ID` of the book in that list, so that it points to this file
-- Do not delete `book_info.md` and `book_info.tsv`
+- Do not delete the files `book_list.gather_info.*` and `book_info.*`
   - The skill `.claude/skills/book_list.gather_info/SKILL.md` generates them
   - Merge their rows into `related_books.md`
 

@@ -83,11 +83,11 @@ argument-hint: "<TAG> <PROJECT_URL>"
 
 ## Write the Plan Files
 - Write a table with columns `#`, `Before`, `After` into
-  `plan-github_project.tag_issues.md`
+  `github_project.tag_issues.<TAG>.md` in the current dir
   - Include only the issues that change
   - Below the table, list the unchanged items by number with the reason (already
     prefixed, PR, draft issue)
-- Write the commands into `plan-github_project.tag_issues.sh`
+- Write the commands into `github_project.tag_issues.<TAG>.sh`
   - One line per changed issue, using the `content.repository` of that item:
     ```bash
     gh issue edit <ISSUE_NUM> --repo <OWNER>/<REPO> --title '<NEW_TITLE>'
@@ -110,7 +110,7 @@ argument-hint: "<TAG> <PROJECT_URL>"
 ## Apply the Renames
 - Run the script after the "go":
   ```bash
-  > bash plan-github_project.tag_issues.sh
+  > bash github_project.tag_issues.<TAG>.sh
   ```
 - Each command prints the issue URL on success
 - If a command fails, stop, report the failing issue number and the error line,
@@ -124,6 +124,8 @@ argument-hint: "<TAG> <PROJECT_URL>"
   at the end
 
 # Verification
+- [ ] The output files are `github_project.tag_issues.<TAG>.md` and
+      `github_project.tag_issues.<TAG>.sh` in the current dir
 - [ ] Re-read the project items with the same `gh project item-list` command
 - [ ] Confirm the item count equals the count before the renames
 - [ ] Confirm every item with `content.type` equal to `Issue` has a title that starts

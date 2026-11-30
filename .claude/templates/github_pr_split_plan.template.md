@@ -4,16 +4,16 @@
 
 ## PR<NUM>: <Short title>
 - **Risk**: low | medium | high
-- **Files**: see `pr<NUM>.files.txt`
-- **Test command**: `pr<NUM>.pytest.sh`
+- **Files**: see `github_pr.split_branch.<INPUT_REF>.pr<NUM>.files.txt`
+- **Test command**: `github_pr.split_branch.<INPUT_REF>.pr<NUM>.pytest.sh`
 - **Description**:
   - <Change 1>
   - <Change 2>
 
 ## PR<NUM>: <Short title>
 - **Risk**: low | medium | high
-- **Files**: see `pr<NUM>.files.txt`
-- **Test command**: `pr<NUM>.pytest.sh`
+- **Files**: see `github_pr.split_branch.<INPUT_REF>.pr<NUM>.files.txt`
+- **Test command**: `github_pr.split_branch.<INPUT_REF>.pr<NUM>.pytest.sh`
 - **Description**:
   - <Change 1>
   - <Change 2>

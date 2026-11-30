@@ -135,6 +135,9 @@
   | Several inputs       | First one plus `_and_<N>_more`      | `hdbg_and_2_more`        |
 
   - Replace every character other than letters, digits, `.`, `_`, `-` with `_`
+  - For a file name that many dirs share (e.g., `SKILL.md`, `README.md`,
+    `book_map.md`), use the name of its dir
+  - For an input that is the output file of a skill, reuse its `<INPUT_REF>`
   - If the skill takes no input, or the user passes none and the skill has no
     default, drop the field: `<TOPIC>.<ACTION>.<EXT>`
 - If one run creates several files, add `<PART>` before the extension

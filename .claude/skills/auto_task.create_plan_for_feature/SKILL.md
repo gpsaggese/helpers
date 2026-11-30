@@ -57,8 +57,14 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
 
 ## Write the Plan
 
-- Create or update the plan file (e.g. `tasks.md`, or `05-tasks.md` in a project's
-  `docs/` dir) following `.claude/templates/auto_task.template.md`
+- Create or update the plan file following
+  `.claude/templates/auto_task.template.md`
+  - If the user passes `<PLAN_FILE>`, use it
+  - In a project `docs/` dir, use `05-tasks.md`
+  - Otherwise, use `auto_task.create_plan_for_feature.<INPUT_REF>.md` in the
+    current dir
+    - `<INPUT_REF>` comes from `<FEATURE_DESCRIPTION>`, as in
+      `.claude/skills/skill.rules.md` `### Name the Output File`
   - Do not name it `plan.<TOPIC>.md`: that name is reserved for the roadmap
 - Use the headers of `.claude/skills/auto_task.rules.md` section "Use One File with
   Headers"
@@ -113,6 +119,8 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
 
 # Verification
 
+- [ ] Without `<PLAN_FILE>` or a project `docs/` dir, the output file is
+      `auto_task.create_plan_for_feature.<INPUT_REF>.md` in the current dir
 - [ ] The plan follows `.claude/templates/auto_task.template.md`
 - [ ] Every `PR<NUM>` bullet states a standalone goal and explicit dependencies
 - [ ] The plan and all the specs are in one file, with no `spec.*.md` file

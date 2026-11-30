@@ -50,7 +50,7 @@
 
 | Stage    | Command                                      | Purpose                                               |
 | :------- | :-------------------------------------------- | :----------------------------------------------------- |
-| Create   | `/auto_task.create_specs_from_todos`         | Turn a cfile of TODOs into a `tasks.md` plan          |
+| Create   | `/auto_task.create_specs_from_todos`         | Turn a cfile of TODOs into a task list                |
 | Review   | `/auto_task.criticize`                       | Review a plan or GitHub issue before execution        |
 | Execute  | `/auto_task.execute_interactively`           | Run tasks in a local execute-review-commit loop       |
 | Execute  | `/auto_task.execute_with_stacked_prs`        | Run tasks as one stack of dependent branches/PRs      |
@@ -59,9 +59,10 @@
 
 ## Step 1: Create a Task List
 
-- Two ways to get a `tasks.md`:
+- Two ways to get a task list:
   - Write it by hand from `.claude/templates/auto_task.template.md`
-  - Generate it from a list of TODOs with `/auto_task.create_specs_from_todos`
+  - Generate it from a list of TODOs with `/auto_task.create_specs_from_todos`,
+    which writes `auto_task.create_specs_from_todos.<INPUT_REF>.md`
 - See `.claude/skills/auto_task.create_specs_from_todos/SKILL.md` for the
   TODO-to-plan skill
 
@@ -119,7 +120,7 @@
   ```
 
 - It discovers the full stack from `master` up through the top PR, prints it,
-  and writes a `plan-auto_task.restack.md` propagation plan for the user to
+  and writes an `auto_task.restack.md` propagation plan for the user to
   confirm before touching any branch
 - It propagates strictly bottom-up by merging forward and committing, never by
   rebasing or force-pushing, so review history stays intact

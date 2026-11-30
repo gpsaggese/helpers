@@ -33,8 +33,8 @@ argument-hint: "<PDF>|<URL>|<ARXIV_ID>|<DOI>"
 
 ## Write the Rating File
 
-- Save `<BASE>.rating.md` next to the paper, where `<BASE>` is the PDF name without
-  `.pdf`
+- Save `paper.rate.<INPUT_REF>.md` in the current dir, where `<INPUT_REF>` is the
+  PDF name without `.pdf`
 - Follow `.claude/templates/paper_rating.template.md`
 - State in the file how it was generated, right after the title:
   ```markdown
@@ -49,6 +49,7 @@ argument-hint: "<PDF>|<URL>|<ARXIV_ID>|<DOI>"
 
 # Verification
 
+- [ ] The output file is `paper.rate.<INPUT_REF>.md` in the current dir
 - [ ] The rating is an integer from 1 to 5
 - [ ] Each signal has a value and a score
 - [ ] The citation count has a source and a date

@@ -238,7 +238,8 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]..."
   `github_pr.describe.<PR_NAME>.txt`
   - Follow the template `.claude/templates/github_pr_review.template.md`
 - For 2 or more PRs, also write
-  `github_pr.describe.review_order.txt`
+  `github_pr.describe.<INPUT_REF>.review_order.txt`
+  - `<INPUT_REF>` is the first `<PR_NAME>` plus `_and_<N>_more`
   - Follow the template `.claude/templates/github_pr_review_order.template.md`
   - List one entry per PR, in review order
 - Overwrite a file that already exists
@@ -357,13 +358,15 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]..."
 
 - Screen output for the list `742 744 747`, where #744 and #747 are stacked:
   ```text
-  github_pr.describe.review_order.txt
+  github_pr.describe.UmdTask640_Noesis_PR_S4_spec_and_2_more.review_order.txt
   github_pr.describe.UmdTask640_Noesis_PR_S4_spec.txt
   github_pr.describe.UmdTask640_Noesis_PR_S4_sink.txt
   github_pr.describe.UmdTask640_Noesis_PR_S4_worker.txt
   ```
 
-- File `github_pr.describe.review_order.txt` for the same list:
+- File
+  `github_pr.describe.UmdTask640_Noesis_PR_S4_spec_and_2_more.review_order.txt`
+  for the same list:
   ```markdown
   # Suggested Review Order
 

@@ -20,8 +20,10 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 
 ## Create and Update a Plan
 
-- Create `plan-github_pr.get_ready_to_merge.md`, a bullet list of actions. Keep it
-  updated: `[.]` in progress, `[x]` done, `[F]` failed
+- `<INPUT_REF>` is `PR<PR_NUM>`, as in `.claude/skills/skill.rules.md`
+  `### Name the Output File`
+- Create `github_pr.get_ready_to_merge.<INPUT_REF>.md`, a bullet list of actions.
+  Keep it updated: `[.]` in progress, `[x]` done, `[F]` failed
 - E.g.,
   ```
   # Plan: get PR #... ready to merge
@@ -110,6 +112,8 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 
 # Verification
 
+- [ ] The output file is
+      `github_pr.get_ready_to_merge.<INPUT_REF>.md` in the current dir
 - [ ] `linters2/cc_lint.py --branch --add_todos` adds no new `TODO`s
 - [ ] No unresolved `TODO(ai_gp)` items remain in the branch's modified files
 - [ ] `linters2/lint.py --branch` reports no issues

@@ -59,7 +59,7 @@ argument-hint: "(no arguments)"
 
 ## Create and Confirm the Propagation Plan
 
-- Create `plan-auto_task.restack.md` listing, for every consecutive pair
+- Create `auto_task.restack.md` listing, for every consecutive pair
   `(PR_i, PR_i+1)`, including `(master, PR_1)` when the bottom PR is behind the
   default branch:
   - What `PR_i` changed, from its GH description and
@@ -132,10 +132,11 @@ argument-hint: "(no arguments)"
 
 # Verification
 
+- [ ] The output file is `auto_task.restack.md` in the current dir
 - [ ] The full stack was discovered from `master` up through the top PR, matching
       GitHub's actual base chain, and the bottom PR's mergeability against
       `master` was checked
-- [ ] `plan-auto_task.restack.md` lists every consecutive pair and was confirmed
+- [ ] `auto_task.restack.md` lists every consecutive pair and was confirmed
       by the user before any branch was touched
 - [ ] Every merge between stacked branches is a merge commit, not a rebase. No
       branch was force-pushed

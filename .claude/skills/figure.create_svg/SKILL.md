@@ -42,8 +42,11 @@ argument-hint: "<IMAGE>|<DESCRIPTION>"
   proportions, relative positions, and symmetry
 
 ## Save the File
-- Save the SVG to `./svg_figure.svg` in the current directory (not in `.claude/`).
-  Output only valid SVG, without markdown formatting or explanations
+- Save the SVG to `<OUTPUT_FILE>`, which is `figure.create_svg.<INPUT_REF>.svg`
+  in the current directory (not in `.claude/`)
+  - `<INPUT_REF>` comes from `<IMAGE>|<DESCRIPTION>`, as in
+    `.claude/skills/skill.rules.md` `### Name the Output File`
+- Output only valid SVG, without markdown formatting or explanations
 - Say in the SVG file how it was generated, with this comment at the top of the
   file:
   ```xml
@@ -53,7 +56,7 @@ argument-hint: "<IMAGE>|<DESCRIPTION>"
 ## Render to Image
 - Render the SVG to a PNG for inspection:
   ```bash
-  > inkscape svg_figure.svg --export-type=png --export-filename=output.png
+  > inkscape <OUTPUT_FILE> --export-type=png --export-filename=output.png
   ```
 - Open the PNG to inspect it:
   ```bash
@@ -63,7 +66,7 @@ argument-hint: "<IMAGE>|<DESCRIPTION>"
 ## Iterate and Refine
 - Compare the PNG to the input. If there are significant differences:
   - Identify layout discrepancies
-  - Update `./svg_figure.svg` to match the input better
+  - Update `<OUTPUT_FILE>` to match the input better
   - Re-render and verify
 
 ## Compare for User
@@ -77,6 +80,7 @@ argument-hint: "<IMAGE>|<DESCRIPTION>"
   deliverable
 
 # Verification
+- [ ] The output file is `figure.create_svg.<INPUT_REF>.svg` in the current dir
 - [ ] All lines connect cleanly to box edges with no overlap
 - [ ] The diagram closely matches the original (layout, colors, semantics)
 - [ ] Every item in the `What NOT to Do` section of `.claude/skills/svg.rules.md` is

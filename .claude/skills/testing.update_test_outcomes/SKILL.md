@@ -35,7 +35,9 @@ argument-hint: "<FAILING_TESTS>"
   | dev_scripts_helpers/documentation/test/test_notes_to_pdf.py | Test_notes_to_pdf_output_types::test1 | FAIL | self.assert_equal() with fuzzy_match=True |
   ```
 
-- Save this to `tmp.update_test_outcomes.failing_tests.md`
+- Save this to `testing.update_test_outcomes.<INPUT_REF>.md` in the current dir
+  - `<INPUT_REF>` comes from `<FAILING_TESTS>`, as in
+    `.claude/skills/skill.rules.md` `### Name the Output File`
 
 ## Update the Expected Output
 - For each failing test method:
@@ -68,4 +70,6 @@ argument-hint: "<FAILING_TESTS>"
   - E.g., do not replace `self.assert*()` with `self.assertIn()`
 
 # Verification
+- [ ] The output file is
+      `testing.update_test_outcomes.<INPUT_REF>.md` in the current dir
 - [ ] Run all the tests to make sure they are passing

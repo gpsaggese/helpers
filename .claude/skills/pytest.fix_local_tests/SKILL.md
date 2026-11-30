@@ -60,8 +60,10 @@ argument-hint: "<FAILURE_INFO>"
 ## Prepare A Plan to Fix Failures
 - Prepare a plan following `# Format for Unit Test Fixing Plan` in
   `.claude/skills/pytest.rules.md`
-- Save it in `plan-pytest.fix_local_tests.md` in the current dir
-- Do not print anything on screen
+- Save it in `pytest.fix_local_tests.<INPUT_REF>.md` in the current dir
+  - `<INPUT_REF>` comes from `<FAILURE_INFO>`, as in
+    `.claude/skills/skill.rules.md` `### Name the Output File`
+- Do not print the plan on screen: print only its path
 
 ## Implement and Verify the Fix
 - If the root cause and the fix are clear, implement the fixes directly
@@ -72,7 +74,9 @@ argument-hint: "<FAILURE_INFO>"
 
 # Verification
 
-- [ ] `plan-pytest.fix_local_tests.md` lists a fix for every failing test
+- [ ] The output file is
+      `pytest.fix_local_tests.<INPUT_REF>.md` in the current dir
+- [ ] `pytest.fix_local_tests.<INPUT_REF>.md` lists a fix for every failing test
 - [ ] Every fix follows `# Verification of the Fix` in
       `.claude/skills/pytest.rules.md`
 - [ ] The failing tests pass locally after the fix

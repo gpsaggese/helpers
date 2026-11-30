@@ -485,7 +485,8 @@
 #### `github_pr.split_branch`
 
 - Split current git changes into small, cohesive PRs to simplify merging
-- Analyze current branch and generate a PR split plan (`plan-github_pr.split_branch.md`)
+- Analyze current branch and generate a PR split plan
+  (`github_pr.split_branch.<BRANCH>.md`)
 
   ```bash
   claude> /github_pr.split_branch
@@ -553,11 +554,10 @@
   claude> /github_pr.split_branch
   ```
 
-  - This generates:
-    - `plan-github_pr.split_branch.md`: the risk and description of each PR, in the
-      proposed order
-    - `pr<NUM>.files.txt`: the files of each PR
-    - `pr<NUM>.pytest.sh`: the tests of each PR
+  - This generates, where `<PREFIX>` is `github_pr.split_branch.<BRANCH>`:
+    - `<PREFIX>.md`: the risk and description of each PR, in the proposed order
+    - `<PREFIX>.pr<NUM>.files.txt`: the files of each PR
+    - `<PREFIX>.pr<NUM>.pytest.sh`: the tests of each PR
 - **Review and edit the plan**:
   - Adjust which files go into each PR
   - Reorder PRs if needed
@@ -568,16 +568,17 @@
   claude> /github_pr.create_child PR1
   ```
 
-  - This generates `plan-pr_merge.txt`, `plan-pr_title.txt`, and
-    `plan-pr_commit_msg.txt`
+  - This generates `<PREFIX>.merge.txt`, `<PREFIX>.title.txt`, and
+    `<PREFIX>.commit_msg.txt`, where `<PREFIX>` is
+    `github_pr.create_child.<BRANCH>`
   - It does not create the branch or the PR
-- **Build the child PR** by running the commands in `plan-pr_merge.txt`
+- **Build the child PR** by running the commands in `<PREFIX>.merge.txt`
   - The commands create a branch from `origin/master`, copy the files, commit, run
     the tests, and open the PR
 - **Repeat for the next PR**:
   - Switch back to the large branch first, since the skill copies the files from the
     current branch
-  - Each run overwrites the `plan-pr_*` files
+  - Each run overwrites the `<PREFIX>.*` files
 - **Review and merge in the order of the plan**
   - Each child branch starts from `origin/master`, so it does not include the changes
     of the other child PRs
@@ -597,7 +598,7 @@
   - Review the generated message
 
     ```bash
-    > more pr_commit_msg.txt
+    > more github_pr.write_title_and_description.<INPUT_REF>.commit_msg.txt
     ```
 
 - **Copy the branch to a task-named branch**, following the branch naming convention

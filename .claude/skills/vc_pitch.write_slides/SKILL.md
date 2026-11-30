@@ -150,11 +150,11 @@ argument-hint: "<TOPIC> [<COMPANY>] [<FOUNDERS>] [<ROUND>] [<ASK>] [<NUM_SLIDES>
 ## Save Result
 - Save the deck to `<OUTPUT_FILE>`
   - If the user gave an output path, use it
-  - Otherwise, create `<STEM>.vc_pitch.slides.md` in the current dir
-    - `<STEM>` is the input file name without extension, or `<COMPANY>` in lowercase
-      with underscores
+  - Otherwise, create `vc_pitch.write_slides.<INPUT_REF>.md` in the current dir
+    - `<INPUT_REF>` is the input file name without extension, or `<COMPANY>` in
+      lowercase with underscores
   - A deck in a course `lectures_source` dir uses the extension `.smd`
-  - A standalone deck outside `lectures_source` uses `.slides.md`, which
+  - A standalone deck outside `lectures_source` uses `.md`, which
     `class_scripts/gen_slides.py` treats as standalone
 - Say in the slides file how it was generated, with this comment right after the
   metadata block:
@@ -602,6 +602,9 @@ argument-hint: "<TOPIC> [<COMPANY>] [<FOUNDERS>] [<ROUND>] [<ASK>] [<NUM_SLIDES>
   `\<PLACEHOLDER\>`. Add a TODO comment only as `## Flag Doubts` says
 
 # Verification
+- [ ] Without an output path from the user, the output file is
+      `vc_pitch.write_slides.<INPUT_REF>.md` (`.smd` in `lectures_source`) in the
+      current dir
 - [ ] Count the slides. The output must have at most 12
   ```bash
   > grep '^\* ' <OUTPUT_FILE> | grep -v '^\* Sources$' | wc -l

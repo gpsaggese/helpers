@@ -116,7 +116,8 @@
     [Filing Process](/docs/work_organization/all.use_github.how_to_guide.md#filing-process)
 - Fill in the PR description template
   `.claude/templates/github_pr_description.template.md`
-  - `/github_pr.write_title_and_description` writes a draft in `pr_description.md`
+  - `/github_pr.write_title_and_description` writes a draft in
+    `github_pr.write_title_and_description.<INPUT_REF>.description.md`
   - See
     [PR Description Template](/docs/planning/all.plan_work.how_to_guide.md#pr-description-template)
 - Put yourself in the "Assignees" field, add the reviewers, and add the label

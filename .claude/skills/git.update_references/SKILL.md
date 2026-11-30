@@ -57,8 +57,8 @@ argument-hint: "(no arguments)"
   - Repos
   - Files
 
-- Create a vim quickfile cfile for the locations using the conventions in
-  `.claude/skills/cfile.rules.md`
+- Create a vim quickfix cfile `git.update_references.cfile` in the current dir
+  for the locations, using the conventions in `.claude/skills/cfile.rules.md`
 
 - Pause and ask the user to continue
 
@@ -66,6 +66,7 @@ argument-hint: "(no arguments)"
 - Update the references in all the repos
 
 # Verification
+- [ ] The output file is `git.update_references.cfile` in the current dir
 - [ ] Confirm every reference to each moved, renamed, or deleted file was
       updated in every repo
 - [ ] Re-run the search and confirm no stale reference remains

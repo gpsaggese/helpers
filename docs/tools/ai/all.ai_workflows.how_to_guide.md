@@ -457,8 +457,8 @@
   claude> /coding.factor_common_code <test_file> --dry_run
   ```
   - It reports the proposed helper functions and the duplicated locations
-  - It writes a vim quickfix `cfile` to jump to the duplicated blocks
-    (`:cfile cfile`)
+  - It writes a vim quickfix file to jump to the duplicated blocks
+    (`:cfile coding.factor_common_code.<INPUT_REF>.cfile`)
 - Run it again without `--dry_run` to apply the refactoring
 - Then run `/coding.fix_type_hints <test_file>` and the unit tests
 
@@ -510,16 +510,16 @@
   ```text
   claude> /notebook.brainstorm_outline <lecture file>
   ```
-  - It writes `notebook_ideas.<TAG>.md` with 5 ideas
+  - It writes `notebook.brainstorm_outline.<INPUT_REF>.md` with 5 ideas
 - Create the outline from a lecture, a URL, or the ideas file
   ```text
-  claude> /notebook.create_outline <lecture file, URL, or notebook_ideas.<TAG>.md>
+  claude> /notebook.create_outline <lecture file, URL, or notebook.brainstorm_outline.<INPUT_REF>.md>
   ```
-  - It writes `notebook_outline.<TAG>.md` with no code
+  - It writes `notebook.create_outline.<INPUT_REF>.md` with no code
   - Review and edit the outline: this is the cheap place to fix the design
 - Implement it
   ```text
-  claude> /notebook.implement_outline <dir>/notebook_outline.<TAG>.md
+  claude> /notebook.implement_outline <dir>/notebook.create_outline.<INPUT_REF>.md
   ```
   - It creates the `.ipynb`, the paired `.py`, and the `*_utils.py`
 - Polish with the skills below, then run the notebook (see "Check That a Notebook

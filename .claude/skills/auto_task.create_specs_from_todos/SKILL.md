@@ -25,8 +25,10 @@ argument-hint: "<TODO_FILE>"
 - Devise a plan to fix the problem and a plan to verify the fix
 
 ## Write the Fix Plan
-- Create a plan `tasks.md` using the template
-  `.claude/templates/auto_task.template.md`
+- Create a plan `auto_task.create_specs_from_todos.<INPUT_REF>.md`
+  in the current dir using the template `.claude/templates/auto_task.template.md`
+  - `<INPUT_REF>` comes from `<TODO_FILE>`, as in
+    `.claude/skills/skill.rules.md` `### Name the Output File`
 - Write one `#` block per TODO, and number the PRs across the whole file, so that
   each PR header is unique
 - Fill in the template's `### Repo` checklist per
@@ -57,7 +59,9 @@ argument-hint: "<TODO_FILE>"
   confidence
 
 # Verification
-- [ ] `tasks.md` contains one issue block per input TODO
+- [ ] The output file is
+      `auto_task.create_specs_from_todos.<INPUT_REF>.md` in the current dir
+- [ ] The plan file contains one issue block per input TODO
 - [ ] Every issue block has type, reason, proposed fix, confidence, complexity, and
   verification plan filled in
 - [ ] Issues are ordered by increasing complexity, starting from the highest

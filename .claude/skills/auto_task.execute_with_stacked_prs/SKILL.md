@@ -17,7 +17,7 @@ argument-hint: "<FILE>"
 ## Input
 
 - The user passes a task in the format
-  - `<FILE>`: file with the ordered task list (e.g., `tasks.md`)
+  - `<FILE>`: file with the ordered task list (e.g., `05-tasks.md`)
 
 # When to Use This Skill
 
@@ -89,7 +89,7 @@ argument-hint: "<FILE>"
   ```
 
 - The description of the entire task is
-- Commit the file passed by the user (e.g., `tasks.md`)
+- Commit the file passed by the user (e.g., `05-tasks.md`)
 - Implement task 1, run its tests, commit, push
 
 ## Stack Each Following Branch (`_<ID>`)

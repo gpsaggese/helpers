@@ -12,7 +12,10 @@ argument-hint: "<FILE>"
 ## Propose a Unit Test Plan
 - For a file `<FILE>`, write a comprehensive unit test plan per
   `.claude/skills/testing.rules.md`
-- Save a file summarizing what will be tested
+- Save a summary of what will be tested to
+  `testing.write_unit_tests.<INPUT_REF>.md` in the current dir
+  - `<INPUT_REF>` comes from `<FILE>`, as in
+    `.claude/skills/skill.rules.md` `### Name the Output File`
 
 ## Implement the Unit Test Plan
 - Wait for the user to approve or modify the plan
@@ -23,5 +26,7 @@ argument-hint: "<FILE>"
 - For all code, follow `.claude/skills/coding.rules.md`
 
 # Verification
+- [ ] The output file is
+      `testing.write_unit_tests.<INPUT_REF>.md` in the current dir
 - [ ] Make sure everything in `# Verification` in `.claude/skills/testing.rules.md`
   is verified

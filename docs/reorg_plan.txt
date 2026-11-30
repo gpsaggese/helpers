@@ -485,7 +485,7 @@ Paths use current file names (two files were renamed, see 0.2).
 - [ ] git/all.manual_flow: best file. Rename (e.g.,
   all.git_github_automation.reference.md); split the task / skill table
   (reference) from the workflows (how-to); no TOC, several H1s, typo `cluade>`;
-  the skill writes `plan-github_pr.split_branch.md`; tasks git_branch_subset_copy and
+  the skill writes `github_pr.split_branch.<INPUT_REF>.md`; tasks git_branch_subset_copy and
   git_patch_create are missing. Merge policy conflicts with git.how_to_guide
   (squash `gh pr merge -s --admin` vs `--no-ff` and "do not merge yourself").
   Pick one

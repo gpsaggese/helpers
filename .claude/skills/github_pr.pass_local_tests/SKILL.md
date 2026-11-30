@@ -17,7 +17,9 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
   `## Get the Local Code of the PR`
 
 ## Create and Update a Plan
-- Create `plan-github_pr.pass_local_tests.md`: a bullet list of actions
+- `<INPUT_REF>` is `PR<PR_NUM>`, as in `.claude/skills/skill.rules.md`
+  `### Name the Output File`
+- Create `github_pr.pass_local_tests.<INPUT_REF>.md`: a bullet list of actions
 - Keep it updated, marking each action `[.]` in progress, `[x]` done, `[F]` failed
 
 ## Run Local Regressions
@@ -69,6 +71,8 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 
 # Verification
 
+- [ ] The output file is
+      `github_pr.pass_local_tests.<INPUT_REF>.md` in the current dir
 - [ ] `pytest_failed_multi_build.py` reports no failing tests
 - [ ] A PR comment reports the final local test status
 - [ ] `git status --short` shows only the intended files staged before commit

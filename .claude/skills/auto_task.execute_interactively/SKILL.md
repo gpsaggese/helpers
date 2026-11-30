@@ -15,7 +15,7 @@ argument-hint: "<FILE> [--commits]"
 
 ## Input
 
-- `<FILE>`: file with the ordered task list (e.g., `tasks.md`)
+- `<FILE>`: file with the ordered task list (e.g., `05-tasks.md`)
 - `--commits`: execute the tasks as commits in one branch and one PR, instead of one
   PR per task
 
