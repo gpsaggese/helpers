@@ -1,6 +1,7 @@
 ---
 description: Keep the Docker container aligned with the template and install Python packages directly in the notebook
 model: haiku
+argument-hint: "<TARGET_DIR> [<NOTEBOOK>...] [--only_plan]"
 ---
 
 # Goal
@@ -17,6 +18,13 @@ model: haiku
     `msml610/tutorials/L03_knowledge_representation`) cloned from
     `class_project/project_template`
   - (Optional) pointers to Jupyter notebooks
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
+  Plan with `--only_plan`"
+- Write the plan to `notebook.fix_packages.<INPUT_REF>.md`, then stop without
+  executing the skill
 
 # Workflow
 
@@ -86,6 +94,9 @@ model: haiku
 
 # Verification
 
+- [ ] `--only_plan` (check only this item): the plan is in
+      `notebook.fix_packages.<INPUT_REF>.md` in the current dir, has the `Generated
+      by` line, and nothing was executed
 - [ ] Every third-party import in the notebook and its paired `*_utils.py` file
       has a matching entry in `requirements.txt` and in the notebook's
       `pip install` cell

@@ -1,6 +1,7 @@
 ---
 description: Write or update a directory's README.md with structure, files, and executables
 model: haiku
+argument-hint: "<DIR>"
 ---
 
 # Goal

@@ -1,6 +1,7 @@
 ---
 description: Add internal and external links to the passed blog
 model: haiku
+argument-hint: "<BLOG_FILE> [<BLOG_DIR>]"
 ---
 
 # Goal
@@ -12,6 +13,7 @@ model: haiku
 
 - Read the passed blog `<BLOG_FILE>` and the other blogs in `<BLOG_DIR>`
   `website/docs/blog/posts/*.md`, both published and drafts
+  - `<BLOG_DIR>` is optional and defaults to `website/docs/blog/posts`
 
 ## Add Internal Links
 - Find parts of `<BLOG_FILE>` that can point to the other blogs, and add links

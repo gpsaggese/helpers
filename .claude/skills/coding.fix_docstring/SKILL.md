@@ -1,6 +1,7 @@
 ---
 description: Fix Python Docstrings
 model: haiku
+argument-hint: "<FILE>..."
 ---
 
 - I will pass you one or more files `<FILES>`

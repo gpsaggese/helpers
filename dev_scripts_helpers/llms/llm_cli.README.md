@@ -155,7 +155,7 @@ Examples:
   ```bash
   > llm_cli.py \
       -i msml610/lectures_source/Lesson06.1-Bayesian_Networks.txt \
-      --skill slides.criticize_structure
+      --skill slides.reduce_text
   ```
 
 - Apply prompt to chunk of file selected by line range (in place):
@@ -538,10 +538,10 @@ llm_cli.py --llm_cmd "llm chat --model gpt-4"
 
 - Apply an entire skill to an entire file (in place)
   ```
-  > llm_cli.py -i msml610/lectures_source/Lesson06.1-Bayesian_Networks.txt --skill slides.criticize_structure
+  > llm_cli.py -i msml610/lectures_source/Lesson06.1-Bayesian_Networks.txt --skill slides.reduce_text
   ```
-  - `--skill slides.criticize_structure` is a shortcut for
-    `-pf .claude/skills/slides.criticize_structure/SKILL.md`
+  - `--skill slides.reduce_text` is a shortcut for
+    `-pf .claude/skills/slides.reduce_text/SKILL.md`
 
 - Apply a prompt to a chunk of file selected with lines (`--select X:Y`) in place
   (`-m`)

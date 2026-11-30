@@ -1,6 +1,7 @@
 ---
 description: Ensure notebook cells are numbered consecutively with matching function names
 model: haiku
+argument-hint: "<NOTEBOOK>"
 ---
 
 # Goal

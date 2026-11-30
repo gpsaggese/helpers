@@ -121,6 +121,20 @@ def run_git_recursively(ctx: Any, cmd_: str, dry_run: bool = False) -> None:
     hltltaut.run(ctx, cmd, dry_run=dry_run)
 
 
+def _get_checked_out_submodule_dirs() -> List[str]:
+    """
+    Return the dirs of the checked out submodules of the current repo.
+
+    :return: absolute paths of the submodule dirs
+    """
+    # `git submodule foreach` runs the command inside each submodule.
+    cmd = "git submodule --quiet foreach pwd"
+    _, output = hsystem.system_to_string(cmd)
+    submodule_dirs = output.splitlines()
+    _LOG.debug("return=%s", submodule_dirs)
+    return submodule_dirs
+
+
 @task
 def git_set_symlink_perms(ctx, dir_name="."):  # type: ignore
     """
@@ -182,19 +196,33 @@ def git_fetch_master(ctx, submodules=True, dry_run=False):  # type: ignore
     Updates the local master branch to track the latest remote master without
     affecting the current branch.
 
+    In a repo (main or submodule) where `master` is checked out in another
+    worktree, only `origin/master` is fetched and local `master` is left
+    unchanged.
+
     :param submodules: also fetch master in all submodules (e.g.,
-        `helpers_root`). Set to `False` to avoid errors like "refusing
-        to fetch into branch ... checked out" when a submodule has its
-        master branch checked out in its own git dir (e.g., when the
-        submodule is used as a standalone repo)
+        `helpers_root`)
     :param dry_run: if True, log the command without executing it
     """
     hltltaut.report_task(txt=hprint.to_str("dry_run"))
-    # Fetch remote master directly into local master ref (colon syntax).
-    cmd = "git fetch origin master:master"
+    # Handle each repo separately, since `master` can be checked out in another
+    # worktree only for some of them.
+    dir_names = ["."]
     if submodules:
-        run_git_recursively(ctx, cmd, dry_run=dry_run)
-    else:
+        dir_names += _get_checked_out_submodule_dirs()
+    for dir_name in dir_names:
+        git_cmd = "git" if dir_name == "." else f"git -C {dir_name}"
+        if hgit.is_master_checked_out_elsewhere(dir_name):
+            _LOG.warning(
+                "'master' of '%s' is checked out in another worktree: fetching "
+                "only 'origin/master'",
+                dir_name,
+            )
+            refspec = "master"
+        else:
+            # Fetch remote master directly into local master ref (colon syntax).
+            refspec = "master:master"
+        cmd = f"{git_cmd} fetch origin {refspec}"
         hltltaut.run(ctx, cmd, dry_run=dry_run)
 
 
@@ -954,6 +982,7 @@ def git_branch_subset_copy(  # type: ignore
     pr=0,
     method="auto",
     dst_dir="",
+    files="",
     dry_run=False,
 ):
     """
@@ -966,6 +995,7 @@ def git_branch_subset_copy(  # type: ignore
         - 'github_api': use only GitHub API method (fast)
         - 'linear_scan': use only linear scan method (always works)
     :param dst_dir: destination directory where new branch will be created
+    :param files: space-separated list of files to copy
     :param dry_run: if True, log the actions the script would take without
         creating the branch or copying files
     """
@@ -974,6 +1004,8 @@ def git_branch_subset_copy(  # type: ignore
     cmd = str(script_path)
     if from_file:
         cmd += f" --from_file {shlex.quote(from_file)}"
+    if files:
+        cmd += f" --files {shlex.quote(files)}"
     if pr:
         cmd += f" --pr {pr}"
     if method != "auto":

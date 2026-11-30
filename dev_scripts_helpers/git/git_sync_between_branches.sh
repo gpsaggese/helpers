@@ -3,7 +3,8 @@
 # git_sync_between_branches.sh
 #
 # Syncs a set of files/dirs in DST_BRANCH to match SRC_BRANCH exactly
-# (handles added, modified, and deleted files).
+# (handles added, modified, deleted, and renamed files).
+# For a renamed file, pass both the old and the new path.
 #
 # Usage:
 # ./git_sync_between_branches.sh SRC_BRANCH DST_BRANCH FILE1 [FILE2 ...]
@@ -18,7 +19,8 @@ Usage: $(basename "$0") SRC_BRANCH DST_BRANCH FILE1 [FILE2 ...]
    or: $(basename "$0") --src_branch SRC --dst_branch DST --files "FILE1 FILE2 ..."
 
 Syncs a set of files/dirs in DST_BRANCH to match SRC_BRANCH exactly
-(handles added, modified, and deleted files).
+(handles added, modified, deleted, and renamed files).
+For a renamed file, pass both the old and the new path.
 
 Positional Arguments (legacy):
   SRC_BRANCH      Source branch to sync from
@@ -118,13 +120,15 @@ fi
 #   A = exists in DST_BRANCH but not SRC_BRANCH -> delete it
 #   D = exists in SRC_BRANCH but not DST_BRANCH -> restore it
 #   M = modified -> overwrite with SRC_BRANCH version
-git diff --name-status "$SRC_BRANCH" "$DST_BRANCH" -- $FILES | while read -r status file; do
+#   T = type changed (e.g., file <-> symlink) -> overwrite with SRC_BRANCH version
+# `--no-renames` reports a rename as one `A` plus one `D`.
+git diff --no-renames --name-status "$SRC_BRANCH" "$DST_BRANCH" -- $FILES | while read -r status file; do
   case "$status" in
     A)
       echo "Deleting (not in $SRC_BRANCH): $file"
       git rm -q "$file"
       ;;
-    M|D)
+    M|D|T)
       echo "Restoring/updating from $SRC_BRANCH: $file"
       git checkout "$SRC_BRANCH" -- "$file"
       ;;

@@ -1,5 +1,7 @@
 ---
 description: Reorganize ai_task_queue.md .md so every H2 topic matches ALL TOPICS and every H3 task sits under the right topic, keeping its H1 stage
+model: haiku
+argument-hint: "(no arguments)"
 ---
 
 # Goal

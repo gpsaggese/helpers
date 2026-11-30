@@ -1,6 +1,7 @@
 ---
 description: Remove empty lines in Python functions
 model: haiku
+argument-hint: "<FILE>..."
 ---
 
 - Given one or more Python files `<FILES>` replace the empty lines in the

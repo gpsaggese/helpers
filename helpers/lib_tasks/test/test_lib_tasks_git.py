@@ -102,6 +102,26 @@ class Test_git_pull(hunitest.TestCase):
         self.assert_equal(actual, expected, fuzzy_match=True, dedent=True)
 
 
+def _create_repo_on_feature_branch(dir_name: str) -> None:
+    """
+    Create a repo with one commit on `master` and `feature` checked out.
+
+    :param dir_name: dir of the repo to create
+    """
+    hsystem.system(f"git init {dir_name}")
+    hsystem.system(f"git -C {dir_name} checkout -b master")
+    # Don't depend on the global `git` config.
+    opts = [
+        "-c user.name=test",
+        "-c user.email=test@example.com",
+        "-c commit.gpgsign=false",
+        "-c core.hooksPath=/dev/null",
+    ]
+    opts = " ".join(opts)
+    hsystem.system(f"git -C {dir_name} {opts} commit --allow-empty -m Init")
+    hsystem.system(f"git -C {dir_name} checkout -b feature")
+
+
 # #############################################################################
 # Test_git_fetch_master
 # #############################################################################
@@ -112,52 +132,169 @@ class Test_git_fetch_master(hunitest.TestCase):
     Test `git_fetch_master()`.
     """
 
+    def helper(
+        self,
+        main_master_in_worktree: bool,
+        sub_master_in_worktree: bool,
+        submodules: bool,
+        dry_run: bool,
+        expected: str,
+    ) -> None:
+        """
+        Run `git_fetch_master()` in a repo with a submodule and check calls.
+
+        :param main_master_in_worktree: check out `master` of the main repo
+            in a separate worktree
+        :param sub_master_in_worktree: check out `master` of the submodule in
+            a separate worktree
+        :param submodules: passed to `git_fetch_master()`
+        :param dry_run: passed to `git_fetch_master()`
+        :param expected: expected `ctx.run()` calls
+        """
+        # Prepare inputs.
+        scratch_dir = os.path.realpath(self.get_scratch_space())
+        main_dir = os.path.join(scratch_dir, "main")
+        sub_origin_dir = os.path.join(scratch_dir, "sub_origin")
+        sub_dir = os.path.join(main_dir, "sub")
+        _create_repo_on_feature_branch(main_dir)
+        _create_repo_on_feature_branch(sub_origin_dir)
+        hsystem.system(
+            f"git -C {main_dir} -c protocol.file.allow=always "
+            f"submodule add {sub_origin_dir} sub"
+        )
+        hsystem.system(f"git -C {sub_dir} branch master origin/master")
+        if main_master_in_worktree:
+            worktree_dir = os.path.join(scratch_dir, "main_worktree")
+            hsystem.system(
+                f"git -C {main_dir} worktree add {worktree_dir} master"
+            )
+        if sub_master_in_worktree:
+            worktree_dir = os.path.join(scratch_dir, "sub_worktree")
+            hsystem.system(
+                f"git -C {sub_dir} worktree add {worktree_dir} master"
+            )
+        ctx = httestlib._build_mock_context_returning_ok()
+        # Run test.
+        with hsystem.cd(main_dir):
+            hltltagi.git_fetch_master(
+                ctx, submodules=submodules, dry_run=dry_run
+            )
+        # Check outputs.
+        actual = _get_ctx_run_calls(ctx).replace(sub_dir, "<sub_dir>")
+        self.assert_equal(actual, expected, fuzzy_match=True, dedent=True)
+
     def test1(self) -> None:
         """
         Test that fetching with `submodules=True` also fetches submodules.
         """
         # Prepare inputs.
-        ctx = httestlib._build_mock_context_returning_ok()
+        main_master_in_worktree = False
+        sub_master_in_worktree = False
         submodules = True
+        dry_run = False
         # Prepare outputs.
         expected = """
         call('git fetch origin master:master', echo=False)
-        call("git submodule foreach 'git fetch origin master:master'", echo=False)
+        call('git -C <sub_dir> fetch origin master:master', echo=False)
         """
         # Run test.
-        hltltagi.git_fetch_master(ctx, submodules=submodules)
-        # Check outputs.
-        actual = _get_ctx_run_calls(ctx)
-        self.assert_equal(actual, expected, fuzzy_match=True, dedent=True)
+        self.helper(
+            main_master_in_worktree,
+            sub_master_in_worktree,
+            submodules,
+            dry_run,
+            expected,
+        )
 
     def test2(self) -> None:
         """
         Test that `submodules=False` fetches only the main repo.
         """
         # Prepare inputs.
-        ctx = httestlib._build_mock_context_returning_ok()
+        main_master_in_worktree = False
+        sub_master_in_worktree = False
         submodules = False
+        dry_run = False
         # Prepare outputs.
         expected = """
         call('git fetch origin master:master', echo=False)
         """
         # Run test.
-        hltltagi.git_fetch_master(ctx, submodules=submodules)
-        # Check outputs.
-        actual = _get_ctx_run_calls(ctx)
-        self.assert_equal(actual, expected, fuzzy_match=True, dedent=True)
+        self.helper(
+            main_master_in_worktree,
+            sub_master_in_worktree,
+            submodules,
+            dry_run,
+            expected,
+        )
 
     def test3(self) -> None:
         """
         Test that `dry_run=True` skips the `git fetch` call.
         """
         # Prepare inputs.
-        ctx = httestlib._build_mock_context_returning_ok()
+        main_master_in_worktree = False
+        sub_master_in_worktree = False
+        submodules = True
+        dry_run = True
+        # Prepare outputs.
+        expected = ""
         # Run test.
-        hltltagi.git_fetch_master(ctx, dry_run=True)
-        # Check outputs.
-        actual = _get_ctx_run_calls(ctx)
-        self.assertEqual(actual, "")
+        self.helper(
+            main_master_in_worktree,
+            sub_master_in_worktree,
+            submodules,
+            dry_run,
+            expected,
+        )
+
+    def test4(self) -> None:
+        """
+        Test that only the main repo skips local `master` when it is checked
+        out in another worktree.
+        """
+        # Prepare inputs.
+        main_master_in_worktree = True
+        sub_master_in_worktree = False
+        submodules = True
+        dry_run = False
+        # Prepare outputs.
+        expected = """
+        call('git fetch origin master', echo=False)
+        call('git -C <sub_dir> fetch origin master:master', echo=False)
+        """
+        # Run test.
+        self.helper(
+            main_master_in_worktree,
+            sub_master_in_worktree,
+            submodules,
+            dry_run,
+            expected,
+        )
+
+    def test5(self) -> None:
+        """
+        Test that only the submodule skips local `master` when it is checked
+        out in another worktree.
+        """
+        # Prepare inputs.
+        main_master_in_worktree = False
+        sub_master_in_worktree = True
+        submodules = True
+        dry_run = False
+        # Prepare outputs.
+        expected = """
+        call('git fetch origin master:master', echo=False)
+        call('git -C <sub_dir> fetch origin master', echo=False)
+        """
+        # Run test.
+        self.helper(
+            main_master_in_worktree,
+            sub_master_in_worktree,
+            submodules,
+            dry_run,
+            expected,
+        )
 
 
 # #############################################################################
@@ -1436,6 +1573,21 @@ class Test_git_branch_subset_copy(hunitest.TestCase):
         # Prepare outputs.
         expected = """
         call('/repo/git_branch_subset_copy.py --from_file files.txt --pr 17 --method linear_scan --dst_dir /tmp/dst --dry_run', echo=False)
+        """
+        # Run test.
+        self.helper(kwargs, expected)
+
+    def test3(self) -> None:
+        """
+        Test that `files` is quoted and passed as a single CLI option.
+        """
+        # Prepare inputs.
+        kwargs = {
+            "files": "a.py b.py",
+        }
+        # Prepare outputs.
+        expected = """
+        call("/repo/git_branch_subset_copy.py --files 'a.py b.py'", echo=False)
         """
         # Run test.
         self.helper(kwargs, expected)

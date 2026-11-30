@@ -1,10 +1,12 @@
 ---
 description: Check the references in all the skill files
 model: haiku
+argument-hint: "[<FILE>...]"
 ---
 
 # Goal
 - Check that all the skill and rule files have references
+- The user can pass files `<FILE>` to limit all the steps and checks to them
 
 # Workflow
 
@@ -33,14 +35,18 @@ model: haiku
 - Report a violation only when certain it is one
 
 ## Report Violations
-- Report all violations in a file `cfile` using the format in
-  `.claude/skills/cfile.rules.md`
+- Report all violations in a file `skill.check_refs.<INPUT_REF>.cfile` in the
+  current dir, using the format in `.claude/skills/cfile.rules.md`
+  - `<INPUT_REF>` comes from `<FILE>`, as in
+    `.claude/skills/skill.rules.md` `### Name the Output File`
+  - Without `<FILE>`, the name is `skill.check_refs.cfile`
 
 ## Ask the User Which Problems to Fix
 - Ask which problems to fix by printing a numbered list of problems
 
 # Verification
+- [ ] The output file is `skill.check_refs.<INPUT_REF>.cfile` in the current dir
 - [ ] Every file under `.claude/skills` matching `SKILL.md` or `<TOPIC>.rules.md`
       was checked
-- [ ] `cfile` follows the format in `.claude/skills/cfile.rules.md`
+- [ ] The cfile follows the format in `.claude/skills/cfile.rules.md`
 - [ ] Every reported violation is one the reviewer is confident about

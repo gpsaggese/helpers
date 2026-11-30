@@ -1,9 +1,11 @@
 ---
 description: Use idiom for controlling logging in Jupyter notebooks
 model: haiku
+argument-hint: "<NOTEBOOK>"
 ---
 
 # Goal
+- `<NOTEBOOK>` is the Jupyter notebook to fix, passed by the user
 - Implement the instructions in `.claude/skills/notebook.rules.md` under
   `## Use Standard Template Structure`
 

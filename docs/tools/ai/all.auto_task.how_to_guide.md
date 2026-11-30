@@ -50,7 +50,7 @@
 
 | Stage    | Command                                      | Purpose                                               |
 | :------- | :-------------------------------------------- | :----------------------------------------------------- |
-| Create   | `/auto_task.create_specs_from_todos`         | Turn a cfile of TODOs into a `tasks.md` plan          |
+| Create   | `/auto_task.create_specs_from_todos`         | Turn a cfile of TODOs into a task list                |
 | Review   | `/auto_task.criticize`                       | Review a plan or GitHub issue before execution        |
 | Execute  | `/auto_task.execute_interactively`           | Run tasks in a local execute-review-commit loop       |
 | Execute  | `/auto_task.execute_with_stacked_prs`        | Run tasks as one stack of dependent branches/PRs      |
@@ -59,9 +59,10 @@
 
 ## Step 1: Create a Task List
 
-- Two ways to get a `tasks.md`:
+- Two ways to get a task list:
   - Write it by hand from `.claude/templates/auto_task.template.md`
-  - Generate it from a list of TODOs with `/auto_task.create_specs_from_todos`
+  - Generate it from a list of TODOs with `/auto_task.create_specs_from_todos`,
+    which writes `auto_task.create_specs_from_todos.<INPUT_REF>.md`
 - See `.claude/skills/auto_task.create_specs_from_todos/SKILL.md` for the
   TODO-to-plan skill
 
@@ -88,6 +89,12 @@
 - The three execution modes trade off supervision, review granularity, and PR shape
 - **Interactively** (`/auto_task.execute_interactively`):
   - Runs locally in a loop: execute, review, commit, one task at a time
+  - By default, each task gets its own stacked branch and PR
+  - Pass `--commits` to execute the tasks as commits in one branch and PR:
+
+    ```text
+    claude> /auto_task.execute_interactively tasks.md --commits
+    ```
   - Best for exploratory tasks that need a tight local feedback loop
   - See `.claude/skills/auto_task.execute_interactively/SKILL.md`
 - **Stacked PRs** (`/auto_task.execute_with_stacked_prs`):
@@ -102,6 +109,18 @@
     hands-on debugging
   - See `.claude/skills/auto_task.execute_remotely_with_single_pr/SKILL.md`
 
+### Preview an Execution with `--only_plan`
+
+- Pass `--only_plan` to an execution skill or to `/auto_task.restack` to write what
+  it would do to a file, without executing it:
+
+  ```text
+  claude> /auto_task.execute_with_stacked_prs tasks.md --only_plan
+  ```
+
+- See `.claude/skills/auto_task.rules.md` section "Create Only a Plan with
+  `--only_plan`"
+
 ## Step 4: Propagate Changes Down a Stack (When Needed)
 
 - After a PR in the middle (or bottom) of an existing stack gets reviewed and
@@ -113,7 +132,7 @@
   ```
 
 - It discovers the full stack from `master` up through the top PR, prints it,
-  and writes a `plan-auto_task.restack.md` propagation plan for the user to
+  and writes an `auto_task.restack.md` propagation plan for the user to
   confirm before touching any branch
 - It propagates strictly bottom-up by merging forward and committing, never by
   rebasing or force-pushing, so review history stays intact

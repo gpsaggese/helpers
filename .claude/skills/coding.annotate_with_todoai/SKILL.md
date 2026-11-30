@@ -1,6 +1,7 @@
 ---
 description: Annotate file with TODOs based on the convention and rule violations
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal

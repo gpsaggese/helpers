@@ -1,9 +1,11 @@
 ---
 description: Fix the input / output variables of a test
 model: haiku
+argument-hint: "<TEST_FILE>"
 ---
 
 # Goal
+- The user passes a test file `<TEST_FILE>` with the test method to transform
 - Transform the test method so that:
   - The inputs and outputs are strings with """ and dedent
   - The output is checked with `self.assert_equal()`

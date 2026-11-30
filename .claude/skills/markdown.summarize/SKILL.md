@@ -1,6 +1,7 @@
 ---
 description: Summarize markdown content into bullet points while preserving header structure
 model: sonnet
+argument-hint: "<INPUT> <NUM_WORDS>|<FRACTION> [<MAX_HEADER_LEV>] [<TAG>]"
 ---
 
 # Interface Specification
@@ -13,7 +14,7 @@ model: sonnet
 | `<NUM_WORDS>` | integer | No* | Target output word count |
 | `<FRACTION>` | float (0-1) | No* | Alternative to `<NUM_WORDS>`: fraction of original size |
 | `<MAX_HEADER_LEV>` | integer | No | Max header level to preserve (default: preserve all levels) |
-| `<TAG>` | string | No | Tag for output filename (default: derived from input) |
+| `<TAG>` | string | No | `<INPUT_REF>` of the output file name (default: derived from `<INPUT>`) |
 
 - Exactly one of `<NUM_WORDS>` or `<FRACTION>` must be specified.
 
@@ -22,7 +23,7 @@ model: sonnet
 | Item | Format | Description |
 |------|--------|-------------|
 | Console output | Text | Header structure preview + summary + statistics |
-| Output file | Markdown | `explanation.<tag>.md` in the current dir (overwrites if exists) |
+| Output file | Markdown | `markdown.summarize.<TAG>.md` in the current dir (overwrites if exists) |
 | Word count | Integer | Original and target word counts printed to console |
 
 - Say in the output file how it was generated, with this comment at the top:
@@ -149,8 +150,10 @@ model: sonnet
 
 ## Output Results
 - Print statistics: `<ORIG_NUM_WORDS>` compared to the actual output word count
-- Write `explanation.<tag>.md` in the current working directory (overwrite if it
-  exists)
+- Write `markdown.summarize.<TAG>.md` in the current working directory
+  (overwrite if it exists)
+  - Without `<TAG>`, build it from `<INPUT>` as `<INPUT_REF>` in
+    `.claude/skills/skill.rules.md` `### Name the Output File`
   - Do not write it in a scratchpad or temp dir
   - Do not write it next to `<INPUT>` when `<INPUT>` lives in another dir
   - Scratch files (e.g., an extracted copy of the input) may stay in the scratchpad
@@ -206,6 +209,7 @@ model: sonnet
 
 # Verification
 
+- [ ] The output file is `markdown.summarize.<TAG>.md` in the current dir
 - [ ] Output word count is close to `<TARGET_WORDS>` (within 10%)
 - [ ] Every kept header matches the source: same level, text, number, and order
   - E.g., compare the lines starting with `#` in the input and output, ignoring

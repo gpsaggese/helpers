@@ -1,6 +1,7 @@
 ---
 description: Format a research idea file to follow the standard template
 model: sonnet
+argument-hint: "<FILE>"
 ---
 
 # Goal

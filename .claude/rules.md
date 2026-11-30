@@ -72,11 +72,17 @@ Based on the files that you need to operate, read and follow the corresponding r
 
 - For GitHub issues, projects, branches, and PRs you MUST follow the rules
   `.claude/skills/github.rules.md`
+- For branches and PRs you MUST also follow the rules
+  `.claude/skills/github_pr.rules.md`
+- For GitHub issue titles and fields you MUST also follow the rules
+  `.claude/skills/github_issue.rules.md`
+- For GitHub projects and pipelines you MUST also follow the rules
+  `.claude/skills/github_project.rules.md`
 
 ## GitHub PR Plan
 
 - For splitting a branch into a sequence of PRs you MUST follow the template
-  `.claude/templates/github_PR_plan.template.md`
+  `.claude/templates/github_pr_split_plan.template.md`
 
 ## Project Docs
 
@@ -100,7 +106,7 @@ Based on the files that you need to operate, read and follow the corresponding r
 ## GitHub PR Description
 
 - For writing the description of a PR you MUST follow the template
-  `.claude/templates/github_PR_description.template.md`
+  `.claude/templates/github_pr_description.template.md`
 
 ## Cfile
 

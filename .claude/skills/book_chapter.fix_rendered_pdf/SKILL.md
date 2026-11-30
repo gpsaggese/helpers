@@ -1,6 +1,7 @@
 ---
 description: Make sure that the PDF rendered from a Typst file looks good
 model: haiku
+argument-hint: "<TYP_FILE>"
 ---
 
 # Goal

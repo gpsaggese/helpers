@@ -1,6 +1,7 @@
 ---
 description: Create or update related_python_packages.md for a dir from its content
 model: sonnet
+argument-hint: "<DIR>"
 ---
 
 # Goal
