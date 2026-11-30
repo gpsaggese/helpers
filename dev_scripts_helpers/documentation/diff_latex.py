@@ -36,6 +36,10 @@ The script:
   the files of the repo break the tools that search files by name. A run that
   fails or skips `compile` keeps it, so it needs to be deleted by hand
 
+With `--action open_pdf` the script opens the resulting PDF in Skim on macOS,
+as `run_latex.py` does: a PDF that is already open is reloaded instead of being
+opened again.
+
 With `--fast` the script trades accuracy for speed:
 - it skips `render_images.py`, so an image that is not committed is replaced by
   an "Image not rendered" box
@@ -71,6 +75,9 @@ For a description of this file, see the file diff_latex.README.md
 > diff_latex.py --input papers/Noesis/paper.tex --from_ref 54845e3a \
     --to_ref d9d993ea --output Noesis.diff.pdf
 
+- Show the uncommitted changes and open the PDF in Skim:
+> diff_latex.py --input papers/Noesis/paper.tex -m --action open_pdf
+
 - Generate a quick draft of the diff:
 > diff_latex.py --input papers/Noesis/paper.tex -m --fast
 
@@ -97,6 +104,7 @@ from typing import List, Set, Tuple
 import helpers.hdbg as hdbg
 import helpers.hgit as hgit
 import helpers.hio as hio
+import helpers.hopen as hopen
 import helpers.hparser as hparser
 import helpers.hprint as hprint
 import helpers.hselect_action as hselacti
@@ -122,8 +130,13 @@ _INCLUDEGRAPHICS_RE = re.compile(
 _VALID_ACTIONS = [
     "render_images",
     "compile",
+    "open_pdf",
 ]
-_DEFAULT_ACTIONS = _VALID_ACTIONS[:]
+_DEFAULT_ACTIONS = [
+    "render_images",
+    "compile",
+    "open_pdf",
+]
 
 # #############################################################################
 # Git snapshots
@@ -646,6 +659,13 @@ def _diff_latex(
     else:
         # The `.tex` diff needs the images and styles of the snapshot.
         _LOG.warning("Keeping '%s': delete it after use", root_dir)
+    if "open_pdf" in actions:
+        if "compile" in actions:
+            hopen.open_file(out_file)
+        else:
+            _LOG.warning(
+                "Skipping 'open_pdf': there is no PDF without 'compile'"
+            )
 
 
 # #############################################################################

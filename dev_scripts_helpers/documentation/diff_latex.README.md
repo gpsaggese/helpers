@@ -36,6 +36,11 @@
       --output Noesis.diff.pdf
   ```
 
+- Show the uncommitted changes and open the PDF in Skim:
+  ```bash
+  > diff_latex.py --input papers/Noesis/paper.tex -m --action open_pdf
+  ```
+
 - Generate a quick draft of the diff:
   ```bash
   > diff_latex.py --input papers/Noesis/paper.tex -m --fast
@@ -79,7 +84,11 @@
 | `--no_report_command_line` | flag | false              | Accepted by the shared parser, has no effect        |
 | `-v`                       | str  | `INFO`             | Log level, also forwarded to `render_images.py`     |
 
-- The actions are `render_images` and `compile`, and both run by default
+- The actions are `render_images`, `compile`, and `open_pdf`
+  - `render_images` and `compile` run by default
+  - `open_pdf` opens the PDF in Skim on macOS, as `run_latex.py` does: a PDF
+    that is already open is reloaded instead of being opened again
+  - `open_pdf` is skipped with a warning if `compile` is skipped
 - `--fast` skips `render_images`, even if it is selected
   - An image that is not committed becomes an "Image not rendered" box
   - Cross-references, citations, and the bibliography are not resolved
@@ -93,6 +102,7 @@
 - `latexpand`, `latexdiff`, and `latexmk` (`pdflatex` with `--fast`), which are
   part of MacTeX
 - Docker, for the `render_images` action
+- Skim, for the `open_pdf` action
 - The input file must be in a git repo and must exist in both versions
 - `-b` and `-n` use the local `origin/master`, which the script does not fetch
 
@@ -119,6 +129,7 @@
   - It is kept if the run fails or skips `compile`: delete it by hand, since its
     file copies break the tools that search files by name
 - **Log file**: `diff_latex.py.log` next to the script
+- **`open_file_cmd.sh`**: Written in the current dir by the `open_pdf` action
 - With `-m`, `git stash create` adds a dangling commit, without changing the
   working tree or the stash list
 
@@ -160,6 +171,7 @@
 7. **Compile**: Run `latexmk` (one `pdflatex` pass with `--fast`) in the new
    snapshot, to use the new styles
 8. **Save**: Copy the result to the output file and clean up
+9. **Open**: Open the PDF in Skim (optional)
 
 ### Key Functions
 
