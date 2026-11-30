@@ -11,13 +11,13 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 
 ## Resolve the Input
 
-- Resolve the argument following `.claude/skills/github.rules.md`
+- Resolve the argument following `.claude/skills/github_pr.rules.md`
   `## Resolve the PR Argument`
-- Get the code following `.claude/skills/github.rules.md`
+- Get the code following `.claude/skills/github_pr.rules.md`
   `## Get the Local Code of the PR`
 
 ## Create and Update a Plan
-- Create `plan-github.get_pr_to_pass_local_tests.md`: a bullet list of actions
+- Create `plan-github_pr.pass_local_tests.md`: a bullet list of actions
 - Keep it updated, marking each action `[.]` in progress, `[x]` done, `[F]` failed
 
 ## Run Local Regressions

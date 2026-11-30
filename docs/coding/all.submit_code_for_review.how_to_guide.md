@@ -277,7 +277,8 @@ some helpful tips and resources to guide you through your first review.
   refactoring
 - Cap a PR at 400 lines of non-test code
   - If a PR needs more, split it
-  - See `/github.split_branch_in_PRs` and `.claude/templates/github_PR_plan.template.md`
+  - See `/github_pr.split_branch` and
+    `.claude/templates/github_pr_split_plan.template.md`
 
 ## Talk Through Code and Not Github
 

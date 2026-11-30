@@ -72,8 +72,8 @@ model: haiku
 ### Verify Each Task
 
 - If the N-th task writes code, test it locally and in CI following:
-  - `.claude/skills/github.get_pr_to_pass_ci_tests/SKILL.md`
-  - `.claude/skills/github.get_pr_to_pass_local_tests/SKILL.md`
+  - `.claude/skills/github_pr.pass_ci_tests/SKILL.md`
+  - `.claude/skills/github_pr.pass_local_tests/SKILL.md`
 
 ### Wait for User to Confirm
 

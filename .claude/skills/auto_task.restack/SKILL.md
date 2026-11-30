@@ -94,7 +94,7 @@ model: sonnet
 
 ## Make Every PR Mergeable
 
-- For every PR in the stack, in order, run `/github.get_pr_ready_to_merge` to get
+- For every PR in the stack, in order, run `/github_pr.get_ready_to_merge` to get
   its CI green
 - After propagation, confirm mergeability:
   ```bash
@@ -115,7 +115,7 @@ model: sonnet
 # Conventions
 
 - Follow `.claude/skills/auto_task.rules.md` for clarification conventions
-- Follow `.claude/skills/github.get_pr_ready_to_merge/SKILL.md` to get each PR's
+- Follow `.claude/skills/github_pr.get_ready_to_merge/SKILL.md` to get each PR's
   CI green
 
 # Constraints
@@ -140,6 +140,6 @@ model: sonnet
       branch was force-pushed
 - [ ] `gh pr view <NUM> --json mergeable` reports `MERGEABLE` for every PR in the
       stack
-- [ ] `/github.get_pr_ready_to_merge` ran on every PR and its CI is green
+- [ ] `/github_pr.get_ready_to_merge` ran on every PR and its CI is green
 - [ ] A PR comment exists only for PRs that hit a conflict or CI failure needing
       human input

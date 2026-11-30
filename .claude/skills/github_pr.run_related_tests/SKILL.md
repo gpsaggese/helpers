@@ -12,9 +12,9 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 
 ## Resolve the Input
 
-- Resolve the argument following `.claude/skills/github.rules.md`
+- Resolve the argument following `.claude/skills/github_pr.rules.md`
   `## Resolve the PR Argument`
-- Get the code following `.claude/skills/github.rules.md`
+- Get the code following `.claude/skills/github_pr.rules.md`
   `## Get the Local Code of the PR`
 
 ## Find the Tests
@@ -48,7 +48,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
   ```bash
   > pytest_pr_related_tests.py --pr <PR_NUM> \
       --extra_targets <TEST_FILE_1> <TEST_FILE_2> 2>&1 \
-      | tee tmp.github.run_pr_related_tests.log
+      | tee tmp.github_pr.run_related_tests.log
   ```
   - Omit `--extra_targets` if there is nothing to add
   - Run in the background and wait for the script to terminate, since it runs
@@ -75,6 +75,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 
 # Conventions
 - `.claude/skills/github.rules.md`
+- `.claude/skills/github_pr.rules.md`
 - `.claude/skills/pytest.rules.md`
 
 # Verification

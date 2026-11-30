@@ -44,7 +44,8 @@
   - `docs`: Adding content to docs without redundancy
   - `figure`: Figure creation and polish (descriptions, SVG, TikZ)
   - `git`: Git operations (move, delete, merge conflicts, update references)
-  - `github`: Pull requests (naming, description, child PRs) and CI checks
+  - `github_pr`: Pull requests (naming, description, child PRs) and CI checks
+  - `github_project`: Titles of the issues in a GitHub project
   - `graphviz`: Graphviz diagrams (flat, architecture, and causal graph styles)
   - `gws`: Google Workspace CLI (`gws`) usage
   - `latex`: LaTeX document processing
@@ -139,8 +140,8 @@
     single executable
 - Other templates cover specific artifacts referenced by individual skills
   rather than a whole file type, e.g. `architecture_doc.template.md`,
-  `slides.template.md`, `github_PR_plan.template.md`,
-  `github_PR_description.template.md`, `book_map.template.md`,
+  `slides.template.md`, `github_pr_split_plan.template.md`,
+  `github_pr_description.template.md`, `book_map.template.md`,
   `graphviz.template.md`, `tikz.template.md`, `typst.template.typ`,
   `auto_task.template.md`, `specs.template.md`, `research_idea.template.md`,
   `related_python_packages.template.md`, `tutorial_specs.template.md`, and the
@@ -607,12 +608,12 @@
   (`architecture.write_design`, `project.write_prd`, `project.create_plan`,
   `project.update_progress`, `research_idea.format`)
   - [`docs/planning/all.plan_work.how_to_guide.md`](/docs/planning/all.plan_work.how_to_guide.md)
-- Do a task with Claude Code and open the PR (`github.find_name_for_pr`,
-  `github.get_pr_to_pass_local_tests`, `github.get_pr_to_pass_ci_tests`,
-  `github.get_pr_ready_to_merge`, `testing.write_unit_tests`)
+- Do a task with Claude Code and open the PR (`github_pr.write_title_and_description`,
+  `github_pr.pass_local_tests`, `github_pr.pass_ci_tests`,
+  `github_pr.get_ready_to_merge`, `testing.write_unit_tests`)
   - [`docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md`](/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md)
   - Without Claude Code, or to split a PR into child PRs
-    (`github.create_child_pr`):
+    (`github_pr.create_child`):
     [`docs/tools/git/all.manual_flow.how_to_guide.md`](/docs/tools/git/all.manual_flow.how_to_guide.md)
 - Delegate a task list to agents (`auto_task.*`)
   - [`docs/tools/ai/all.auto_task.how_to_guide.md`](/docs/tools/ai/all.auto_task.how_to_guide.md)
@@ -639,7 +640,7 @@
   - [`docs/tools/ai/all.code_review_tools.reference.md`](/docs/tools/ai/all.code_review_tools.reference.md):
     Comparison of external code review tools (e.g., GitHub Copilot, CodeRabbit)
   - [`docs/tools/git/all.manual_flow.how_to_guide.md`](/docs/tools/git/all.manual_flow.how_to_guide.md):
-    The PR flow with small PRs and the `github.*` skills
+    The PR flow with small PRs and the `github_pr.*` skills
   - [`docs/documentation_meta/all.where_to_add_material.explanation.md`](/docs/documentation_meta/all.where_to_add_material.explanation.md):
     Where a fact goes: skill, rule file, how-to guide, or blog
   - [`linters2/cc_lint.README.md`](/linters2/cc_lint.README.md): Full reference for

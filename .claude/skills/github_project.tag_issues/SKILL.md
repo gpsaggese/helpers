@@ -9,8 +9,8 @@ argument-hint: "<TAG> <PROJECT_URL>"
   `https://github.com/users/gpsaggese/projects/2`), rename every issue in the GitHub
   project so its title starts with `<TAG>: `
 - Propose first, apply only after the user approves
-- Follow the rules in `.claude/skills/github_project.rules.md` and
-  `.claude/skills/github.rules.md`
+- Follow the rules in `.claude/skills/github_project.rules.md`,
+  `.claude/skills/github_issue.rules.md`, and `.claude/skills/github.rules.md`
 
 # Inputs
 - `<TAG>`: the prefix word, without colon (e.g., `Noesis`)
@@ -83,11 +83,11 @@ argument-hint: "<TAG> <PROJECT_URL>"
 
 ## Write the Plan Files
 - Write a table with columns `#`, `Before`, `After` into
-  `plan-github.update_project.md`
+  `plan-github_project.tag_issues.md`
   - Include only the issues that change
   - Below the table, list the unchanged items by number with the reason (already
     prefixed, PR, draft issue)
-- Write the commands into `plan-github.update_project.sh`
+- Write the commands into `plan-github_project.tag_issues.sh`
   - One line per changed issue, using the `content.repository` of that item:
     ```bash
     gh issue edit <ISSUE_NUM> --repo <OWNER>/<REPO> --title '<NEW_TITLE>'
@@ -110,7 +110,7 @@ argument-hint: "<TAG> <PROJECT_URL>"
 ## Apply the Renames
 - Run the script after the "go":
   ```bash
-  > bash plan-github.update_project.sh
+  > bash plan-github_project.tag_issues.sh
   ```
 - Each command prints the issue URL on success
 - If a command fails, stop, report the failing issue number and the error line,
@@ -143,7 +143,7 @@ argument-hint: "<TAG> <PROJECT_URL>"
 # Example
 - Invoke with:
   ```
-  /github.update_project Noesis https://github.com/users/gpsaggese/projects/2
+  /github_project.tag_issues Noesis https://github.com/users/gpsaggese/projects/2
   ```
 - Result on that project: 41 items, 30 issues renamed, 10 issues already prefixed,
   1 PR left unchanged

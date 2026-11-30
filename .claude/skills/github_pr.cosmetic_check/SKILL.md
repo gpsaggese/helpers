@@ -288,7 +288,7 @@ model: sonnet
 
 ## Write the Report
 
-- Follow the template `.claude/templates/github_PR_check.template.md`
+- Follow the template `.claude/templates/github_pr_cosmetic_check.template.md`
 - Print the report in the terminal, and do not save a file
 - Write `PASS`, `FAIL`, or `N/A` for each check
   - For a passing check, write only the verdict line

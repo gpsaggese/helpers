@@ -13,14 +13,14 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 
 ## Resolve the Input
 
-- Resolve the argument following `.claude/skills/github.rules.md`
+- Resolve the argument following `.claude/skills/github_pr.rules.md`
   `## Resolve the PR Argument`
-- Get the code following `.claude/skills/github.rules.md`
+- Get the code following `.claude/skills/github_pr.rules.md`
   `## Get the Local Code of the PR`
 
 ## Create and Update a Plan
 
-- Create `plan-github.get_pr_ready_to_merge.md`, a bullet list of actions. Keep it
+- Create `plan-github_pr.get_ready_to_merge.md`, a bullet list of actions. Keep it
   updated: `[.]` in progress, `[x]` done, `[F]` failed
 - E.g.,
   ```
@@ -82,11 +82,11 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
   ```
 
 ## Make Sure Local Tests Pass
-- Use `/github.get_pr_to_pass_local_tests` to run and fix the local unit tests, even
+- Use `/github_pr.pass_local_tests` to run and fix the local unit tests, even
   if it is a long task
 
 ## Make Sure GitHub CI Passes
-- Use `/github.get_pr_to_pass_ci_tests` to run, monitor, and fix GitHub CI failures
+- Use `/github_pr.pass_ci_tests` to run, monitor, and fix GitHub CI failures
 
 ## Never Commit Junk Files
 
@@ -113,8 +113,8 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 - [ ] `linters2/cc_lint.py --branch --add_todos` adds no new `TODO`s
 - [ ] No unresolved `TODO(ai_gp)` items remain in the branch's modified files
 - [ ] `linters2/lint.py --branch` reports no issues
-- [ ] Local unit tests pass (per `/github.get_pr_to_pass_local_tests`)
+- [ ] Local unit tests pass (per `/github_pr.pass_local_tests`)
 - [ ] `gh pr checks --watch <PR_NUM>` reports all checks successful (per
-      `/github.get_pr_to_pass_ci_tests`)
+      `/github_pr.pass_ci_tests`)
 - [ ] A PR comment reports the final CI status
 - [ ] `git status --short` shows only the intended files staged before commit

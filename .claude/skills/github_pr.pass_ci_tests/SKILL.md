@@ -12,9 +12,9 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 
 ## Resolve the Input
 
-- Resolve the argument following `.claude/skills/github.rules.md`
+- Resolve the argument following `.claude/skills/github_pr.rules.md`
   `## Resolve the PR Argument`
-- Get the code following `.claude/skills/github.rules.md`
+- Get the code following `.claude/skills/github_pr.rules.md`
   `## Get the Local Code of the PR`
 
 ## Make Sure the PR Is Ready
@@ -42,7 +42,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 
 ## Make Sure Local Tests Pass
 
-- Use `/github.get_pr_to_pass_local_tests` to run and fix the local unit tests for
+- Use `/github_pr.pass_local_tests` to run and fix the local unit tests for
   the branch
 
 ## Run and Monitor GitHub CI

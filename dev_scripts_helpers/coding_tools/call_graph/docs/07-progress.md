@@ -55,7 +55,7 @@
 ## Next
 
 1. File the GitHub issues for the `v1` PRs and cut the working tree into them with
-   `/github.split_branch_in_PRs`, in the order of the roadmap
+   `/github_pr.split_branch`, in the order of the roadmap
 2. Review `03-decisions.md` D4 to D6, which are proposed
 3. Start `v1.1` with `PR_E4` (cache) and `PR_R2` (smaller page)
 
