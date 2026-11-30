@@ -1,12 +1,21 @@
 ---
 description: Analyze and fix failure of local tests
 model: haiku
-argument-hint: "<FAILURE_INFO>"
+argument-hint: "<FAILURE_INFO> [--only_plan]"
 ---
 
 # Goal
 - Given info about failed tests `<FAILURE_INFO>`, run the tests, find the root
   cause, and fix them
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
+  Plan with `--only_plan`"
+- Write the plan to `pytest.fix_local_tests.<INPUT_REF>.md`, then stop without
+  executing the skill
+  - Run the skill through "Prepare A Plan to Fix Failures", and stop before
+    "Implement and Verify the Fix"
 
 # Workflow
 
@@ -74,6 +83,9 @@ argument-hint: "<FAILURE_INFO>"
 
 # Verification
 
+- [ ] `--only_plan` (check only this item): the plan is in
+      `pytest.fix_local_tests.<INPUT_REF>.md` in the current dir, has the `Generated
+      by` line, and nothing was executed
 - [ ] The output file is
       `pytest.fix_local_tests.<INPUT_REF>.md` in the current dir
 - [ ] `pytest.fix_local_tests.<INPUT_REF>.md` lists a fix for every failing test

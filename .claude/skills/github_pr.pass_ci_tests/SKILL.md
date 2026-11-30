@@ -1,12 +1,19 @@
 ---
 description: Monitor GitHub CI checks for a PR and fix any failures until they pass
 model: haiku
-argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
+argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [--only_plan]"
 ---
 
 # Goal
 - Monitor GitHub CI checks for a PR, fix any failures, and report status
   on the PR
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
+  Plan with `--only_plan`"
+- Write the plan to `github_pr.pass_ci_tests.<INPUT_REF>.md`, then stop without
+  executing the skill
 
 # Workflow
 
@@ -89,5 +96,8 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 
 # Verification
 
+- [ ] `--only_plan` (check only this item): the plan is in
+      `github_pr.pass_ci_tests.<INPUT_REF>.md` in the current dir, has the `Generated
+      by` line, and nothing was executed
 - [ ] `gh pr checks --watch <PR_NUM>` reports all checks successful
 - [ ] A PR comment reports the final CI status

@@ -1,11 +1,19 @@
 ---
 description: Split test classes into separate files based on the functions they test
 model: haiku
-argument-hint: "<TEST_FILE>"
+argument-hint: "<TEST_FILE> [--only_plan]"
 ---
 
 # Goal
 - The user passes a file with unit tests `<TEST_FILE>`
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
+  Plan with `--only_plan`"
+- Write the plan to `testing.move_test_code.<INPUT_REF>.md`, then stop without
+  executing the skill
+  - Stop before "Get User Confirmation"
 
 # Workflow
 
@@ -34,5 +42,8 @@ argument-hint: "<TEST_FILE>"
   - `.claude/skills/testing.rules.md`
 
 # Verification
+- [ ] `--only_plan` (check only this item): the plan is in
+      `testing.move_test_code.<INPUT_REF>.md` in the current dir, has the `Generated
+      by` line, and nothing was executed
 - [ ] Run the moved tests and confirm they still pass
 - [ ] Confirm no test logic changed during the move

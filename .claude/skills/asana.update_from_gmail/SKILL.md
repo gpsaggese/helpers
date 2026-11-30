@@ -1,7 +1,7 @@
 ---
 description: Copy project emails from Gmail into Asana tasks for Noesis, Tyrn, Tymes
 model: sonnet
-argument-hint: "[<PROJECTS>...] [<SINCE>]"
+argument-hint: "[<PROJECTS>...] [<SINCE>] [--only_plan]"
 ---
 
 # Goal
@@ -13,6 +13,14 @@ argument-hint: "[<PROJECTS>...] [<SINCE>]"
   - Create new tasks to track the activities that the emails describe
 - Write a short plan with links to the Asana tasks and get the user approval before
   any change to Asana
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
+  Plan with `--only_plan`"
+- Write the plan to `asana.update_from_gmail.<INPUT_REF>.md`, then stop without
+  executing the skill
+  - Run the skill through "Write the Plan", and stop before "Get Approval"
 
 # Conventions
 
@@ -192,6 +200,9 @@ argument-hint: "[<PROJECTS>...] [<SINCE>]"
 
 # Verification
 
+- [ ] `--only_plan` (check only this item): the plan is in
+      `asana.update_from_gmail.<INPUT_REF>.md` in the current dir, has the `Generated
+      by` line, and nothing was executed
 - [ ] The output file is
       `asana.update_from_gmail.<INPUT_REF>.md` in the current dir
 - [ ] The plan file exists and has the line
