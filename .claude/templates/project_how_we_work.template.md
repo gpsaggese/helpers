@@ -53,6 +53,8 @@
 - Keep every decision and communication in a non-ephemeral system
 - Prefer markdown in the repo, and the Google Doc for the research decisions
 - Never keep a decision only in Slack or in a GitHub comment
+  - See "Where to Record Each Thing" in
+    `docs/planning/all.plan_work.how_to_guide.md`
 
 ## Example
 
