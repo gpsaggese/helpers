@@ -308,6 +308,11 @@
     [`D22`](#d22-keep-helpers-cloud-agnostic-with-optional-cloud-services)
   - A repo that needs the `aws` command installs it itself
 - **Why**: chosen by the maintainer
+- **Invariants**: `I2` says that removing a provider that an including repo can
+  choose removes a mechanism
+  - The code of the provider stays, but the image no longer has the tool that some of
+    it calls
+  - `I2` asks for a written reason to break a rule: the reason is still to write
 - **Alternatives**:
   - Install a pinned version in every image
   - A build option that the including repo sets
@@ -400,3 +405,34 @@
 - **Why**: chosen by the maintainer
 - **Alternatives**: list and port the downstream repos as part of the cleanup
 - **Status**: accepted (2026-11-30)
+
+## Design Invariants
+
+### `D29` (Check the plan against the design invariants)
+
+- **Decision**: the PRs of the plan keep the invariants of
+  [`all.design_invariants.explanation.md`](/docs/tools/helpers/all.design_invariants.explanation.md)
+  - Each invariant that has an automated check gets it from one PR of the plan, see
+    [`04-plan.md`](/specs/HelpersTask1465/04-plan.md#design-invariants)
+- **Why**: the cleanup renames and removes interfaces that the including repos use
+- **Alternatives**: review the invariants by hand in each PR
+- **Status**: proposed
+
+### `D30` (Name the default registry only in repo_config.yaml)
+
+- **Decision**: the code has no default container registry
+  - `repo_config.yaml` of `helpers` names GHCR as its registry
+  - A task that needs a registry fails with the name of the missing key
+- **Why**: the including repo chooses the provider (`I2`), and the settings of
+  `helpers` apply to `helpers` only (`I5`)
+- **Alternatives**: make GHCR, or keep ECR, as the default in the code
+- **Status**: proposed
+
+### `D31` (Replace the branches on repo names with settings)
+
+- **Decision**: remove each branch on the name of an including repo, e.g.,
+  `//amp`, `//dev_tools`, `//lemonade`
+  - If a repo needs the behavior, it sets a documented key of `repo_config.yaml`
+- **Why**: `I1` and `I3`, and the Causify grep does not match these names
+- **Alternatives**: keep the branches until the including repos are ported
+- **Status**: proposed

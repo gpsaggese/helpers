@@ -10,6 +10,9 @@
   - What and why: [`01-prd.md`](/specs/HelpersTask1465/01-prd.md)
   - How the dev system changes:
     [`02-design.architecture.md`](/specs/HelpersTask1465/02-design.architecture.md)
+  - The rules that every PR keeps:
+    [`all.design_invariants.explanation.md`](/docs/tools/helpers/all.design_invariants.explanation.md), see
+    [Design Invariants](#design-invariants)
   - The walkthrough that found the items:
     [#1465](https://github.com/gpsaggese/helpers/issues/1465)
   - GitHub project: [Cleanup](https://github.com/users/gpsaggese/projects/17)
@@ -35,6 +38,24 @@
   > git grep -l -w -E "(CSFY|AM|CK)_[A-Z0-9_]*" -- . ':!specs'
   ```
 
+## Design Invariants
+
+- Every PR keeps `I1`-`I9`, per
+  [`R20`](/specs/HelpersTask1465/01-prd.md#r20-changes-keep-the-design-invariants)
+- The table says which PRs bring the code to each invariant, and where it is checked
+
+| Invariant                         | PRs                         | Check                                     |
+| :-------------------------------- | :-------------------------- | :---------------------------------------- |
+| `I1` No including-repo dependency | `PR_R1`, `PR_R5`            | Import test of `PR_R5`                    |
+| `I2` Including repo decides       | `PR_B1`, `PR_A2`, `PR_A3`   | Registry tests of `PR_A2`                 |
+| `I3` Explicit interfaces          | `PR_R3`, `PR_R5`, `PR_A1`   | One doc of the settings, in `PR_A1`       |
+| `I4` Neutral defaults             | `PR_R1`, `PR_A2`, `PR_A3`   | `invoke --list` with an empty environment |
+| `I5` Standalone                   | `PR_B1`, `PR_B4`, `PR_R1`   | CI with no cloud credentials              |
+| `I6` Optional integrations        | `PR_T5`                     | Import test without optional packages     |
+| `I7` Any location                 | `PR_L2`, `PR_T3`            | Fast tests inside an including repo       |
+| `I8` Public names                 | All                         | Migration note in the PR description      |
+| `I9` One-way dependencies         | `PR_T5`                     | Import test of `PR_T5`                    |
+
 ## Roadmap
 
 - The themes run in the order of
@@ -51,6 +72,7 @@
   - [ ] `PR_R1`
   - [ ] `PR_R2`
   - [ ] `PR_R3`
+  - [ ] `PR_R5`
   - [ ] `PR_R4`
 - `v0.3` One package manager: the dev image builds with `uv sync` from `uv.lock`, and
   nothing installs Poetry
@@ -85,6 +107,7 @@
   - [ ] `PR_T2`
   - [ ] `PR_T3`
   - [ ] `PR_T4`
+  - [ ] `PR_T5`
 - `v0.7` Docs site: the `docs/` Markdown is published with a new platform, and MkDocs
   is gone
   - [ ] `PR_W1`
@@ -255,6 +278,8 @@
   - Run the "Configure AWS credentials" step of the four workflows only when the
     repo sets the AWS region variable, per
     [`D22`](/specs/HelpersTask1465/03-decisions.md#d22-keep-helpers-cloud-agnostic-with-optional-cloud-services)
+  - Run the Slack notification steps only when the repo sets the channel variable,
+    since the chat notifications are a choice of the including repo (`I2`)
   - Keep the `CSFY_AWS_*` env vars of the "Run tests" step, the commented ECR blocks,
     and `id-token: write`
 - **Unit tests**: none, since the PR changes only workflows
@@ -262,7 +287,7 @@
     (2026-11-02: 4094 passed, 215 skipped, 168 deselected)
 - **Result**: CI reports the real state of the tests
 - **Acceptance**: the fast and slow workflows run past the AWS step and the image
-  pull; each test that still fails has an issue
+  pull with no cloud credentials (`I5`); each test that still fails has an issue
 - **Requirements**: [`R1`](/specs/HelpersTask1465/01-prd.md#r1-ci-runs-without-aws),
   [`R2`](/specs/HelpersTask1465/01-prd.md#r2-ci-is-green-on-master)
 - **Depends on**: none
@@ -317,8 +342,11 @@
   - The "Dev image build and test" and "Dev image release" workflows are disabled;
     the last build, on 2026-03-16, failed
 - **Changes**:
-  - Add a GHCR target to `docker_tag_push_dev_image` and `docker_login`, and make it
-    the default of `helpers`
+  - Add a GHCR target to `docker_tag_push_dev_image` and `docker_login`, and select
+    it in the `repo_config.yaml` of `helpers`, not as a default in the code, per
+    [`D30`](/specs/HelpersTask1465/03-decisions.md#d30-name-the-default-registry-only-in-repo_configyaml)
+  - Replace the hardcoded `ghcr.io/causify-ai` and `-u gpsaggese` of
+    `common_linter.yml` with values of the repo that runs the workflow (`I4`)
   - Take the GHCR path from the repo owner instead of `ghcr.io/causify-ai`, per
     [`D11`](/specs/HelpersTask1465/03-decisions.md#d11-publish-the-images-to-the-ghcr-of-the-repo-owner)
   - Build the dev image and push `dev` and `dev-<version>` to
@@ -327,7 +355,8 @@
   - Point CI and `docker_pull` to the new path
 - **Unit tests**:
   - The image name built from the repo owner and the target registry
-  - The default target registry is GHCR
+  - The target registry is read from `repo_config.yaml`
+  - A missing registry key fails with a message that names the key
 - **Result**: CI and developers use an image that the repo owner controls
 - **Acceptance**:
   - `invoke docker_pull` pulls `ghcr.io/gpsaggese/helpers:dev`
@@ -351,7 +380,8 @@
   - Read the registry from `repo_config.yaml`, and fail with a clear message only in
     the tasks that need it, per `ARCH4.1`
   - Remove the `oms.lib_tasks_binance` import block
-- **Unit tests**: `invoke --list` succeeds in a subprocess with no `CSFY_*` env var
+- **Unit tests**: `invoke --list` succeeds in a subprocess with an empty environment,
+  except `PATH` and `HOME` (`I4`)
 - **Result**: a new contributor runs `invoke --list` without setting any env var
 - **Requirements**:
   [`R7`](/specs/HelpersTask1465/01-prd.md#r7-invoke-works-without-company-env-vars)
@@ -384,7 +414,8 @@
   - Rebuild the containers and push a new dev image, which sets `HELPERS_CONTAINER_VERSION`, the name
     that `hversion.check_version()` reads after the rename
   - Before the merge, the maintainer creates the `HELPERS_*` secrets and variables on
-    GitHub
+    GitHub, only for the values that the repo uses: `helpers` needs no AWS value
+    (`I5`)
   - Write the old -> new table in the PR description, per
     [`R19`](/specs/HelpersTask1465/01-prd.md#r19-migration-notes-for-downstream-repos)
 - **Unit tests**:
@@ -407,6 +438,7 @@
 - **Changes**:
   - Make the host checks general or remove them, per
     [`D6`](/specs/HelpersTask1465/03-decisions.md#d6-make-the-code-general-or-remove-it)
+  - A host check that stays reads its hosts from a documented setting (`I2`, `I3`)
   - Remove `requires_ck_aws`, and replace or remove `requires_ck_infra` and its tests
   - Update `CLAUDE.md` and the docs of the markers
 - **Unit tests**: the host checks in `helpers/test/test_hserver.py`
@@ -414,10 +446,32 @@
 - **Depends on**: `PR_R2`
 - **Complexity**: medium
 
+### `PR_R5`: [ ] Remove the branches on including repos
+
+- **Background**: see finding 15 of
+  [`07-progress.md`](/specs/HelpersTask1465/07-progress.md)
+  - `hserver.py`, `lib_tasks_docker.py`, and `repo_config_utils.py` branch on repo
+    names, e.g., `//amp`, `//dev_tools`, `//lemonade`
+  - `hgit.py` has `is_amp()`, `is_cmamp()`, `is_lem()`, `is_lime()`, and
+    `is_amp_present()`, which probes for the dir `amp/`
+- **Changes**: per
+  [`D31`](/specs/HelpersTask1465/03-decisions.md#d31-replace-the-branches-on-repo-names-with-settings)
+  - Remove the branches, or read a documented key of `repo_config.yaml`
+  - Remove the repo checks of `hgit.py` and update their callers
+  - List the removed functions and the new keys in the migration note
+- **Unit tests**:
+  - Each new key, set and not set
+  - A test parses the imports and fails on a module of an including repo
+- **Result**: `helpers` does not know the repos that include it
+- **Requirements**:
+  [`R21`](/specs/HelpersTask1465/01-prd.md#r21-no-dependency-on-an-including-repo)
+- **Depends on**: `PR_R3`
+- **Complexity**: medium
+
 ### `PR_R4`: [ ] Remove the remaining Causify and CK names
 
-- **Background**: after `PR_R1`-`PR_R3`, the Causify grep still matches names, links,
-  and build files
+- **Background**: after `PR_R1`-`PR_R3` and `PR_R5`, the Causify grep still matches
+  names, links, and build files
 - **Changes**:
   - Links and names: `causify-ai`, `dockerhub.causify`, `cryptokaizen`
   - Drop the `ck.infra` lines in `devops/docker_build/dockerignore.prod`
@@ -428,7 +482,7 @@
 - **Result**: the Causify grep returns only the matches listed as kept
 - **Requirements**:
   [`R6`](/specs/HelpersTask1465/01-prd.md#r6-no-causify-or-ck-names)
-- **Depends on**: `PR_R3`
+- **Depends on**: `PR_R5`
 - **Complexity**: medium
 
 ## v0.3: One Package Manager
@@ -506,7 +560,7 @@
   - Make each accessor fail with a message that names the missing key, and only when
     a task needs it
   - Skip the S3 coverage upload of `lib_tasks_pytest.py` when no bucket is set
-  - Document the keys that an including repo sets
+  - Document the keys that an including repo sets, each key in one place (`I3`)
 - **Unit tests**: the accessors with and without `s3_bucket_info`
 - **Result**: an including repo uploads to its own buckets, and `helpers` needs none
 - **Requirements**:
@@ -528,13 +582,18 @@
     `invoke docker_login`
   - Read the default registry and the URL or namespace of each registry from
     `repo_config.yaml`
+  - Remove the default `ecr` of `get_container_registry_url()` and
+    `_DEFAULT_TARGET_REGISTRY`, per
+    [`D30`](/specs/HelpersTask1465/03-decisions.md#d30-name-the-default-registry-only-in-repo_configyaml)
+  - Put the registries behind one interface, so that a new one needs no change in the
+    callers (`I2`)
   - Rename the targets to `ecr`, `ghcr`, and `dockerhub`
   - Remove the ECR URL from the `repo_config.yaml` of `helpers` and the hardcoded
     account URLs from the code, the docs, and the test outcomes
   - Replace the `HELPERS_ECR_BASE_PATH` env var and the `ECR_BASE_PATH` build arg of
     `prod.Dockerfile` with names that fit any registry
 - **Unit tests**: `test_lib_tasks_docker_release.py` for each of the three
-  registries
+  registries, and for a missing key
 - **Result**: the including repo picks the registry in `repo_config.yaml`
 - **Requirements**:
   [`R3`](/specs/HelpersTask1465/01-prd.md#r3-images-in-the-repo-owner-registry),
@@ -550,6 +609,10 @@
     `release_dags_to_airflow`
   - Read the values that depend on the company from `repo_config.yaml`, e.g., the
     AWS profiles and the Airflow DAG dirs
+  - Do the same for the AWS profile `ck` of `haws.py` and `hsecrets.py` and for the
+    bucket names of `hs3.py`, see finding 16 of
+    [`07-progress.md`](/specs/HelpersTask1465/07-progress.md) (`I4`)
+  - A missing key fails only the task that needs it, with a message that names the key
 - **Unit tests**: each task reads its values from a test `repo_config.yaml`
 - **Result**: an including repo uses the tasks with its own AWS account
 - **Requirements**:
@@ -563,7 +626,8 @@
   - Replace `HELPERS_AWS_*` with the standard AWS env vars in `haws`, `hs3`,
     `hsecrets`, and the docs, per
     [`D9`](/specs/HelpersTask1465/03-decisions.md#d9-the-kept-aws-library-reads-the-standard-aws-env-vars)
-  - Decide what replaces `HELPERS_AWS_S3_BUCKET`, which has no standard AWS name
+  - Decide what replaces `HELPERS_AWS_S3_BUCKET`, which has no standard AWS name: a
+    `repo_config.yaml` key or a documented env var (`I3`)
   - Ask the maintainer to delete the AWS secrets and variables of the repo, e.g.,
     `HELPERS_AWS_*`, `CSFY_AWS_*`, `CK_AWS_*`, `GH_ACTION_AWS_*`
 - **Unit tests**: `test_haws.py` and `test_hs3.py` with `moto` and the standard env
@@ -585,6 +649,7 @@
   - Delete `install_os_aws_cli.sh` and its line in `os_packages.txt`
   - Keep the code that calls `aws`, and make it fail with a clear message when the
     command is missing
+  - Write a migration note: the including repo installs the AWS CLI itself (`I8`)
 - **Unit tests**:
   - The image builds and the fast tests pass
   - A function that needs `aws` fails with the message when the command is missing
@@ -773,6 +838,7 @@
   - `git mv import_check linters2/import_check` and update the imports
   - Regenerate the golden outcomes that embed `$GIT_ROOT/import_check/...` paths
   - Update `README.md` and `docs/tools/codebase/all.import_check.reference.md`
+  - Write a migration note with the old -> new module paths (`I8`)
 - **Unit tests**: the moved tests pass with the new golden outcomes
 - **Requirements**:
   [`R13`](/specs/HelpersTask1465/01-prd.md#r13-one-linter-framework)
@@ -788,6 +854,9 @@
 - **Changes**:
   - Port the needed code into `linters2/`, then delete `linters/`, per
     [`D17`](/specs/HelpersTask1465/03-decisions.md#d17-keep-only-linters2)
+  - The ported code finds its paths from the Git root and the location of `helpers`
+    (`I7`)
+  - Write a migration note for the removed modules (`I8`)
   - Delete `mypy.ini` and remove it from `sync_repo.sh` and `CLAUDE.md`
   - Update `CLAUDE.md`, `docs/tools/linter/`, and the docs that link to
     `linters/*.py`
@@ -831,6 +900,7 @@
   - `install_hooks.py:96` links the hooks with absolute paths, so moving the repo
     folder disables the hooks without an error: use `core.hooksPath` or relative
     links
+  - The hooks work both in `helpers` and in an including repo, at any depth (`I7`)
   - Document that `git commit` runs `pre-commit.py`, not the hooks of
     `.pre-commit-config.yaml`
   - The Gitleaks gate picks the `apple` engine on macOS when `HELPERS_DOCKER_ENGINE`
@@ -853,6 +923,23 @@
   - Clone `universal-ctags` over `https://` at a pinned version, without
     `GIT_SSL_NO_VERIFY=1`
 - **Unit tests**: none
+- **Complexity**: low
+
+### `PR_T5`: [ ] Add the checks of the design invariants
+
+- **Background**: no test checks `I6` or `I9`
+  - Today both hold for the modules that were checked, see finding 17 of
+    [`07-progress.md`](/specs/HelpersTask1465/07-progress.md)
+- **Changes**:
+  - Add a test that imports the general modules (I/O, strings, system, data) with the
+    optional packages blocked (`I6`)
+  - Add a test that parses the imports and fails on a cycle or on a low-level module
+    that imports a higher-level one (`I9`)
+- **Unit tests**: the two tests above
+- **Result**: CI keeps `I6` and `I9`
+- **Requirements**:
+  [`R20`](/specs/HelpersTask1465/01-prd.md#r20-changes-keep-the-design-invariants)
+- **Depends on**: `PR_R5`
 - **Complexity**: low
 
 ## v0.7: Docs Site
@@ -888,6 +975,7 @@
     `.github/workflows/publish_mkdocs.yml`
   - Delete `helpers/hmkdocs.py` and `helpers/test/test_hmkdocs.py`, and keep any
     preprocessing that the new platform still needs
+  - Write a migration note for the removed module (`I8`)
   - Remove the `dev_scripts_helpers/documentation/mkdocs` entry that
     `thin_client_utils.sh` adds to `PATH`: the dir does not exist
   - Update the docs that describe MkDocs: `README.md`, `helpers/README.md`,
@@ -904,6 +992,7 @@
 - **Coding rules**: `.claude/skills/coding.rules.md`
 - **Testing rules**: `.claude/skills/testing.rules.md`
 - **Architecture rules**: `.claude/skills/architecture.rules.md`
+- **Design invariants**: [`all.design_invariants.explanation.md`](/docs/tools/helpers/all.design_invariants.explanation.md)
 - **Commit gates**: run `pre-commit.py` before each commit, per
   [`CLAUDE.md`](/CLAUDE.md)
 - **PR description**: `.claude/templates/github_PR_description.template.md`, with

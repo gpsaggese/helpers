@@ -8,8 +8,10 @@
   and after the cleanup
   - The dev system is how a developer, an AI agent, or CI builds the image, runs the
     invoke tasks, runs the tests, and publishes the docs
-  - The cleanup changes the dev system, not the library code: the Python modules
-    under [`helpers/`](/helpers/) keep their design
+  - The cleanup changes the dev system, not the design of the library: the Python
+    modules under [`helpers/`](/helpers/) change only for the renames, the company
+    values, and the
+    [design invariants](/docs/tools/helpers/all.design_invariants.explanation.md)
 - This doc is short on purpose: the cleanup removes and renames code, it does not
   build a new component
   - Add a component doc `02.<N>-design.<component>.md` only when a PR needs a design,
@@ -30,6 +32,13 @@
   same cloud, so moving the code to them would repeat it
 - Decision:
   [`D22`](/specs/HelpersTask1465/03-decisions.md#d22-keep-helpers-cloud-agnostic-with-optional-cloud-services)
+
+## Design Invariants
+
+- The target system keeps the invariants `I1`-`I9` of
+  [`all.design_invariants.explanation.md`](/docs/tools/helpers/all.design_invariants.explanation.md)
+- The plan maps each invariant to its PRs and checks, see
+  [`04-plan.md`](/specs/HelpersTask1465/04-plan.md#design-invariants)
 
 ## Diagram
 
@@ -148,7 +157,8 @@ flowchart TB
   - Today: [`repo_config.yaml`](/repo_config.yaml) has `s3_bucket_info`, an ECR
     registry, `ghcr: ghcr.io/causify-ai`, and
     `docker_info.use_sibling_container_in_unit_tests`, which no code reads
-  - Target: the image name and the GHCR registry, with the owner taken from the repo
+  - Target: the image name and the GHCR registry of `helpers`; the code has no default
+    registry
     - An including repo can set its own registry and S3 buckets
 - **Image build**
   - Today:
@@ -192,27 +202,30 @@ flowchart TB
 
 ## Requirements to Containers
 
-| Requirement                                                                        | Container               | Theme in the plan |
-| :--------------------------------------------------------------------------------- | :---------------------- | :---------------- |
-| [`R1`](/specs/HelpersTask1465/01-prd.md#r1-ci-runs-without-aws)                    | CI workflows            | `B`               |
-| [`R2`](/specs/HelpersTask1465/01-prd.md#r2-ci-is-green-on-master)                  | CI workflows            | `B`               |
-| [`R3`](/specs/HelpersTask1465/01-prd.md#r3-images-in-the-repo-owner-registry)      | Image build, CI         | `B`, `A`          |
-| [`R4`](/specs/HelpersTask1465/01-prd.md#r4-reproducible-image-build)               | Image build             | `U`, `D`          |
-| [`R5`](/specs/HelpersTask1465/01-prd.md#r5-lint-runs-pyright-in-the-container)     | Image build             | `D`               |
-| [`R6`](/specs/HelpersTask1465/01-prd.md#r6-no-causify-or-ck-names)                 | All                     | `R`               |
-| [`R7`](/specs/HelpersTask1465/01-prd.md#r7-invoke-works-without-company-env-vars)  | Thin environment        | `R`               |
-| [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-required-cloud-account)              | `repo_config.yaml`, all | `A`               |
-| [`R9`](/specs/HelpersTask1465/01-prd.md#r9-optional-aws-library)                   | Dev container           | `A`               |
-| [`R10`](/specs/HelpersTask1465/01-prd.md#r10-uv-is-the-only-package-manager)       | Image build, thin env   | `U`               |
-| [`R11`](/specs/HelpersTask1465/01-prd.md#r11-lock-file-changes-only-on-request)    | Image build             | `U`               |
-| [`R12`](/specs/HelpersTask1465/01-prd.md#r12-clean-repo-root)                      | Repo layout             | `C`               |
-| [`R13`](/specs/HelpersTask1465/01-prd.md#r13-one-linter-framework)                 | Dev container           | `L`               |
-| [`R14`](/specs/HelpersTask1465/01-prd.md#r14-dev-tools-fail-loudly)                | Dev container, thin env | `T`, `D`          |
-| [`R15`](/specs/HelpersTask1465/01-prd.md#r15-dev-setup-survives-a-moved-repo)      | Thin environment        | `T`               |
-| [`R16`](/specs/HelpersTask1465/01-prd.md#r16-docs-site-publishes-from-master)      | CI workflows            | `W`               |
-| [`R17`](/specs/HelpersTask1465/01-prd.md#r17-docs-match-the-dev-system)            | Docs                    | All               |
-| [`R18`](/specs/HelpersTask1465/01-prd.md#r18-no-new-test-failures)                 | CI workflows            | All               |
-| [`R19`](/specs/HelpersTask1465/01-prd.md#r19-migration-notes-for-downstream-repos) | PR descriptions         | All               |
+| Requirement                                                                                         | Container               | Theme in the plan |
+| :-------------------------------------------------------------------------------------------------- | :---------------------- | :---------------- |
+| [`R1`](/specs/HelpersTask1465/01-prd.md#r1-ci-runs-without-aws)                                     | CI workflows            | `B`               |
+| [`R2`](/specs/HelpersTask1465/01-prd.md#r2-ci-is-green-on-master)                                   | CI workflows            | `B`               |
+| [`R3`](/specs/HelpersTask1465/01-prd.md#r3-images-in-the-repo-owner-registry)                       | Image build, CI         | `B`, `A`          |
+| [`R4`](/specs/HelpersTask1465/01-prd.md#r4-reproducible-image-build)                                | Image build             | `U`, `D`          |
+| [`R5`](/specs/HelpersTask1465/01-prd.md#r5-lint-runs-pyright-in-the-container)                      | Image build             | `D`               |
+| [`R6`](/specs/HelpersTask1465/01-prd.md#r6-no-causify-or-ck-names)                                  | All                     | `R`               |
+| [`R7`](/specs/HelpersTask1465/01-prd.md#r7-invoke-works-without-company-env-vars)                   | Thin environment        | `R`               |
+| [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-required-cloud-account)                               | `repo_config.yaml`, all | `A`               |
+| [`R9`](/specs/HelpersTask1465/01-prd.md#r9-optional-aws-library)                                    | Dev container           | `A`               |
+| [`R10`](/specs/HelpersTask1465/01-prd.md#r10-uv-is-the-only-package-manager)                        | Image build, thin env   | `U`               |
+| [`R11`](/specs/HelpersTask1465/01-prd.md#r11-lock-file-changes-only-on-request)                     | Image build             | `U`               |
+| [`R12`](/specs/HelpersTask1465/01-prd.md#r12-clean-repo-root)                                       | Repo layout             | `C`               |
+| [`R13`](/specs/HelpersTask1465/01-prd.md#r13-one-linter-framework)                                  | Dev container           | `L`               |
+| [`R14`](/specs/HelpersTask1465/01-prd.md#r14-dev-tools-fail-loudly)                                 | Dev container, thin env | `T`, `D`          |
+| [`R15`](/specs/HelpersTask1465/01-prd.md#r15-dev-setup-survives-a-moved-repo)                       | Thin environment        | `T`               |
+| [`R16`](/specs/HelpersTask1465/01-prd.md#r16-docs-site-publishes-from-master)                       | CI workflows            | `W`               |
+| [`R17`](/specs/HelpersTask1465/01-prd.md#r17-docs-match-the-dev-system)                             | Docs                    | All               |
+| [`R18`](/specs/HelpersTask1465/01-prd.md#r18-no-new-test-failures)                                  | CI workflows            | All               |
+| [`R19`](/specs/HelpersTask1465/01-prd.md#r19-migration-notes-for-downstream-repos)                  | PR descriptions         | All               |
+| [`R20`](/specs/HelpersTask1465/01-prd.md#r20-changes-keep-the-design-invariants)                    | All                     | All               |
+| [`R21`](/specs/HelpersTask1465/01-prd.md#r21-no-dependency-on-an-including-repo)                    | Dev container           | `R`               |
+| [`R22`](/specs/HelpersTask1465/01-prd.md#r22-helpers-works-standalone-and-inside-an-including-repo) | All                     | All               |
 
 ## Files
 

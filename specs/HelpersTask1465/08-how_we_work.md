@@ -56,6 +56,11 @@
     function, or an invoke task
   - Give the fast and slow test counts before and after the PR, per
     [`R18`](/specs/HelpersTask1465/01-prd.md#r18-no-new-test-failures)
+- Review the PR against the
+  [design invariants](/docs/tools/helpers/all.design_invariants.explanation.md), per
+  [`R20`](/specs/HelpersTask1465/01-prd.md#r20-changes-keep-the-design-invariants)
+  - For a PR that changes paths, links, or the dev system, run the fast tests also
+    inside an including repo (`I7`)
 - In the same PR, tick the PR in `04-plan.md` and add a row to `07-progress.md`
   - Draft the update with `/project.update_progress <PR id>`
 

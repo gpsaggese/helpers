@@ -87,6 +87,8 @@
 ## GitHub Secrets and Variables
 
 - The workflows read these names, so create the new ones before the merge
+  - Only for the values that the repo uses: `helpers` needs no AWS value, per `I5` of
+    the [design invariants](/docs/tools/helpers/all.design_invariants.explanation.md)
   - Secrets: `CSFY_AWS_ACCESS_KEY_ID`, `CSFY_AWS_SECRET_ACCESS_KEY`
   - Variables: `CSFY_AWS_DEFAULT_REGION`, `CSFY_AWS_S3_BUCKET`,
     `CSFY_ECR_BASE_PATH`

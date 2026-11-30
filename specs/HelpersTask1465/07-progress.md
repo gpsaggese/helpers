@@ -162,6 +162,31 @@
       (`aws --version`)
     - Not checked: which of these run inside the container
 
+15. Code that depends on an including repo (read in the code on 2026-11-30)
+    - `hserver.py` branches on `//amp`, `//dev_tools`, and `//lemonade`
+    - `lib_tasks_docker.py` (`docker_login`) branches on `//helpers` and
+      `//tutorials`
+    - `repo_config_utils.py` branches on `orange` and `lemonade`
+    - `hgit.py` checks for the repos `amp`, `cmamp`, `sorr`, `lem`, and `lime`
+    - `tasks.py` imports `oms.lib_tasks_binance`
+
+16. Company values outside `repo_config.yaml` (read in the code on 2026-11-30)
+    - `haws.py` and `hsecrets.py` hardcode the AWS profile `ck`
+    - `hs3.py` hardcodes the `cryptokaizen-*` bucket names
+    - `common_linter.yml` hardcodes `ghcr.io/causify-ai` and `-u gpsaggese`
+
+17. `I6` and `I9` on 2026-11-30 (tested)
+    - `hdbg`, `hio`, `hstring`, `hsystem`, `hprint`, `hgit`, `henv`, `hserver`,
+      `hcsv`, `hpickle`, `hcache_simple`, `hunit_test`, `hpandas`, and `hdataframe`
+      import with `boto3`, `botocore`, `s3fs`, `moto`, `psycopg2`, and `openai`
+      blocked; `hs3` prints a warning for `s3fs`
+    - `hparquet` was not checked: `pyarrow` is missing in the env of the test
+    - The top-level imports between the modules of `helpers/*.py` have no cycle
+
+18. The "Known Gaps" section that
+    [`all.design_invariants.explanation.md`](/docs/tools/helpers/all.design_invariants.explanation.md)
+    refers to does not exist (read on 2026-11-30)
+
 ## Next
 
 1. Review this PR: the PRD, the design, the decisions marked `proposed`, and the
@@ -187,3 +212,5 @@
 |            | `PR_A6` is added                                                            |
 |            | Answered the open questions of the PRD: `D23`-`D28` and one-step rename in  |
 |            | `D21`; `D23` supersedes `D15`, and `PR_A6` now removes the AWS CLI          |
+|            | Aligned the plan with the design invariants: added `R20`-`R22`, `PR_R5`,    |
+|            | `PR_T5`, and `D29`-`D31` (proposed)                                         |

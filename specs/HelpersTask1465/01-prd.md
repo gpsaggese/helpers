@@ -75,8 +75,9 @@
 
 ### `R7` (Invoke works without company env vars)
 
-- `invoke --list` and the common invoke tasks (e.g., `docker_pull`,
-  `run_fast_tests`, `lint`) work in a fresh shell where no `CSFY_*` env var is set
+- `invoke --list` works with an empty environment, per `I4`
+- The common invoke tasks (e.g., `docker_pull`, `run_fast_tests`, `lint`) work in a
+  fresh shell with no env var of the project set
 
 ### `R8` (No required cloud account)
 
@@ -87,6 +88,8 @@
 - `repo_config.yaml` of `helpers` has no `s3_bucket_info` and no ECR registry
 - No code hardcodes a bucket, a cloud account, or a registry namespace of one
   company: it reads them from `repo_config.yaml`
+- The code has no default registry: `repo_config.yaml` names it, per
+  [`D30`](/specs/HelpersTask1465/03-decisions.md#d30-name-the-default-registry-only-in-repo_configyaml)
 - The images can go to GHCR, AWS ECR, or Docker Hub, per the `repo_config.yaml` of
   the including repo
 - The image does not install the AWS CLI, per
@@ -176,7 +179,30 @@
   - An env var
   - A `repo_config.yaml` key
   - A file that `create_all_helpers_links.py` links
-  - A public function or invoke task
+  - A public module, function, or invoke task
+  - A CLI option or one of its values, e.g., a target registry
+  - A pytest marker
+  - A tool that the image installs
+
+## Requirements: Design Invariants
+
+### `R20` (Changes keep the design invariants)
+
+- Every PR keeps the invariants `I1`-`I9` of
+  [`all.design_invariants.explanation.md`](/docs/tools/helpers/all.design_invariants.explanation.md)
+- A PR that must break an invariant adds a decision with the reason to
+  `03-decisions.md`
+
+### `R21` (No dependency on an including repo)
+
+- No code imports a module of an including repo, probes for its code, or branches on
+  its name (`I1`, `I3`)
+- A test fails on a forbidden import
+
+### `R22` (Helpers works standalone and inside an including repo)
+
+- The fast tests pass in a clone of `helpers` and in an including repo that has
+  `helpers` as `helpers_root` (`I5`, `I7`)
 
 ## Non-Goals
 
@@ -184,7 +210,8 @@
   - E.g., `hs3`, `haws`, `hmoto`, `hsecrets`, `htranslate`, the `boto3` and `moto`
     dependencies, the ECR, ECS, and S3 tasks
 - Move the cloud support to the including repos
-- Change the behavior of the `helpers` library functions beyond the renames
+- Change the behavior of the `helpers` library functions beyond the renames and the
+  changes that [`R20`](#r20-changes-keep-the-design-invariants) needs
 - Redesign the invoke task system or the thin environment
 - Port the downstream repos: this project writes the migration notes only
 - Move or rewrite the blogs and the remaining papers, per
