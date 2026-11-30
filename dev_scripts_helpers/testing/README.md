@@ -18,6 +18,8 @@ This directory has no subdirectories.
   - Run pytest with output teed to logfile for later analysis
 - `pytest_marks.py`
   - Collect test marks and statistics across test suite
+- `pytest_pr_related_tests.py`
+  - Find the tests related to a PR and run them on multiple builds
 - `rename_test_names.sh`
   - Rename test files with pattern substitution
 
@@ -47,6 +49,26 @@ This directory has no subdirectories.
 - Run with verbose output:
   ```bash
   > pytest_failed.py --input tmp.log -v DEBUG
+  ```
+
+## `pytest_pr_related_tests.py`
+
+### What It Does
+
+- Selects the tests modified by a PR and the tests of the code it modifies
+- Runs them with `pytest_multi_build.py`, which merges the failures with
+  `pytest_failed_multi_build.py`
+
+### Examples
+
+- Show the selected tests without running them:
+  ```bash
+  > pytest_pr_related_tests.py --dry_run
+  ```
+
+- Run the tests related to a PR:
+  ```bash
+  > pytest_pr_related_tests.py --pr 123
   ```
 
 ## `pytest_marks.py`

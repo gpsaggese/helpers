@@ -18,37 +18,38 @@
   - **Script files**:
     - Defined in `helpers_root/dev_scripts_helpers/git`
   - **Agent skills**:
-    - Defined in `.claude/skills/github.*/SKILL.md`
+    - Defined in `.claude/skills/github_pr.*/SKILL.md` and
+      `.claude/skills/github_project.*/SKILL.md`
     - Run via `/<skill_name>` from Claude Code
 - Invoke, scripts, and skills related to Git start with `git_`, while ones related to
   GitHub start with `gh_`
 
 ## Summary
 
-| Category               | Task                                 | Type   | Description                                               |
-| ---------------------- | ------------------------------------ | ------ | --------------------------------------------------------- |
-| Git Branch Create      | `git_create_issue_and_branch`        | Script | Create GitHub issue and corresponding branch and draft PR |
-|                        | `git_branch_create`                  | Invoke | Create and push upstream branch with optional draft PR    |
-| Git Branch Copy/Rename | `git_branch_copy`                    | Invoke | Copy branch content to new auto-generated name            |
-|                        | `git_branch_rename`                  | Invoke | Rename branch locally and remotely, recreate PR if exists |
-| Git Branch Query       | `git_branch_next_name`               | Invoke | Generate unique branch name to avoid conflicts            |
-|                        | `git_branch_is_merged`               | Invoke | Check if branch was merged into master                    |
-| Git Branch Cleanup     | `git_branch_delete_merged`           | Invoke | Delete local and remote merged branches                   |
-| Git Branch Review      | `git_branch_diff`                    | Invoke | Diff branch against base, master, HEAD, or hash           |
-|                        | `git_branch_files`                   | Invoke | Show detailed status of changed files                     |
-| GitHub Auth            | `gh_login`                           | Invoke | Login to GitHub with SSH key and auth token               |
-| GitHub Issues          | `gh_issue_create`                    | Invoke | Create new GitHub issue with labels and assignees         |
-|                        | `gh_issue_title`                     | Invoke | Print branch-name-compatible issue title                  |
-| GitHub PRs             | `gh_create_pr`                       | Invoke | Create draft PR for current branch                        |
-| GitHub Workflows       | `gh_workflow_list`                   | Invoke | Report GitHub workflow status with filtering              |
-|                        | `gh_workflow_run`                    | Invoke | Manually trigger workflows on specified branch            |
-|                        | `gh_delete_workflow_runs`            | Invoke | Delete workflow runs with optional age filtering          |
-| GitHub Skills          | `/github.split_branch_in_PRs`        | Skill  | Split current changes into small, cohesive PRs            |
-|                        | `/github.create_child_pr`            | Skill  | Build a child PR from the current branch                  |
-|                        | `/github.find_name_for_pr`           | Skill  | Find a title and description for the current PR           |
-|                        | `/github.get_pr_ready_to_merge`      | Skill  | Get the current PR ready to be reviewed and merged        |
-|                        | `/github.get_pr_to_pass_local_tests` | Skill  | Make local unit tests pass for the current PR             |
-|                        | `/github.get_pr_to_pass_ci_tests`    | Skill  | Make the CI pass for the current PR                       |
+| Category               | Task                                     | Type   | Description                                               |
+| ---------------------- | ---------------------------------------- | ------ | --------------------------------------------------------- |
+| Git Branch Create      | `git_create_issue_and_branch`            | Script | Create GitHub issue and corresponding branch and draft PR |
+|                        | `git_branch_create`                      | Invoke | Create and push upstream branch with optional draft PR    |
+| Git Branch Copy/Rename | `git_branch_copy`                        | Invoke | Copy branch content to new auto-generated name            |
+|                        | `git_branch_rename`                      | Invoke | Rename branch locally and remotely, recreate PR if exists |
+| Git Branch Query       | `git_branch_next_name`                   | Invoke | Generate unique branch name to avoid conflicts            |
+|                        | `git_branch_is_merged`                   | Invoke | Check if branch was merged into master                    |
+| Git Branch Cleanup     | `git_branch_delete_merged`               | Invoke | Delete local and remote merged branches                   |
+| Git Branch Review      | `git_branch_diff`                        | Invoke | Diff branch against base, master, HEAD, or hash           |
+|                        | `git_branch_files`                       | Invoke | Show detailed status of changed files                     |
+| GitHub Auth            | `gh_login`                               | Invoke | Login to GitHub with SSH key and auth token               |
+| GitHub Issues          | `gh_issue_create`                        | Invoke | Create new GitHub issue with labels and assignees         |
+|                        | `gh_issue_title`                         | Invoke | Print branch-name-compatible issue title                  |
+| GitHub PRs             | `gh_create_pr`                           | Invoke | Create draft PR for current branch                        |
+| GitHub Workflows       | `gh_workflow_list`                       | Invoke | Report GitHub workflow status with filtering              |
+|                        | `gh_workflow_run`                        | Invoke | Manually trigger workflows on specified branch            |
+|                        | `gh_delete_workflow_runs`                | Invoke | Delete workflow runs with optional age filtering          |
+| GitHub Skills          | `/github_pr.split_branch`                | Skill  | Split current changes into small, cohesive PRs            |
+|                        | `/github_pr.create_child`                | Skill  | Build a child PR from the current branch                  |
+|                        | `/github_pr.write_title_and_description` | Skill  | Find a title and description for the current PR           |
+|                        | `/github_pr.get_ready_to_merge`          | Skill  | Get the current PR ready to be reviewed and merged        |
+|                        | `/github_pr.pass_local_tests`            | Skill  | Make local unit tests pass for the current PR             |
+|                        | `/github_pr.pass_ci_tests`               | Skill  | Make the CI pass for the current PR                       |
 
 ## Git Branch Management
 
@@ -481,60 +482,61 @@
 
 ### Splitting and Naming PRs
 
-#### `github.split_branch_in_PRs`
+#### `github_pr.split_branch`
 
 - Split current git changes into small, cohesive PRs to simplify merging
-- Analyze current branch and generate a PR split plan (`github_pr_plan.md`)
+- Analyze current branch and generate a PR split plan
+  (`github_pr.split_branch.<BRANCH>.md`)
 
   ```bash
-  claude> /github.split_branch_in_PRs
+  claude> /github_pr.split_branch
   ```
 
-#### `github.create_child_pr`
+#### `github_pr.create_child`
 
 - Write instructions to build a child PR from the current branch
 - Create the next child PR from a split plan
 
   ```bash
-  claude> /github.create_child_pr PR2
+  claude> /github_pr.create_child PR2
   ```
 
-#### `github.find_name_for_pr`
+#### `github_pr.write_title_and_description`
 
 - Find a title and a description for the current Pull Request
 - Generate title and description for the current PR
 
   ```bash
-  claude> /github.find_name_for_pr
+  claude> /github_pr.write_title_and_description
   ```
 
 ### Preparing PRs for Merge
 
-#### `github.get_pr_ready_to_merge`
+#### `github_pr.get_ready_to_merge`
 
 - Get the current PR ready to be reviewed and merged
 - Fix formatting, lint, pyright, local tests, and CI issues blocking a merge
 
   ```bash
-  claude> /github.get_pr_ready_to_merge
+  claude> /github_pr.get_ready_to_merge
   ```
 
-#### `github.get_pr_to_pass_local_tests`
+#### `github_pr.pass_local_tests`
 
 - Make the local unit tests pass for the current PR
 - Fix failing local tests on the current PR
 
   ```bash
-  claude> /github.get_pr_to_pass_local_tests
+  claude> /github_pr.pass_local_tests
   ```
 
-#### `github.get_pr_to_pass_ci_tests`
+#### `github_pr.pass_ci_tests`
 
 - Make the CI pass for the current PR
 - Fix CI failures on the current PR
 
   ```bash
-  claude> /github.get_pr_to_pass_ci_tests
+  claude> /github_pr.pass_ci_tests
   ```
 
 # Workflows
@@ -542,39 +544,46 @@
 ### How to Split Large PRs
 
 - When a single PR becomes too large or covers multiple independent features, split
-  it into stacked PRs for easier review and faster merging
-- This workflow uses Claude Code skills to automate the process as in the following
+  it into smaller PRs for easier review and faster merging
+- This workflow uses Claude Code skills to plan the split and to write the commands
+  that build each PR
 - **Start with your large branch** containing multiple independent changes
 - **Run the split skill** to analyze and plan PR divisions:
 
   ```bash
-  claude> /github.split_branch_in_PRs
+  claude> /github_pr.split_branch
   ```
 
-  - This generates a `github_pr_plan.md` file with:
-    - Proposed PR divisions (files grouped by feature/concern)
-    - Stack order (dependencies and merge order)
-    - Description for each PR
-- **Review and edit the plan** in `github_pr_plan.md`:
+  - This generates, where `<PREFIX>` is `github_pr.split_branch.<BRANCH>`:
+    - `<PREFIX>.md`: the risk and description of each PR, in the proposed order
+    - `<PREFIX>.pr<NUM>.files.txt`: the files of each PR
+    - `<PREFIX>.pr<NUM>.pytest.sh`: the tests of each PR
+- **Review and edit the plan**:
   - Adjust which files go into each PR
   - Reorder PRs if needed
-  - Update titles and descriptions
-  - Mark dependencies if PR2 depends on PR1, etc
-- **Create child PRs** for each planned branch:
+  - Update descriptions
+- **Write the instructions for one child PR**, from the large branch:
 
   ```bash
-  claude> /github.create_child_pr PR2
-  cluade> /github.create_child_pr PR3
+  claude> /github_pr.create_child PR1
   ```
 
-  For each PR number in the plan, this:
-  - Creates a new branch with selected files
-  - Opens a draft PR with the planned description
-  - Maintains dependency links via PR body references
-- **Review and merge sequentially**:
-  - Merge PR1 first (base PR, usually depends on nothing)
-  - Then merge PR2, PR3, etc. in order
-  - Later PRs automatically include commits from earlier ones
+  - This generates `<PREFIX>.merge.txt`, `<PREFIX>.title.txt`, and
+    `<PREFIX>.commit_msg.txt`, where `<PREFIX>` is
+    `github_pr.create_child.<BRANCH>`
+  - It does not create the branch or the PR
+- **Build the child PR** by running the commands in `<PREFIX>.merge.txt`
+  - The commands create a branch from `origin/master`, copy the files, commit, run
+    the tests, and open the PR
+- **Repeat for the next PR**:
+  - Switch back to the large branch first, since the skill copies the files from the
+    current branch
+  - Each run overwrites the `<PREFIX>.*` files
+- **Review and merge in the order of the plan**
+  - Each child branch starts from `origin/master`, so it does not include the changes
+    of the other child PRs
+  - If PR2 needs PR1, merge PR1, then run `invoke git_merge_master` on the large
+    branch, and only then build PR2
 
 ### How to Peel Off a PR From a Personal Branch
 
@@ -583,13 +592,13 @@
 - **Generate a PR title and description** for the current branch
 
   ```bash
-  claude> /github.find_name_for_pr
+  claude> /github_pr.write_title_and_description
   ```
 
   - Review the generated message
 
     ```bash
-    > more pr_commit_msg.txt
+    > more github_pr.write_title_and_description.<INPUT_REF>.commit_msg.txt
     ```
 
 - **Copy the branch to a task-named branch**, following the branch naming convention
@@ -614,19 +623,19 @@
   - Fix CI failures
 
     ```bash
-    /github.get_pr_to_pass_ci_tests
+    /github_pr.pass_ci_tests
     ```
 
   - Fix failing local tests
 
     ```bash
-    claude> /github.get_pr_to_pass_local_tests
+    claude> /github_pr.pass_local_tests
     ```
 
   - Fix formatting, lint, and other commit-blocking issues
 
     ```bash
-    claude> /github.get_pr_ready_to_merge
+    claude> /github_pr.get_ready_to_merge
     ```
 
 - **Merge and delete the branch**

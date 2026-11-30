@@ -91,6 +91,29 @@ def get_branch_name(dir_name: str = ".") -> str:
     return output
 
 
+def is_master_checked_out_elsewhere(dir_name: str) -> bool:
+    """
+    Return whether `master` is checked out in another worktree.
+
+    Git refuses to fetch into a branch that is checked out in a worktree, so in
+    this case local `master` can't be updated from the repo in `dir_name`.
+
+    :param dir_name: directory containing the git repository
+    :return: True if the current branch is not `master` and some worktree has
+        `master` checked out
+    """
+    _LOG.debug(hprint.to_str("dir_name"))
+    # `%(worktreepath)` is empty when `master` is not checked out anywhere.
+    cmd = (
+        f"cd {dir_name} && "
+        "git for-each-ref --format='%(worktreepath)' refs/heads/master"
+    )
+    _, worktree_path = hsystem.system_to_string(cmd)
+    is_elsewhere = worktree_path != "" and get_branch_name(dir_name) != "master"
+    _LOG.debug("return=%s", is_elsewhere)
+    return is_elsewhere
+
+
 def _get_max_branch_num(branch_names: List[str], curr_branch_name: str) -> int:
     """
     Return the highest N among the branches named `<curr_branch_name>_N`.

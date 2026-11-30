@@ -1,6 +1,7 @@
 ---
-description: Write code_demo.md, a short demo of a tool: what to run and what it generates
+description: "Write code_demo.md, a short demo of a tool: what to run and what it generates"
 model: sonnet
+argument-hint: "[<DIR>]"
 ---
 
 # Goal

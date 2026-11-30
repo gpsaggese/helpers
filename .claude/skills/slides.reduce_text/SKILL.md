@@ -1,9 +1,11 @@
 ---
 description: Reduce the text in a slide leaving the structure unchanged
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal
+- The user passes a file `<FILE>` with the slides
 - Reduce the text in the slides without changing their content or structure
 
 # Workflow

@@ -1,6 +1,7 @@
 ---
 description: Fix type hints in a file to follow the typing module conventions
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal

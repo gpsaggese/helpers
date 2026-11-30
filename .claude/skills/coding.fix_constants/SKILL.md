@@ -1,7 +1,10 @@
 ---
 description: Move constants to their correct scope based on usage
 model: haiku
+argument-hint: "<FILE>..."
 ---
+
+- I will pass you one or more files `<FILES>`
 
 Move constants to the narrowest scope that uses them. Make a constant private
 when it is not part of the module's public interface.

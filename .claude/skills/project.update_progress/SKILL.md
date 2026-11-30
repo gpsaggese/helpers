@@ -1,6 +1,7 @@
 ---
 description: Update the plan, the log, and the decisions after a PR is merged
 model: sonnet
+argument-hint: "<PR_ID>... [<PR_NUM>] [<DOCS_DIR>]"
 ---
 
 # Goal

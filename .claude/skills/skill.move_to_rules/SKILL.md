@@ -1,6 +1,7 @@
 ---
 description: Move the general content from a skill to the corresponding rule file
 model: haiku
+argument-hint: "<SKILL_FILE>"
 ---
 
 # Goal

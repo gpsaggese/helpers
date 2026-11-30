@@ -20,20 +20,31 @@
   ---
   description: Brief action-oriented description of what the skill does
   model: haiku
+  argument-hint: "[<FILE>] [--dry_run]"
   ---
   ```
-- **Required fields**: Both `description` and `model` are required:
-  - **Bad**: missing `model`
+- **Required fields**: every skill must have `description`, `model`, and
+  `argument-hint`:
+  - There are no exceptions: a skill that takes no input has the hint
+    `"(no arguments)"`
+  - Add the hint when you create a skill, and update it when the inputs change
+  - List the skills without a hint with the command below, which must print
+    nothing
+    ```bash
+    > grep -L '^argument-hint:' .claude/skills/*/SKILL.md
+    ```
+  - **Bad**: missing `model` and `argument-hint`
     ```yaml
     ---
     description: Check the references in all the skill files
     ---
     ```
-  - **Good**: both fields present
+  - **Good**: all fields present
     ```yaml
     ---
     description: Check the references in all the skill files
     model: haiku
+    argument-hint: "[<FILE>...]"
     ---
     ```
 - **Guidelines for description**:
@@ -42,14 +53,35 @@
   - Be specific about what transformation or task the skill performs
   - Example:
     `description: Format Python code according to project coding conventions and style rules`
+- **Guidelines for argument-hint**:
+  - Write the interface of the skill on one line, which Claude Code shows in
+    autocomplete
+  - Quote the value, since YAML reads a leading `[` as a list
+  - Use this notation
+    - `<NAME>`: a value that the user replaces
+    - `[...]`: an optional argument; without brackets the argument is required
+    - `A|B`: a choice between `A` and `B`
+    - `<NAME>...`: one or more values
+    - `--<FLAG>`: an option
+  - Write `"(no arguments)"` for a skill that takes none
+  - Keep the hint and the skill text consistent: the text says what each argument
+    and option of the hint does, and the hint lists all of them
+  - **Bad** (not quoted, so YAML reads a list)
+    ```yaml
+    argument-hint: [<DIR>|<PR_NAME>|<URL>|<PR_NUM>]
+    ```
+  - **Good**
+    ```yaml
+    argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
+    ```
 
 ## Naming Conventions
 
 - Directory naming: `<TOPIC>.<ACTION>`
   - E.g.,
-    - `coding.format`: Format code for the coding topic
-    - `testing.format`: Format tests for the testing topic
-    - `notebook.format`: Format interactive cells in notebooks
+    - `coding.fix_docstring`: Fix docstrings for the coding topic
+    - `testing.reorder`: Reorder tests for the testing topic
+    - `notebook.format_interactive_cells`: Format interactive cells in notebooks
     - `demo.create_script`: Create a demo script
 - Topics should be singular and lowercase
 
@@ -57,45 +89,95 @@
 
 - Skills are organized in directories: `.claude/skills/<TOPIC>.<ACTION>/SKILL.md`
   - **Good**
-    - `.claude/skills/coding.format/SKILL.md`
-    - `.claude/skills/testing.format/SKILL.md`
-    - `.claude/skills/notebook.format/SKILL.md`
+    - `.claude/skills/coding.fix_docstring/SKILL.md`
+    - `.claude/skills/testing.reorder/SKILL.md`
+    - `.claude/skills/notebook.format_interactive_cells/SKILL.md`
 - Each skill directory may contain:
   - `SKILL.md`: Main skill instruction file
   - Supporting directories or files (e.g., templates, examples)
 
 ## Generated File Naming
 
-- A skill's workflow often creates a file that refers back to the skill itself (e.g.,
-  a plan, an output, a report); name it
+### Write an Output File
+
+- A skill that produces a result for the user writes it to an output file
+  - E.g., a plan, report, review, proposal, explanation, summary, or generated
+    artifact
+  - Printing the result only on the screen is not enough, since it is lost when
+    the session ends
+- Create the output file in the current dir
+  - Not next to the input file and not under `.claude/`
+- Print the path of every output file when the skill ends
+- Do not `git add` or commit an output file, unless the user asks
+
+### Name the Output File
+
+- Name an output file
   ```
-  <TYPE>-<TOPIC>.<ACTION>.<EXT>
+  <TOPIC>.<ACTION>.<INPUT_REF>.<EXT>
   ```
-  - `<TYPE>` says what the file is: `plan`, `output`, `report`, `spec`, etc
   - `<TOPIC>.<ACTION>` is the skill's own name, copied unchanged from its directory
     name
-  - `<EXT>` is the file extension (`md`, `txt`, etc.)
-- Separate `<TYPE>` from `<TOPIC>.<ACTION>` with `-`, never `.` or `_`
-  - `.` already separates `<TOPIC>` from `<ACTION>`, and `_` already appears inside
-    multi-word actions (e.g., `get_pr_to_pass_ci_tests`), so reusing either character
-    as the outer separator makes the file name ambiguous to parse
-  - `-` never appears inside a topic or action name, so it stays unambiguous
-  - **Bad** (`_` collides with the underscores inside `get_pr_to_pass_ci_tests`)
+  - `<INPUT_REF>` says which inputs the file comes from
+  - `<EXT>` is the file extension, `md` unless the content needs another format
+    (e.g., `dot`, `svg`, `cfile`)
+- Build `<INPUT_REF>` from the input
+
+  | Input                | `<INPUT_REF>`                       | Example                  |
+  | -------------------- | ----------------------------------- | ------------------------ |
+  | File                 | File name without extension         | `Lesson01.1-Intro`       |
+  | Dir                  | Dir name (resolve `.` to its name)  | `Noesis`                 |
+  | GitHub PR            | `PR<NUM>`                           | `PR123`                  |
+  | GitHub issue         | `Issue<NUM>`                        | `Issue123`               |
+  | Git branch           | Branch name                         | `HelpersTask123_Fix_bug` |
+  | URL                  | Last non-empty component of the URL | `2412.01234`             |
+  | Free text or a topic | 2-4 lowercase words joined by `_`   | `causal_inference`       |
+  | Several inputs       | First one plus `_and_<N>_more`      | `hdbg_and_2_more`        |
+
+  - Replace every character other than letters, digits, `.`, `_`, `-` with `_`
+  - For a file name that many dirs share (e.g., `SKILL.md`, `README.md`,
+    `book_map.md`), use the name of its dir
+  - For an input that is the output file of a skill, reuse its `<INPUT_REF>`
+  - If the skill takes no input, or the user passes none and the skill has no
+    default, drop the field: `<TOPIC>.<ACTION>.<EXT>`
+- If one run creates several files, add `<PART>` before the extension
+  ```
+  <TOPIC>.<ACTION>.<INPUT_REF>.<PART>.<EXT>
+  ```
+- A new run on the same input writes the same file
+- Examples
+  - **Bad** (no input reference, so a run on a second deck overwrites the first)
     ```
-    plan_github.get_pr_to_pass_ci_tests.md
+    plan-slides.criticize.md
     ```
-  - **Bad** (`.` collides with the dot between topic and action)
+  - **Bad** (no skill name, so the origin of the file is unknown)
     ```
-    plan.github.get_pr_to_pass_ci_tests.md
+    Lesson01.1-Intro.CRITICIZE.md
     ```
   - **Good**
     ```
-    plan-github.get_pr_to_pass_ci_tests.md
+    slides.criticize.Lesson01.1-Intro.md
     ```
-- This naming makes the file's purpose (`<TYPE>`) and its owning skill
-  (`<TOPIC>.<ACTION>`) both recoverable by inspection, e.g.,
-  `plan-slides.reorganize.md` is unambiguously the plan produced by
-  `.claude/skills/slides.reorganize/SKILL.md`
+  - **Good** (two files from one run)
+    ```
+    github_pr.write_title_and_description.PR123.title.txt
+    github_pr.write_title_and_description.PR123.description.md
+    ```
+
+### When the Rule Does Not Apply
+
+- A skill whose result is the change to existing files (code, notebooks, slides,
+  docs) or to a remote service needs no extra output file
+- A file whose name is fixed by a convention or read by another tool keeps that
+  name
+  - E.g., `README.md`, `<FILE>.README.md`, `docs/01-prd.md`, `related_books.md`,
+    `code_tour.md`, `DONE.md`, `SKILL.md`, source files
+- Temporary files of a run are not output files: keep them in a `tmp.*` file
+- Every skill that writes an output file states its name in the `SKILL.md` and
+  checks it in `# Verification`
+  ```
+  - [ ] The output file is `<TOPIC>.<ACTION>.<INPUT_REF>.<EXT>` in the current dir
+  ```
 
 ## Generated File Provenance
 
@@ -119,10 +201,10 @@
     - Generated by `.claude/skills/review.create_code_tour/SKILL.md`
     ```
   - Markdown that is published, rendered elsewhere, or parsed by a tool (blog post,
-    PR description, task list `tasks.md`, summary): an HTML comment at the top of the
+    PR description, task list, summary): an HTML comment at the top of the
     file, after the front matter if there is one
     ```markdown
-    <!-- Generated by `.claude/skills/github.find_name_for_pr/SKILL.md` -->
+    <!-- Generated by `.claude/skills/github_pr.write_title_and_description/SKILL.md` -->
     ```
   - Slides in `.md`: a `//` comment right after the metadata-comment block
     - A comment that is not `// <key>=<value>` ends the block, so do not put the line
@@ -140,7 +222,8 @@
   hold a comment
   - E.g., a commit message, a PR title, a cfile, a JSON file, a CSV or TSV file
   - E.g., a prompt file that a script splits on its `# <NAME>` headers, since the
-    line would become a prompt or an error (`demo_images.md`)
+    line would become a prompt or an error (the output of
+    `demo.create_pictures`)
 - Put the line in the template of the generated file, when there is one
   - A template used by one skill hard-codes the path of that skill
   - A template shared by several skills uses the variable `<SKILL_FILE>`, and each
@@ -237,6 +320,54 @@
   - [ ] Ensure examples follow the Good/Bad format
   ```
 
+## Create Only a Plan with `--only_plan`
+
+### When to Add the Option
+
+- Add `--only_plan` to a skill whose plan the user must review before it starts,
+  since a wrong step costs much to undo, e.g., a skill that:
+  - Waits for the user to approve a proposal
+  - Rewrites Git history, or moves, renames, or deletes files
+  - Changes a remote service (e.g., GitHub, Asana) or another repo
+  - Changes the behavior or structure of code, or runs a loop of fixes
+  - Creates or rewrites several files, or builds a long document in several
+    phases (e.g., a pitch deck, a paper draft)
+- Do not add it to a skill that only reads and reports, whose result is already a
+  plan or proposal, or that makes a small edit that `git diff` shows
+- Add `[--only_plan]` to `argument-hint`, a check in `# Verification`, and this
+  section after `# Goal`
+  ```markdown
+  # Plan Only (`--only_plan`)
+
+  - With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only
+    a Plan with `--only_plan`"
+  - Write the plan to `<TOPIC>.<ACTION>.<INPUT_REF>.md`, then stop without
+    executing the skill
+  ```
+
+### How to Run the Option
+
+- With `--only_plan`, a skill writes what it would do to a file, and then stops
+  without executing it
+- Do not change anything except the plan files
+  - Do not create or edit a GH issue, branch, PR, comment, or other remote item
+  - Do not check out a branch, commit, push, merge, or rebase
+  - Do not edit, move, or delete an input file or a repo file
+  - Run only commands that do not change the work (e.g., `git diff`, `git fetch`,
+    `gh pr view`)
+- Write the plan to `<TOPIC>.<ACTION>.<INPUT_REF>.md` in the current dir, per
+  "Generated File Naming", unless the skill names another plan file
+- Add after the title the bullet
+  ``Generated by `.claude/skills/<TOPIC>.<ACTION>/SKILL.md` ``
+- Describe each step in execution order:
+  - The goal
+  - The files and remote items to change, and the changes
+  - The commands to run
+  - How to verify the result
+- List the unclear points in an `## Open Questions` section. Do not stop to ask,
+  and do not guess
+- Print the path of the plan file. Do not `git add` it
+
 # Writing Conventions
 
 ## Writing Rules
@@ -294,11 +425,11 @@
 - Enclose files into backticks:
   - **Bad**
     ```
-    A file looks like .claude/skills/markdown.format/SKILL.md
+    A file looks like .claude/skills/markdown.simplify/SKILL.md
     ```
   - **Good**
     ```
-    A file looks like `.claude/skills/markdown.format/SKILL.md`
+    A file looks like `.claude/skills/markdown.simplify/SKILL.md`
     ```
 
 ## Variable Notation
@@ -366,7 +497,7 @@
 
 - When a skill depends on understanding from another skill, reference it:
   ```
-  - Follow the coding style conventions described in `.claude/skills/coding.format/SKILL.md`
+  - Follow the coding style conventions described in `.claude/skills/coding.fix_comments/SKILL.md`
   ```
 
 ## File Validation

@@ -1,6 +1,7 @@
 ---
 description: Format markdown cells corresponding to interactive cells in a Jupyter notebook
 model: haiku
+argument-hint: "<NOTEBOOK>"
 ---
 
 # Goal

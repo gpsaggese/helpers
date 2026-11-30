@@ -1,6 +1,7 @@
 ---
 description: Read, criticize, and propose improvements for a table of content of a book
 model: opus
+argument-hint: "<CHAPTER>..."
 ---
 
 # Goal
@@ -64,8 +65,11 @@ model: opus
   - **LOW**: minor polish
 
 ## Write Result
-- Write results using the same format and file as in
-  `## Step 4: Write the Results` in `.claude/skills/text.criticize/SKILL.md`
+- Write results to `book.criticize_toc.<INPUT_REF>.md` in the current dir
+  - `<INPUT_REF>` comes from `<CHAPTER>`, as in
+    `.claude/skills/skill.rules.md` `### Name the Output File`
+- Use the format in `## Write the Results` in
+  `.claude/skills/text.criticize/SKILL.md`
 
 ## Wait for Approval
 - Present the criticism to the user
@@ -74,6 +78,7 @@ model: opus
   Lessons, Tutorials, Related packages, Related books, Related papers)
 
 # Verification
+- [ ] The output file is `book.criticize_toc.<INPUT_REF>.md` in the current dir
 - [ ] Confirm each reported issue cites the exact `### Topics` bullet or
       chapter it refers to
 - [ ] Confirm no edit to `book_map.md` was made before the user approved it

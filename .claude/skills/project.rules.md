@@ -410,6 +410,6 @@
 ## Use the Standard Description
 
 - Write the description of every PR following the template
-  `.claude/templates/github_PR_description.template.md`
+  `.claude/templates/github_pr_description.template.md`
 - Link each non-obvious choice to its entry in `03-decisions.md`
 - Link the plan or spec section that the PR closes

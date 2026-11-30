@@ -1,6 +1,7 @@
 ---
 description: Update research/ideas/README.md tracking table from idea files
 model: haiku
+argument-hint: "(no arguments)"
 ---
 
 # Goal
