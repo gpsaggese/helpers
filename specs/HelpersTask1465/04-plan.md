@@ -4,8 +4,8 @@
 
 ## Goal
 
-- Make `helpers` a general-purpose repo: drop the Causify and AWS specifics, move to
-  `uv`, and clean up the repo root and the tooling
+- Make `helpers` a general-purpose repo: drop the Causify specifics, make the cloud
+  services optional, move to `uv`, and clean up the repo root and the tooling
 - Background:
   - What and why: [`01-prd.md`](/specs/HelpersTask1465/01-prd.md)
   - How the dev system changes:
@@ -31,7 +31,7 @@
   ```bash
   > git grep -i -l -E "causify|csfy|cryptokaizen|kaizen"
   > git grep -i -l poetry
-  > git grep -l -E "s3_bucket_info|\becr\b|ECR"
+  > git grep -l -E '[0-9]{12}\.dkr\.ecr|s3://cryptokaizen' -- . ':!specs'
   > git grep -l -w -E "(CSFY|AM|CK)_[A-Z0-9_]*" -- . ':!specs'
   ```
 
@@ -40,7 +40,7 @@
 - The themes run in the order of
   [`D4`](/specs/HelpersTask1465/03-decisions.md#d4-order-the-themes-as-build-rename-uv-aws)
 - `v0.1` Build green: the fast and slow test workflows pass on `master`, with no AWS
-  step, and pull the dev image from `ghcr.io/gpsaggese/`
+  account, and pull the dev image from `ghcr.io/gpsaggese/`
   - [ ] `PR_B1`
   - [ ] `PR_B2`
   - [ ] `PR_B3`
@@ -56,13 +56,14 @@
   nothing installs Poetry
   - [ ] `PR_U1`
   - [ ] `PR_U2`
-- `v0.4` No AWS infrastructure: `repo_config.yaml` has no S3 and no ECR, the image
-  has no AWS CLI, and no invoke task calls ECS or S3
+- `v0.4` Optional cloud services: `repo_config.yaml` of `helpers` has no S3 bucket
+  and no ECR registry, no company cloud value is hardcoded, and the including repo
+  picks the services
   - [ ] `PR_A1`
   - [ ] `PR_A2`
   - [ ] `PR_A3`
-  - [ ] `PR_A4`
   - [ ] `PR_A5`
+  - [ ] `PR_A6`
 - `v0.5` Lean dev image: `invoke lint` runs `pyright` in the container, the
   container works for any host user, and the build is reproducible
   - [ ] `PR_D1`
@@ -106,9 +107,7 @@
 
 ### Open Questions
 
-1. GHCR package of `ghcr.io/gpsaggese/helpers`: public or private?
-   - A public package lets a new contributor pull the image without a token
-2. Which tests still fail once CI runs past the AWS step?
+1. Which tests still fail once CI runs past the AWS step?
    - The last green run (2026-11-02) is the baseline
 
 ## Rename (`R`)
@@ -121,16 +120,10 @@
   [`R6`](/specs/HelpersTask1465/01-prd.md#r6-no-causify-or-ck-names),
   [`R7`](/specs/HelpersTask1465/01-prd.md#r7-invoke-works-without-company-env-vars)
 
-### Open Questions
-
-1. Read the old `CSFY_*`, `AM_*`, and `CK_*` env vars as a fallback for one release,
-   or rename in one step?
-2. `papers/`: move the Causify papers, remove the Causify content, or delete them?
-3. Which downstream repos set `CSFY_*`, `AM_*`, or `CK_*` env vars and need a
-   follow-up PR? -> Project
-
 ### Env Var Mapping
 
+- `PR_R2` renames in one step, with no fallback to the old names, per
+  [`D21`](/specs/HelpersTask1465/03-decisions.md#d21-rename-every-csfy-am-and-ck-name-in-one-pr)
 - `PR_R2` applies the old -> new table of
   [`06-spec.PR_R2.md`](/specs/HelpersTask1465/06-spec.PR_R2.md#env-var-mapping)
 
@@ -150,25 +143,16 @@
 2. `dev_scripts_helpers/coding_tools/toml_merge.py` merges Poetry files: port it or
    delete it?
 
-## AWS Infrastructure (`A`)
+## Cloud Services (`A`)
 
 ### Goal
 
-- No invoke task, config key, CI step, or image package needs AWS; the AWS library
-  stays as an optional helper, per
-  [`D7`](/specs/HelpersTask1465/03-decisions.md#d7-remove-the-aws-infrastructure-and-keep-the-aws-library)
+- `helpers` needs no cloud account, and the including repo picks the cloud services
+  that it uses, per
+  [`D22`](/specs/HelpersTask1465/03-decisions.md#d22-keep-helpers-cloud-agnostic-with-optional-cloud-services)
 - Requirements:
-  [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-aws-infrastructure),
+  [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-required-cloud-account),
   [`R9`](/specs/HelpersTask1465/01-prd.md#r9-optional-aws-library)
-
-### Open Questions
-
-1. `hs3` functions that call the `aws` CLI (e.g., `hs3.py:469`, `hs3.py:1002`): port
-   them to `boto3`, or document that the user installs the CLI?
-2. Remove the AWS library (`hs3`, `haws`, `hmoto`, `hsecrets`, `htranslate`, `boto3`,
-   `moto`) after checking the downstream repos? -> Project
-3. `publish_notebook.py --action publish` uploads to S3: drop the action, or publish
-   to GitHub Pages?
 
 ## Dev Image (`D`)
 
@@ -183,10 +167,7 @@
 
 ### Open Questions
 
-1. Remove the sibling-container path and keep only Docker-in-Docker?
-   - See
-     [`D15`](/specs/HelpersTask1465/03-decisions.md#d15-prefer-docker-in-docker-over-sibling-containers)
-2. Merge `update_os.sh` into `install_os_packages.sh`?
+1. Merge `update_os.sh` into `install_os_packages.sh`?
 
 ## Repo Root (`C`)
 
@@ -197,9 +178,7 @@
 
 ### Open Questions
 
-1. `todo_janitor.README.md` and `pyright.plan.md`: keep, move under
-   `dev_scripts_helpers/`, or delete?
-2. Do skills use `plan.md` and `tasks.md` at the root as scratch files, like
+1. Do skills use `plan.md` and `tasks.md` at the root as scratch files, like
    `/instr` uses `instr*.md`?
 
 ## Linters (`L`)
@@ -241,14 +220,12 @@
 ### Open Questions
 
 1. Which static site generator: Docusaurus, Starlight, or VitePress? -> Project
-2. Blogs: move `docs/blogging/` and `.claude/skills/blog.rules.md` to the new
-   platform, or keep them in the `website` repo?
 
 # PRs
 
 ## v0.1: Build Green
 
-### `PR_B1`: [ ] Remove the AWS step from the CI workflows
+### `PR_B1`: [ ] Make the AWS step of the CI workflows optional
 
 - **Background**:
   - Four workflows run `aws-actions/configure-aws-credentials@v1`:
@@ -264,23 +241,22 @@
   - The repo moved from the `causify-ai` org to `gpsaggese` on 2026-11-02, so CI now
     pulls `ghcr.io/gpsaggese/helpers:dev`, which does not exist
   - No test needs a real AWS account
+  - The `common_*` workflows are reusable (`workflow_call`), so an including repo
+    that uses AWS can need the step
   - See findings 1-4 of [`07-progress.md`](/specs/HelpersTask1465/07-progress.md)
-- **Before the PR**: the maintainer copies the current dev image to the GHCR of the
-  repo owner, since no workflow can push it today (see `PR_B4`)
-  ```bash
-  > docker pull ghcr.io/causify-ai/helpers:dev-1.6.0
-  > docker tag ghcr.io/causify-ai/helpers:dev-1.6.0 ghcr.io/gpsaggese/helpers:dev
-  > docker tag ghcr.io/causify-ai/helpers:dev-1.6.0 ghcr.io/gpsaggese/helpers:dev-1.6.0
-  > docker push ghcr.io/gpsaggese/helpers:dev
-  > docker push ghcr.io/gpsaggese/helpers:dev-1.6.0
-  ```
-  - Then give the repo read access to the package in the package settings, or make
-    the package public (component open question 1)
+- **Before the PR**: the maintainer does a first run: rebuild the dev image, push
+  `dev` and `dev-<version>` to `ghcr.io/gpsaggese/helpers`, and make the package
+  public, per
+  [`D24`](/specs/HelpersTask1465/03-decisions.md#d24-publish-a-public-image-from-a-rebuild)
+  - No workflow can push the image today (see `PR_B4`), so the first run is manual
+  - The rebuilt image can differ from `dev-1.6.0`: check a new test failure against
+    the package versions too
 - **Changes**:
-  - Delete the "Configure AWS credentials" step from the four workflows
-  - Delete the `CSFY_AWS_*` env vars that the "Run tests" step passes to the tests
-  - Delete the commented ECR login and ECR pull blocks
-  - Drop `id-token: write`, which only the AWS OIDC login needs
+  - Run the "Configure AWS credentials" step of the four workflows only when the
+    repo sets the AWS region variable, per
+    [`D22`](/specs/HelpersTask1465/03-decisions.md#d22-keep-helpers-cloud-agnostic-with-optional-cloud-services)
+  - Keep the `CSFY_AWS_*` env vars of the "Run tests" step, the commented ECR blocks,
+    and `id-token: write`
 - **Unit tests**: none, since the PR changes only workflows
   - Run the fast and slow workflows on the PR and compare with the last green run
     (2026-11-02: 4094 passed, 215 skipped, 168 deselected)
@@ -342,7 +318,7 @@
     the last build, on 2026-03-16, failed
 - **Changes**:
   - Add a GHCR target to `docker_tag_push_dev_image` and `docker_login`, and make it
-    the default
+    the default of `helpers`
   - Take the GHCR path from the repo owner instead of `ghcr.io/causify-ai`, per
     [`D11`](/specs/HelpersTask1465/03-decisions.md#d11-publish-the-images-to-the-ghcr-of-the-repo-owner)
   - Build the dev image and push `dev` and `dev-<version>` to
@@ -403,8 +379,9 @@
   - Delete the old rename scripts
     `dev_scripts_helpers/cleanup_scripts/CmTask1292_Rename_old_aws_env_vars.*` and
     `HelpersTask135_Rename_IS_SUPER_REPO_var.sh`
-  - Delete the mentions of the names that no code uses, where possible
-  - Build and push a new dev image, which sets `HELPERS_CONTAINER_VERSION`, the name
+  - Delete or rename the mentions of the names that no code uses, docs included
+  - Add no fallback to the old names
+  - Rebuild the containers and push a new dev image, which sets `HELPERS_CONTAINER_VERSION`, the name
     that `hversion.check_version()` reads after the rename
   - Before the merge, the maintainer creates the `HELPERS_*` secrets and variables on
     GitHub
@@ -445,7 +422,8 @@
   - Links and names: `causify-ai`, `dockerhub.causify`, `cryptokaizen`
   - Drop the `ck.infra` lines in `devops/docker_build/dockerignore.prod`
   - Add a decision that lists the matches that stay, e.g., `docs_mkdocs/` until
-    `PR_W3`, `papers/` until its open question is answered
+    `PR_W3`, and `papers/` and the blog files per
+    [`D26`](/specs/HelpersTask1465/03-decisions.md#d26-keep-the-remaining-papers-and-the-blogs-as-they-are)
 - **Unit tests**: none beyond the existing tests
 - **Result**: the Causify grep returns only the matches listed as kept
 - **Requirements**:
@@ -515,69 +493,69 @@
 - **Depends on**: `PR_U1`
 - **Complexity**: medium
 
-## v0.4: No AWS Infrastructure
+## v0.4: Optional Cloud Services
 
-### `PR_A1`: [ ] Remove the S3 buckets from repo_config.yaml
+### `PR_A1`: [ ] Make the S3 buckets optional in repo_config.yaml
 
+- **Background**: `s3_bucket_info` of [`repo_config.yaml`](/repo_config.yaml) lists
+  `s3://cryptokaizen-*` buckets and a private IP
 - **Changes**:
-  - Remove `s3_bucket_info` from [`repo_config.yaml`](/repo_config.yaml), the
-    `RepoConfig` accessors that read it, and their callers:
-    - `get_unit_test_bucket_path()`: `hunit_test.get_s3_input_dir()`, whose only
-      caller (`test_hparquet.py:287`) is skipped
-    - `get_html_bucket_path()`, `get_html_bucket_path_v2()`, `get_html_ip()`,
-      `get_html_ip_v2()`, `get_html_dir_to_url_mapping()`: `lib_tasks_gh.py`,
-      `lib_tasks_pytest.py` (the S3 coverage upload), `publish_notebook.py`,
-      `test_repo_config_amp.py`
-    - `get_shared_configs_bucket_name()`: `lib_tasks_aws.py`
-  - Remove `gh_publish_buildmeister_dashboard_to_s3` and its import in `tasks.py`
-- **Unit tests**: update the fixtures of `test_repo_config_utils.py` and
-  `test_repo_config_amp.py`
-- **Result**: no invoke task uploads to S3
+  - Remove `s3_bucket_info` from the `repo_config.yaml` of `helpers`
+  - Keep the `RepoConfig` accessors that read it and their callers, including the
+    S3 uploads and `gh_publish_buildmeister_dashboard_to_s3`
+  - Make each accessor fail with a message that names the missing key, and only when
+    a task needs it
+  - Skip the S3 coverage upload of `lib_tasks_pytest.py` when no bucket is set
+  - Document the keys that an including repo sets
+- **Unit tests**: the accessors with and without `s3_bucket_info`
+- **Result**: an including repo uploads to its own buckets, and `helpers` needs none
+- **Requirements**:
+  [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-required-cloud-account)
 - **Depends on**: `PR_R4`
 - **Complexity**: medium
 
-### `PR_A2`: [ ] Keep GHCR as the only container registry
+### `PR_A2`: [ ] Let the including repo pick the container registry
 
+- **Background**:
+  - `get_container_registry_url()` defaults to `ecr`
+  - `docker_tag_push_dev_image` has the targets `aws_ecr.ck` and `dockerhub.causify`
+  - [`lib_tasks_docker_release.py`](/helpers/lib_tasks/lib_tasks_docker_release.py)
+    hardcodes two ECR account URLs for the prod image
+  - `configure_specific_project()` of `thin_client_utils.sh` hardcodes an ECR
+    account URL, an AWS profile, and an S3 bucket
 - **Changes**:
-  - Remove `container_registry_info.ecr` from `repo_config.yaml`
-  - Drop the ECR path of `get_container_registry_url()`,
-    `lib_tasks_docker_release.py`, and `lib_tasks_aws.py`
-  - Remove the `aws_ecr.ck` and `dockerhub.causify` targets and the ECR login of
+  - Keep the ECR, GHCR, and Docker Hub support, with the ECR login of
     `invoke docker_login`
-  - Rename the `ECR_BASE_PATH` build arg of `prod.Dockerfile`, and replace the
-    `HELPERS_ECR_BASE_PATH` env var with the registry of `repo_config.yaml`
-- **Unit tests**: `test_lib_tasks_docker_release.py` with GHCR only
-- **Result**: one container registry
+  - Read the default registry and the URL or namespace of each registry from
+    `repo_config.yaml`
+  - Rename the targets to `ecr`, `ghcr`, and `dockerhub`
+  - Remove the ECR URL from the `repo_config.yaml` of `helpers` and the hardcoded
+    account URLs from the code, the docs, and the test outcomes
+  - Replace the `HELPERS_ECR_BASE_PATH` env var and the `ECR_BASE_PATH` build arg of
+    `prod.Dockerfile` with names that fit any registry
+- **Unit tests**: `test_lib_tasks_docker_release.py` for each of the three
+  registries
+- **Result**: the including repo picks the registry in `repo_config.yaml`
 - **Requirements**:
   [`R3`](/specs/HelpersTask1465/01-prd.md#r3-images-in-the-repo-owner-registry),
-  [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-aws-infrastructure)
+  [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-required-cloud-account)
 - **Depends on**: `PR_B4`, `PR_R1`
 - **Complexity**: medium
 
-### `PR_A3`: [ ] Remove the ECS and Airflow tasks
+### `PR_A3`: [ ] Remove the company values from the ECS and Airflow tasks
 
 - **Changes**:
-  - Remove `aws_create_*_task_definition`, `docker_release_*_task_definition`,
-    `docker_update_prod_task_definition`, `copy_ecs_task_definition_image_url`, and
+  - Keep the ECS tasks of
+    [`lib_tasks_aws.py`](/helpers/lib_tasks/lib_tasks_aws.py) and
     `release_dags_to_airflow`
-  - Delete [`lib_tasks_aws.py`](/helpers/lib_tasks/lib_tasks_aws.py) if nothing is
-    left in it, and update `tasks.py`, per
-    [`D5`](/specs/HelpersTask1465/03-decisions.md#d5-update-taskspy-in-the-pr-that-changes-a-task)
-- **Unit tests**: `invoke --list` succeeds and lists no AWS task
+  - Read the values that depend on the company from `repo_config.yaml`, e.g., the
+    AWS profiles and the Airflow DAG dirs
+- **Unit tests**: each task reads its values from a test `repo_config.yaml`
+- **Result**: an including repo uses the tasks with its own AWS account
+- **Requirements**:
+  [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-required-cloud-account)
 - **Depends on**: `PR_A1`
-- **Complexity**: low
-
-### `PR_A4`: [ ] Stop installing the AWS CLI in the image
-
-- **Changes**:
-  - Comment out `install_os_aws_cli.sh` in `os_packages/os_packages.txt`, which
-    `install_os_packages.sh` reads
-  - Keep the script until the open question on the AWS library is answered
-  - Document that the `hs3` functions that call `aws` need the CLI on the host
-- **Unit tests**: none; the AWS tests use `moto`
-- **Requirements**: [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-aws-infrastructure)
-- **Depends on**: `PR_A1`
-- **Complexity**: low
+- **Complexity**: medium
 
 ### `PR_A5`: [ ] Use the standard AWS env vars in the AWS library
 
@@ -593,6 +571,28 @@
 - **Result**: the AWS helpers work with the AWS config of the user
 - **Requirements**: [`R9`](/specs/HelpersTask1465/01-prd.md#r9-optional-aws-library)
 - **Depends on**: `PR_A2`
+- **Complexity**: medium
+
+### `PR_A6`: [ ] Remove the AWS CLI from the image
+
+- **Background**:
+  - `os_packages.txt` runs `install_os_aws_cli.sh`, which downloads the latest AWS
+    CLI
+  - Some code calls the `aws` command, see finding 14 of
+    [`07-progress.md`](/specs/HelpersTask1465/07-progress.md)
+- **Changes**: per
+  [`D25`](/specs/HelpersTask1465/03-decisions.md#d25-do-not-install-the-aws-cli-in-the-image)
+  - Delete `install_os_aws_cli.sh` and its line in `os_packages.txt`
+  - Keep the code that calls `aws`, and make it fail with a clear message when the
+    command is missing
+- **Unit tests**:
+  - The image builds and the fast tests pass
+  - A function that needs `aws` fails with the message when the command is missing
+- **Result**: the image has no AWS CLI
+- **Requirements**:
+  [`R4`](/specs/HelpersTask1465/01-prd.md#r4-reproducible-image-build),
+  [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-required-cloud-account)
+- **Depends on**: none
 - **Complexity**: medium
 
 ## v0.5: Lean Dev Image
@@ -622,7 +622,9 @@
   - Remove the commented `/s3/alphamatic-data` and `/fsx/research` mounts and the
     `# syntax = docker/dockerfile:experimental` line of `dev.Dockerfile`
   - Remove the `if [[ $HELPERS_TEST_SETUP ]]` block of `entrypoint.sh`, with
-    `devops/docker_run/test_setup.sh` and `set_up_docker_aws()`
+    `devops/docker_run/test_setup.sh`
+    - Keep `set_up_docker_aws()`, per
+      [`D22`](/specs/HelpersTask1465/03-decisions.md#d22-keep-helpers-cloud-agnostic-with-optional-cloud-services)
   - Update `docs/tools/dev_system/all.devops_docker.reference.md`
 - **Unit tests**: the image builds and the fast tests pass
 - **Complexity**: low
@@ -693,7 +695,7 @@
 - **Depends on**: `PR_D4`
 - **Complexity**: high
 
-### `PR_D8`: [ ] Run the dockerized tools with Docker-in-Docker on every host
+### `PR_D8`: [ ] Fix Docker-in-Docker and keep sibling containers
 
 - **Changes**:
   - Remove `docker_info.use_sibling_container_in_unit_tests` from
@@ -708,18 +710,15 @@
     - `hserver.get_host_mac_version()` raises `ValueError` for Sonoma (Darwin 23)
       and Big Sur (Darwin 20)
   - Mount a volume on `/var/lib/docker`, so that `overlayfs` works instead of `vfs`
-  - If
-    [`D15`](/specs/HelpersTask1465/03-decisions.md#d15-prefer-docker-in-docker-over-sibling-containers)
-    is accepted, remove the sibling-container path:
-    `hserver.use_docker_sibling_containers()`, `helpers/hdocker.py`, and
-    `helpers/lib_tasks/lib_tasks_docker.py`
+  - Keep the sibling-container path, per
+    [`D23`](/specs/HelpersTask1465/03-decisions.md#d23-keep-both-docker-in-docker-and-sibling-containers)
 - **Unit tests**: the dockerized-tool tests, which today run only on Mac with
-  sibling containers, pass with Docker-in-Docker on Mac and Linux
+  sibling containers, pass with sibling containers on Mac and with Docker-in-Docker
+  on Mac and Linux
 - **Requirements**:
   [`R14`](/specs/HelpersTask1465/01-prd.md#r14-dev-tools-fail-loudly)
-- **Spec**: needs `06-spec.PR_D8.md`
 - **Depends on**: `PR_D7`
-- **Complexity**: high
+- **Complexity**: medium
 
 ## v0.6: Clean Repo
 
@@ -730,11 +729,12 @@
     add `instr*.md` to `.gitignore`, since `/instr`, `/instr2`, and `create_instr`
     use them as scratch files
   - Remove `testing_plan.md` and `todo_janitor.prompt.update_plan.md`
+  - Remove `todo_janitor.README.md` and `pyright.plan.md`, per
+    [`D27`](/specs/HelpersTask1465/03-decisions.md#d27-delete-the-todo-janitor-readme-and-the-pyright-plan)
   - Remove `CONTRIBUTING.md`, which describes UMD course materials, and update the
     references in `.claude/skills/github.find_name_for_pr/SKILL.md` and
     `docs/onboarding/all.prevent_bounty_spam.how_to_guide.md`
-  - Remove `pyright.txt`, the output of one local run, and update
-    `pyright.plan.md`
+  - Remove `pyright.txt`, the output of one local run
   - Add `tmp.*`, `tags`, and `run_tags.sh` to `.gitignore`
     - E.g., `devops/compose/tmp.docker-compose.yml`, which every invoke task that
       starts a container rewrites
@@ -872,7 +872,8 @@
 
 - **Changes**:
   - Add a workflow that builds the site and publishes it to GitHub Pages
-  - Apply the answer to the blogs open question
+  - Keep `docs/blogging/` where it is, per
+    [`D26`](/specs/HelpersTask1465/03-decisions.md#d26-keep-the-remaining-papers-and-the-blogs-as-they-are)
 - **Unit tests**: the workflow succeeds on the PR, and a link checker finds no broken
   link
 - **Requirements**:
@@ -891,7 +892,7 @@
     `thin_client_utils.sh` adds to `PATH`: the dir does not exist
   - Update the docs that describe MkDocs: `README.md`, `helpers/README.md`,
     `dev_scripts_helpers/documentation/README.md`, `linters2/lint.README.md`,
-    `docs/blogging/all.publish_mkdocs.how_to_guide.md`, `docs/documentation_meta/`
+    `docs/documentation_meta/`
 - **Unit tests**: none
 - **Requirements**:
   [`R17`](/specs/HelpersTask1465/01-prd.md#r17-docs-match-the-dev-system)

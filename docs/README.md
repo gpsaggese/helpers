@@ -135,7 +135,7 @@ with active review tracking and executable documentation validation.
       integration, and the manual PR flow.
   - `docs/tools/helpers/`
     - Small helper modules and utilities, like caching, playback, dataframes, and
-      interactive grids.
+      interactive grids. Also holds the design invariants of `helpers`.
   - `docs/tools/ide/`
     - Setup and usage of PyCharm and Visual Studio Code.
   - `docs/tools/invoke/`

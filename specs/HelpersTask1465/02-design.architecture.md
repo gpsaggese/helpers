@@ -19,6 +19,18 @@
   [`04-plan.md`](/specs/HelpersTask1465/04-plan.md)
 - **Decisions**: [`03-decisions.md`](/specs/HelpersTask1465/03-decisions.md)
 
+## Design Principle: Cloud Agnostic
+
+- `helpers` is cloud agnostic: its own dev system needs no cloud account
+- `helpers` still supports cloud-specific services
+  - E.g., push the images to GHCR, AWS ECR, or Docker Hub
+- The including repo picks the service, in its `repo_config.yaml` and its CI
+  variables
+- The code of the cloud services stays in `helpers`: several including repos use the
+  same cloud, so moving the code to them would repeat it
+- Decision:
+  [`D22`](/specs/HelpersTask1465/03-decisions.md#d22-keep-helpers-cloud-agnostic-with-optional-cloud-services)
+
 ## Diagram
 
 ### C4 Refresher
@@ -55,31 +67,32 @@ flowchart LR
   helpers["helpers dev system<br/>Library, dev image, invoke tasks, linters, CI"]
   github["GitHub<br/>Repo, Actions, GHCR, Pages"]
   downstream["Downstream repos<br/>Include helpers as helpers_root"]
-  aws["AWS<br/>Called only by the optional AWS library"]
+  cloud["Cloud services<br/>E.g., AWS S3, ECR, ECS"]
   dev -->|"invoke, pytest, lint"| helpers
   agent -->|"Same commands as a developer"| helpers
   helpers -->|"Images, CI runs, docs site"| github
   downstream -->|"Links files, reads repo_config.yaml"| helpers
-  helpers -.->|"hs3, haws, when a user calls them"| aws
+  helpers -.->|"When the including repo configures them"| cloud
   classDef person fill:#08427b,stroke:#052e56,color:#ffffff
   classDef system fill:#1168bd,stroke:#0b4884,color:#ffffff
   classDef external fill:#999999,stroke:#6b6b6b,color:#ffffff
   class dev,agent person
   class helpers system
-  class github,downstream,aws external
+  class github,downstream,cloud external
 ```
 
-- Today the dev system also depends on external systems that the cleanup removes:
+- Today the dev system also depends on external systems that the cleanup removes
+  or makes optional:
 
-  | External system today                | Used for                                 | Target                    |
-  | :----------------------------------- | :--------------------------------------- | :------------------------ |
-  | `ghcr.io/causify-ai`                 | The dev image that CI and invoke pull    | `ghcr.io/<repo owner>/`   |
-  | AWS ECR                              | Default registry of `docker_login`       | Removed                   |
-  | AWS IAM (CI step)                    | Credentials for the tests                | Removed: no test needs it |
-  | AWS S3 buckets in `repo_config.yaml` | Test inputs, HTML, and coverage uploads  | Removed                   |
-  | AWS ECS                              | Task definitions in `tasks.py`           | Removed                   |
-  | Docker Hub `causify`                 | A release target of the image            | Removed                   |
-  | Causify env vars (`CSFY_*`)          | Host detection, config, CI flags         | Generic names             |
+  | External system today                | Used for                                | Target                                 |
+  | :----------------------------------- | :-------------------------------------- | :------------------------------------- |
+  | `ghcr.io/causify-ai`                 | The dev image that CI and invoke pull   | `ghcr.io/<repo owner>/`                |
+  | AWS ECR                              | Default registry of `docker_login`      | Optional: the including repo picks it  |
+  | AWS IAM (CI step)                    | Credentials for the tests               | Optional: runs only when configured    |
+  | AWS S3 buckets in `repo_config.yaml` | Test inputs, HTML, and coverage uploads | Optional: no bucket in `helpers`       |
+  | AWS ECS                              | Task definitions in `tasks.py`          | Optional: needs the repo config        |
+  | Docker Hub `causify`                 | A release target of the image           | `causify` removed, Docker Hub optional |
+  | Causify env vars (`CSFY_*`)          | Host detection, config, CI flags        | Generic names                          |
 
 ### Containers (Target)
 
@@ -90,7 +103,7 @@ flowchart TB
     thin["Thin environment<br/>[bash, Python venv]<br/>setenv.sh, invoke, tasks.py"]
     cfg[("repo_config.yaml<br/>[YAML]<br/>Image name and registry")]
     devc["Dev container<br/>[Docker]<br/>helpers library, linters2, pytest, pyright"]
-    engine["Docker engine in the dev container<br/>[Docker-in-Docker]<br/>Runs the dockerized tools"]
+    engine["Docker engine<br/>[Docker-in-Docker or host engine]<br/>Runs the dockerized tools"]
     build["Image build<br/>[Dockerfile, uv]<br/>devops/docker_build, uv.lock"]
     ci["CI workflows<br/>[GitHub Actions]<br/>Tests, image release, docs"]
   end
@@ -136,6 +149,7 @@ flowchart TB
     registry, `ghcr: ghcr.io/causify-ai`, and
     `docker_info.use_sibling_container_in_unit_tests`, which no code reads
   - Target: the image name and the GHCR registry, with the owner taken from the repo
+    - An including repo can set its own registry and S3 buckets
 - **Image build**
   - Today:
     - [`devops/docker_build/`](/devops/docker_build/) installs the packages with
@@ -146,7 +160,9 @@ flowchart TB
   - Target:
     - `uv sync` from the committed `uv.lock` by default
       ([`D13`](/specs/HelpersTask1465/03-decisions.md#d13-build-the-image-from-the-committed-lock-file))
-    - Pinned tool versions and no AWS CLI
+    - Pinned tool versions
+    - No AWS CLI, per
+      [`D25`](/specs/HelpersTask1465/03-decisions.md#d25-do-not-install-the-aws-cli-in-the-image)
 - **Dev container**
   - Today:
     - [`create_users.sh`](/devops/docker_build/create_users.sh) creates the users
@@ -159,9 +175,9 @@ flowchart TB
 - **Docker engine for the dockerized tools**
   - Today: Docker-in-Docker on Linux, sibling containers on Mac, since
     `hserver.enable_privileged_mode()` returns `False` on Mac
-  - Target: Docker-in-Docker everywhere, if
-    [`D15`](/specs/HelpersTask1465/03-decisions.md#d15-prefer-docker-in-docker-over-sibling-containers)
-    is accepted
+  - Target: both ways stay, with the same default per host, and a Docker-in-Docker
+    setup that fails loudly, per
+    [`D23`](/specs/HelpersTask1465/03-decisions.md#d23-keep-both-docker-in-docker-and-sibling-containers)
 - **CI workflows**
   - Today:
     - Every test workflow fails at the "Configure AWS credentials" step, since the
@@ -172,30 +188,31 @@ flowchart TB
     - The MkDocs workflow fails every day since 2026-05-01
   - Target: the test workflows pull from `ghcr.io/<repo owner>/` with the
     `GITHUB_TOKEN`, and the docs workflow publishes the new docs site
+    - An AWS step runs only when the repo configures it
 
 ## Requirements to Containers
 
-| Requirement                                                                                     | Container               | Theme in the plan |
-| :---------------------------------------------------------------------------------------------- | :---------------------- | :---------------- |
-| [`R1`](/specs/HelpersTask1465/01-prd.md#r1-ci-runs-without-aws)                                 | CI workflows            | `B`               |
-| [`R2`](/specs/HelpersTask1465/01-prd.md#r2-ci-is-green-on-master)                               | CI workflows            | `B`               |
-| [`R3`](/specs/HelpersTask1465/01-prd.md#r3-images-in-the-repo-owner-registry)                   | Image build, CI         | `B`, `A`          |
-| [`R4`](/specs/HelpersTask1465/01-prd.md#r4-reproducible-image-build)                            | Image build             | `U`, `D`          |
-| [`R5`](/specs/HelpersTask1465/01-prd.md#r5-lint-runs-pyright-in-the-container)                  | Image build             | `D`               |
-| [`R6`](/specs/HelpersTask1465/01-prd.md#r6-no-causify-or-ck-names)                              | All                     | `R`               |
-| [`R7`](/specs/HelpersTask1465/01-prd.md#r7-invoke-works-without-company-env-vars)               | Thin environment        | `R`               |
-| [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-aws-infrastructure)                               | `repo_config.yaml`, all | `A`               |
-| [`R9`](/specs/HelpersTask1465/01-prd.md#r9-optional-aws-library)                                | Dev container           | `A`               |
-| [`R10`](/specs/HelpersTask1465/01-prd.md#r10-uv-is-the-only-package-manager)                    | Image build, thin env   | `U`               |
-| [`R11`](/specs/HelpersTask1465/01-prd.md#r11-lock-file-changes-only-on-request)                 | Image build             | `U`               |
-| [`R12`](/specs/HelpersTask1465/01-prd.md#r12-clean-repo-root)                                   | Repo layout             | `C`               |
-| [`R13`](/specs/HelpersTask1465/01-prd.md#r13-one-linter-framework)                              | Dev container           | `L`               |
-| [`R14`](/specs/HelpersTask1465/01-prd.md#r14-dev-tools-fail-loudly)                             | Dev container, thin env | `T`, `D`          |
-| [`R15`](/specs/HelpersTask1465/01-prd.md#r15-dev-setup-survives-a-moved-repo)                   | Thin environment        | `T`               |
-| [`R16`](/specs/HelpersTask1465/01-prd.md#r16-docs-site-publishes-from-master)                   | CI workflows            | `W`               |
-| [`R17`](/specs/HelpersTask1465/01-prd.md#r17-docs-match-the-dev-system)                         | Docs                    | All               |
-| [`R18`](/specs/HelpersTask1465/01-prd.md#r18-no-new-test-failures)                              | CI workflows            | All               |
-| [`R19`](/specs/HelpersTask1465/01-prd.md#r19-migration-notes-for-downstream-repos)              | PR descriptions         | All               |
+| Requirement                                                                        | Container               | Theme in the plan |
+| :--------------------------------------------------------------------------------- | :---------------------- | :---------------- |
+| [`R1`](/specs/HelpersTask1465/01-prd.md#r1-ci-runs-without-aws)                    | CI workflows            | `B`               |
+| [`R2`](/specs/HelpersTask1465/01-prd.md#r2-ci-is-green-on-master)                  | CI workflows            | `B`               |
+| [`R3`](/specs/HelpersTask1465/01-prd.md#r3-images-in-the-repo-owner-registry)      | Image build, CI         | `B`, `A`          |
+| [`R4`](/specs/HelpersTask1465/01-prd.md#r4-reproducible-image-build)               | Image build             | `U`, `D`          |
+| [`R5`](/specs/HelpersTask1465/01-prd.md#r5-lint-runs-pyright-in-the-container)     | Image build             | `D`               |
+| [`R6`](/specs/HelpersTask1465/01-prd.md#r6-no-causify-or-ck-names)                 | All                     | `R`               |
+| [`R7`](/specs/HelpersTask1465/01-prd.md#r7-invoke-works-without-company-env-vars)  | Thin environment        | `R`               |
+| [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-required-cloud-account)              | `repo_config.yaml`, all | `A`               |
+| [`R9`](/specs/HelpersTask1465/01-prd.md#r9-optional-aws-library)                   | Dev container           | `A`               |
+| [`R10`](/specs/HelpersTask1465/01-prd.md#r10-uv-is-the-only-package-manager)       | Image build, thin env   | `U`               |
+| [`R11`](/specs/HelpersTask1465/01-prd.md#r11-lock-file-changes-only-on-request)    | Image build             | `U`               |
+| [`R12`](/specs/HelpersTask1465/01-prd.md#r12-clean-repo-root)                      | Repo layout             | `C`               |
+| [`R13`](/specs/HelpersTask1465/01-prd.md#r13-one-linter-framework)                 | Dev container           | `L`               |
+| [`R14`](/specs/HelpersTask1465/01-prd.md#r14-dev-tools-fail-loudly)                | Dev container, thin env | `T`, `D`          |
+| [`R15`](/specs/HelpersTask1465/01-prd.md#r15-dev-setup-survives-a-moved-repo)      | Thin environment        | `T`               |
+| [`R16`](/specs/HelpersTask1465/01-prd.md#r16-docs-site-publishes-from-master)      | CI workflows            | `W`               |
+| [`R17`](/specs/HelpersTask1465/01-prd.md#r17-docs-match-the-dev-system)            | Docs                    | All               |
+| [`R18`](/specs/HelpersTask1465/01-prd.md#r18-no-new-test-failures)                 | CI workflows            | All               |
+| [`R19`](/specs/HelpersTask1465/01-prd.md#r19-migration-notes-for-downstream-repos) | PR descriptions         | All               |
 
 ## Files
 
@@ -231,23 +248,25 @@ flowchart TB
   - Env vars: generic names instead of `CSFY_*`, see
     [`D21`](/specs/HelpersTask1465/03-decisions.md#d21-rename-every-csfy-am-and-ck-name-in-one-pr)
 - **Interfaces**:
-  - The invoke tasks keep their names, except the AWS and ECS tasks that are removed
+  - The invoke tasks keep their names, and the registry targets lose the company
+    names
   - The downstream repos see the changes listed in the migration notes of each PR,
     per
     [`R19`](/specs/HelpersTask1465/01-prd.md#r19-migration-notes-for-downstream-repos)
 - **Known limits**:
   - Docker-in-Docker needs `--privileged`, which gives the container all the
     capabilities of the host VM
-  - The AWS helpers stay in the library, but the image has no AWS CLI: the `hs3`
-    functions that call `aws` fail until the open question in the PRD is answered
+  - The image has no AWS CLI, so a repo that needs the `aws` command installs it
+  - No CI run of `helpers` calls a real cloud, so only the including repos exercise
+    the real calls
 
 ## Deliberately Not Built
 
-- A replacement for the AWS library: tracked as an open question in
-  [`01-prd.md`](/specs/HelpersTask1465/01-prd.md#open-questions)
+- Cloud support in each including repo: it would repeat the same code in the repos
+  that use the same cloud
 - Changes in the downstream repos: each PR writes a migration note only
 
 ## Open Questions
 
-1. The open questions are in
-   [`01-prd.md`](/specs/HelpersTask1465/01-prd.md#open-questions) and per component in [`04-plan.md`](/specs/HelpersTask1465/04-plan.md)
+1. The open questions are per component in
+   [`04-plan.md`](/specs/HelpersTask1465/04-plan.md)

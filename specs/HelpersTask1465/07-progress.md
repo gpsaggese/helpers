@@ -12,7 +12,7 @@
 | `v0.1` Build green          | Not set     | Not started |    |
 | `v0.2` No Causify names     | Not set     | Not started |    |
 | `v0.3` One package manager  | Not set     | Not started |    |
-| `v0.4` No AWS infrastructure | Not set    | Not started |    |
+| `v0.4` Optional cloud       | Not set     | Not started |    |
 | `v0.5` Lean dev image       | Not set     | Not started |    |
 | `v0.6` Clean repo           | Not set     | Not started |    |
 | `v0.7` Docs site            | Not set     | Not started |    |
@@ -146,6 +146,22 @@
     - With `CSFY_DOCKER_ENGINE=docker`, the gate pulls `zricethezav/gitleaks:latest`
       and passes
 
+13. The cloud code holds company values (read in the code)
+    - `lib_tasks_docker_release.py` hardcodes two ECR account URLs, and
+      `thin_client_utils.sh` hardcodes one
+    - `install_os_aws_cli.sh` downloads the latest AWS CLI
+    - `common_run_tests.yml`, `common_dev_image_build.yml`, and
+      `common_dev_image_release.yml` are reusable workflows (`workflow_call`)
+
+14. Code that calls the `aws` command (read in the code on 2026-11-30)
+    - `hs3.py` (`aws s3 cp`, `aws s3 sync`)
+    - `lib_tasks_docker.py` (`aws --version`, `aws ecr get-login-password`)
+    - `lib_tasks_pytest.py` (`sudo aws configure set`)
+    - `publish_notebook.py` (`aws s3 ls`, `aws s3 cp`)
+    - `thin_client_utils.sh` (`aws configure ... || true`) and `thin_client/build.py`
+      (`aws --version`)
+    - Not checked: which of these run inside the container
+
 ## Next
 
 1. Review this PR: the PRD, the design, the decisions marked `proposed`, and the
@@ -167,3 +183,7 @@
 |            | `D20`                                                                       |
 | 2026-11-30 | Added the env var mapping to the spec of `PR_R2`, now for all names;        |
 |            | `D21` supersedes `D8` and `D10`                                             |
+|            | `D22` supersedes `D7`: the cloud code stays, `PR_A4` is dropped, and        |
+|            | `PR_A6` is added                                                            |
+|            | Answered the open questions of the PRD: `D23`-`D28` and one-step rename in  |
+|            | `D21`; `D23` supersedes `D15`, and `PR_A6` now removes the AWS CLI          |

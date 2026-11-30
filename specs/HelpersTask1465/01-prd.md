@@ -7,7 +7,7 @@
 - Make `helpers` a general-purpose library and dev system that any project can use
   without:
   - Causify accounts
-  - AWS infrastructure
+  - A cloud account, e.g., AWS
   - `CSFY_*` env vars
 - Use one package manager (`uv`), one linter framework (`linters2/`), and a clean
   repo root
@@ -35,8 +35,9 @@
 
 ### `R1` (CI runs without AWS)
 
-- The fast, slow, superslow, and coverage workflows run with no AWS step, no AWS
-  credentials, and no AWS repo variable
+- The fast, slow, superslow, and coverage workflows of `helpers` succeed with no
+  AWS credentials and no AWS repo variable
+  - An AWS step runs only when the repo that runs the workflow configures it
 
 ### `R2` (CI is green on master)
 
@@ -45,7 +46,8 @@
 
 ### `R3` (Images in the repo owner registry)
 
-- The dev and prod images are pushed to and pulled from `ghcr.io/<repo owner>/`
+- The dev and prod images of `helpers` are pushed to and pulled from
+  `ghcr.io/<repo owner>/`
 - No code and no config refers to `ghcr.io/causify-ai` or to Docker Hub `causify`
 
 ### `R4` (Reproducible image build)
@@ -67,6 +69,7 @@
 
 - `git grep -i -E "causify|csfy|cryptokaizen|kaizen"` returns only the matches that
   `03-decisions.md` lists as kept
+- No `CSFY_*`, `AM_*`, or `CK_*` name is left, and no code reads one as a fallback
 - A name is made general or the code is removed: no company name is swapped for
   another company name
 
@@ -75,19 +78,27 @@
 - `invoke --list` and the common invoke tasks (e.g., `docker_pull`,
   `run_fast_tests`, `lint`) work in a fresh shell where no `CSFY_*` env var is set
 
-### `R8` (No AWS infrastructure)
+### `R8` (No required cloud account)
 
-- `repo_config.yaml` has no `s3_bucket_info` and no ECR registry
-- No invoke task:
-  - Logs in to ECR
-  - Creates or updates an ECS task definition
-  - Uploads to an S3 bucket
-- The dev image does not install the AWS CLI
+- `helpers` is cloud agnostic: it supports cloud services, and the including repo
+  picks which ones to use, per
+  [`D22`](/specs/HelpersTask1465/03-decisions.md#d22-keep-helpers-cloud-agnostic-with-optional-cloud-services)
+- The build, tests, lint, and release of `helpers` need only a GitHub account
+- `repo_config.yaml` of `helpers` has no `s3_bucket_info` and no ECR registry
+- No code hardcodes a bucket, a cloud account, or a registry namespace of one
+  company: it reads them from `repo_config.yaml`
+- The images can go to GHCR, AWS ECR, or Docker Hub, per the `repo_config.yaml` of
+  the including repo
+- The image does not install the AWS CLI, per
+  [`D25`](/specs/HelpersTask1465/03-decisions.md#d25-do-not-install-the-aws-cli-in-the-image)
+- A task that needs a cloud setting that is missing fails with a message that names
+  the missing key
 
 ### `R9` (Optional AWS library)
 
 - The AWS helper modules stay importable, with the same public functions
-  - E.g., `helpers.hs3`, `helpers.haws`, `helpers.hsecrets`, `helpers.htranslate`
+  - E.g., `helpers.hs3`, `helpers.haws`, `helpers.hmoto`, `helpers.hsecrets`,
+    `helpers.htranslate`
 - The test suite needs no AWS account: AWS tests use mocks
 - A user configures the AWS helpers with the standard AWS env vars or an AWS profile,
   not with `CSFY_AWS_*` env vars
@@ -149,7 +160,7 @@
 ### `R17` (Docs match the dev system)
 
 - No doc describes a removed tool or file as current
-  - E.g., Poetry, MkDocs, ECR, `mypy`, `devops/compose/docker-compose.yml`
+  - E.g., Poetry, MkDocs, `mypy`, `devops/compose/docker-compose.yml`
 
 ## Requirements: Compatibility
 
@@ -169,13 +180,17 @@
 
 ## Non-Goals
 
-- Remove the AWS library modules (`hs3`, `haws`, `hmoto`, `hsecrets`, `htranslate`)
-  or the `boto3` and `moto` dependencies
-  - A follow-up project decides it, see "Open Questions"
+- Remove the code of the cloud services
+  - E.g., `hs3`, `haws`, `hmoto`, `hsecrets`, `htranslate`, the `boto3` and `moto`
+    dependencies, the ECR, ECS, and S3 tasks
+- Move the cloud support to the including repos
 - Change the behavior of the `helpers` library functions beyond the renames
 - Redesign the invoke task system or the thin environment
 - Port the downstream repos: this project writes the migration notes only
-- Migrate the blogs that the `website` repo publishes
+- Move or rewrite the blogs and the remaining papers, per
+  [`D26`](/specs/HelpersTask1465/03-decisions.md#d26-keep-the-remaining-papers-and-the-blogs-as-they-are)
+- Open the follow-up PRs of the downstream repos, per
+  [`D28`](/specs/HelpersTask1465/03-decisions.md#d28-leave-the-downstream-follow-up-prs-for-later)
 
 ## Success Metrics
 
@@ -204,21 +219,3 @@
 
 ## Open Questions
 
-1. `papers/`: move the Causify papers to a separate repo, remove the Causify
-   content, or delete them?
-2. Sibling containers: remove the runtime path and keep only Docker-in-Docker?
-   - See `03-decisions.md` and the findings in `07-progress.md`
-3. AWS library: remove `hs3`, `haws`, `hmoto`, `hsecrets`, `htranslate`, `boto3`, and
-   `moto` after checking which downstream repos use them? -> Project
-4. `todo_janitor.README.md` and `pyright.plan.md`: keep, move under
-   `dev_scripts_helpers/`, or delete?
-5. Which downstream repos need follow-up PRs for the renamed env vars, the
-   `repo_config.yaml` keys, and the linked files? -> Project
-6. Blogs: move `docs/blogging/` and `.claude/skills/blog.rules.md` to the new docs
-   platform, or keep them in the `website` repo?
-7. Renamed env vars: read the old `CSFY_*` names as a fallback for one release, or
-   rename in one step?
-8. GHCR package: public or private? Who pushes the first image to
-   `ghcr.io/gpsaggese/helpers`?
-9. `hs3` functions that call the `aws` CLI: once the CLI leaves the image, port them
-   to `boto3` or document that the user installs the CLI?

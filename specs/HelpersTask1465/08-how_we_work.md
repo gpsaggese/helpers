@@ -31,8 +31,8 @@
 - Execute only the PRs that are in the plan
   - Propose a new PR as a change of `04-plan.md` first
 - Create the GitHub issue of a PR before starting it
-  - Title: `Cleanup: <PR id> <title>`, e.g., `Cleanup: PR_B1 Remove the AWS step from
-    the CI workflows`
+  - Title: `Cleanup: <PR id> <title>`, e.g., `Cleanup: PR_B1 Make the AWS step of the
+    CI workflows optional`
   - Body: `Parent: #1465`, and a link to the PR entry in `04-plan.md`, not a copy of
     it
   - Add the issue to the Cleanup project

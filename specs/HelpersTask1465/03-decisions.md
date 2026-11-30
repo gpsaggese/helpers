@@ -39,7 +39,7 @@
 
 - **Decision**: group the work in themes, one component letter each, and cut the PRs
   inside each theme
-  - `B` build and CI, `R` rename, `U` `uv`, `A` AWS, `D` dev image, `C` repo root,
+  - `B` build and CI, `R` rename, `U` `uv`, `A` cloud, `D` dev image, `C` repo root,
     `L` linters, `T` test and dev tools, `W` docs site
 - **Why**: requested in the
   [review comment](https://github.com/gpsaggese/helpers/issues/1465#issuecomment-7211164749)
@@ -53,7 +53,7 @@
   1. `B`: get CI green
   2. `R`: rename the Causify and CK names
   3. `U`: replace Poetry with `uv`
-  4. `A`: remove the AWS infrastructure
+  4. `A`: make the cloud services optional
   5. `D`: clean up the dev image
   6. `C`, `L`, `T`: clean up the repo root, the linters, and the dev tools
   7. `W`: replace MkDocs
@@ -104,7 +104,8 @@
 - **Alternatives**:
   - Remove all of AWS, library included: breaks the downstream repos that use it
   - Remove the infrastructure now and the library in a follow-up project
-- **Status**: accepted (2026-11-28)
+- **Status**: superseded by
+  [`D22`](#d22-keep-helpers-cloud-agnostic-with-optional-cloud-services)
 
 ### `D8` (Leave the AWS env vars to the AWS theme)
 
@@ -149,6 +150,8 @@
   `HELPERS_*`, per the
   [env var mapping](/specs/HelpersTask1465/06-spec.PR_R2.md#env-var-mapping)
   - The AWS and ECR names are included
+  - Rename in one step: no code reads an old name as a fallback, and no reference to
+    an old name stays, docs included
   - Company names inside a name are dropped, per
     [`D6`](#d6-make-the-code-general-or-remove-it):
     `HELPERS_IN_PROD_CONTAINER` and `HELPERS_CLONE_PAT`
@@ -165,14 +168,46 @@
     ([`D8`](#d8-leave-the-aws-env-vars-to-the-aws-theme))
   - Use standard names and remove the CK-only names during the rename
     ([`D10`](#d10-rename-the-company-env-vars-with-the-helpers-prefix))
+  - Read the old names as a fallback for one release
+- **Status**: accepted (2026-11-30)
+
+### `D22` (Keep helpers cloud agnostic with optional cloud services)
+
+- **Decision**:
+  - `helpers` is cloud agnostic: its own build, tests, lint, and release need no
+    cloud account
+  - `helpers` still exposes cloud-specific services, and the including repo decides
+    which ones to use
+    - E.g., push the images to GHCR, AWS ECR, or Docker Hub
+  - Keep the code of the cloud services
+    - The library modules `hs3`, `haws`, `hmoto`, `hsecrets`, `htranslate`, with
+      `boto3` and `moto`
+    - The ECR login and push, the ECS and Airflow tasks, and the S3 uploads
+    - The image does not install the AWS CLI, per
+      [`D25`](#d25-do-not-install-the-aws-cli-in-the-image)
+  - Remove from `helpers` only the company values, e.g., buckets, account ids, and
+    registry namespaces, and read them from `repo_config.yaml`
+- **Why**:
+  - Several including repos can use the same cloud, so moving the cloud support to
+    them repeats the code
+  - A repo that uses no cloud configures nothing
+- **Alternatives**:
+  - Remove the AWS infrastructure and keep only the library
+    ([`D7`](#d7-remove-the-aws-infrastructure-and-keep-the-aws-library))
+  - Move the cloud support to the including repos
 - **Status**: accepted (2026-11-30)
 
 ## Build and Registry
 
 ### `D11` (Publish the images to the GHCR of the repo owner)
 
-- **Decision**: push and pull the dev and prod images at `ghcr.io/<repo owner>/`,
-  with the owner taken from the repo (`ghcr.io/gpsaggese/` today)
+- **Decision**: push and pull the dev and prod images of `helpers` at
+  `ghcr.io/<repo owner>/`, with the owner taken from the repo (`ghcr.io/gpsaggese/`
+  today)
+  - An including repo can pick another registry, per
+    [`D22`](#d22-keep-helpers-cloud-agnostic-with-optional-cloud-services)
+  - The package is public, per
+    [`D24`](#d24-publish-a-public-image-from-a-rebuild)
 - **Why**:
   - Until the repo moved on 2026-11-02, CI pulled `ghcr.io/causify-ai/helpers:dev`,
     a private package of another org
@@ -225,9 +260,8 @@
   - Sibling containers need host paths and a root-only socket
   - With a volume, `overlayfs` works and the images are smaller than with `vfs`
 - **Alternatives**: keep both paths, sibling containers on Mac
-- **Before accepting**: run the dockerized-tool tests with Docker-in-Docker on a
-  Mac, since today they run only on Mac and only with sibling containers
-- **Status**: proposed
+- **Status**: superseded by
+  [`D23`](#d23-keep-both-docker-in-docker-and-sibling-containers)
 
 ### `D16` (Create the container user in the entrypoint)
 
@@ -241,6 +275,45 @@
   user `ubuntu`
 - **Alternatives**: keep creating the users at build time and extend the ID range
 - **Status**: proposed
+
+### `D23` (Keep both Docker-in-Docker and sibling containers)
+
+- **Decision**: support both ways to run the dockerized tools: Docker-in-Docker and
+  sibling containers
+  - The default of each host stays as today: Docker-in-Docker on Linux, sibling
+    containers on Mac
+- **Why**: chosen by the maintainer
+- **Alternatives**: keep only Docker-in-Docker
+  ([`D15`](#d15-prefer-docker-in-docker-over-sibling-containers))
+- **Status**: accepted (2026-11-30)
+
+### `D24` (Publish a public image from a rebuild)
+
+- **Decision**:
+  - The GHCR package `ghcr.io/gpsaggese/helpers` is public
+  - A first run rebuilds the containers and pushes them: the old image of
+    `ghcr.io/causify-ai` is not copied
+- **Why**: a new contributor pulls the image without a token
+- **Alternatives**:
+  - A private package
+  - Copy `dev-1.6.0` from `ghcr.io/causify-ai`
+- **Trade-off**: the build re-resolves every Python version until `PR_U1`, and the
+  last CI build of the dev image (2026-03-16) failed
+- **Status**: accepted (2026-11-30)
+
+### `D25` (Do not install the AWS CLI in the image)
+
+- **Decision**: the image of `helpers` does not install the AWS CLI
+  - The code of the cloud services stays, per
+    [`D22`](#d22-keep-helpers-cloud-agnostic-with-optional-cloud-services)
+  - A repo that needs the `aws` command installs it itself
+- **Why**: chosen by the maintainer
+- **Alternatives**:
+  - Install a pinned version in every image
+  - A build option that the including repo sets
+- **Trade-off**: some code calls the `aws` command, e.g., `hs3.py`, see finding 14
+  of `07-progress.md`
+- **Status**: accepted (2026-11-30)
 
 ## Layout and Docs
 
@@ -293,3 +366,37 @@
   - The Mermaid C4 syntax, which the rule rejects for its layout
 - **Status**: accepted (2026-11-28), asked by the user; the reviewer confirms the
   departure from the rule
+
+### `D26` (Keep the remaining papers and the blogs as they are)
+
+- **Decision**:
+  - The papers that should not be in the repo are already removed: what is left of
+    `papers/` stays
+  - `docs/blogging/` and `.claude/skills/blog.rules.md` stay where they are, and the
+    cleanup does not change their content
+    - The one exception is the env var rename of
+      [`D21`](#d21-rename-every-csfy-am-and-ck-name-in-one-pr)
+  - Their matches of the Causify grep are kept matches
+- **Why**: chosen by the maintainer
+- **Alternatives**:
+  - Move the Causify papers to a separate repo, or remove their Causify content
+  - Move the blogs to the new docs platform or to the `website` repo
+- **Status**: accepted (2026-11-30)
+
+### `D27` (Delete the todo janitor README and the pyright plan)
+
+- **Decision**: delete `todo_janitor.README.md` and `pyright.plan.md`
+- **Why**: chosen by the maintainer
+- **Alternatives**: keep them, or move them under `dev_scripts_helpers/`
+- **Status**: accepted (2026-11-30)
+
+## Downstream
+
+### `D28` (Leave the downstream follow-up PRs for later)
+
+- **Decision**: the follow-up PRs of the downstream repos are handled later, outside
+  this project
+  - Each PR still writes its migration note
+- **Why**: chosen by the maintainer
+- **Alternatives**: list and port the downstream repos as part of the cleanup
+- **Status**: accepted (2026-11-30)

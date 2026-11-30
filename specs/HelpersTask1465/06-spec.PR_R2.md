@@ -5,6 +5,8 @@
 - Details for `PR_R2` of [`04-plan.md`](/specs/HelpersTask1465/04-plan.md)
 - Decision:
   [`D21`](/specs/HelpersTask1465/03-decisions.md#d21-rename-every-csfy-am-and-ck-name-in-one-pr)
+- Rename in one step: no code reads an old name as a fallback, and no reference to an
+  old name stays
 - This is a specification only: no code has changed
 
 ## Env Var Mapping
@@ -88,15 +90,15 @@
   - Secrets: `CSFY_AWS_ACCESS_KEY_ID`, `CSFY_AWS_SECRET_ACCESS_KEY`
   - Variables: `CSFY_AWS_DEFAULT_REGION`, `CSFY_AWS_S3_BUCKET`,
     `CSFY_ECR_BASE_PATH`
-- Check the list again after `PR_B1`, which removes the AWS step from the workflows
+- Check the list again after `PR_B1`, which makes the AWS step optional
 
 ## Risks
 
 - An old dev image sets `AM_CONTAINER_VERSION`, but the new code reads
-  `HELPERS_CONTAINER_VERSION`
-- Merged names: a fallback to the old names needs an order of precedence
+  `HELPERS_CONTAINER_VERSION`: rebuild the containers
+- A downstream repo or a user that sets an old name is ignored without an error: the
+  migration note of the PR lists every name
 
 ## Open Points
 
-- Read the old names as a fallback for one release, or rename in one step
 - Split of the work by area

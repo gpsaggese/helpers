@@ -18,10 +18,10 @@
 - `gh` logged in with the `repo`, `workflow`, and `read:packages` scopes
   - Add `read:project` to read the
     [Cleanup project](https://github.com/users/gpsaggese/projects/17)
-- Read access to the dev image
-  - Until the image is copied, before `PR_B1`: `ghcr.io/causify-ai/helpers`, a
-    private package of another org
-  - After the copy: `ghcr.io/gpsaggese/helpers`
+- The dev image
+  - Until the first run before `PR_B1`: read access to `ghcr.io/causify-ai/helpers`,
+    a private package of another org
+  - After the first run: `ghcr.io/gpsaggese/helpers`, a public package
 - No AWS account: no test needs one, see finding 4 of
   [`07-progress.md`](/specs/HelpersTask1465/07-progress.md)
 
@@ -35,11 +35,11 @@
   ```
 - Until `PR_R1` merges, set the registry env var, or every `invoke` command fails
   - `invoke docker_pull` pulls `$CSFY_ECR_BASE_PATH/helpers:dev`
-  - Use `ghcr.io/causify-ai` until the image is copied to `ghcr.io/gpsaggese`
+  - Use `ghcr.io/causify-ai` until the first run pushes to `ghcr.io/gpsaggese`
   ```bash
   > export CSFY_ECR_BASE_PATH=ghcr.io/gpsaggese
   ```
-- Log in to GHCR and pull the dev image
+- Pull the dev image; only the private `causify-ai` package needs the login
   ```bash
   > gh auth token | docker login ghcr.io -u <github_user> --password-stdin
   > invoke docker_pull
@@ -68,7 +68,7 @@
   ```bash
   > git grep -i -l -E "causify|csfy|cryptokaizen|kaizen" | wc -l
   > git grep -i -l poetry | wc -l
-  > git grep -l -E "s3_bucket_info|\becr\b|ECR" | wc -l
+  > git grep -l -E '[0-9]{12}\.dkr\.ecr|s3://cryptokaizen' -- . ':!specs' | wc -l
   ```
 - Check the state of CI on `master`
   ```bash
@@ -98,8 +98,8 @@
 
 - **`KeyError: 'CSFY_ECR_BASE_PATH'` on any `invoke` command**: set the env var, see
   "Setup"; `PR_R1` removes the need
-- **`docker pull` of the dev image fails with `denied`**: log in to GHCR with a token
-  that can read the package
+- **`docker pull` of the dev image fails with `denied`**: the image is still the
+  private `causify-ai` package, so log in to GHCR with a token that can read it
 - **Docker-in-Docker does not start on Mac**: the container needs `--privileged`,
   see finding 9 of [`07-progress.md`](/specs/HelpersTask1465/07-progress.md)
 - **The CI test workflows fail at "Configure AWS credentials"**: expected until
