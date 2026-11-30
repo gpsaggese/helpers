@@ -83,7 +83,7 @@
     A["Idea"] --> B["PRD"]
     B --> C["Design"]
     C --> D["04-plan.md"]
-    D --> E["05-tasks.md and 06-spec"]
+    D --> E["05-tasks.md with specs"]
     E --> F{"Execution mode"}
     F -->|tight loop| G["Interactive"]
     F -->|batch| H["Stacked PRs"]
@@ -192,7 +192,7 @@
         `ARCH2.5`
     - Group the data that crosses a boundary in data classes: `ARCH4.3`
     - Validate the input once, at the system boundary: `ARCH5.1`
-  - **Plan**: `04-plan.md` and `06-spec.<PR_ID>.md`
+  - **Plan**: `04-plan.md` and the specs in `05-tasks.md`
     - Cut the PRs along the lines of the architecture, e.g., one PR per layer or
       per pipeline stage: `ARCH1.1`, `ARCH2.2`
     - Put the data classes in the first PR, before the stages that use them:
@@ -244,7 +244,7 @@
      - See "Structure the Plan File" in `.claude/skills/project.rules.md`
   5. Review the plan before executing it
      - See `/auto_task.criticize`
-- To break a complex feature into an ordered PR plan with a spec per complex PR, see
+- To break a complex feature into a PR plan with specs for the complex PRs, see
   `/auto_task.create_plan_for_feature`
 
 ### Rules for the Plan
@@ -355,7 +355,7 @@
   ```
 - **Gates**:
   - Teammate OK on `04-plan.md`
-  - Confirm the plan in `05-tasks.md` and the specs
+  - Confirm the plan and the specs in `05-tasks.md`
 
 ## Build
 
@@ -562,9 +562,9 @@
   ```text
   idea.md -> 01-prd.md -> 02-design.architecture.md -> 02.<N>-design.<component>.md
                                                                   |
-          06-spec.<PR_ID>.md <- 05-tasks.md <- 04-plan.md <-------+
-                  |
-                  +--> PR merged --> 07-progress.md, 03-decisions.md
+                                05-tasks.md <- 04-plan.md <-------+
+                                        |
+                                        +--> PR merged --> 07-progress.md, 03-decisions.md
   ```
 
 ## Name the Docs with a Slot Number
@@ -584,7 +584,6 @@
   | `03`   | `03-decisions.md`              |
   | `04`   | `04-plan.md`                   |
   | `05`   | `05-tasks.md`                  |
-  | `06`   | `06-spec.<PR_ID>.md`           |
   | `07`   | `07-progress.md`               |
   | `08`   | `08-how_we_work.md`            |
   | `09`   | `09-onboarding.md`             |
@@ -632,8 +631,7 @@
   - Content: ordered, testable PR entries with dependencies and complexity
 - **`05-tasks.md`**: queue of PRs for `auto_task`
   - Written by `/auto_task.create_plan_for_feature` from `04-plan.md`
-- **`06-spec.<PR_ID>.md`**: spec of one complex PR
-  - Content: design, unit test plan, risks and limitations
+  - Holds the spec of each complex PR: design, unit test plan, risks and limitations
   - The test plan and the risks of a PR live here: no separate file
 - **`07-progress.md`**: progress log
   - Content: dated record of what was done, decisions made, blockers, next steps

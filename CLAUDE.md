@@ -167,3 +167,7 @@ import config_root.config.config_ as crococon
 
 - You MUST read and strictly follow the following rules
   `@.claude/rules.md`
+
+- When you create a file that belongs in the repo (code, tests, docs), however
+  you create it, run `git add <file>` right away. Do not commit it. Never add
+  `tmp.*` or log files.

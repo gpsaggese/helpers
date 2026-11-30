@@ -52,7 +52,7 @@ Based on the files that you need to operate, read and follow the corresponding r
   MUST follow:
   - The rules `.claude/skills/auto_task.rules.md`
   - The template `.claude/templates/auto_task.template.md`
-- For writing the implementation spec of one complex PR in an `auto_task` plan you
+- For writing the spec sections of one complex PR inside an `auto_task` plan you
   MUST follow the template `.claude/templates/specs.template.md`
 - For executing a sequence of ready tasks as a stack of branches and PRs you MUST
   follow `.claude/skills/auto_task.execute_with_stacked_prs/SKILL.md`

@@ -1,5 +1,5 @@
 ---
-description: Break a complex feature into an ordered PR plan, with a spec per complex PR
+description: Break a complex feature into an ordered PR plan, with specs for complex PRs
 model: opus
 ---
 
@@ -8,6 +8,7 @@ model: opus
 - Given a request to implement a complex feature, break it into an ordered sequence
   of small, reviewable PRs
 - Write a full spec for each PR complex enough to need one
+- Keep the plan and all the specs in one file
 - Do not implement any code
 
 ## Input
@@ -18,8 +19,8 @@ model: opus
 
 - Use it when one request needs several independently reviewable changes, and at
   least one has a design decision worth writing down
-- If the request fits in one PR, skip to "Write a Spec for a PR" with that PR as the
-  whole request
+- If the request fits in one PR, write a plan with that one PR and its spec
+  sections
 
 # Workflow
 
@@ -29,7 +30,7 @@ model: opus
 - If the user references a roadmap file (e.g., `plan.<TOPIC>.md` or
   `docs/04-plan.md` per `.claude/skills/project.rules.md`), read it for the exact PR
   scope
-  - Use the plan ids (e.g., `PR_M10`) for the `PR<NUM>` bullets and spec files, per
+  - Use the plan ids (e.g., `PR_M10`) for the `PR<NUM>` bullets and headers, per
     `.claude/skills/project.rules.md` section "Name the PRs"
 - Read the architecture doc of the target directory, if one exists
 - If the problem or solution is unclear, follow `.claude/skills/auto_task.rules.md`
@@ -50,42 +51,39 @@ model: opus
   makes a non-obvious design decision, or carries meaningful risk (shared/core code,
   hard to reverse, many call sites)
 - Small, mechanical, low-risk PRs (rename, config tweak, adding a test) need no
-  spec: the plan bullet is enough
-- For each PR that needs a spec, write it with "Write a Spec for a PR" below, using
-  `<TOPIC>_PR<NUM>` as the topic and the plan file below
-  - This produces `spec.<TOPIC>_PR<NUM>.md`
-
-## Write a Spec for a PR
-
-- Create a markdown document following `.claude/templates/specs.template.md`
-- Follow `.claude/skills/markdown.rules.md` and `.claude/skills/text.rules.md`
-- Save it as `spec.<TOPIC>.md` in the current directory
-  - E.g., to spec `PR_P2b` from `plan.md`, save `spec.PR_P2b.md`
-  - In a project `docs/` dir, add the slot number: save `06-spec.PR_P2b.md` and read
-    `04-plan.md`, per `.claude/skills/project.rules.md` section "Name the Docs with
-    a Slot Number"
-  - Do not name it `plan.<TOPIC>.md`: that name is reserved for the roadmap
-- Describe the architecture only. Do not implement any code
-  - Short illustrative snippets (interface, schema, signature) are fine
-- Distinguish facts (from reading existing code) from decisions
-- Reference actual file, class, and function names, not generic paraphrases
-- Keep the spec under 100 lines, wrapped at 85 characters
-- Update the architecture file, if one exists, per
-  `.claude/skills/readme_file.write_architecture/SKILL.md`
-  - Add only what shows how the pieces work together, not how the new component
-    works internally
+  spec: their `PR<NUM>: Changes` section is enough
+- For each PR that needs a spec, add it with "Write a Spec for a PR" below
 
 ## Write the Plan
 
 - Create or update the plan file (e.g. `tasks.md`, or `05-tasks.md` in a project's
   `docs/` dir) following `.claude/templates/auto_task.template.md`
-- Fill in the `* Repo:` checklist per `.claude/skills/auto_task.rules.md` section
+  - Do not name it `plan.<TOPIC>.md`: that name is reserved for the roadmap
+- Use the headers of `.claude/skills/auto_task.rules.md` section "Use One File with
+  Headers"
+- Fill in the `### Repo` checklist per `.claude/skills/auto_task.rules.md` section
   "Multi-Repo Issues, Branches, and PRs"
-- For each `PR<NUM>` bullet, link its spec when one was written:
-  `- [ ] PR<NUM>: <Goal> (see spec.<TOPIC>_PR<NUM>.md)`
 - Write bullets per `.claude/skills/markdown.rules.md` and
   `.claude/skills/text.rules.md`, with minimal text
 - Do not change any code: only propose the plan and specs
+
+## Write a Spec for a PR
+
+- Add the sections of `.claude/templates/specs.template.md` under the
+  `## PR<NUM>: <Title>` block of the plan file
+  - Put `PR<NUM>: Scope` before `PR<NUM>: Changes`, and the other sections after it
+  - Do not create separate `spec.*.md` files
+- In a project `docs/` dir, read `04-plan.md`, per
+  `.claude/skills/project.rules.md` section "Write a Spec for a Complex PR"
+- Describe the architecture only. Do not implement any code
+  - Short illustrative snippets (interface, schema, signature) are fine
+- Distinguish facts (from reading existing code) from decisions
+- Reference actual file, class, and function names, not generic paraphrases
+- Keep the spec sections of one PR under 100 lines, wrapped at 85 characters
+- Update the architecture file, if one exists, per
+  `.claude/skills/readme_file.write_architecture/SKILL.md`
+  - Add only what shows how the pieces work together, not how the new component
+    works internally
 
 ## Rank the PRs
 
@@ -100,10 +98,6 @@ model: opus
 - Follow `.claude/skills/architecture.rules.md` for layering and interface design
 - Follow `.claude/skills/coding.rules.md` and `.claude/skills/testing.rules.md` for
   illustrative snippets
-- Say in each spec file how it was generated, right after the title:
-  ```markdown
-  - Generated by `.claude/skills/auto_task.create_plan_for_feature/SKILL.md`
-  ```
 - Say in the plan file how it was generated, at the top of the file:
   ```markdown
   <!-- Generated by `.claude/skills/auto_task.create_plan_for_feature/SKILL.md` -->
@@ -120,8 +114,9 @@ model: opus
 
 - [ ] The plan follows `.claude/templates/auto_task.template.md`
 - [ ] Every `PR<NUM>` bullet states a standalone goal and explicit dependencies
-- [ ] Every complex PR has a linked `spec.<TOPIC>_PR<NUM>.md` (not
-      `plan.<TOPIC>.md`)
+- [ ] The plan and all the specs are in one file, with no `spec.*.md` file
+- [ ] The headers follow `.claude/skills/auto_task.rules.md` section "Use One File
+      with Headers"
 - [ ] Every spec section in `.claude/templates/specs.template.md` is filled in or
       marked "Not applicable"
 - [ ] No spec contains full implementation code, only interfaces/illustrative
@@ -129,7 +124,7 @@ model: opus
 - [ ] Every spec's architecture doc was updated, if one exists
 - [ ] PRs are ordered by dependency, then by decreasing confidence and increasing
       complexity
-- [ ] Only the plan and spec files were written; no code was changed
+- [ ] Only the plan and architecture files were written; no code was changed
 - [ ] Unclear problems or solutions were raised with the user before finalizing
-- [ ] Each spec file and the plan file say they were generated by
+- [ ] The plan file says that it was generated by
       `.claude/skills/auto_task.create_plan_for_feature/SKILL.md`
