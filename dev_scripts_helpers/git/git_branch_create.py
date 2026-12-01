@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""
+r"""
 Create and push an upstream branch for a GitHub issue or an explicit name.
 
 Optionally creates a draft PR for the new branch.
@@ -15,7 +15,7 @@ Optionally creates a draft PR for the new branch.
 
 - Create a branch when the caller already checked that the name is free and
   already fetched `origin/master`:
-> git_branch_create.py --branch_name HelpersTask123_Fix_bug \\
+> git_branch_create.py --branch_name HelpersTask123_Fix_bug \
     --skip_branch_exists_check --no_fetch
 
 Import as:
