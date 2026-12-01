@@ -6,11 +6,12 @@ from typing import Any, Dict, List, Tuple
 
 import pytest
 
-import dev_scripts_helpers.documentation.transform_pandoc_ast_to_typst as dshdtpatt
 import helpers.hdbg as hdbg
 import helpers.hio as hio
 import helpers.hprint as hprint
 import helpers.hunit_test as hunitest
+
+import dev_scripts_helpers.documentation.transform_pandoc_ast_to_typst as dshdtpatt
 
 # #############################################################################
 # Helper Functions
@@ -233,7 +234,8 @@ class Test__extract_columns(hunitest.TestCase):
           "pandoc-api-version": [
             1,
             23,
-            1
+            1,
+            2
           ],
           "meta": {},
           "blocks": [
@@ -350,7 +352,8 @@ class Test__extract_columns(hunitest.TestCase):
           "pandoc-api-version": [
             1,
             23,
-            1
+            1,
+            2
           ],
           "meta": {},
           "blocks": [
@@ -449,7 +452,8 @@ class Test__extract_columns(hunitest.TestCase):
           "pandoc-api-version": [
             1,
             23,
-            1
+            1,
+            2
           ],
           "meta": {},
           "blocks": [
@@ -708,7 +712,8 @@ class Test__transform_elem(hunitest.TestCase):
           "pandoc-api-version": [
             1,
             23,
-            1
+            1,
+            2
           ],
           "meta": {},
           "blocks": [
@@ -764,7 +769,8 @@ class Test__transform_elem(hunitest.TestCase):
           "pandoc-api-version": [
             1,
             23,
-            1
+            1,
+            2
           ],
           "meta": {},
           "blocks": [
@@ -814,7 +820,8 @@ class Test__transform_elem(hunitest.TestCase):
           "pandoc-api-version": [
             1,
             23,
-            1
+            1,
+            2
           ],
           "meta": {},
           "blocks": [
@@ -871,7 +878,8 @@ class Test__transform_elem(hunitest.TestCase):
           "pandoc-api-version": [
             1,
             23,
-            1
+            1,
+            2
           ],
           "meta": {},
           "blocks": [
@@ -1003,7 +1011,8 @@ class Test__transform_ast(hunitest.TestCase):
           "pandoc-api-version": [
             1,
             23,
-            1
+            1,
+            2
           ],
           "meta": {},
           "blocks": [
@@ -1058,7 +1067,8 @@ class Test__transform_ast(hunitest.TestCase):
           "pandoc-api-version": [
             1,
             23,
-            1
+            1,
+            2
           ],
           "meta": {},
           "blocks": [
@@ -1233,9 +1243,9 @@ class Test_end_to_end(hunitest.TestCase):
           columns: (50%, 45%),
           gutter: 0.5em,
           [
-          - #strong[Problem];: self-consistency samples #emph[independent] chains
+          - #strong[Problem]: self-consistency samples #emph[independent] chains
             and cannot revisit
-          - #strong[Solution];: treat reasoning as #emph[search] over structure
+          - #strong[Solution]: treat reasoning as #emph[search] over structure
           ],
           [
           Text in second column
@@ -1568,22 +1578,22 @@ class Test_colorized_math(hunitest.TestCase):
         expected = r"""
         = Chain Rule for a Joint Distribution
         <chain-rule-for-a-joint-distribution>
-        - #strong[Theorem];: A joint distribution can always be expressed using
+        - #strong[Theorem]: A joint distribution can always be expressed using
           the chain rule for any:
           - Subset of its random variables
           - Ordering of the random variables
         - #strong[Proof]
           + #strong[Express one variable] conditionally to the remaining ones
-            $ Pr \( #text(fill: blue)[$x_1 \, . . . \, x_(n - 1)$] \, #text(fill: red)[$x_n$] \) = Pr \( #text(fill: red)[$x_n$] \| #text(fill: blue)[$x_(n - 1) \, . . . \, x_1$] \) Pr \( #text(fill: blue)[$x_(n - 1) \, . . . \, x_1$] \) $
+            $ Pr\(#text(fill: blue)[$x_1\,. . .\,x_(n - 1)$]\,#text(fill: red)[$x_n$]\)= Pr\(#text(fill: red)[$x_n$]\|#text(fill: blue)[$x_(n - 1)\,. . .\,x_1$]\)Pr\(#text(fill: blue)[$x_(n - 1)\,. . .\,x_1$]\) $
 
-          + Apply the same formula #strong[recursively];, until you get an
+          + Apply the same formula #strong[recursively], until you get an
             unconditional probability
-            $  & Pr \( #text(fill: gray)[$x_1$] \, #text(fill: violet)[$x_2$] \, . . . \, #text(fill: teal)[$x_(n - 2)$] \, #text(fill: olive)[$x_(n - 1)$] \, #text(fill: orange)[$x_n$] \)\
-             & = Pr \( #text(fill: orange)[$x_n$] \| x_(n - 1) \, . . . \, x_1 \) Pr \( x_(n - 1) \, . . . \, x_1 \)\
-             & = Pr \( #text(fill: orange)[$x_n$] \| x_(n - 1) \, . . . \, x_1 \) Pr \( #text(fill: olive)[$x_(n - 1)$] \| x_(n - 2) \, . . . \, x_1 \) Pr \( x_(n - 2) \, . . . \, x_1 \)\
+            $  & Pr\(#text(fill: gray)[$x_1$]\,#text(fill: violet)[$x_2$]\,. . .\,#text(fill: teal)[$x_(n - 2)$]\,#text(fill: olive)[$x_(n - 1)$]\,#text(fill: orange)[$x_n$]\)\
+             & = Pr\(#text(fill: orange)[$x_n$]\|x_(n - 1)\,. . .\,x_1\)Pr\(x_(n - 1)\,. . .\,x_1\)\
+             & = Pr\(#text(fill: orange)[$x_n$]\|x_(n - 1)\,. . .\,x_1\)Pr\(#text(fill: olive)[$x_(n - 1)$]\|x_(n - 2)\,. . .\,x_1\)Pr\(x_(n - 2)\,. . .\,x_1\)\
              & . . .\
-             & = Pr \( #text(fill: orange)[$x_n$] \| x_(n - 1) \, . . . \, x_1 \) Pr \( #text(fill: olive)[$x_(n - 1)$] \| x_(n - 2) \, . . . \, x_1 \) Pr \( #text(fill: teal)[$x_(n - 2)$] \| x_(n - 3) \, . . . \, x_1 \) . . . Pr \( #text(fill: violet)[$x_2$] \| x_1 \) Pr \( #text(fill: gray)[$x_1$] \)\
-             & = product_(i = 1)^n Pr \( x_i \| x_(i - 1) \, . . . \, x_1 \) $
+             & = Pr\(#text(fill: orange)[$x_n$]\|x_(n - 1)\,. . .\,x_1\)Pr\(#text(fill: olive)[$x_(n - 1)$]\|x_(n - 2)\,. . .\,x_1\)Pr\(#text(fill: teal)[$x_(n - 2)$]\|x_(n - 3)\,. . .\,x_1\). . . Pr\(#text(fill: violet)[$x_2$]\|x_1\)Pr\(#text(fill: gray)[$x_1$]\)\
+             & = product_(i = 1)^n Pr\(x_i\|x_(i - 1)\,. . .\,x_1\) $
         """
         # Convert markdown to AST.
         ast, _, _ = dshdtpatt.convert_markdown_to_pandoc_ast(
@@ -2339,6 +2349,7 @@ class Test_tilde_in_inline_code(hunitest.TestCase):
             input=json.dumps(ast),
             capture_output=True,
             text=True,
+            check=False,
         )
         # Check that pandoc succeeded.
         self.assertEqual(
@@ -2355,6 +2366,7 @@ class Test_tilde_in_inline_code(hunitest.TestCase):
             ["typst", "compile", typst_file, pdf_file],
             capture_output=True,
             text=True,
+            check=False,
         )
         # Check that typst compilation succeeded.
         self.assertEqual(

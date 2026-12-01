@@ -361,7 +361,6 @@ class TestGenerateAwsFiles(hunitest.TestCase):
         os.environ["MOCK_AWS_SESSION_TOKEN"] = "mock_session_token"
         os.environ["MOCK_AWS_S3_BUCKET"] = "mock_s3_bucket"
         os.environ["MOCK_AWS_DEFAULT_REGION"] = "mock_default_region"
-        #
         os.environ["TEST_AWS_ACCESS_KEY_ID"] = "test_access_key"
         os.environ["TEST_AWS_SECRET_ACCESS_KEY"] = "test_secret_access_key"
         os.environ["TEST_AWS_SESSION_TOKEN"] = "test_session_token"
@@ -380,7 +379,6 @@ class TestGenerateAwsFiles(hunitest.TestCase):
         del os.environ["MOCK_AWS_SESSION_TOKEN"]
         del os.environ["MOCK_AWS_S3_BUCKET"]
         del os.environ["MOCK_AWS_DEFAULT_REGION"]
-        #
         del os.environ["TEST_AWS_ACCESS_KEY_ID"]
         del os.environ["TEST_AWS_SECRET_ACCESS_KEY"]
         del os.environ["TEST_AWS_SESSION_TOKEN"]
@@ -478,6 +476,10 @@ class Test_get_s3_bucket_from_stage(hunitest.TestCase):
 
 
 _AWS_PROFILE = "ck"
+# Why the tests reading the unit test bucket are disabled.
+_S3_DENIED_REASON = (
+    "An AWS IAM policy explicitly denies access to the unit test S3 bucket."
+)
 
 
 # #############################################################################
@@ -517,6 +519,7 @@ class Test_s3_functions1(hunitest.TestCase):
 @pytest.mark.requires_aws
 @pytest.mark.requires_ck_infra
 class Test_s3_1(hunitest.TestCase):
+    @pytest.mark.skip(reason=_S3_DENIED_REASON)
     def test_ls1(self) -> None:
         file_path = os.path.join(
             hs3.get_s3_bucket_path_unit_test(_AWS_PROFILE),
@@ -534,6 +537,7 @@ class Test_s3_1(hunitest.TestCase):
 
     @pytest.mark.requires_aws
     @pytest.mark.requires_ck_infra
+    @pytest.mark.skip(reason=_S3_DENIED_REASON)
     def test_glob1(self) -> None:
         # > aws s3 ls s3://alphamatic-data/data/ib/metadata/
         # 2021-04-26 08:39:00      18791 exchanges-2021-04-01-134738089177.csv
@@ -554,6 +558,7 @@ class Test_s3_1(hunitest.TestCase):
 
     @pytest.mark.requires_aws
     @pytest.mark.requires_ck_infra
+    @pytest.mark.skip(reason=_S3_DENIED_REASON)
     def test_exists1(self) -> None:
         s3fs = hs3.get_s3fs(_AWS_PROFILE)
         file_path = os.path.join(
@@ -582,6 +587,7 @@ class Test_s3_1(hunitest.TestCase):
 
     @pytest.mark.requires_aws
     @pytest.mark.requires_ck_infra
+    @pytest.mark.skip(reason=_S3_DENIED_REASON)
     def test_exists3(self) -> None:
         # > aws s3 ls alphamatic-data/data/ib/metadata/symbols-2021-04-01-143112738505.csv
         # 2021-04-26 08:39:00   61677776 symbols-2021-04-01-143112738505.csv

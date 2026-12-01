@@ -41,6 +41,30 @@
 - One task maps to one or more PRs
   - A PR is the unit of review
 
+## Where to Record Each Thing
+
+- **Goal**: keep one place for each kind of information, so that the team finds it
+  - "Being organized is a competitive advantage"
+- Rules of thumb:
+  - Everything about coding and implementation goes in GitHub and in the repo
+  - GitHub issues and comments are ephemeral
+  - Research goes in Google Docs
+  - Slack and email are ephemeral: copy what matters to the right place
+- The place for each kind of information is:
+
+| What                                        | Where                     |
+| :------------------------------------------ | :------------------------ |
+| Implementation decisions and their status   | `03-decisions.md`         |
+| What to build and in which order            | `04-plan.md`              |
+| What is done and learned                    | `07-progress.md`          |
+| Tasks, with owner and ETA                   | GitHub issues             |
+| Research, research decisions, meeting notes | Google Doc of the project |
+
+- After each meeting or Slack thread, within one day:
+  - Add a dated entry to the Google Doc
+  - Open a PR to update `03-decisions.md` and `04-plan.md`, if they changed
+  - File a GitHub issue for each new task
+
 ## Capture an Idea
 
 - **Goal**: keep track of the work that could be done, with low friction

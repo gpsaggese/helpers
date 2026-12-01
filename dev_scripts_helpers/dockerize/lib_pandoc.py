@@ -91,12 +91,14 @@ def run_host_pandoc(cmd: str) -> str:
 #   mounts
 
 # Version pins for tools.
-_PANDOC_CORE_VERSION = "3.7"
+# Keep in sync with the host `pandoc` since the `auto` backend prefers it, and
+# the expected outputs of the unit tests depend on the version.
+_PANDOC_CORE_VERSION = "3.14"
 
 
 _PANDOC_LATEX_CONTAINER_PREFIX = "tmp.pandoc_latex"
 _PANDOC_LATEX_DOCKERFILE = rf"""
-FROM pandoc/core:${_PANDOC_CORE_VERSION}-alpine
+FROM pandoc/core:{_PANDOC_CORE_VERSION}-alpine
 
 # NOTE: to maintainers, please keep this listing alphabetical.
 RUN apk --no-cache add \

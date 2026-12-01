@@ -396,6 +396,9 @@
 
 - Change a module: update its design doc, or the README of its component
 - Make a decision: add it to `03-decisions.md`
+- End a meeting or a Slack thread: within one day, copy the decisions and the tasks
+  to their place, see "Where to Record Each Thing" in
+  `docs/planning/all.plan_work.how_to_guide.md`
 - Finish a task: tick it in `04-plan.md` and add a row to the history of
   `07-progress.md`
 - Change the scope or the order of the work: edit the plan and log why

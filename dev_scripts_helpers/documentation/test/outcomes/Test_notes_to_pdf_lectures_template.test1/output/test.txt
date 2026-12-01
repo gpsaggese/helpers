@@ -194,7 +194,8 @@
 ==== Emoji
 <emoji>
 - Applications
-- Bad #box(image("/assets/emoji/angry_devil.png", width: 0.125in))
+- Bad
+  #box(image("/assets/emoji/angry_devil.png", width: 0.125in, alt: "Smile Emoji"))
 - Challenges
 - Check mark #box(image("/assets/emoji/check_mark.png", width: 0.125in))
 - Cons
@@ -219,7 +220,8 @@
 
 ==== Emoji (Mac)
 <emoji-mac>
-- Good #box(image("/assets/emoji/emoji_smile.png", width: 0.125in))
+- Good
+  #box(image("/assets/emoji/emoji_smile.png", width: 0.125in, alt: "Smile Emoji"))
 
 = Listings
 <listings>
@@ -238,7 +240,7 @@ Huge
 
 ==== Formula with cases
 <formula-with-cases>
-$ f \( x \) = cases(delim: "{", x^2 & upright("if ") x > 0, 0 & upright("otherwise")) $
+$ f\(x\)= cases(delim: "{", x^2 & upright("if ") x > 0, 0 & upright("otherwise")) $
 
 ==== System of equations
 <system-of-equations>
@@ -264,9 +266,9 @@ Normal
     align: (auto,auto,),
     table.header([Level], [Symbol],),
     table.hline(),
-    [\1. Association], [$P \( y \| x \)$],
-    [\2. Intervention], [$P \( y \| d o \( x \) \, z \)$],
-    [\3. Counterfactuals], [$P \( y_x \| x' \, y' \)$],
+    [1. Association], [$P\(y\|x\)$],
+    [2. Intervention], [$P\(y\|d o\(x\)\,z\)$],
+    [3. Counterfactuals], [$P\(y_x\|x'\,y'\)$],
   )]
   , kind: table
   )
@@ -331,7 +333,7 @@ Normal
   - Item 1.
   - Item 2.
   - Item 3.
-    #box(image("/msml610/lectures_source/figures/L07.2.Chemical_shift_pymc_solution1.png"))
+    #box(image("/msml610/lectures_source/figures/L07.2.Chemical_shift_pymc_solution1.png", alt: "Analytical sophistication"))
   ]
 )
 ==== Two columns commenting a figure
@@ -382,8 +384,8 @@ Normal
     align(center)[#table(
       columns: 3,
       align: (auto,auto,auto,),
-      table.header([#text(fill: black, weight: "bold")[Alarm (A)];], [#text(fill: black, weight: "bold")[P(JohnCalls|
-        .)];], [#text(fill: black, weight: "bold")[P(-JohnCalls | .)];],),
+      table.header([#text(fill: black, weight: "bold")[Alarm (A)]], [#text(fill: black, weight: "bold")[P(JohnCalls|
+        \.)]], [#text(fill: black, weight: "bold")[P(-JohnCalls | \.)]],),
       table.hline(),
       [True], [0.90], [0.10],
       [False], [0.05], [0.95],
@@ -395,7 +397,7 @@ Normal
     align(center)[#table(
       columns: 2,
       align: (auto,auto,),
-      table.header([#text(fill: black, weight: "bold")[Alarm (A)];], [#text(fill: black, weight: "bold")[P(JohnCalls| .)];],),
+      table.header([#text(fill: black, weight: "bold")[Alarm (A)]], [#text(fill: black, weight: "bold")[P(JohnCalls| \.)]],),
       table.hline(),
       [True], [0.90],
       [False], [0.05],
@@ -407,9 +409,9 @@ Normal
     align(center)[#table(
       columns: 1,
       align: (auto,),
-      table.header([#text(fill: black, weight: "bold")[P(Burglary)];],),
+      table.header([#text(fill: black, weight: "bold")[P(Burglary)]],),
       table.hline(),
-      [.001],
+      [\.001],
     )]
     , kind: table
     )
@@ -418,11 +420,11 @@ Normal
     align(center)[#table(
       columns: 3,
       align: (auto,auto,auto,),
-      table.header([#text(fill: black, weight: "bold")[Burglary];], [#text(fill: black, weight: "bold")[Earthquake];], [#text(fill: black, weight: "bold")[P(Alarm
-        | .)];],),
+      table.header([#text(fill: black, weight: "bold")[Burglary]], [#text(fill: black, weight: "bold")[Earthquake]], [#text(fill: black, weight: "bold")[P(Alarm
+        | \.)]],),
       table.hline(),
-      [T], [T], [.95],
-      [T], [F], [.94],
+      [T], [T], [\.95],
+      [T], [F], [\.94],
       […], […], […],
     )]
     , kind: table
