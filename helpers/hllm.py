@@ -11,6 +11,9 @@ import re
 from typing import Any, Dict, List, Optional, Tuple, TypeVar, Union
 
 import openai
+
+# Newer `openai` versions don't load `openai.types.beta` on `import openai`.
+import openai.types.beta.threads.message
 import tqdm
 from pydantic import BaseModel
 

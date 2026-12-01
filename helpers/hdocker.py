@@ -255,8 +255,8 @@ def pull_image(image_name: str, use_sudo: bool) -> None:
 
     E.g.,
     ```
-    > docker pull pandoc/core:3.7
-    > container image pull pandoc/core:3.7
+    > docker pull pandoc/core:3.14
+    > container image pull pandoc/core:3.14
     ```
     """
     _LOG.debug(hprint.func_signature_to_str())
@@ -630,7 +630,7 @@ def build_container_image(
     #     _LOG.debug(
     #         "Coverage enabled - forcing rebuild of image: {image_name_out}"
     #     )
-    if bool(os.environ.get("CSFY_DOCKER_FORCE_REBUILD", False)):
+    if bool(os.environ.get("CSFY_DOCKER_FORCE_REBUILD")):
         _LOG.warning(
             "CSFY_DOCKER_FORCE_REBUILD forcing to rebuild container without cache"
         )
@@ -900,7 +900,7 @@ def is_path(path: str) -> bool:
         return True
     # Check if it is an absolute or relative path (e.g., starts with "/" or "./"
     # or "../")
-    if path.startswith("/") or path.startswith("./") or path.startswith("../"):
+    if path.startswith(("/", "./", "../")):
         return True
     # Check if it ends with a slash.
     if path.endswith("/"):
@@ -910,9 +910,7 @@ def is_path(path: str) -> bool:
     if basename.startswith(".") and basename.count(".") == 1:
         return True
     # Check if it contains a slash.
-    if "/" in path:
-        return True
-    return False
+    return "/" in path
 
 
 def convert_all_paths_from_caller_to_callee_docker_path(
