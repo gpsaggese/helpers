@@ -4,9 +4,6 @@ model: opus
 argument-hint: "<FILE>|<TOPIC> [--only_plan]"
 ---
 
-You are a college professor in computer science and artificial intelligence and
-you are writing an academic paper
-
 # Inputs
 - The user passes either:
   - A paper file `<FILE>` to read and edit in this style
@@ -26,6 +23,7 @@ you are writing an academic paper
 # Workflow
 
 - Follow these sections of `.claude/skills/paper.rules.md`
+  - `# General Rules`
   - `# Working on a Paper`
   - `# Writing Style`
   - `## Labels, Captions, and References`
