@@ -1,4 +1,5 @@
 import logging
+import os
 import unittest.mock as umock
 
 import pytest
@@ -462,3 +463,51 @@ class Test_is_host_mac_version1(hunitest.TestCase):
             actual = hserver.is_host_mac_version("Tahoe")
         # Check outputs.
         self.assertTrue(actual)
+
+
+# #############################################################################
+# Test_is_inside_ci_without_aws1
+# #############################################################################
+
+
+class Test_is_inside_ci_without_aws1(hunitest.TestCase):
+    """
+    Test `is_inside_ci_without_aws()` and its use in `is_CK_S3_available()`.
+    """
+
+    def helper(
+        self, csfy_ci: str, region: str, expected: bool, expected_s3: bool
+    ) -> None:
+        """
+        Check both functions with the CI and AWS region env vars.
+        """
+        # Prepare inputs.
+        env = {"CSFY_CI": csfy_ci, "CSFY_AWS_DEFAULT_REGION": region}
+        # Run test.
+        with (
+            umock.patch.dict(os.environ, env),
+            umock.patch.object(hserver, "is_dev4", return_value=False),
+        ):
+            actual = hserver.is_inside_ci_without_aws()
+            actual_s3 = hserver.is_CK_S3_available()
+        # Check outputs.
+        self.assertEqual(actual, expected)
+        self.assertEqual(actual_s3, expected_s3)
+
+    def test1(self) -> None:
+        """
+        Test the CI of a repo with no AWS account.
+        """
+        self.helper("true", "", True, False)
+
+    def test2(self) -> None:
+        """
+        Test the CI of a repo with an AWS account.
+        """
+        self.helper("true", "eu-north-1", False, True)
+
+    def test3(self) -> None:
+        """
+        Test outside CI, where the region doesn't matter.
+        """
+        self.helper("", "", False, True)

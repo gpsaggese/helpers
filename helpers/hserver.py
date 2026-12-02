@@ -330,6 +330,19 @@ def is_inside_ci() -> bool:
     return ret
 
 
+def is_inside_ci_without_aws() -> bool:
+    """
+    Return whether we are running in the CI of a repo with no AWS account.
+
+    The CI workflows configure AWS only when the repo sets the variable
+    `CSFY_AWS_DEFAULT_REGION`, and otherwise pass it as an empty env var.
+
+    :return: whether we are inside CI and `CSFY_AWS_DEFAULT_REGION` is empty
+    """
+    ret = is_inside_ci() and os.environ.get("CSFY_AWS_DEFAULT_REGION", "") == ""
+    return ret
+
+
 def is_inside_unit_test() -> bool:
     """
     Return whether we are running code insider the regressions.
@@ -1158,7 +1171,10 @@ def is_AM_S3_available() -> bool:
 
 def is_CK_S3_available() -> bool:
     val = True
-    if is_inside_ci():
+    if is_inside_ci_without_aws():
+        # The CI of a repo with no AWS account has no CK bucket.
+        val = False
+    elif is_inside_ci():
         import helpers.repo_config_utils as hrecouti
 
         repo_name = hrecouti.get_repo_config().get_name()
