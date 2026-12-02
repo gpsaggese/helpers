@@ -120,11 +120,11 @@ class TestRepoConfig_Amp_signature1(hunitest.TestCase):
               is_mac(version='Sequoia')='False'
               is_mac(version='Ventura')='False'
         # Env vars:
-          CSFY_ENABLE_DIND='1'
-          CSFY_FORCE_TEST_FAIL=''
-          CSFY_REPO_CONFIG_CHECK='True'
-          CSFY_REPO_CONFIG_PATH=''
-          CSFY_CI=''
+          HELPERS_ENABLE_DIND='1'
+          HELPERS_FORCE_TEST_FAIL=''
+          HELPERS_REPO_CONFIG_CHECK='True'
+          HELPERS_REPO_CONFIG_PATH=''
+          HELPERS_CI=''
           GH_ACTION_ACCESS_TOKEN=empty
           """
         hunteuti.check_env_to_str(self, expected)
@@ -160,11 +160,11 @@ class TestRepoConfig_Amp_signature1(hunitest.TestCase):
               is_inside_docker='True'
               is_mac='True'
         # Env vars:
-        CSFY_ENABLE_DIND='1'
-        CSFY_FORCE_TEST_FAIL=''
-        CSFY_REPO_CONFIG_CHECK='False'
-        CSFY_REPO_CONFIG_PATH=''
-        CSFY_CI=''
+        HELPERS_ENABLE_DIND='1'
+        HELPERS_FORCE_TEST_FAIL=''
+        HELPERS_REPO_CONFIG_CHECK='False'
+        HELPERS_REPO_CONFIG_PATH=''
+        HELPERS_CI=''
         GH_ACTION_ACCESS_TOKEN=empty
         """
         hunteuti.check_env_to_str(self, expected)
@@ -210,11 +210,11 @@ class TestRepoConfig_Amp_signature1(hunitest.TestCase):
               is_mac(version='Ventura')='False'
               is_mac(version='Sequoia')='False'
         # Env vars:
-          CSFY_CI='true'
-          CSFY_ENABLE_DIND='1'
-          CSFY_FORCE_TEST_FAIL=''
-          CSFY_REPO_CONFIG_CHECK='True'
-          CSFY_REPO_CONFIG_PATH=''
+          HELPERS_CI='true'
+          HELPERS_ENABLE_DIND='1'
+          HELPERS_FORCE_TEST_FAIL=''
+          HELPERS_REPO_CONFIG_CHECK='True'
+          HELPERS_REPO_CONFIG_PATH=''
         """
         # We ignore the AWS vars, since GH Actions does some replacement to mask
         # the env vars coming from secrets.
@@ -262,11 +262,11 @@ class TestRepoConfig_Amp_signature1(hunitest.TestCase):
           use_docker_sibling_containers='False'
           use_main_network='False'
         # Env vars
-          CSFY_CI='true'
-          CSFY_ENABLE_DIND='1'
-          CSFY_FORCE_TEST_FAIL=''
-          CSFY_REPO_CONFIG_CHECK='True'
-          CSFY_REPO_CONFIG_PATH=''
+          HELPERS_CI='true'
+          HELPERS_ENABLE_DIND='1'
+          HELPERS_FORCE_TEST_FAIL=''
+          HELPERS_REPO_CONFIG_CHECK='True'
+          HELPERS_REPO_CONFIG_PATH=''
         """
         # We ignore the AWS vars, since GH Actions does some replacement to mask
         # the env vars coming from secrets.

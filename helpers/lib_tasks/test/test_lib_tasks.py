@@ -545,9 +545,9 @@ class Test_invoke_list1(hunitest.TestCase):
 
 class TestFailing(hunitest.TestCase):
     """
-    Run a test that fails based on CSFY_FORCE_TEST_FAIL environment variable.
+    Run a test that fails based on HELPERS_FORCE_TEST_FAIL environment variable.
     """
 
     def test_failing(self) -> None:
-        if os.environ.get("CSFY_FORCE_TEST_FAIL", "") == "1":
+        if os.environ.get("HELPERS_FORCE_TEST_FAIL", "") == "1":
             self.fail("test failed succesfully")

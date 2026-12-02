@@ -238,28 +238,28 @@ class Test_purify_txt_from_client(hunitest.TestCase):
         # Prepare inputs.
         txt = (
             "docker run --rm --user $(id -u):$(id -g)"
-            " -e AM_CONTAINER_VERSION"
+            " -e HELPERS_CONTAINER_VERSION"
             " -e ARTIFICIAL_ANALYSIS_API_KEY"
-            " -e CSFY_AWS_ACCESS_KEY_ID"
-            " -e CSFY_AWS_DEFAULT_REGION"
-            " -e CSFY_AWS_PROFILE"
-            " -e CSFY_AWS_S3_BUCKET"
-            " -e CSFY_AWS_SECRET_ACCESS_KEY"
-            " -e CSFY_AWS_SESSION_TOKEN"
-            " -e CSFY_CI -e CSFY_ECR_BASE_PATH"
-            " -e CSFY_ENABLE_DIND"
-            " -e CSFY_FORCE_TEST_FAIL"
-            " -e CSFY_GIT_ROOT_PATH"
-            " -e CSFY_HELPERS_ROOT_PATH"
-            " -e CSFY_HOST_GIT_ROOT_PATH"
-            " -e CSFY_HOST_NAME"
-            " -e CSFY_HOST_OS_NAME"
-            " -e CSFY_HOST_OS_VERSION"
-            " -e CSFY_HOST_USER_NAME"
-            " -e CSFY_REPO_CONFIG_CHECK"
-            " -e CSFY_REPO_CONFIG_PATH"
-            " -e CSFY_TELEGRAM_TOKEN"
-            " -e CSFY_USE_HELPERS_AS_NESTED_MODULE"
+            " -e HELPERS_AWS_ACCESS_KEY_ID"
+            " -e HELPERS_AWS_DEFAULT_REGION"
+            " -e HELPERS_AWS_PROFILE"
+            " -e HELPERS_AWS_S3_BUCKET"
+            " -e HELPERS_AWS_SECRET_ACCESS_KEY"
+            " -e HELPERS_AWS_SESSION_TOKEN"
+            " -e HELPERS_CI"
+            " -e HELPERS_ENABLE_DIND"
+            " -e HELPERS_FORCE_TEST_FAIL"
+            " -e HELPERS_GIT_ROOT_PATH"
+            " -e HELPERS_ROOT_PATH"
+            " -e HELPERS_HOST_GIT_ROOT_PATH"
+            " -e HELPERS_HOST_NAME"
+            " -e HELPERS_HOST_OS_NAME"
+            " -e HELPERS_HOST_OS_VERSION"
+            " -e HELPERS_HOST_USER_NAME"
+            " -e HELPERS_REPO_CONFIG_CHECK"
+            " -e HELPERS_REPO_CONFIG_PATH"
+            " -e HELPERS_TELEGRAM_TOKEN"
+            " -e HELPERS_USE_HELPERS_AS_NESTED_MODULE"
             " -e OPENAI_API_KEY"
             " -e OPENROUTER_API_KEY"
             " -e QUANDL_API_KEY"
@@ -356,15 +356,15 @@ class Test_purify_directory_paths(hunitest.TestCase):
     ) -> Tuple[str, str, Dict[str, str]]:
         """
         Return the real git root together with a fake
-        `CSFY_HOST_GIT_ROOT_PATH` and the corresponding `env_vars` dict.
+        `HELPERS_HOST_GIT_ROOT_PATH` and the corresponding `env_vars` dict.
 
-        :return: real git root, fake `CSFY_HOST_GIT_ROOT_PATH`, and
-            `env_vars` dict patching `CSFY_HOST_GIT_ROOT_PATH` to the fake
+        :return: real git root, fake `HELPERS_HOST_GIT_ROOT_PATH`, and
+            `env_vars` dict patching `HELPERS_HOST_GIT_ROOT_PATH` to the fake
             value
         """
         git_root = hgit.get_client_root(super_module=False)
         csfy_host_git_root = "/tmp/csfy_host_git_root"
-        env_vars = {"CSFY_HOST_GIT_ROOT_PATH": csfy_host_git_root}
+        env_vars = {"HELPERS_HOST_GIT_ROOT_PATH": csfy_host_git_root}
         return git_root, csfy_host_git_root, env_vars
 
     def test1(self) -> None:
@@ -380,13 +380,13 @@ class Test_purify_directory_paths(hunitest.TestCase):
 
     def test2(self) -> None:
         """
-        Test the replacement of `CSFY_HOST_GIT_ROOT_PATH` using real git root.
+        Test the replacement of `HELPERS_HOST_GIT_ROOT_PATH` using real git root.
         """
         git_root, csfy_host_git_root, env_vars = (
             self._get_git_root_and_fake_csfy_env_vars()
         )
         input_ = f"{csfy_host_git_root}/other/file.py"
-        expected = "$CSFY_HOST_GIT_ROOT_PATH/other/file.py"
+        expected = "$HELPERS_HOST_GIT_ROOT_PATH/other/file.py"
         self.helper_with_env_and_pwd_mocking(
             input_, expected, env_vars, git_root
         )
@@ -413,12 +413,12 @@ class Test_purify_directory_paths(hunitest.TestCase):
 
     def test4(self) -> None:
         """
-        Test when `GIT_ROOT`, `CSFY_HOST_GIT_ROOT_PATH` and pwd are the same.
+        Test when `GIT_ROOT`, `HELPERS_HOST_GIT_ROOT_PATH` and pwd are the same.
         """
         git_root = hgit.get_client_root(super_module=False)
         input_ = os.path.join(git_root, "file.py")
         expected = "$GIT_ROOT/file.py"
-        env_vars = {"CSFY_HOST_GIT_ROOT_PATH": git_root}
+        env_vars = {"HELPERS_HOST_GIT_ROOT_PATH": git_root}
         self.helper_with_env_and_pwd_mocking(
             input_, expected, env_vars, git_root
         )
@@ -469,8 +469,8 @@ class Test_purify_from_environment(hunitest.TestCase):
             hsystem.set_user_name("")
 
     def test1(self) -> None:
-        input_ = "IMAGE=$CSFY_ECR_BASE_PATH/amp_test:local-root-1.0.0"
-        expected = "IMAGE=$CSFY_ECR_BASE_PATH/amp_test:local-$USER_NAME-1.0.0"
+        input_ = "IMAGE=ghcr.io/gpsaggese/amp_test:local-root-1.0.0"
+        expected = "IMAGE=ghcr.io/gpsaggese/amp_test:local-$USER_NAME-1.0.0"
         self.helper(input_, expected)
 
     def test2(self) -> None:
@@ -961,9 +961,9 @@ class Test_purify_from_env_vars(hunitest.TestCase):
     )
     def test1(self) -> None:
         """
-        - $CSFY_AWS_S3_BUCKET
+        - $HELPERS_AWS_S3_BUCKET
         """
-        env_var = "CSFY_AWS_S3_BUCKET"
+        env_var = "HELPERS_AWS_S3_BUCKET"
         self.helper(env_var)
 
 
@@ -1581,8 +1581,8 @@ class Test_purify_docker_cmd(hunitest.TestCase):
         Normalize a `docker` command with many `-e` flags on a single line.
         """
         txt = (
-            "docker run --rm --user $(id -u):$(id -g) -e AM_CONTAINER_VERSION "
-            "-e CSFY_AWS_ACCESS_KEY_ID -e CSFY_AWS_DEFAULT_REGION --workdir "
+            "docker run --rm --user $(id -u):$(id -g) -e HELPERS_CONTAINER_VERSION "
+            "-e HELPERS_AWS_ACCESS_KEY_ID -e HELPERS_AWS_DEFAULT_REGION --workdir "
             "$GIT_ROOT tmp.pandoc_texlive.aarch64.xxxxxxxx foo"
         )
         expected = (
@@ -1598,9 +1598,9 @@ class Test_purify_docker_cmd(hunitest.TestCase):
         """
         txt = (
             "container run --rm --user $(id -u):$(id -g)\n"
-            "-e AM_GDRIVE_PATH\n"
-            "-e AM_TELEGRAM_TOKEN\n"
-            "-e CSFY_AWS_PROFILE -e CSFY_AWS_S3_BUCKET --workdir /app "
+            "-e HELPERS_GDRIVE_PATH\n"
+            "-e HELPERS_TELEGRAM_TOKEN\n"
+            "-e HELPERS_AWS_PROFILE -e HELPERS_AWS_S3_BUCKET --workdir /app "
             "tmp.pandoc_texlive.arm64.9a4bae9a foo"
         )
         expected = (
@@ -1615,13 +1615,13 @@ class Test_purify_docker_cmd(hunitest.TestCase):
         normalize to the identical string.
         """
         txt_docker = (
-            "docker run --rm --user $(id -u):$(id -g) -e AM_CONTAINER_VERSION "
-            "-e CSFY_AWS_ACCESS_KEY_ID -e CSFY_AWS_DEFAULT_REGION -e "
-            "CSFY_AWS_PROFILE --workdir $GIT_ROOT tmp.foo.xxxxxxxx bar"
+            "docker run --rm --user $(id -u):$(id -g) -e HELPERS_CONTAINER_VERSION "
+            "-e HELPERS_AWS_ACCESS_KEY_ID -e HELPERS_AWS_DEFAULT_REGION -e "
+            "HELPERS_AWS_PROFILE --workdir $GIT_ROOT tmp.foo.xxxxxxxx bar"
         )
         txt_container = (
-            "container run --rm --user $(id -u):$(id -g) -e AM_GDRIVE_PATH "
-            "-e AM_TELEGRAM_TOKEN -e CSFY_AWS_PROFILE --workdir $GIT_ROOT "
+            "container run --rm --user $(id -u):$(id -g) -e HELPERS_GDRIVE_PATH "
+            "-e HELPERS_TELEGRAM_TOKEN -e HELPERS_AWS_PROFILE --workdir $GIT_ROOT "
             "tmp.foo.xxxxxxxx bar"
         )
         actual_docker = huntepur.purify_docker_cmd(txt_docker)

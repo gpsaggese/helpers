@@ -482,7 +482,7 @@ class Test_is_inside_ci_without_aws1(hunitest.TestCase):
         Check both functions with the CI and AWS region env vars.
         """
         # Prepare inputs.
-        env = {"CSFY_CI": csfy_ci, "CSFY_AWS_DEFAULT_REGION": region}
+        env = {"HELPERS_CI": csfy_ci, "HELPERS_AWS_DEFAULT_REGION": region}
         # Run test.
         with (
             umock.patch.dict(os.environ, env),

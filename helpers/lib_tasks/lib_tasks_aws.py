@@ -246,11 +246,10 @@ def _set_task_definition_config(
         "options"
     ] = log_config_opts
     # Index is based on the order of the environment variables in the template.
-    # Set environment variable `CSFY_ECR_BASE_PATH`.
     task_definition_config["containerDefinitions"][0]["environment"][0][
         "value"
     ] = registry_url
-    # Set environment variable `CSFY_AWS_DEFAULT_REGION`.
+    # Set environment variable `HELPERS_AWS_DEFAULT_REGION`.
     task_definition_config["containerDefinitions"][0]["environment"][1][
         "value"
     ] = region

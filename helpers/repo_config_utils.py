@@ -525,7 +525,7 @@ class RepoConfig:
         The `repo_config.yml` is determined based on an overriding env var or
         based on the root of the Git path.
         """
-        env_var = "CSFY_REPO_CONFIG_PATH"
+        env_var = "HELPERS_REPO_CONFIG_PATH"
         file_path = _get_env_var(env_var, abort_on_missing=False)
         if file_path:
             _LOG.warning(

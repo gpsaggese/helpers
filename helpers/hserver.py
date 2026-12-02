@@ -78,7 +78,7 @@ def _system_to_string(cmd: str) -> Tuple[int, str]:
 # running, since inside Docker the name of the host is like `01a7e34a82a5`. Of
 # course, there is no way to know anything about the host for security reason,
 # so we pass this value from the external environment to the container, through
-# env vars (e.g., `CSFY_HOST_NAME`, `CSFY_HOST_OS_NAME`, `CSFY_HOST_OS_VERSION`).
+# env vars (e.g., `HELPERS_HOST_NAME`, `HELPERS_HOST_OS_NAME`, `HELPERS_HOST_OS_VERSION`).
 
 
 # Sometimes we want to know if:
@@ -93,7 +93,7 @@ def get_host_user_name() -> Optional[str]:
     """
     Return the name of the user running the host.
     """
-    return os.environ.get("CSFY_HOST_USER_NAME", None)
+    return os.environ.get("HELPERS_HOST_USER_NAME", None)
 
 
 def get_dev_csfy_host_names() -> Tuple[str]:
@@ -164,10 +164,10 @@ def _get_host_name() -> str:
     Return the name of the host (not the machine) on which we are running.
 
     If we are inside a Docker container, we use the name of the host passed
-    through the `CSFY_HOST_NAME` env var.
+    through the `HELPERS_HOST_NAME` env var.
     """
     if is_inside_docker():
-        host_name = os.environ["CSFY_HOST_NAME"]
+        host_name = os.environ["HELPERS_HOST_NAME"]
     else:
         # sysname='Linux'
         # nodename='dev1'
@@ -185,10 +185,10 @@ def _get_host_os_name() -> str:
     "Darwin").
 
     If we are inside a Docker container, we use the name of the OS passed
-    through the `CSFY_HOST_OS_NAME` env var.
+    through the `HELPERS_HOST_OS_NAME` env var.
     """
     if is_inside_docker():
-        host_os_name = os.environ["CSFY_HOST_OS_NAME"]
+        host_os_name = os.environ["HELPERS_HOST_OS_NAME"]
     else:
         # sysname='Linux'
         # nodename='dev1'
@@ -205,10 +205,10 @@ def _get_host_os_version() -> str:
     Return the version of the OS on which we are running.
 
     If we are inside a Docker container, we use the version of the OS passed
-    through the `CSFY_HOST_OS_VERSION` env var.
+    through the `HELPERS_HOST_OS_VERSION` env var.
     """
     if is_inside_docker():
-        host_os_version = os.environ["CSFY_HOST_OS_VERSION"]
+        host_os_version = os.environ["HELPERS_HOST_OS_VERSION"]
     else:
         # sysname='Linux'
         # nodename='dev1'
@@ -323,10 +323,10 @@ def is_inside_ci() -> bool:
     """
     Return whether we are running inside the Continuous Integration flow.
     """
-    if "CSFY_CI" not in os.environ:
+    if "HELPERS_CI" not in os.environ:
         ret = False
     else:
-        ret = os.environ["CSFY_CI"] != ""
+        ret = os.environ["HELPERS_CI"] != ""
     return ret
 
 
@@ -335,11 +335,11 @@ def is_inside_ci_without_aws() -> bool:
     Return whether we are running in the CI of a repo with no AWS account.
 
     The CI workflows configure AWS only when the repo sets the variable
-    `CSFY_AWS_DEFAULT_REGION`, and otherwise pass it as an empty env var.
+    `HELPERS_AWS_DEFAULT_REGION`, and otherwise pass it as an empty env var.
 
-    :return: whether we are inside CI and `CSFY_AWS_DEFAULT_REGION` is empty
+    :return: whether we are inside CI and `HELPERS_AWS_DEFAULT_REGION` is empty
     """
-    ret = is_inside_ci() and os.environ.get("CSFY_AWS_DEFAULT_REGION", "") == ""
+    ret = is_inside_ci() and os.environ.get("HELPERS_AWS_DEFAULT_REGION", "") == ""
     return ret
 
 
@@ -360,7 +360,7 @@ def is_dev_csfy() -> bool:
     # machine='x86_64'
     host_name = os.uname()[1]
     host_names = ("dev1", "dev2", "dev3")
-    csfy_host_name = os.environ.get("CSFY_HOST_NAME", "")
+    csfy_host_name = os.environ.get("HELPERS_HOST_NAME", "")
     _LOG.debug("host_name=%s csfy_host_name=%s", host_name, csfy_host_name)
     is_dev_csfy_ = host_name in host_names or csfy_host_name in host_names
     return is_dev_csfy_
@@ -372,7 +372,7 @@ def is_dev4() -> bool:
     Return whether it's running on dev4.
     """
     host_name = os.uname()[1]
-    csfy_host_name = os.environ.get("CSFY_HOST_NAME", None)
+    csfy_host_name = os.environ.get("HELPERS_HOST_NAME", None)
     dev4 = "cf-spm-dev4"
     _LOG.debug("host_name=%s csfy_host_name=%s", host_name, csfy_host_name)
     is_dev4_ = dev4 in (host_name, csfy_host_name)
@@ -394,7 +394,7 @@ def is_host_mac(*, version: Optional[str] = None) -> bool:
     _LOG.debug("version=%s", version)
     host_os_name = os.uname()[0]
     _LOG.debug("os.uname()=%s", str(os.uname()))
-    csfy_host_os_name = os.environ.get("CSFY_HOST_OS_NAME", None)
+    csfy_host_os_name = os.environ.get("HELPERS_HOST_OS_NAME", None)
     _LOG.debug(
         "host_os_name=%s csfy_host_os_name=%s", host_os_name, csfy_host_os_name
     )
@@ -418,7 +418,7 @@ def is_host_mac(*, version: Optional[str] = None) -> bool:
     host_os_version = os.uname()[2]
     # 'Darwin Kernel Version 19.6.0: Mon Aug 31 22:12:52 PDT 2020;
     #   root:xnu-6153.141.2~1/RELEASE_X86_64'
-    csfy_host_os_version = os.environ.get("CSFY_HOST_VERSION", "")
+    csfy_host_os_version = os.environ.get("HELPERS_HOST_VERSION", "")
     _LOG.debug(
         "host_os_version=%s csfy_host_os_version=%s",
         host_os_version,
@@ -438,7 +438,7 @@ def is_prod_csfy() -> bool:
     This env var is set inside `devops/docker_build/prod.Dockerfile`.
     """
     # TODO(gp): CK -> CSFY
-    return bool(os.environ.get("CK_IN_PROD_CMAMP_CONTAINER", ""))
+    return bool(os.environ.get("HELPERS_IN_PROD_CONTAINER", ""))
 
 
 # TODO(gp): Obsolete.
@@ -513,18 +513,18 @@ def _get_setup_signature() -> str:
     """
     cmds = []
     # is_prod_csfy()
-    cmds.append('os.environ.get("CK_IN_PROD_CMAMP_CONTAINER", "*undef*")')
+    cmds.append('os.environ.get("HELPERS_IN_PROD_CONTAINER", "*undef*")')
     # is_dev4()
     # is_dev_csfy()
     # is_ig_prod()
-    cmds.append('os.environ.get("CSFY_HOST_NAME", "*undef*")')
+    cmds.append('os.environ.get("HELPERS_HOST_NAME", "*undef*")')
     # is_inside_ci()
-    cmds.append('os.environ.get("CSFY_CI", "*undef*")')
+    cmds.append('os.environ.get("HELPERS_CI", "*undef*")')
     # is_mac()
     cmds.append("os.uname()[0]")
     cmds.append("os.uname()[2]")
     # is_external_linux()
-    cmds.append('os.environ.get("CSFY_HOST_OS_NAME", "*undef*")')
+    cmds.append('os.environ.get("HELPERS_HOST_OS_NAME", "*undef*")')
     # Build an array of strings with the results of executing the commands.
     results = []
     for cmd in cmds:
@@ -675,7 +675,7 @@ def _dassert_setup_consistency() -> None:
 
 # If the env var is not defined then we want to check. The only reason to skip
 # it's if the env var is defined and equal to False.
-check_repo = os.environ.get("CSFY_REPO_CONFIG_CHECK", "True") != "False"
+check_repo = os.environ.get("HELPERS_REPO_CONFIG_CHECK", "True") != "False"
 _is_called = False
 if check_repo:
     # The repo check is executed at import time, before the logger is initialized.
@@ -785,10 +785,10 @@ def has_dind_support() -> bool:
     #        _raise_invalid_host(only_warning)
     #        return False
     # else:
-    #    csfy_repo_config = os.environ.get("CSFY_REPO_CONFIG_CHECK", "True")
+    #    csfy_repo_config = os.environ.get("HELPERS_REPO_CONFIG_CHECK", "True")
     #    print(
     #        _WARNING
-    #        + ": Skip checking since CSFY_REPO_CONFIG_CHECK="
+    #        + ": Skip checking since HELPERS_REPO_CONFIG_CHECK="
     #        + f"'{csfy_repo_config}'"
     #    )
     return has_dind
@@ -878,12 +878,12 @@ def has_docker_children_containers_support() -> bool:
     return has_docker_privileged_mode()
 
 
-def is_csfy_dind_enabled() -> bool:
+def is_dind_enabled() -> bool:
     """
-    Return whether `CSFY_ENABLE_DIND` is enabled (e.g. users opt-in to use
+    Return whether `HELPERS_ENABLE_DIND` is enabled (e.g. users opt-in to use
     Docker-in-Docker).
     """
-    val = os.environ.get("CSFY_ENABLE_DIND", "0")
+    val = os.environ.get("HELPERS_ENABLE_DIND", "0")
     return val == "1" or val.lower() in ("true", "yes")
 
 
@@ -936,7 +936,7 @@ def get_docker_info() -> str:
 
 def _raise_invalid_host(only_warning: bool) -> None:
     host_os_name = os.uname()[0]
-    am_host_os_name = os.environ.get("AM_HOST_OS_NAME", None)
+    am_host_os_name = os.environ.get("HELPERS_HOST_OS_NAME", None)
     msg = (
         f"Don't recognize host: host_os_name={host_os_name}, "
         f"am_host_os_name={am_host_os_name}"
@@ -1215,7 +1215,7 @@ def config_func_to_str() -> str:
         "has_docker_sudo",
         "is_AM_S3_available",
         "is_CK_S3_available",
-        "is_csfy_dind_enabled",
+        "is_dind_enabled",
         "is_dev4",
         "is_dev_csfy",
         "is_external_linux",

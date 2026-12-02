@@ -63,11 +63,11 @@ class Test_generate_compose_file1(hunitest.TestCase):
             file_name,
         )
         # Remove all the env variables that are function of the host.
-        txt_tmp = hprint.filter_text("CSFY_HOST_", txt_tmp)
-        txt_tmp = hprint.filter_text("CSFY_GIT_ROOT_PATH", txt_tmp)
-        txt_tmp = hprint.filter_text("CSFY_HELPERS_ROOT_PATH", txt_tmp)
+        txt_tmp = hprint.filter_text("HELPERS_HOST_", txt_tmp)
+        txt_tmp = hprint.filter_text("HELPERS_GIT_ROOT_PATH", txt_tmp)
+        txt_tmp = hprint.filter_text("HELPERS_ROOT_PATH", txt_tmp)
         txt_tmp = hprint.filter_text(
-            "CSFY_USE_HELPERS_AS_NESTED_MODULE", txt_tmp
+            "HELPERS_USE_HELPERS_AS_NESTED_MODULE", txt_tmp
         )
         txt_tmp = hprint.filter_text("_API_KEY", txt_tmp)
         txt.append(txt_tmp)
@@ -165,7 +165,7 @@ class Test_generate_compose_file2(hunitest.TestCase):
                 file_name,
             )
         # Remove all the env variables that are function of the host.
-        txt_tmp = hprint.filter_text("CSFY_HOST_", txt_tmp)
+        txt_tmp = hprint.filter_text("HELPERS_HOST_", txt_tmp)
         txt_tmp = hprint.filter_text("_API_KEY", txt_tmp)
         txt.append(txt_tmp)
         txt = "\n".join(txt)

@@ -323,7 +323,7 @@ def create_tmux_session(
     _LOG.info("home_dir=%s", home_dir)  # type: ignore[possibly-unbound]
     # For encrypted dirs, such as `src_vc`, we use env vars to get path to keep things
     # compatible with the existing flow in `lemonade`.
-    src_vc_dir = os.environ.get("AM_SRC_DIR", None)
+    src_vc_dir = os.environ.get("HELPERS_SRC_DIR", None)
     # Use encrypted dir path if specified, otherwise use the conventional `src`.
     src_dir = (
         src_vc_dir if src_vc_dir is not None else os.path.join(home_dir, "src")  # type: ignore[possibly-unbound]

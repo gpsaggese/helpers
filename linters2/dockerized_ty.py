@@ -56,7 +56,7 @@ def _run_dockerized_ty(
         is_caller_host, use_sibling_container_for_callee
     )
     # docker run -it --rm --user $(id -u):$(id -g) \
-    #   -e AM_GDRIVE_PATH -e AM_TELEGRAM_TOKEN \
+    #   -e HELPERS_GDRIVE_PATH -e HELPERS_TELEGRAM_TOKEN \
     #   ...
     #   --workdir /app --mount
     #   type=bind,source=/Users/saggese/src/umd_msml6101,target=/app \

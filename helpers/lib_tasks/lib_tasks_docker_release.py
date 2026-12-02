@@ -485,7 +485,7 @@ def docker_build_local_image(  # type: ignore
     # dockerfile = _to_abs_path(dockerfile)
     opts = "--no-cache" if not cache else ""
     build_args = [
-        ("AM_CONTAINER_VERSION", dev_version),
+        ("HELPERS_CONTAINER_VERSION", dev_version),
         ("INSTALL_DIND", True),
         ("POETRY_MODE", poetry_mode),
         ("CLEAN_UP_INSTALLATION", cleanup_installation),

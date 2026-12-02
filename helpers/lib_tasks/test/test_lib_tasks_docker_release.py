@@ -246,7 +246,7 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
         time \
         docker build \
             --no-cache \
-            --build-arg AM_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test-registry.com/test-image:local-$USER_NAME-1.0.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
@@ -297,7 +297,7 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
             --no-cache \
             --push \
             --platform linux/amd64,linux/arm64 \
-            --build-arg AM_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test-registry.com/test-image:local-$USER_NAME-1.0.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
@@ -713,7 +713,7 @@ class Test_docker_release_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         time \
         docker build \
             --no-cache \
-            --build-arg AM_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
@@ -863,7 +863,7 @@ class Test_docker_release_multi_build_dev_image(
             --no-cache \
             --push \
             --platform linux/amd64,linux/arm64 \
-            --build-arg AM_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
@@ -915,7 +915,7 @@ class Test_docker_release_multi_build_dev_image(
             --no-cache \
             --push \
             --platform linux/amd64,linux/arm64 \
-            --build-arg AM_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
@@ -1808,7 +1808,7 @@ class Test_docker_build_test_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         time \
         docker build \
              \
-            --build-arg AM_CONTAINER_VERSION=2.4.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=2.4.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test.ecr.path/test-image:local-testuser-2.4.0 \
             --file devops/docker_build/dev.Dockerfile \
             -

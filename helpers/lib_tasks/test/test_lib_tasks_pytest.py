@@ -684,7 +684,7 @@ class Test_build_run_command_line1(hunitest.TestCase):
         with (
             umock.patch.object(hserver, "is_dev_csfy", return_value=False),
             umock.patch.object(hserver, "is_inside_ci", return_value=True),
-            umock.patch.dict(os.environ, {"CSFY_AWS_DEFAULT_REGION": ""}),
+            umock.patch.dict(os.environ, {"HELPERS_AWS_DEFAULT_REGION": ""}),
         ):
             # Run test.
             actual = hltltapy._get_custom_marker(
@@ -703,7 +703,7 @@ class Test_build_run_command_line1(hunitest.TestCase):
             umock.patch.object(hserver, "is_dev_csfy", return_value=False),
             umock.patch.object(hserver, "is_inside_ci", return_value=True),
             umock.patch.dict(
-                os.environ, {"CSFY_AWS_DEFAULT_REGION": "eu-north-1"}
+                os.environ, {"HELPERS_AWS_DEFAULT_REGION": "eu-north-1"}
             ),
         ):
             # Run test.

@@ -768,11 +768,11 @@ def _publish_html_coverage_report_on_s3(aws_profile: str) -> None:
             aws_set_param_cmd = "sudo aws configure set"
             aws_set_profile_cmd = f"--profile {aws_profile}"
             # TODO(Juraj): needed because ENV_VARS are now prefixed with
-            # `CSFY_` and not `CK_` or `AM_`. Proper fix to come in
+            # `HELPERS_` for the profiles `am` and `ck`. Proper fix to come in
             # CmTask11095.
             # profile_prefix = aws_profile.upper()
             profile_prefix = (
-                "CSFY"
+                "HELPERS"
                 if aws_profile.upper() in ["AM", "CK"]
                 else aws_profile.upper()
             )

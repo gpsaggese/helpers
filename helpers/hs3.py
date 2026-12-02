@@ -552,7 +552,7 @@ def _get_aws_config(file_name: str) -> configparser.RawConfigParser:
 #   - One can specify env vars conditioned to different profiles using the AWS
 #     profile
 #   - E.g., `ck` profile for `AWS_ACCESS_KEY_ID` corresponds to
-#     `CSFY_AWS_ACCESS_KEY_ID`
+#     `HELPERS_AWS_ACCESS_KEY_ID`
 
 
 @functools.lru_cache
@@ -571,11 +571,11 @@ def get_aws_credentials(
         # `mock` profile is artificial construct used only in tests.
         aws_profile = aws_profile.strip("__")
     # TODO(Juraj): needed because ENV_VARS are now prefixed with
-    # `CSFY_` and not `CK_` or `AM_`. Proper fix to come in
+    # `HELPERS_` for the profiles `am` and `ck`. Proper fix to come in
     # CmTask11095.
     # profile_prefix = aws_profile.upper()
     profile_prefix = (
-        "CSFY" if aws_profile.upper() in ["AM", "CK"] else aws_profile.upper()
+        "HELPERS" if aws_profile.upper() in ["AM", "CK"] else aws_profile.upper()
     )
     result: Dict[str, Optional[str]] = {}
     if f"{profile_prefix}_AWS_SESSION_TOKEN" in os.environ:
@@ -672,16 +672,16 @@ def get_s3_bucket_path(aws_profile: str, add_s3_prefix: bool = True) -> str:
     Return the S3 bucket from environment variable corresponding to a given
     `aws_profile`.
 
-    E.g., `aws_profile="am"` uses the value in `AM_AWS_S3_BUCKET` which
+    E.g., `aws_profile="am"` uses the value in `HELPERS_AWS_S3_BUCKET` which
     is usually set to `s3://alphamatic-data`.
     """
     hdbg.dassert_type_is(aws_profile, str)
     # TODO(Juraj): needed because ENV_VARS are now prefixed with
-    # `CSFY_` and not `CK_` or `AM_`. Proper fix to come in
+    # `HELPERS_` for the profiles `am` and `ck`. Proper fix to come in
     # CmTask11095.
     prefix = aws_profile.upper()
     prefix = (
-        "CSFY" if aws_profile.upper() in ["AM", "CK"] else aws_profile.upper()
+        "HELPERS" if aws_profile.upper() in ["AM", "CK"] else aws_profile.upper()
     )
     env_var = f"{prefix}_AWS_S3_BUCKET"
     if env_var in os.environ:
@@ -808,11 +808,11 @@ def _get_aws_config_text(aws_profile: str) -> str:
     """
     # Set which env vars we need to get.
     # TODO(Juraj): needed because ENV_VARS are now prefixed with
-    # `CSFY_` and not `CK_` or `AM_`. Proper fix to come in
+    # `HELPERS_` for the profiles `am` and `ck`. Proper fix to come in
     # CmTask11095.
     # profile_prefix = aws_profile.upper()
     profile_prefix = (
-        "CSFY" if aws_profile.upper() in ["AM", "CK"] else aws_profile.upper()
+        "HELPERS" if aws_profile.upper() in ["AM", "CK"] else aws_profile.upper()
     )
     region_env_var = f"{profile_prefix}_AWS_DEFAULT_REGION"
     key_to_env_var = {"region": region_env_var}
@@ -830,11 +830,11 @@ def _get_aws_credentials_text(aws_profile: str) -> str:
     """
     # Set which env vars we need to get.
     # TODO(Juraj): needed because ENV_VARS are now prefixed with
-    # `CSFY_` and not `CK_` or `AM_`. Proper fix to come in
+    # `HELPERS_` for the profiles `am` and `ck`. Proper fix to come in
     # CmTask11095.
     # profile_prefix = aws_profile.upper()
     profile_prefix = (
-        "CSFY" if aws_profile.upper() in ["AM", "CK"] else aws_profile.upper()
+        "HELPERS" if aws_profile.upper() in ["AM", "CK"] else aws_profile.upper()
     )
     # Check if AWS session token is set in environment variable.
     if f"{profile_prefix}_AWS_SESSION_TOKEN" in os.environ:
@@ -1108,7 +1108,7 @@ def get_s3_bucket_from_stage(
     }
     # TODO(Juraj): hack applied until a solution for #CmTask6620 is found.
     # Retrieve the region from the environment variable or use the default region 'eu-north-1'.
-    region = os.environ.get("CSFY_AWS_DEFAULT_REGION", "eu-north-1")
+    region = os.environ.get("HELPERS_AWS_DEFAULT_REGION", "eu-north-1")
     # TODO(Juraj): hack applied until a solution for #CmTask6620 is found.
     if region == "ap-northeast-1":
         _S3_BUCKET_BY_STAGE["preprod"] = "cryptokaizen-data-tokyo.preprod"

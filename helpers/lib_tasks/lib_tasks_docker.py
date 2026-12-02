@@ -725,7 +725,7 @@ def _get_linter_service(stage: str) -> DockerComposeServiceSpec:
         # Use the `repo_config.py` inside the helpers container instead of
         # the one in the calling repo.
         environment = cast(List[str], linter_service_spec["environment"])
-        environment.append("CSFY_REPO_CONFIG_PATH=/app/repo_config.py")
+        environment.append("HELPERS_REPO_CONFIG_PATH=/app/repo_config.py")
     return linter_service_spec
 
 
@@ -760,13 +760,13 @@ def _generate_docker_compose_file(
     )
     # We could pass the env var directly, like:
     # ```
-    # - CSFY_ENABLE_DIND=$CSFY_ENABLE_DIND
+    # - HELPERS_ENABLE_DIND=$HELPERS_ENABLE_DIND
     # ```
     # but we prefer to inline it.
     if use_privileged_mode:
-        CSFY_ENABLE_DIND = 1
+        HELPERS_ENABLE_DIND = 1
     else:
-        CSFY_ENABLE_DIND = 0
+        HELPERS_ENABLE_DIND = 0
     # ```
     # sysname='Linux'
     # nodename='cf-spm-dev4'
@@ -792,9 +792,9 @@ def _generate_docker_compose_file(
     # Find git root path in the container.
     # The Git root is always mounted in the container at `/app`. So we need to
     # use that as starting point.
-    # E.g. For CSFY_GIT_ROOT_PATH, we need to use `/app`, rather than
+    # E.g. For HELPERS_GIT_ROOT_PATH, we need to use `/app`, rather than
     # `/data/dummy/src/cmamp1`.
-    # E.g. For CSFY_HELPERS_ROOT_PATH, we need to use `/app/helpers_root`.
+    # E.g. For HELPERS_ROOT_PATH, we need to use `/app/helpers_root`.
     # rather than `/data/dummy/src/cmamp1/helpers_root`.
     git_root_path = "/app"
     # Find helpers root path in the container.
@@ -813,34 +813,34 @@ def _generate_docker_compose_file(
     # Configure `base_app` service.
     # TODO(gp): Use henv.get_env_vars() to get the env vars.
     environment = [
-        f"CSFY_ENABLE_DIND={CSFY_ENABLE_DIND}",
-        "CSFY_FORCE_TEST_FAIL=$CSFY_FORCE_TEST_FAIL",
-        f"CSFY_HOST_NAME={csfy_host_name}",
-        f"CSFY_HOST_OS_NAME={csfy_host_os_name}",
-        f"CSFY_HOST_OS_VERSION={csfy_host_os_version}",
-        f"CSFY_HOST_USER_NAME={csfy_host_user_name}",
-        "CSFY_REPO_CONFIG_CHECK=True",
+        f"HELPERS_ENABLE_DIND={HELPERS_ENABLE_DIND}",
+        "HELPERS_FORCE_TEST_FAIL=$HELPERS_FORCE_TEST_FAIL",
+        f"HELPERS_HOST_NAME={csfy_host_name}",
+        f"HELPERS_HOST_OS_NAME={csfy_host_os_name}",
+        f"HELPERS_HOST_OS_VERSION={csfy_host_os_version}",
+        f"HELPERS_HOST_USER_NAME={csfy_host_user_name}",
+        "HELPERS_REPO_CONFIG_CHECK=True",
         # Use inferred path for `repo_config.py`.
-        "CSFY_REPO_CONFIG_PATH=",
-        "CSFY_AWS_ACCESS_KEY_ID=$CSFY_AWS_ACCESS_KEY_ID",
-        "CSFY_AWS_DEFAULT_REGION=$CSFY_AWS_DEFAULT_REGION",
-        "CSFY_AWS_PROFILE=$CSFY_AWS_PROFILE",
-        "CSFY_AWS_S3_BUCKET=$CSFY_AWS_S3_BUCKET",
-        "CSFY_AWS_SECRET_ACCESS_KEY=$CSFY_AWS_SECRET_ACCESS_KEY",
-        "CSFY_AWS_SESSION_TOKEN=$CSFY_AWS_SESSION_TOKEN",
+        "HELPERS_REPO_CONFIG_PATH=",
+        "HELPERS_AWS_ACCESS_KEY_ID=$HELPERS_AWS_ACCESS_KEY_ID",
+        "HELPERS_AWS_DEFAULT_REGION=$HELPERS_AWS_DEFAULT_REGION",
+        "HELPERS_AWS_PROFILE=$HELPERS_AWS_PROFILE",
+        "HELPERS_AWS_S3_BUCKET=$HELPERS_AWS_S3_BUCKET",
+        "HELPERS_AWS_SECRET_ACCESS_KEY=$HELPERS_AWS_SECRET_ACCESS_KEY",
+        "HELPERS_AWS_SESSION_TOKEN=$HELPERS_AWS_SESSION_TOKEN",
         # The path of the outermost Git root on the host.
-        f"CSFY_HOST_GIT_ROOT_PATH={git_host_root_path}",
+        f"HELPERS_HOST_GIT_ROOT_PATH={git_host_root_path}",
         # The path of the outermost Git root in the Docker container.
-        f"CSFY_GIT_ROOT_PATH={git_root_path}",
+        f"HELPERS_GIT_ROOT_PATH={git_root_path}",
         # The path of the helpers dir in the Docker container (e.g.,
         # `/app`, `/app/helpers_root`)
-        f"CSFY_HELPERS_ROOT_PATH={helper_root_path}",
-        f"CSFY_USE_HELPERS_AS_NESTED_MODULE={use_helpers_as_nested_module}",
-        "CSFY_TELEGRAM_TOKEN=$CSFY_TELEGRAM_TOKEN",
+        f"HELPERS_ROOT_PATH={helper_root_path}",
+        f"HELPERS_USE_HELPERS_AS_NESTED_MODULE={use_helpers_as_nested_module}",
+        "HELPERS_TELEGRAM_TOKEN=$HELPERS_TELEGRAM_TOKEN",
         # This env var is used by GH Action to signal that we are inside the
         # CI. It's set up by default by the GH Action runner. See:
         # https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/store-information-in-variables#default-environment-variables
-        "CSFY_CI=$CSFY_CI",
+        "HELPERS_CI=$HELPERS_CI",
         # TODO(Vlad): consider removing, locally we use our personal tokens
         # from files and inside GitHub actions we use the `GH_TOKEN`
         # environment variable.
@@ -936,7 +936,7 @@ def _generate_docker_compose_file(
         ],
         "extends": "app",
         "network_mode": "${NETWORK_MODE:-bridge}",
-        # TODO(gp): Rename `AM_PORT`.
+        # TODO(gp): Rename `HELPERS_PORT`.
         "ports": [
             "${PORT}:${PORT}",
         ],
