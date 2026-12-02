@@ -130,8 +130,8 @@ with active review tracking and executable documentation validation.
     - Docker usage guides for development workflows, including sibling
       containers, helper containers, and testing a project in Docker.
   - `docs/tools/git/`
-    - Git and GitHub usage and automation, including hooks, Gitleaks, repo
-      integration, and the manual PR flow.
+    - Git and GitHub usage and automation, including hooks, Gitleaks, and the
+      manual PR flow.
   - `docs/tools/helpers/`
     - Small helper modules and utilities, like caching, playback, dataframes, and
       interactive grids. Also holds the design invariants of `helpers`.

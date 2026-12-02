@@ -49,7 +49,6 @@ Development automation scripts and utilities organized by functionality. Provide
 ### Repository Management
 | Directory                   | Purpose                                       |
 | --------------------------- | --------------------------------------------- |
-| **integrate_repos/**        | Scripts for integrating external repositories |
 | **update_devops_packages/** | DevOps package updates and management         |
 | **cleanup_scripts/**        | Historical cleanup and migration scripts      |
 | **thin_client/**            | Thin client utilities and setup               |

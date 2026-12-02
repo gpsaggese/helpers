@@ -91,13 +91,6 @@ from helpers.lib_tasks import (  # isort: skip # noqa: F401  # pylint: disable=u
     git_reset_symlink_perms,
     git_roll_submodule_forward,
     git_set_symlink_perms,
-    integrate_create_branch,
-    integrate_diff_dirs,
-    integrate_diff_overlapping_files,
-    integrate_files,
-    integrate_find_files,
-    integrate_find_files_touched_since_last_integration,
-    integrate_rsync,
     lint,
     lint_check_python_files,
     lint_check_python_files_in_docker,
@@ -139,7 +132,6 @@ try:
         docker_release_multi_arch_prod_image,
         docker_tag_push_multi_build_local_image_as_dev,
         release_dags_to_airflow,
-        integrate_file,
         lint_check_if_it_was_run,
     )
 except ImportError:

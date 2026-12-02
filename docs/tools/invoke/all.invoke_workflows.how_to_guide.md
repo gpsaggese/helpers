@@ -44,7 +44,6 @@
   - Git: `git_*`
   - GitHub (relying on `gh` integration): `gh_*`
   - Running tests: `run_*`
-  - Branch integration: `integrate_*`
   - Releasing tools and Docker images: `docker_*`
   - Lint: `lint_*`
 
@@ -190,14 +189,6 @@ The invoke tasks are organized into the following categories:
     - Branch analysis (files changed, diffs, merge status)
     - Merging and pulling changes
     - Creating patches and backups
-    - Repository integration
-
-- Integration Workflows
-  - Tools for integrating code between different repository directories:
-    - Creating integration branches
-    - Finding and comparing modified files
-    - Syncing directories with rsync
-    - Managing cross-repo integrations
 
   - Linting and Code Quality
     - Code quality and linting tools:

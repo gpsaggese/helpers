@@ -80,7 +80,6 @@ docs/tools/codebase/all.codebase_clean_up.how_to_guide.md
 docs/tools/testing_profiling/all.codecov.how_to_guide.md
 docs/tools/all.evaluating_external_tools.how_to_guide.md
 docs/tools/codebase/all.import_check.reference.md
-docs/tools/git/all.integrate_repos.how_to_guide.md
 docs/tools/invoke/all.invoke_bash_print_tree.how_to_guide.md
 docs/tools/invoke/all.invoke_git_branch_copy.how_to_guide.md
 docs/tools/invoke/all.invoke_workflows.how_to_guide.md
@@ -113,7 +112,6 @@ docs/tools/git/all.git_hooks.reference.md
 docs/tools/git/all.git.how_to_guide.md
 docs/tools/git/all.gitleaks.how_to_guide.md
 docs/tools/git/all.gitleaks.reference.md
-docs/tools/git/all.integrate_helpers.how_to_guide.md
 docs/tools/git/all.invite_gh_contributors.explanation.md
 docs/tools/git/all.invite_gh_contributors.how_to_guide.md
 
@@ -229,8 +227,7 @@ Paths use current file names (two files were renamed, see 0.2).
   these are truncated placeholders, otherwise remove and rotate
 - [ ] P1 hard-coded personal paths and ids: `/Users/saggese`, `/data/saggese`,
   `/data/sameepp`, `/app/DATA605/google_secret.json` (ai_review,
-  integrate_helpers, devops_docker.reference, invite_gh_contributors, logs in
-  many files)
+  devops_docker.reference, invite_gh_contributors, logs in many files)
 
 ## 1. Improvements: clarify, generalize, make homogeneous
 
@@ -490,9 +487,6 @@ Paths use current file names (two files were renamed, see 0.2).
   `pre-commit.py --check <name>`, pre-commit-dry-run.py; never explain how
   git_hooks/ relates to .pre-commit-config.yaml (ruff, ssort, docformatter,
   jupytext)
-- [ ] integrate_repos: examples use amp1/cmamp1/kaizenflow1/lem/lime/orange/dev1;
-  clean_up_text_files.sh moved to dev_scripts_helpers/coding_tools/; steps
-  duplicated
 - [ ] helpers/all.hllm.explanation: stale (`_CompletionCache` is gone,
   `get_completion` has no cache_file, "Proposal for integrating hcache_simple" is
   implemented; hllm_cost, hllm_cli, hllm_decorator undocumented)
@@ -566,7 +560,6 @@ Paths use current file names (two files were renamed, see 0.2).
   (company-specific, unfinished)
 - [ ] docs/tools/git/all.bfg_repo_cleaner.how_to_guide.md (one command; fold into
   the gitleaks leak-removal section)
-- [ ] docs/tools/git/all.integrate_helpers.how_to_guide.md (29-line stub)
 - [ ] docs/tools/helpers/all.qgrid.how_to_guide.md (qgrid is archived)
 - [ ] docs/tools/ide/all.pycharm.how_to_guide.md (keep 10 lines on the Docker
   interpreter + Copilot; the rest is company dev-server / VNC / EC2)
@@ -670,8 +663,6 @@ Paths use current file names (two files were renamed, see 0.2).
 - [ ] tools/codebase/all.codebase_clean_up: keep only the replace_text.py flow
   (git.* skills and coding.rename cover the rest); delete the 47 one-off scripts
   in dev_scripts_helpers/cleanup_scripts/
-- [ ] tools/git/all.integrate_repos (multi-fork process; candidate skill
-  git.integrate_repos)
 - [ ] tools/helpers/all.hcache_simple (design + flow only)
 - [ ] tools/ide/all.visual_studio_code (keep Remote-SSH, attach to container,
   launch.json; delete VNC)
@@ -751,6 +742,10 @@ Paths use current file names (two files were renamed, see 0.2).
 
 - [x] docs/tools/docker/all.dockerhub.how_to_guide.md and the Docker Hub
   registry support (company account) removed (HelpersTask1490)
+- [x] docs/tools/git/all.integrate_repos.how_to_guide.md,
+  docs/tools/git/all.integrate_helpers.how_to_guide.md, the `integrate_*` invoke
+  tasks, and dev_scripts_helpers/integrate_repos/ removed: the integrated repos
+  are gone (HelpersTask1490)
 
 - [x] docs/onboarding/all.common_abbreviations.reference.md
   docs/general_background/all.glossary.reference.md

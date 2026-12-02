@@ -64,9 +64,6 @@ This contains the absolute minimal amount of info to start developing
 - [Imports and packages](/docs/tools/codebase/all.imports_and_packages.how_to_guide.md)
   - How to import code, use packages, and resolve circular dependencies
 
-- [How to integrate repos](/docs/tools/git/all.integrate_repos.how_to_guide.md)
-  - Detailed instruction on how to integrate repos
-
 - [AI workflows: topics, skills, and rules](/docs/tools/ai/all.ai_workflows.how_to_guide.md)
   - How to run skills (slash command, `cc_lint.py`, `cc`) and where to find
     the related AI docs
