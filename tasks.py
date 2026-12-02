@@ -131,17 +131,6 @@ from helpers.lib_tasks import (  # isort: skip # noqa: F401  # pylint: disable=u
     traceback,
 )
 
-# A lib contains dependencies that exist only in a Docker environment. Skipping the import
-# if needed in order not to break other invoke targets.
-try:
-    from oms.lib_tasks_binance import (  # isort: skip # noqa: F401  # pylint: disable=unused-import  # type: ignore[import-not-found]
-        binance_display_open_positions,
-        binance_flatten_account,
-        binance_log_open_positions,
-        binance_log_total_balance,
-    )
-except ImportError:
-    pass
 # Collect imports that fails due to the `helpers` image is not being updated. See CmTask4892 for details.
 try:
     from helpers.lib_tasks import (  # isort: skip # noqa: F401  # pylint: disable=unused-import

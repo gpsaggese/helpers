@@ -179,7 +179,7 @@
       `//tutorials`
     - `repo_config_utils.py` branches on `orange` and `lemonade`
     - `hgit.py` checks for the repos `amp`, `cmamp`, `sorr`, `lem`, and `lime`
-    - `tasks.py` imports `oms.lib_tasks_binance`
+    - `tasks.py` imports `oms.lib_tasks_binance` (removed by `PR_R1`, issue #1490)
 
 16. Company values outside `repo_config.yaml` (read in the code on 2026-11-30)
     - `haws.py` and `hsecrets.py` hardcode the AWS profile `ck`

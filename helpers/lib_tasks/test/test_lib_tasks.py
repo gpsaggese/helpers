@@ -522,15 +522,15 @@ class TestDryRunTasks2(_LibTasksTestCase, _CheckDryRunTestCase):
 
 class Test_invoke_list1(hunitest.TestCase):
     """
-    Test that `tasks.py` loads with no `CSFY_ECR_BASE_PATH`.
+    Test that `tasks.py` loads with an empty environment.
     """
 
     def test1(self) -> None:
         """
-        Test that `invoke --list` succeeds without the removed env var.
+        Test that `invoke --list` succeeds with no env var set.
         """
         # Prepare inputs.
-        cmd = "env -u CSFY_ECR_BASE_PATH invoke --list"
+        cmd = 'env -i PATH="$PATH" HOME="$HOME" invoke --list'
         # Run test.
         rc, actual = hsystem.system_to_string(cmd, abort_on_error=False)
         # Check outputs.
