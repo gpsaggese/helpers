@@ -145,3 +145,12 @@
   (`_docker_login_dockerhub()`, its secret id, the how-to guide), the whole
   `dev_scripts_helpers/release_sorrentum/`, and `lib_tasks_integrate.py` with its
   docs and scripts; `D37` no longer lists the Docker Hub secret id
+- Follow-ups (user decision 2026-12-02): deleted `pyright.txt`,
+  `pyright.plan.md`, and `config_root/config/scripts/config.log`; replaced the
+  Causify names of the e-mail and branch copy docs, the video example, the
+  `preprocess_notes` test data with neutral ones; removed the `causify` account
+  of `to_local_dir.py` (fallback `gmail`), the Causify folders of
+  `create_google_drive_map.py`, the hardcoded Drive dirs of `run_latex.py` (new
+  `--gdrive_dir` option) and `run_latex.sh` (copy step dropped), the `csfy` repo
+  of `git.update_references`, the notebook output quoting the name, and the
+  dead `kaizen-ai/kaizenflow` image links; `D37` no longer lists these groups

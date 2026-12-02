@@ -155,7 +155,6 @@ some helpful tips and resources to guide you through your first review.
 
 - Make sure to select a Reviewer in a corresponding GitHub field so he/she gets
   notified
-  - <img width="313" alt="" src="https://github.com/kaizen-ai/kaizenflow/assets/31514660/f8534c49-bff6-4d59-9037-d70dc03d5ff9">
   - Junior contributors should assign Team Leaders (e.g., Grisha, DanY, Samarth,
     ...) to review their PR
     - Team Leaders will assign integrators (GP & Paul) themselves after all
@@ -167,14 +166,12 @@ some helpful tips and resources to guide you through your first review.
 ### Mention the Issue
 
 - Mention the corresponding issue in the PR description to ease navigation
-  - E.g.,
-    - <img width="505" alt="" src="https://github.com/kaizen-ai/kaizenflow/assets/31514660/69fbabec-300c-4f7c-94fc-45c5da5a6817">
+  - E.g., `#123`
 
 ### Resolve Conversations
 
 - When you've addressed a comment from a Reviewer, press `Resolve conversation`
   button so the Reviewer knows that you actually took care of it
-  - <img width="328" alt="" src="https://github.com/kaizen-ai/kaizenflow/assets/31514660/a4c79d73-62bd-419b-b3cf-e8011621ba3c">
 
 ### Merge Master Into Your Branch
 
@@ -197,11 +194,9 @@ some helpful tips and resources to guide you through your first review.
 
 - When you've addressed all the comments and need another round of review:
   - Press the circling arrows sign next to the Reviewer for the ping
-    - <img width="280" alt="" src="https://github.com/kaizen-ai/kaizenflow/assets/31514660/4f924f4f-abab-40be-975d-a4fa81d9af3b">
   - Remove `PR_for_authors` and add the `PR_for_reviewers` label (see
     [here](/docs/work_organization/all.use_github.how_to_guide.md#pr-labels) for
     the description of available labels)
-    - <img width="271" alt="" src="https://github.com/kaizen-ai/kaizenflow/assets/31514660/3580bf34-dcba-431b-af5c-5ae65f7597c3">
 
 ### Do Not Use Screenshots
 
@@ -213,9 +208,7 @@ some helpful tips and resources to guide you through your first review.
   in the screenshot, which is very inconvenient and error-prone
 - The exceptions are plots and non-code information
 - Examples:
-  - _Bad_
-
-    <img width="677" alt="scree" src="https://github.com/kaizen-ai/kaizenflow/assets/31514660/699cd1c5-53d2-403b-a0d7-96c66d4360ce">
+  - _Bad_: a screenshot of the code and of the error
   - _Good_
 
     Input:

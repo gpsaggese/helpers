@@ -544,24 +544,13 @@
     old names: `docs/tools/dev_system/all.devops_docker.reference.md`,
     `helpers/test/test_no_company_env_vars.py`,
     `helpers/test/test_no_company_names.py`
-  - The outputs of past runs: `pyright.txt` (until `PR_C1`),
-    `config_root/config/scripts/config.log`, the e-mails of
-    `docs/onboarding/all.organize_email.how_to_guide.md`, and the log of
-    `docs/tools/invoke/all.invoke_git_branch_copy.how_to_guide.md`
-  - The Google Drive accounts and the local clients of the repo owner:
-    `dev_scripts_helpers/google/`, `dev_scripts_helpers/gdrive/README.md`,
-    `dev_scripts_helpers/documentation/run_latex.py`, `run_latex.sh`, and
-    `.claude/skills/git.update_references/SKILL.md`
-  - Content and data that quote the name:
-    `dev_scripts_helpers/generate_videos_veo3/example.txt`, the input and output
-    of `Test_preprocess_notes_end_to_end2.test_run_all1`, the cell outputs of
-    `helpers/notebooks/hgoodle_drive_api.tutorial.ipynb`, and the images of the
-    docs hosted under `github.com/kaizen-ai/kaizenflow/assets/`
 - **Why**: the grep is a check only if what stays is listed; the spec named the
   first groups, and `PR_R4` keeps the others since changing them would rewrite
-  history, data, or the setup of the owner
+  history
 - **Alternatives**:
-  - Rewrite the recorded outputs and the data with neutral names
+  - Keep the outputs of past runs, the Google Drive accounts and local clients of
+    the repo owner, and the content and data that quote the name: rejected
+    (user decision 2026-12-02), they are removed or replaced with neutral names
 - **Status**: proposed (2026-12-02): the spec of `PR_R4` listed `specs/`,
   `docs_mkdocs/`, the papers and blogs, the S3 buckets, and the commit history;
   the other groups wait for review

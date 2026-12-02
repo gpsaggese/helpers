@@ -29,29 +29,12 @@ _KEPT_PATHS = [
     "docs/tools/dev_system/all.devops_docker.reference.md",
     "helpers/test/test_no_company_env_vars.py",
     "helpers/test/test_no_company_names.py",
-    # The outputs of past runs, until `PR_C1`.
-    "pyright.txt",
-    "config_root/config/scripts/config.log",
-    "docs/onboarding/all.organize_email.how_to_guide.md",
-    "docs/tools/invoke/all.invoke_git_branch_copy.how_to_guide.md",
-    # The Google Drive accounts and the local clients of the repo owner.
-    "dev_scripts_helpers/google",
-    "dev_scripts_helpers/gdrive/README.md",
-    "dev_scripts_helpers/documentation/run_latex.py",
-    "dev_scripts_helpers/documentation/run_latex.sh",
-    ".claude/skills/git.update_references/SKILL.md",
-    # Content and data that quote the name.
-    "dev_scripts_helpers/generate_videos_veo3/example.txt",
-    "dev_scripts_helpers/documentation/test/outcomes/Test_preprocess_notes_end_to_end2.test_run_all1",
-    "helpers/notebooks/hgoodle_drive_api.tutorial.ipynb",
 ]
 
 # The matches that stay in any file, per `D37`.
 _KEPT_LINE_REGEXES = [
     # The S3 buckets, until `PR_A1` and `PR_A3`.
     r"cryptokaizen-(data|unit-test|html)",
-    # The images of the docs hosted on GitHub.
-    r"github\.com/kaizen-ai/kaizenflow/assets/",
 ]
 
 
