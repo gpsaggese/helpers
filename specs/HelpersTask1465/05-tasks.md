@@ -132,6 +132,11 @@
 - Maintainer, after the merge: enable the two disabled dev image workflows
 - Update the tests in `test_repo_config_utils.py` and
   `test_lib_tasks_docker_release.py`
+- Build and push the image from a laptop with `docker_build_local_image`
+  ([`lib_tasks_docker_release.py:417`](https://github.com/gpsaggese/helpers/blob/3f92b5c6da80f643a39824f75e7083a6aa494339/helpers/lib_tasks/lib_tasks_docker_release.py#L417)),
+  `docker_tag_local_image_as_dev`, and `docker_push_dev_image`, with
+  `--base-image ghcr.io/gpsaggese/helpers`: see "Build the Image on a Laptop" of
+  `06-spec.PR_B4.md`
 
 ## PR_A2: Let the Including Repo Pick the Container Registry
 
