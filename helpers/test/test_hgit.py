@@ -87,7 +87,6 @@ class Test_git_submodule1(hunitest.TestCase):
 
     # Outside CK infra, the following call hangs, so we skip it.
     # TODO(gp): I don't see why it requires our infra.
-    @pytest.mark.requires_ck_infra
     def test_is_amp(self) -> None:
         actual = hgit.is_amp()
         _LOG.debug("actual=%s", actual)
@@ -242,7 +241,6 @@ class Test_git_repo_name1(hunitest.TestCase):
 
 
 # Outside CK infra, the following class hangs, so we skip it.
-@pytest.mark.requires_ck_infra
 class Test_git_path1(hunitest.TestCase):
     @pytest.mark.skipif(
         not hgit.is_in_amp_as_supermodule(),
@@ -303,7 +301,6 @@ class Test_git_path1(hunitest.TestCase):
 
 
 # Outside CK infra, the following class hangs, so we skip it.
-@pytest.mark.requires_ck_infra
 @pytest.mark.slow(reason="Around 7s")
 @pytest.mark.skipif(
     not hgit.is_in_amp_as_supermodule(),
@@ -357,7 +354,6 @@ class Test_git_modified_files1(hunitest.TestCase):
 
 # TODO(ai_gp): Factor out common code.
 # Outside CK infra, the following class hangs, so we skip it.
-@pytest.mark.requires_ck_infra
 class Test_find_docker_file1(hunitest.TestCase):
     def test1(self) -> None:
         """

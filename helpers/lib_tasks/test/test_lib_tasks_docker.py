@@ -90,7 +90,6 @@ class Test_generate_compose_file1(hunitest.TestCase):
         self.helper(stage="prod", use_main_network=True)
 
     # TODO(ShaopengZ): This hangs outside CK infra, so we skip it.
-    @pytest.mark.requires_ck_infra
     @pytest.mark.skipif(
         hgit.is_in_amp_as_submodule(), reason="Only run in amp directly"
     )
@@ -99,7 +98,6 @@ class Test_generate_compose_file1(hunitest.TestCase):
         self.helper(stage="dev")
 
     # TODO(ShaopengZ): This hangs outside CK infra, so we skip it.
-    @pytest.mark.requires_ck_infra
     @pytest.mark.skipif(
         not hgit.is_in_amp_as_submodule(), reason="Only run in amp as submodule"
     )
@@ -227,7 +225,6 @@ class Test_generate_compose_file2(hunitest.TestCase):
 
 
 # TODO(ShaopengZ): This hangs outside CK infra, so we skip it.
-@pytest.mark.requires_ck_infra
 class TestLibTasksGetDockerCmd1(httestlib._LibTasksTestCase):
     """
     Test `_get_docker_compose_cmd()`.
@@ -246,7 +243,6 @@ class TestLibTasksGetDockerCmd1(httestlib._LibTasksTestCase):
         actual = hprint.filter_text("--user", actual)
         self.assert_equal(actual, expected, fuzzy_match=True)
 
-    @pytest.mark.requires_ck_infra
     # TODO(gp): After using a single docker file as part of AmpTask2308
     #  "Update_amp_container" we can probably run these tests in any repo, so
     #  we should be able to remove this `skipif`.
@@ -286,7 +282,6 @@ class TestLibTasksGetDockerCmd1(httestlib._LibTasksTestCase):
         """
         self.check(actual, expected)
 
-    @pytest.mark.requires_ck_infra
     @pytest.mark.skipif(
         not hgit.is_in_amp_as_submodule(), reason="Only run in amp as submodule"
     )
@@ -317,7 +312,6 @@ class TestLibTasksGetDockerCmd1(httestlib._LibTasksTestCase):
                 bash """
         self.check(actual, expected)
 
-    @pytest.mark.requires_ck_infra
     @pytest.mark.skipif(
         not hgit.is_in_amp_as_submodule(), reason="Only run in amp as submodule"
     )

@@ -32,11 +32,10 @@ if _HAS_MOTO:
     # The `mock_aws` decorator ensures the calls to the AWS API are
     # mocked.
 
-    @pytest.mark.requires_ck_infra
     @pytest.mark.requires_aws
     @pytest.mark.skipif(
-        not hserver.is_CK_S3_available(),
-        reason="Run only if CK S3 is available",
+        not hserver.has_aws_access(),
+        reason="Run only with AWS access",
     )
     class TestCreateClient(hunitest.TestCase):
         def test_create_client1(self) -> None:
@@ -46,11 +45,10 @@ if _HAS_MOTO:
             client = hsecret.get_secrets_client(aws_profile="ck")
             self.assertIsInstance(client, botocore.client.BaseClient)
 
-    @pytest.mark.requires_ck_infra
     @pytest.mark.requires_aws
     @pytest.mark.skipif(
-        not hserver.is_CK_S3_available(),
-        reason="Run only if CK S3 is available",
+        not hserver.has_aws_access(),
+        reason="Run only with AWS access",
     )
     class TestGetSecret(hunitest.TestCase):
         @moto.mock_aws  # type: ignore[possibly-unbound]
@@ -123,11 +121,10 @@ if _HAS_MOTO:
                 str(actual), expected=str(secret_value), fuzzy_match=True
             )
 
-    @pytest.mark.requires_ck_infra
     @pytest.mark.requires_aws
     @pytest.mark.skipif(
-        not hserver.is_CK_S3_available(),
-        reason="Run only if CK S3 is available",
+        not hserver.has_aws_access(),
+        reason="Run only with AWS access",
     )
     class TestStoreSecret(hunitest.TestCase):
         @moto.mock_aws  # type: ignore[possibly-unbound]
@@ -147,11 +144,10 @@ if _HAS_MOTO:
             )
             self.assertDictEqual(test_secret_value, secret)
 
-    @pytest.mark.requires_ck_infra
     @pytest.mark.requires_aws
     @pytest.mark.skipif(
-        not hserver.is_CK_S3_available(),
-        reason="Run only if CK S3 is available",
+        not hserver.has_aws_access(),
+        reason="Run only with AWS access",
     )
     @pytest.mark.skip(
         reason="TODO(Juraj): Temporarily disabled in #Cmtask10068."
@@ -178,11 +174,10 @@ if _HAS_MOTO:
                 actual = str(rte)
                 self.assert_equal(actual, expected, fuzzy_match=True)
 
-    @pytest.mark.requires_ck_infra
     @pytest.mark.requires_aws
     @pytest.mark.skipif(
-        not hserver.is_CK_S3_available(),
-        reason="Run only if CK S3 is available",
+        not hserver.has_aws_access(),
+        reason="Run only with AWS access",
     )
     @pytest.mark.skip(
         reason="TODO(Juraj): Temporarily disabled in #Cmtask10068."

@@ -28,7 +28,6 @@ import helpers.hunit_test as hunitest  # noqa: E402 module level import not at t
 
 
 @pytest.mark.requires_aws
-@pytest.mark.requires_ck_infra
 class S3Mock_TestCase(hunitest.TestCase):
     # Mocked AWS credentials.
     mock_aws_credentials_patch = umock.patch.dict(

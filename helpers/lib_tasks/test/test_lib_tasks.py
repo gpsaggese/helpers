@@ -237,7 +237,6 @@ class TestDryRunTasks1(hunitest.TestCase):
 
 
 # Outside CK infra, the class hangs, so we skip it.
-@pytest.mark.requires_ck_infra
 @pytest.mark.slow(reason="Around 7s")
 @pytest.mark.skipif(
     not hgit.is_in_amp_as_supermodule(),
@@ -313,7 +312,6 @@ class TestDryRunTasks2(_LibTasksTestCase, _CheckDryRunTestCase):
     # TODO(gp): -> TestGhCommands1
 
     # TODO(ShaopengZ): Outside CK infra, the test hangs, so we skip it.
-    @pytest.mark.requires_ck_infra
     @pytest.mark.skipif(
         not hgit.is_in_amp_as_supermodule(),
         reason="Only run in amp as supermodule",
@@ -333,7 +331,6 @@ class TestDryRunTasks2(_LibTasksTestCase, _CheckDryRunTestCase):
             self._check_output(target)
 
     # TODO(ShaopengZ): Outside CK infra, the test hangs, so we skip it.
-    @pytest.mark.requires_ck_infra
     @pytest.mark.skipif(
         not hgit.is_in_amp_as_supermodule(),
         reason="Only run in amp as supermodule",
@@ -353,7 +350,6 @@ class TestDryRunTasks2(_LibTasksTestCase, _CheckDryRunTestCase):
             self._check_output(target)
 
     # TODO(ShaopengZ): Outside CK infra, the test hangs, so we skip it.
-    @pytest.mark.requires_ck_infra
     @pytest.mark.skipif(
         not hgit.is_in_amp_as_supermodule(),
         reason="Only run in amp as supermodule",
@@ -382,7 +378,6 @@ class TestDryRunTasks2(_LibTasksTestCase, _CheckDryRunTestCase):
         self._check_output(target)
 
     # TODO(Shaopengz): Outside CK infra, the test hangs, so skip.
-    @pytest.mark.requires_ck_infra
     @pytest.mark.skipif(not hgit.is_amp(), reason="Only run in amp")
     def test_gh_workflow_list(self) -> None:
         target = "gh_workflow_list(ctx, filter_by_branch='master')"

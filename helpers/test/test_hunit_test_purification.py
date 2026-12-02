@@ -933,7 +933,7 @@ class Test_purify_super_module_references(hunitest.TestCase):
 
 
 # TODO(ShaopengZ): numerical issue. (arm vs x86)
-@pytest.mark.requires_ck_infra
+@pytest.mark.requires_aws
 class Test_purify_from_env_vars(hunitest.TestCase):
     """
     Test purification from env vars.
