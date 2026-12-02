@@ -1,10 +1,9 @@
 name: Publish MkDocs
+# Run only manually until `PR_W3` replaces this workflow with the new docs site:
+# the daily scheduled run failed every time.
 on:
   # Run manually.
   workflow_dispatch:
-  # Run once a day at 1:00 am UTC even if there are no commits.
-  schedule:
-    - cron: "0 1 */1 * *"
 permissions:
   contents: write
 jobs:
