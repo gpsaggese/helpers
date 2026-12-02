@@ -344,7 +344,7 @@ class Test_docker_build_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
 
     @pytest.mark.skipif(
         hserver.is_host_mac(),
-        reason="CsfyIssue8889",
+        reason="Fails on a Mac host",
     )
     def test_single_arch_prod_image1(self) -> None:
         """
@@ -472,7 +472,7 @@ class Test_docker_build_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
 
     @pytest.mark.skipif(
         hserver.is_host_mac(),
-        reason="CsfyIssue8889",
+        reason="Fails on a Mac host",
     )
     def test_candidate_user_tag1(self) -> None:
         """
@@ -754,7 +754,7 @@ class Test_docker_release_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
 
     @pytest.mark.skipif(
         hserver.is_host_mac(),
-        reason="CsfyIssue8889",
+        reason="Fails on a Mac host",
     )
     def test_aws_ecr1(self) -> None:
         """

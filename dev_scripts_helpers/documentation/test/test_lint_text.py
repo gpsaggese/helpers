@@ -2187,7 +2187,7 @@ class Test_lint_text2(hunitest.TestCase):
         file_name = "test.txt"
         self.helper(txt, expected, file_name)
 
-    @pytest.mark.skipif(hserver.is_host_mac(), reason="CsfyIssue8889")
+    @pytest.mark.skipif(hserver.is_host_mac(), reason="Fails on a Mac host")
     @pytest.mark.superslow
     def test3(self) -> None:
         """
@@ -2259,7 +2259,7 @@ class Test_lint_text2(hunitest.TestCase):
         file_name = "test.md"
         self.helper(txt, expected, file_name)
 
-    @pytest.mark.skipif(hserver.is_host_mac(), reason="CsfyIssue8889")
+    @pytest.mark.skipif(hserver.is_host_mac(), reason="Fails on a Mac host")
     @pytest.mark.superslow
     def test5(self) -> None:
         """
@@ -2303,7 +2303,7 @@ class Test_lint_text2(hunitest.TestCase):
         file_name = "test.txt"
         self.helper(txt, expected, file_name)
 
-    @pytest.mark.skipif(hserver.is_host_mac(), reason="CsfyIssue8889")
+    @pytest.mark.skipif(hserver.is_host_mac(), reason="Fails on a Mac host")
     @pytest.mark.superslow
     def test7(self) -> None:
         """
@@ -2341,7 +2341,7 @@ class Test_lint_text2(hunitest.TestCase):
         file_name = "test.md"
         self.helper(txt, expected, file_name)
 
-    @pytest.mark.skipif(hserver.is_host_mac(), reason="CsfyIssue8889")
+    @pytest.mark.skipif(hserver.is_host_mac(), reason="Fails on a Mac host")
     @pytest.mark.superslow
     def test8(self) -> None:
         """
@@ -2554,7 +2554,7 @@ class Test_lint_text_py1(hunitest.TestCase):
 
     # ///////////////////////////////////////////////////////////////////////////
 
-    @pytest.mark.skipif(hserver.is_host_mac(), reason="CsfyIssue8889")
+    @pytest.mark.skipif(hserver.is_host_mac(), reason="Fails on a Mac host")
     @pytest.mark.superslow
     def test1(self) -> None:
         """
