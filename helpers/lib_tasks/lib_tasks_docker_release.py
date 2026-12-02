@@ -195,7 +195,7 @@ def _list_image(ctx: Any, image: str) -> None:
         - `*****.dkr.ecr.us-east-1.amazonaws.com/amp:dev-1.0.0`
         - `*****.dkr.ecr.us-east-1.amazonaws.com/amp:dev`
         - `sorrentum/cmamp:dev-1.0.0`
-        - `ghcr.io/cryptokaizen/cmamp:prod`
+        - `ghcr.io/myorg/myrepo:prod`
     """
     cmd = f"docker image ls {image}"
     hltltaut.run(ctx, cmd)
@@ -1814,7 +1814,7 @@ def docker_build_test_dev_image(  # type: ignore
     # Get local image name.
     local_stage = "local"
     image_local = hltltado.get_image("", local_stage, dev_version)
-    # Tag local image as versioned GHCR dev image (e.g., ghcr.io/causify-ai/csfy:dev-2.3.0).
+    # Tag local image as versioned GHCR dev image (e.g., ghcr.io/myorg/myrepo:dev-2.3.0).
     ghcr_image_versioned = f"{ghcr_base_image}:dev-{version}"
     cmd = f"docker tag {image_local} {ghcr_image_versioned}"
     hltltaut.run(ctx, cmd)
@@ -1843,7 +1843,7 @@ def docker_tag_push_dev_image(
     :param version: version to tag the image and code with. If empty, reads
         from changelog
     :param base_image: base image path to pull from (e.g.,
-        ghcr.io/causify-ai/csfy). If empty, uses GHCR from repo config
+        ghcr.io/myorg/myrepo). If empty, uses GHCR from repo config
     :param target_registries: comma separated list of target Docker
         image registries to push the image to (e.g., "ghcr,ecr"). If empty,
         uses all the registries in `container_registry_info` of

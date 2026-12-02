@@ -457,7 +457,7 @@ class Test_dassert_is_base_image_name_valid1(hunitest.TestCase):
         valid_base_images = [
             "12345.dkr.ecr.us-east-1.amazonaws.com/amp",
             "sorrentum/cmamp",
-            "ghcr.io/cryptokaizen/cmamp",
+            "ghcr.io/myorg/myrepo",
         ]
         for base_image in valid_base_images:
             hlitadoc._dassert_is_base_image_name_valid(base_image)
@@ -472,7 +472,7 @@ class Test_dassert_is_base_image_name_valid1(hunitest.TestCase):
             # Extra character at the end.
             "abcde.dkr.ecr.us-east-1.amazonaws.com/amp:",
             # Extra part in the name.
-            "ghcr.io/cryptokaizen/cmamp/invalid",
+            "ghcr.io/myorg/myrepo/invalid",
         ]
         for base_image in invalid_base_images:
             with self.assertRaises(AssertionError):

@@ -123,7 +123,7 @@ def _set_up_docker_flow_test(self: _DockerFlowTestAttrs) -> None:
         side_effect=lambda registry: {
             "ecr": "test.ecr.path",
             "ghcr": "ghcr.io/test-owner",
-            "dockerhub": "causify",
+            "dockerhub": "myorg",
         }[registry],
     )
     self.get_container_registry_url_patcher.start()
@@ -579,8 +579,8 @@ class Test_docker_tag_push_multi_arch_prod_image(
             target_registry=target_registry,
         )
         expected = r"""
-        docker buildx imagetools create -t causify/test-image:prod-1.0.0 test.ecr.path/test-image:prod-1.0.0
-        docker buildx imagetools create -t causify/test-image:prod test.ecr.path/test-image:prod-1.0.0
+        docker buildx imagetools create -t myorg/test-image:prod-1.0.0 test.ecr.path/test-image:prod-1.0.0
+        docker buildx imagetools create -t myorg/test-image:prod test.ecr.path/test-image:prod-1.0.0
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -653,8 +653,8 @@ class Test_docker_tag_push_multi_build_local_image_as_dev(
             target_registry=target_registry,
         )
         expected = r"""
-        docker buildx imagetools create -t causify/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
-        docker buildx imagetools create -t causify/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
+        docker buildx imagetools create -t myorg/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
+        docker buildx imagetools create -t myorg/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -926,8 +926,8 @@ class Test_docker_release_multi_build_dev_image(
         docker image ls test.ecr.path/test-image:local-$USER_NAME-1.0.0
         docker buildx imagetools create -t test.ecr.path/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
         docker buildx imagetools create -t test.ecr.path/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
-        docker buildx imagetools create -t causify/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
-        docker buildx imagetools create -t causify/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
+        docker buildx imagetools create -t myorg/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
+        docker buildx imagetools create -t myorg/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -1142,8 +1142,8 @@ class Test_docker_release_multi_arch_prod_image(
         docker pull test.ecr.path/test-image:prod-1.0.0
         docker image ls test.ecr.path/test-image:prod-1.0.0
         docker buildx imagetools create -t test.ecr.path/test-image:prod test.ecr.path/test-image:prod-1.0.0
-        docker buildx imagetools create -t causify/test-image:prod-1.0.0 test.ecr.path/test-image:prod-1.0.0
-        docker buildx imagetools create -t causify/test-image:prod test.ecr.path/test-image:prod-1.0.0
+        docker buildx imagetools create -t myorg/test-image:prod-1.0.0 test.ecr.path/test-image:prod-1.0.0
+        docker buildx imagetools create -t myorg/test-image:prod test.ecr.path/test-image:prod-1.0.0
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -1502,9 +1502,9 @@ class Test_docker_tag_push_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         )
         # Use side_effect to return different values based on registry.
         self.mock_get_container_registry_url.side_effect = lambda registry: {
-            "ghcr": "ghcr.io/causify-ai",
+            "ghcr": "ghcr.io/myorg",
             "ecr": "test.ecr.path",
-        }.get(registry, "ghcr.io/causify-ai")
+        }.get(registry, "ghcr.io/myorg")
         # Mock the registries listed in the repo config.
         self.get_container_registries_patcher = umock.patch(
             "helpers.repo_config_utils.RepoConfig.get_container_registries"
@@ -1556,14 +1556,14 @@ class Test_docker_tag_push_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         )
         # Verify expected Docker commands were executed.
         expected = r"""
-        docker pull ghcr.io/causify-ai/test-image:dev-1.0.0
-        docker tag ghcr.io/causify-ai/test-image:dev-1.0.0 ghcr.io/causify-ai/test-image:dev
-        docker push ghcr.io/causify-ai/test-image:dev
-        docker tag ghcr.io/causify-ai/test-image:dev-1.0.0 ghcr.io/causify-ai/test-image:dev-1.0.0
-        docker push ghcr.io/causify-ai/test-image:dev-1.0.0
-        docker tag ghcr.io/causify-ai/test-image:dev-1.0.0 test.ecr.path/test-image:dev
+        docker pull ghcr.io/myorg/test-image:dev-1.0.0
+        docker tag ghcr.io/myorg/test-image:dev-1.0.0 ghcr.io/myorg/test-image:dev
+        docker push ghcr.io/myorg/test-image:dev
+        docker tag ghcr.io/myorg/test-image:dev-1.0.0 ghcr.io/myorg/test-image:dev-1.0.0
+        docker push ghcr.io/myorg/test-image:dev-1.0.0
+        docker tag ghcr.io/myorg/test-image:dev-1.0.0 test.ecr.path/test-image:dev
         docker push test.ecr.path/test-image:dev
-        docker tag ghcr.io/causify-ai/test-image:dev-1.0.0 test.ecr.path/test-image:dev-1.0.0
+        docker tag ghcr.io/myorg/test-image:dev-1.0.0 test.ecr.path/test-image:dev-1.0.0
         docker push test.ecr.path/test-image:dev-1.0.0
         """
         _check_docker_command_output(
@@ -1583,11 +1583,11 @@ class Test_docker_tag_push_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         )
         # Verify expected Docker commands were executed.
         expected = r"""
-        docker pull ghcr.io/causify-ai/test-image:dev-1.0.0
-        docker tag ghcr.io/causify-ai/test-image:dev-1.0.0 ghcr.io/causify-ai/test-image:dev
-        docker push ghcr.io/causify-ai/test-image:dev
-        docker tag ghcr.io/causify-ai/test-image:dev-1.0.0 ghcr.io/causify-ai/test-image:dev-1.0.0
-        docker push ghcr.io/causify-ai/test-image:dev-1.0.0
+        docker pull ghcr.io/myorg/test-image:dev-1.0.0
+        docker tag ghcr.io/myorg/test-image:dev-1.0.0 ghcr.io/myorg/test-image:dev
+        docker push ghcr.io/myorg/test-image:dev
+        docker tag ghcr.io/myorg/test-image:dev-1.0.0 ghcr.io/myorg/test-image:dev-1.0.0
+        docker push ghcr.io/myorg/test-image:dev-1.0.0
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -1678,7 +1678,7 @@ class Test_docker_build_test_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         self.mock_get_container_registry_url = (
             self.get_container_registry_url_patcher.start()
         )
-        self.mock_get_container_registry_url.return_value = "ghcr.io/causify-ai"
+        self.mock_get_container_registry_url.return_value = "ghcr.io/myorg"
         # Mock GitHub operations.
         self.gh_get_team_member_names_patcher = umock.patch(
             "helpers.lib_tasks.lib_tasks_gh.gh_get_team_member_names"
@@ -1822,8 +1822,8 @@ class Test_docker_build_test_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         git add /test/root/./changelog.txt
         git commit -m "Poetry output from the v2.4.0 build" --no-verify
         git push origin TestTask_Periodic_image_release_20251023
-        docker tag test.ecr.path/test-image:local-testuser-2.4.0 ghcr.io/causify-ai/test-image:dev-2.4.0
-        docker push ghcr.io/causify-ai/test-image:dev-2.4.0
+        docker tag test.ecr.path/test-image:local-testuser-2.4.0 ghcr.io/myorg/test-image:dev-2.4.0
+        docker push ghcr.io/myorg/test-image:dev-2.4.0
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list

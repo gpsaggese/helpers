@@ -334,7 +334,7 @@
 - When `invoke docker_bash` is called, it generates a Docker compose command
   line like:
   ```
-  > IMAGE=623860924167.dkr.ecr.eu-north-1.amazonaws.com/sports_analytics:dev \
+  > IMAGE=ghcr.io/gpsaggese/sports_analytics:dev \
       docker compose \
         --file /Users/saggese/src/sports_analytics1/devops/compose/docker-compose.yml \
         --env-file devops/env/default.env \

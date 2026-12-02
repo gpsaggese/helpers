@@ -19,7 +19,7 @@ class Test_repo_config1(hunitest.TestCase):
         yaml_txt = """
         repo_info:
           repo_name: helpers
-          github_repo_account: causify-ai
+          github_repo_account: gpsaggese
           github_host_name: github.com
           invalid_words:
           issue_prefix: HelpersTask
@@ -28,13 +28,13 @@ class Test_repo_config1(hunitest.TestCase):
           docker_image_name: helpers
 
         s3_bucket_info:
-          unit_test_bucket_name: s3://cryptokaizen-unit-test
-          html_bucket_name: s3://cryptokaizen-html
+          unit_test_bucket_name: s3://myorg-unit-test
+          html_bucket_name: s3://myorg-html
           html_ip: http://172.30.2.44
 
         container_registry_info:
-          ecr: 623860924167.dkr.ecr.eu-north-1.amazonaws.com
-          ghcr: ghcr.io/cryptokaizen
+          ecr: 123456789012.dkr.ecr.eu-north-1.amazonaws.com
+          ghcr: ghcr.io/gpsaggese
 
         runnable_dir_info:
           use_helpers_as_nested_module: False
@@ -69,7 +69,7 @@ class Test_repo_config1(hunitest.TestCase):
         # Prepare inputs.
         repo_config = self._get_repo_config()
         expected = {
-            "helpers": "causify-ai/helpers",
+            "helpers": "gpsaggese/helpers",
         }
         # Run test.
         actual = repo_config.get_repo_map()
@@ -269,14 +269,14 @@ class Test__read_yaml_file(hunitest.TestCase):
         yaml_txt = """
         repo_info:
           repo_name: helpers
-          github_repo_account: causify-ai
+          github_repo_account: gpsaggese
         docker_info:
           docker_image_name: helpers
         """
         expected = {
             "repo_info": {
                 "repo_name": "helpers",
-                "github_repo_account": "causify-ai",
+                "github_repo_account": "gpsaggese",
             },
             "docker_info": {
                 "docker_image_name": "helpers",
@@ -378,7 +378,7 @@ class Test__read_yaml_file(hunitest.TestCase):
         yaml_txt = """
         repo_info:
           repo_name: helpers
-          github_repo_account: causify-ai
+          github_repo_account: gpsaggese
           github_host_name: github.com
           invalid_words:
           issue_prefix: HelpersTask
@@ -390,8 +390,8 @@ class Test__read_yaml_file(hunitest.TestCase):
           release_team: dev_system
 
         s3_bucket_info:
-          unit_test_bucket_name: s3://cryptokaizen-unit-test
-          html_bucket_name: s3://cryptokaizen-html
+          unit_test_bucket_name: s3://myorg-unit-test
+          html_bucket_name: s3://myorg-html
           html_ip: http://172.30.2.44
           shared_configs_bucket_name:
             prod:
@@ -399,8 +399,8 @@ class Test__read_yaml_file(hunitest.TestCase):
             test:
 
         container_registry_info:
-          ecr: 623860924167.dkr.ecr.eu-north-1.amazonaws.com
-          ghcr: ghcr.io/causify-ai
+          ecr: 123456789012.dkr.ecr.eu-north-1.amazonaws.com
+          ghcr: ghcr.io/gpsaggese
 
         runnable_dir_info:
           use_helpers_as_nested_module: False
@@ -410,7 +410,7 @@ class Test__read_yaml_file(hunitest.TestCase):
         expected = {
             "repo_info": {
                 "repo_name": "helpers",
-                "github_repo_account": "causify-ai",
+                "github_repo_account": "gpsaggese",
                 "github_host_name": "github.com",
                 "invalid_words": None,
                 "issue_prefix": "HelpersTask",
@@ -422,8 +422,8 @@ class Test__read_yaml_file(hunitest.TestCase):
                 "release_team": "dev_system",
             },
             "s3_bucket_info": {
-                "unit_test_bucket_name": "s3://cryptokaizen-unit-test",
-                "html_bucket_name": "s3://cryptokaizen-html",
+                "unit_test_bucket_name": "s3://myorg-unit-test",
+                "html_bucket_name": "s3://myorg-html",
                 "html_ip": "http://172.30.2.44",
                 "shared_configs_bucket_name": {
                     "prod": None,
@@ -432,8 +432,8 @@ class Test__read_yaml_file(hunitest.TestCase):
                 },
             },
             "container_registry_info": {
-                "ecr": "623860924167.dkr.ecr.eu-north-1.amazonaws.com",
-                "ghcr": "ghcr.io/causify-ai",
+                "ecr": "123456789012.dkr.ecr.eu-north-1.amazonaws.com",
+                "ghcr": "ghcr.io/gpsaggese",
             },
             "runnable_dir_info": {
                 "use_helpers_as_nested_module": False,

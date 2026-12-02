@@ -89,38 +89,10 @@ def get_registry_base_path(registry: str = "") -> str:
     return base_path
 
 
-def _check_docker_login(repo_name: str) -> bool:
-    """
-    Check if we are already logged in to the Docker registry `repo_name`.
-    """
-    file_name = os.path.join(os.environ["HOME"], ".docker/config.json")
-    json_data = hio.from_json(file_name)
-    # > more ~/.docker/config.json
-    # ```
-    # {
-    #         "auths": {
-    #                 "623860924167.dkr.ecr.eu-north-1.amazonaws.com": {},
-    #                 "665840871993.dkr.ecr.us-east-1.amazonaws.com": {},
-    #                 "https://index.docker.io/v1/": {}
-    #         },
-    # ```
-    _LOG.debug("json_data=%s", json_data)
-    is_logged = any(repo_name in val for val in json_data["auths"])
-    return is_logged
-
-
 def _docker_login_dockerhub() -> None:
     """
     Log into the Docker Hub which is a public Docker image registry.
     """
-    # Check if we are already logged in to the target registry.
-    # TODO(gp): Enable caching https://github.com/gpsaggese/helpers/issues/20
-    use_cache = False
-    if use_cache:
-        is_logged = _check_docker_login("623860924167.dkr.ecr")
-        if is_logged:
-            _LOG.warning("Already logged in to the target registry: skipping")
-            return
     _LOG.info("Logging in to the target registry")
     secret_id = "causify_dockerhub"
     secret = hsecret.get_secret(secret_id)
@@ -138,14 +110,6 @@ def _docker_login_ecr() -> None:
     if hserver.is_inside_ci():
         _LOG.warning("Running inside GitHub Action: skipping `docker_login`")
         return
-    # TODO(gp): Enable caching https://github.com/gpsaggese/helpers/issues/20
-    use_cache = False
-    if use_cache:
-        # Check if we are already logged in to the target registry.
-        is_logged = _check_docker_login("623860924167.dkr.ecr")
-        if is_logged:
-            _LOG.warning("Already logged in to the target registry: skipping")
-            return
     _LOG.info("Logging in to the target registry")
     # Log in the target registry.
     major_version = _get_aws_cli_version()
@@ -279,8 +243,8 @@ def _dassert_is_version_valid(version: str) -> None:
 # This pattern aims to match the full image name including
 # both registry and image path.
 # Examples of valid matches include:
-# - '623860924167.dkr.ecr.eu-north-1.amazonaws.com/cmamp'
-# - 'ghcr.io/cryptokaizen/cmamp'
+# - '*****.dkr.ecr.eu-north-1.amazonaws.com/cmamp'
+# - 'ghcr.io/myorg/myrepo'
 # This change is introduced to match the GHCR registry path,
 # since it already includes `/` in the registry name itself.
 _FULL_IMAGE_NAME_RE = r"([a-z0-9]+(-[a-z0-9]+)*\.)*[a-z]{2,}(\/[a-z0-9_-]+){1,2}"
@@ -313,12 +277,12 @@ def dassert_is_image_name_valid(image: str) -> None:
     *****.dkr.ecr.us-east-1.amazonaws.com/amp:dev
     *****.dkr.ecr.us-east-1.amazonaws.com/amp:local-saggese-1.0.0
     *****.dkr.ecr.us-east-1.amazonaws.com/amp:dev-1.0.0
-    ghcr.io/cryptokaizen/cmamp:dev
+    ghcr.io/myorg/myrepo:dev
     """
     regex = "".join(
         [
             # E.g., `*****.dkr.ecr.us-east-1.amazonaws.com/cmamp`
-            # or `sorrentum/cmamp` or ghcr.io/cryptokaizen/cmamp.
+            # or `sorrentum/cmamp` or ghcr.io/myorg/myrepo.
             rf"^{_FULL_IMAGE_NAME_RE}",
             # E.g., `:local-saggese`.
             rf"(:{_IMAGE_STAGE_RE})?",
@@ -335,7 +299,7 @@ def _dassert_is_base_image_name_valid(base_image: str) -> None:
     """
     Check that the base image is valid, i.e. looks like below.
 
-    *****.dkr.ecr.us-east-1.amazonaws.com/amp ghcr.io/cryptokaizen/cmamp
+    *****.dkr.ecr.us-east-1.amazonaws.com/amp ghcr.io/myorg/myrepo
     """
     regex = rf"^{_FULL_IMAGE_NAME_RE}$"
     _LOG.debug("regex=%s", regex)
