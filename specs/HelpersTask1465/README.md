@@ -33,6 +33,8 @@
 | `02-design.architecture.md` | The dev system today and after the cleanup, with C4 diagrams        | Design     |
 | `03-decisions.md`           | Decisions, accepted and proposed, with the alternatives             | Specs      |
 | `04-plan.md`                | Roadmap by theme (`B`, `R`, `U`, `A`, `D`, `C`, `L`, `T`, `W`)      | Plans      |
+| `05-tasks.md`               | Task plan of `PR_B1`, the next PR to execute                        | Plans      |
+| `06-spec.PR_B1.md`          | Spec of `PR_B1`: optional AWS and Slack steps in CI                 | Specs      |
 | `06-spec.PR_R2.md`          | Spec and old -> new names of the env var rename of `PR_R2`          | Specs      |
 | `07-progress.md`            | Status, findings with evidence, next steps, and history             | Plans      |
 | `08-how_we_work.md`         | Issues, branches, PRs, agents, and records for the cleanup          | Onboarding |
