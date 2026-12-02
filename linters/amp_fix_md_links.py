@@ -51,18 +51,16 @@ def _make_path_module_agnostic(path: str) -> str:
     """
     Make the file path robust to where it is accessed from.
 
-    E.g., when it is accessed from a submodule, it should include the `amp`
-    directory explicitly.
+    E.g., when it is accessed from a submodule, the path is resolved from the
+    root of the outermost repo.
 
     :param path: the original path
     :return: the module-agnostic path
     """
-    # Get the absolute path of the `amp` dir.
-    # TODO(gp): This is not general enough since not all repos have `amp`.
-    # E.g., `//notes``, `//tutorials`.
-    amp_path = hgit.get_code_root_abs_path()
+    # Get the absolute path of the outermost repo.
+    git_root = hgit.find_git_root()
     # Compile the module-agnostic path.
-    upd_path = os.path.join(amp_path, path.lstrip("/"))
+    upd_path = os.path.join(git_root, path.lstrip("/"))
     return upd_path
 
 

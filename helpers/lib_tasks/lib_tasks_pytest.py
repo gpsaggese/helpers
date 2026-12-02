@@ -1361,12 +1361,13 @@ def pytest_find_unused_goldens(  # type: ignore
         cmd = f"rm {out_file_name}"
         hltltaut.run(ctx, cmd)
     # Prepare the command line.
-    amp_abs_path = hgit.get_code_root_abs_path()
-    amp_path = amp_abs_path.replace(
-        os.path.commonpath([os.getcwd(), amp_abs_path]), ""
+    helpers_root = hgit.find_helpers_root()
+    helpers_path = helpers_root.replace(
+        os.path.commonpath([os.getcwd(), helpers_root]), ""
     )
     script_path = os.path.join(
-        amp_path, "dev_scripts/find_unused_golden_files.py"
+        helpers_path,
+        "dev_scripts_helpers/coding_tools/find_unused_golden_files.py",
     ).lstrip("/")
     docker_cmd_opts = [f"--dir_name {dir_name}"]
     docker_cmd_ = f"{script_path} " + hltltaut._to_single_line_cmd(

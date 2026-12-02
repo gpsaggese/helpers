@@ -47,8 +47,8 @@ def get_debug_poetry_dir() -> str:
     """
     Get working directory of Poetry tool.
     """
-    amp_path = hgit.get_code_root_abs_path()
-    poetry_debug_dir = os.path.join(amp_path, "dev_scripts/poetry")
+    helpers_root = hgit.find_helpers_root()
+    poetry_debug_dir = os.path.join(helpers_root, "dev_scripts_helpers/poetry")
     hdbg.dassert_dir_exists(poetry_debug_dir)
     return poetry_debug_dir
 

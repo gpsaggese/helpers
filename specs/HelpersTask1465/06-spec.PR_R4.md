@@ -95,8 +95,12 @@
 
 - Implemented on branch `HelpersTask1490_Cleanup_v0_2_No_Causify_Names_5`
   (2026-12-02), one commit per category, except as noted below
-- `hgit.get_amp_abs_path()` -> `get_code_root_abs_path()`, with every caller and
-  the test class
+- `hgit.get_amp_abs_path()` is removed (user decision 2026-12-02: no rename to
+  `get_code_root_abs_path()`); each caller uses the `hgit` function that matches
+  what it needs: `find_helpers_root()` for the files of `helpers`,
+  `get_client_root(super_module=True)` for the files of the repo running the
+  code, `find_git_root()` for the `//repo/...` doc links; the callers that
+  pointed at missing paths now point at the real ones
 - Links: `causify-ai/helpers` -> `gpsaggese/helpers` (the issue numbers match,
   checked with `gh api`); the links to the other Causify repos are removed, with
   their sentence when the sentence was only the link

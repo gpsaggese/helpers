@@ -10,7 +10,7 @@ import ast
 import logging
 import os
 import unittest.mock as umock
-from typing import List
+from typing import Callable, List
 
 import helpers.hgit as hgit
 import helpers.hio as hio
@@ -52,9 +52,8 @@ class Test_including_repo1(hunitest.TestCase):
     @staticmethod
     def _clear_git_caches() -> None:
         """
-        Clear the cache of the Git functions used by `get_code_root_abs_path()`.
+        Clear the cache of the Git functions that depend on the current dir.
         """
-        hgit.get_code_root_abs_path.cache_clear()
         hgit.get_client_root.cache_clear()
         hgit.is_inside_submodule.cache_clear()
         hgit.find_file_in_git_tree.cache_clear()
@@ -90,21 +89,32 @@ class Test_including_repo1(hunitest.TestCase):
         hsystem.system(f"cd {repo_dir} && git init --quiet")
         return repo_dir
 
+    @staticmethod
+    def _get_repo_config(repo_dir: str) -> hrecouti.RepoConfig:
+        """
+        Read the `repo_config.yaml` of a repo, as the tasks do from a subdir.
+
+        :param repo_dir: the path of the repo
+        :return: the repo config
+        """
+        env_vars = {"HELPERS_REPO_CONFIG_PATH": ""}
+        with (
+            hsystem.cd(os.path.join(repo_dir, "subdir")),
+            umock.patch.dict(os.environ, env_vars),
+        ):
+            repo_config = hrecouti.RepoConfig.from_file()
+        return repo_config
+
     def test1(self) -> None:
         """
         Test that the image comes from the `repo_config.yaml` of the repo.
         """
         # Prepare inputs.
         repo_dir = self.helper()
-        env_vars = {"HELPERS_REPO_CONFIG_PATH": ""}
         # Prepare outputs.
         expected = "ghcr.io/myorg/myrepo:dev"
-        # Run test: read the config from a subdir, as the tasks do.
-        with (
-            hsystem.cd(os.path.join(repo_dir, "subdir")),
-            umock.patch.dict(os.environ, env_vars),
-        ):
-            repo_config = hrecouti.RepoConfig.from_file()
+        # Run test.
+        repo_config = self._get_repo_config(repo_dir)
         default_params = {"BASE_IMAGE": repo_config.get_docker_base_image_name()}
         with (
             umock.patch(
@@ -121,22 +131,57 @@ class Test_including_repo1(hunitest.TestCase):
 
     def test2(self) -> None:
         """
-        Test that the code root is the `helpers_root` dir of the repo.
+        Test that the `helpers` root is the `helpers_root` dir of the repo.
         """
         # Prepare inputs.
         repo_dir = self.helper()
         # Prepare outputs.
         expected = os.path.realpath(os.path.join(repo_dir, "helpers_root"))
-        # Run test: the Git functions cache their result, which depends on the
-        # current dir.
-        self._clear_git_caches()
-        try:
-            with hsystem.cd(repo_dir):
-                actual = hgit.get_code_root_abs_path()
-        finally:
-            self._clear_git_caches()
+        # Run test.
+        actual = self._run_in_repo(repo_dir, hgit.find_helpers_root)
         # Check outputs.
         self.assert_equal(os.path.realpath(actual), expected)
+
+    def test3(self) -> None:
+        """
+        Test that the client root of the super-module is the repo.
+        """
+        # Prepare inputs.
+        repo_dir = self.helper()
+        # Prepare outputs.
+        expected = os.path.realpath(repo_dir)
+        # Run test.
+        actual = self._run_in_repo(
+            repo_dir, lambda: hgit.get_client_root(super_module=True)
+        )
+        # Check outputs.
+        self.assert_equal(os.path.realpath(actual), expected)
+
+    def _run_in_repo(self, repo_dir: str, func: Callable[[], str]) -> str:
+        """
+        Run a Git function from the dir of a repo, with its repo config.
+
+        The Git functions cache their result, which depends on the current dir,
+        so the caches are cleared before and after the call.
+
+        :param repo_dir: the path of the repo
+        :param func: the function to run
+        :return: the result of the function
+        """
+        repo_config = self._get_repo_config(repo_dir)
+        self._clear_git_caches()
+        try:
+            with (
+                hsystem.cd(repo_dir),
+                umock.patch(
+                    "helpers.repo_config_utils.get_repo_config",
+                    return_value=repo_config,
+                ),
+            ):
+                actual = func()
+        finally:
+            self._clear_git_caches()
+        return actual
 
 
 # #############################################################################

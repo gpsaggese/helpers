@@ -1158,11 +1158,14 @@ def gh_publish_buildmeister_dashboard_to_s3(  # type: ignore
         gh_login(ctx)
     # Run and publish the Buildmeister dashboard Jupyter notebook locally.
     run_notebook_script_path = hgit.find_file_in_git_tree("run_notebook.py")
-    amp_abs_path = hgit.get_code_root_abs_path()
+    helpers_root = hgit.find_helpers_root()
     notebook_path = os.path.join(
-        amp_abs_path, "devops/notebooks/Master_buildmeister_dashboard.ipynb"
+        helpers_root,
+        "dev_scripts_helpers/update_devops_packages/notebooks",
+        "Master_buildmeister_dashboard.ipynb",
     )
-    dst_local_dir = os.path.join(amp_abs_path, "tmp.notebooks")
+    client_root = hgit.get_client_root(super_module=True)
+    dst_local_dir = os.path.join(client_root, "tmp.notebooks")
     cmd_run_txt = [
         run_notebook_script_path,
         f"--notebook {notebook_path}",
@@ -1179,7 +1182,7 @@ def gh_publish_buildmeister_dashboard_to_s3(  # type: ignore
     import helpers.hs3 as hs3
 
     # Get HTML file name.
-    tmp_local_dir_name = os.path.join(amp_abs_path, "tmp.notebooks")
+    tmp_local_dir_name = dst_local_dir
     pattern = "Master_buildmeister_dashboard.0*.html"
     only_files = True
     use_relative_paths = False

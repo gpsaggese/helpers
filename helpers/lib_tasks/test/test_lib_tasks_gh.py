@@ -1655,7 +1655,8 @@ class Test_gh_publish_buildmeister_dashboard_to_s3(hunitest.TestCase):
             umock.patch.object(
                 hgit, "find_file_in_git_tree", return_value="run_notebook.py"
             ),
-            umock.patch.object(hgit, "get_code_root_abs_path", return_value="/repo"),
+            umock.patch.object(hgit, "find_helpers_root", return_value="/repo"),
+            umock.patch.object(hgit, "get_client_root", return_value="/repo"),
             umock.patch.object(hsystem, "system"),
             umock.patch.object(hio, "listdir", return_value=[html_file]),
             umock.patch("helpers.hs3.copy_file_to_s3") as mock_copy,
@@ -1710,7 +1711,8 @@ class Test_gh_publish_buildmeister_dashboard_to_s3(hunitest.TestCase):
             umock.patch.object(
                 hgit, "find_file_in_git_tree", return_value="run_notebook.py"
             ),
-            umock.patch.object(hgit, "get_code_root_abs_path", return_value="/repo"),
+            umock.patch.object(hgit, "find_helpers_root", return_value="/repo"),
+            umock.patch.object(hgit, "get_client_root", return_value="/repo"),
             umock.patch.object(hsystem, "system"),
             umock.patch.object(hio, "listdir", return_value=[html_file]),
             umock.patch("helpers.hs3.copy_file_to_s3"),

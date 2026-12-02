@@ -266,13 +266,13 @@ class Test_git_path1(hunitest.TestCase):
 
 
 # #############################################################################
-# Test_get_code_root_abs_path
+# Test_find_helpers_root
 # #############################################################################
 
 
-class Test_get_code_root_abs_path(hunitest.TestCase):
+class Test_find_helpers_root(hunitest.TestCase):
     """
-    Test `get_code_root_abs_path()`.
+    Test `find_helpers_root()`.
     """
 
     @pytest.mark.skipif(
@@ -286,8 +286,7 @@ class Test_get_code_root_abs_path(hunitest.TestCase):
         # Prepare outputs.
         expected = hgit.get_client_root(super_module=False)
         # Run test.
-        hgit.get_code_root_abs_path.cache_clear()
-        actual = hgit.get_code_root_abs_path()
+        actual = hgit.find_helpers_root()
         # Check outputs.
         self.assert_equal(actual, expected)
 
@@ -305,13 +304,13 @@ class Test_find_docker_file1(hunitest.TestCase):
         Test for a file `amp/helpers/test/test_hgit.py` that is not from Docker
         (i.e., it doesn't start with `/app`) and exists in the repo.
         """
-        amp_dir = hgit.get_code_root_abs_path()
+        helpers_root = hgit.find_helpers_root()
         # Use this file since `find_docker_file()` needs to do a `find` in the
         # repo, and we need to have a fixed file structure.
         file_name = hgit.find_file_in_git_tree("test_hgit.py")
         actual = hgit.find_docker_file(
             file_name,
-            root_dir=amp_dir,
+            root_dir=helpers_root,
         )
         expected = ["helpers/test/test_hgit.py"]
         self.assert_equal(str(actual), str(expected), purify_text=True)
@@ -321,14 +320,14 @@ class Test_find_docker_file1(hunitest.TestCase):
         Test for a file `/app/amp/helpers/test/test_hgit.py` that is from
         Docker (i.e., it starts with `/app`) and exists in the repo.
         """
-        amp_dir = hgit.get_code_root_abs_path()
+        helpers_root = hgit.find_helpers_root()
         # Use this file since `find_docker_file()` needs to do a `find` in the
         # repo, and we need to have a fixed file structure.
         file_name = hgit.find_file_in_git_tree("test_hgit.py")
         expected = ["helpers/test/test_hgit.py"]
         actual = hgit.find_docker_file(
             file_name,
-            root_dir=amp_dir,
+            root_dir=helpers_root,
         )
         self.assert_equal(str(actual), str(expected), purify_text=True)
 
@@ -348,7 +347,7 @@ class Test_find_docker_file1(hunitest.TestCase):
         Test for a file `./core/dataflow/utils.py` that is from Docker (i.e.,
         it starts with `/app`), but has multiple copies in the repo.
         """
-        amp_dir = hgit.get_code_root_abs_path()
+        helpers_root = hgit.find_helpers_root()
         file_name = "/app/amp/core/dataflow/utils.py"
         dir_depth = 1
         candidate_files = [
@@ -356,10 +355,10 @@ class Test_find_docker_file1(hunitest.TestCase):
             "core/foo/utils.py",
             "core/bar/utils.py",
         ]
-        candidate_files = [os.path.join(amp_dir, f) for f in candidate_files]
+        candidate_files = [os.path.join(helpers_root, f) for f in candidate_files]
         actual = hgit.find_docker_file(
             file_name,
-            root_dir=amp_dir,
+            root_dir=helpers_root,
             dir_depth=dir_depth,
             candidate_files=candidate_files,
         )
@@ -368,7 +367,7 @@ class Test_find_docker_file1(hunitest.TestCase):
         self.assert_equal(str(actual), str(expected), purify_text=True)
 
     def test5(self) -> None:
-        amp_dir = hgit.get_code_root_abs_path()
+        helpers_root = hgit.find_helpers_root()
         file_name = "/app/amp/core/dataflow/utils.py"
         dir_depth = -1
         candidate_files = [
@@ -376,10 +375,10 @@ class Test_find_docker_file1(hunitest.TestCase):
             "bar/dataflow/utils.py",
             "core/foo/utils.py",
         ]
-        candidate_files = [os.path.join(amp_dir, f) for f in candidate_files]
+        candidate_files = [os.path.join(helpers_root, f) for f in candidate_files]
         actual = hgit.find_docker_file(
             file_name,
-            root_dir=amp_dir,
+            root_dir=helpers_root,
             dir_depth=dir_depth,
             candidate_files=candidate_files,
         )
