@@ -88,7 +88,7 @@ def purify_from_environment(txt: str) -> str:
     # Replace current username with `$USER_NAME`.
     user_name = hsystem.get_user_name()
     # Set a regex pattern that finds a user name surrounded by dot, dash or space.
-    # E.g., `IMAGE=$CSFY_ECR_BASE_PATH/amp_test:local-$USER_NAME-1.0.0`,
+    # E.g., `IMAGE=ghcr.io/owner/amp_test:local-$USER_NAME-1.0.0`,
     # `--name $USER_NAME.amp_test.app.app`, `run --rm -l user=$USER_NAME`.
     regex = rf"([\s\n\-\.\=]|^)+{user_name}+([.\s/-]|$)"
     # Use `\1` and `\2` to preserve specific characters around `$USER_NAME`.
@@ -248,7 +248,6 @@ def purify_from_env_vars(txt: str) -> str:
     """
     for env_var in [
         "CSFY_AWS_S3_BUCKET",
-        "CSFY_ECR_BASE_PATH",
     ]:
         if env_var in os.environ:
             val = os.environ[env_var]
@@ -460,7 +459,7 @@ def purify_docker_cmd(txt: str) -> str:
 
     E.g.,
     ```
-    docker run --rm --user $(id -u):$(id -g) -e CSFY_AWS_PROFILE -e CSFY_ECR_BASE_PATH --workdir ...
+    docker run --rm --user $(id -u):$(id -g) -e CSFY_AWS_PROFILE --workdir ...
     ```
     and
     ```
