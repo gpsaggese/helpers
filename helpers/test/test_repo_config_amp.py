@@ -89,9 +89,7 @@ class TestRepoConfig_Amp_signature1(hunitest.TestCase):
     def test_dev_csfy_server(self) -> None:
         target_name = "amp"
         hunteuti.execute_only_in_target_repo(target_name)
-        #
         hunteuti.execute_only_on_dev_csfy()
-        #
         expected = r"""
         # Repo config:
           # repo_config.config
@@ -134,9 +132,7 @@ class TestRepoConfig_Amp_signature1(hunitest.TestCase):
     def test_mac(self) -> None:
         target_name = "amp"
         hunteuti.execute_only_in_target_repo(target_name)
-        #
         hunteuti.execute_only_on_mac(version="Catalina")
-        #
         expected = r"""
         # Repo config:
             # repo_config.config
@@ -172,7 +168,6 @@ class TestRepoConfig_Amp_signature1(hunitest.TestCase):
         GH_ACTION_ACCESS_TOKEN=empty
         """
         hunteuti.check_env_to_str(self, expected)
-        #
         exp_enable_privileged_mode = True
         exp_has_dind_support = True
         hrecouti.assert_setup(
@@ -180,12 +175,11 @@ class TestRepoConfig_Amp_signature1(hunitest.TestCase):
         )
 
     @pytest.mark.skipif(
-        not hrecouti.get_repo_config().get_name() == "//amp",
+        hrecouti.get_repo_config().get_name() != "//amp",
         reason="Run only in //amp",
     )
     def test_amp_ci(self) -> None:
         hunteuti.execute_only_on_ci()
-        #
         expected = r"""
         # Repo config:
           # repo_config.config
@@ -230,12 +224,11 @@ class TestRepoConfig_Amp_signature1(hunitest.TestCase):
         )
 
     @pytest.mark.skipif(
-        not hrecouti.get_repo_config().get_name() == "//cmamp",
+        hrecouti.get_repo_config().get_name() != "//cmamp",
         reason="Run only in //cmamp",
     )
     def test_cmamp_ci(self) -> None:
         hunteuti.execute_only_on_ci()
-        #
         expected = r"""
         # Repo config
           get_host_name='github.com'
@@ -270,7 +263,6 @@ class TestRepoConfig_Amp_signature1(hunitest.TestCase):
           use_main_network='False'
         # Env vars
           CSFY_CI='true'
-          CSFY_ECR_BASE_PATH='$CSFY_ECR_BASE_PATH'
           CSFY_ENABLE_DIND='1'
           CSFY_FORCE_TEST_FAIL=''
           CSFY_REPO_CONFIG_CHECK='True'

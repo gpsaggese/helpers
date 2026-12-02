@@ -473,6 +473,18 @@ class RepoConfig:
         registries = list(registry_info.keys())
         return registries
 
+    def get_default_container_registry(self) -> str:
+        """
+        Return the name of the registry to pull from and to build on.
+
+        It is the first registry of `container_registry_info`.
+
+        :return: the registry name (e.g., `ghcr`)
+        """
+        registries = self.get_container_registries()
+        registry = registries[0]
+        return registry
+
     def get_container_registry_url(self, registry: str) -> str:
         """
         Return the URL of a container registry.

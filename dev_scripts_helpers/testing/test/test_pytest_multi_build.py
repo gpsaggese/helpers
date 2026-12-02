@@ -5,10 +5,11 @@ Tests orchestration of pytest across multiple build configurations.
 """
 
 import os
-
-import pytest
+import unittest.mock as umock
+from typing import List
 
 import helpers.hdbg as hdbg
+import helpers.hsystem as hsystem
 import helpers.hunit_test as hunitest
 import helpers.hunit_test_utils as hunteuti
 
@@ -76,68 +77,67 @@ class Test_build_pytest_cmd(hunitest.TestCase):
 class Test_run_build(hunitest.TestCase):
     """
     Test _run_build function for running builds with different configurations.
+
+    The tests mock `hsystem.system` and check the command, since running it
+    would run pytest or pull and run the dev image.
     """
+
+    def helper(self, build_names: List[str], expected: str) -> None:
+        """
+        Check the commands that `_run_build()` runs for `build_names`.
+        """
+        # Prepare inputs.
+        cmd = "pytest_log helpers/test/"
+        total_builds = len(build_names)
+        scratch_dir = self.get_scratch_space()
+        original_dir = os.getcwd()
+        # Run test.
+        try:
+            os.chdir(scratch_dir)
+            with umock.patch.object(
+                hsystem, "system", return_value=0
+            ) as mock_system:
+                for build_num, build_name in enumerate(build_names, start=1):
+                    dshtpmubu._run_build(
+                        build_name, cmd, build_num, total_builds
+                    )
+        finally:
+            os.chdir(original_dir)
+        # Check outputs.
+        actual = "\n".join(
+            f"{call.args[0]} -> {call.kwargs['output_file']}"
+            for call in mock_system.call_args_list
+        )
+        self.assert_equal(actual, expected, fuzzy_match=True)
 
     def test1(self) -> None:
         """
-        Test building correct shell command for docker build.
+        Test the command of a build that runs outside the container.
         """
-        # Prepare inputs.
-        build_name = "docker"
-        cmd = "pytest_log helpers/test/"
-        build_num = 1
-        total_builds = 1
-        # Prepare outputs.
-        scratch_dir = self.get_scratch_space()
-        original_dir = os.getcwd()
-        try:
-            os.chdir(scratch_dir)
-            # Run test and verify command contains expected elements.
-            dshtpmubu._run_build(build_name, cmd, build_num, total_builds)
-            # Invariant: function should complete without raising exceptions.
-        finally:
-            os.chdir(original_dir)
+        expected = """
+        export CSFY_DOCKER_ENGINE='docker'; pytest_log helpers/test/ -> tmp.pytest_multi_build/docker.txt
+        """
+        self.helper(["docker"], expected)
 
     def test2(self) -> None:
         """
-        Test building command with docker_cmd wrapper.
+        Test the command of a build that runs with the `docker_cmd` wrapper.
         """
-        # Prepare inputs.
-        build_name = "dev_container"
-        cmd = "pytest_log helpers/test/"
-        build_num = 1
-        total_builds = 1
-        # Prepare outputs.
-        scratch_dir = self.get_scratch_space()
-        original_dir = os.getcwd()
-        try:
-            os.chdir(scratch_dir)
-            # Run test and verify it completes without error.
-            dshtpmubu._run_build(build_name, cmd, build_num, total_builds)
-            # Invariant: function should complete without raising exceptions.
-        finally:
-            os.chdir(original_dir)
+        expected = """
+        export CSFY_DOCKER_ENGINE="docker"; invoke docker_cmd --stage=local -v 1.6.0 --cmd "pytest_log helpers/test/" -> tmp.pytest_multi_build/dev_container.txt
+        """
+        self.helper(["dev_container"], expected)
 
-    @pytest.mark.slow
     def test3(self) -> None:
         """
-        Test with different build configurations.
+        Test the commands of all the build configurations.
         """
-        # Prepare inputs.
-        cmd = "pytest_log ."
-        build_names = ["docker", "apple", "dev_container"]
-        total_builds = len(build_names)
-        # Prepare outputs.
-        scratch_dir = self.get_scratch_space()
-        original_dir = os.getcwd()
-        try:
-            os.chdir(scratch_dir)
-            # Run test for each build.
-            for build_num, build_name in enumerate(build_names, start=1):
-                dshtpmubu._run_build(build_name, cmd, build_num, total_builds)
-                # Invariant: function should complete without raising exceptions.
-        finally:
-            os.chdir(original_dir)
+        expected = """
+        export CSFY_DOCKER_ENGINE='docker'; pytest_log helpers/test/ -> tmp.pytest_multi_build/docker.txt
+        export CSFY_DOCKER_ENGINE='apple'; pytest_log helpers/test/ -> tmp.pytest_multi_build/apple.txt
+        export CSFY_DOCKER_ENGINE="docker"; invoke docker_cmd --stage=local -v 1.6.0 --cmd "pytest_log helpers/test/" -> tmp.pytest_multi_build/dev_container.txt
+        """
+        self.helper(["docker", "apple", "dev_container"], expected)
 
     def test4(self) -> None:
         """

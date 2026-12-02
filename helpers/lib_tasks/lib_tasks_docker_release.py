@@ -28,7 +28,6 @@ import helpers.lib_tasks.lib_tasks_pytest as hltltapy
 import helpers.lib_tasks.lib_tasks_utils as hltltaut
 import helpers.repo_config_utils as hrecouti
 
-_DEFAULT_TARGET_REGISTRY = "aws_ecr.ck"
 _LOG = logging.getLogger(__name__)
 _AUTO_RELEASE_LABEL = "Automated release"
 
@@ -258,8 +257,8 @@ def _docker_tag_and_push_multi_arch_image(
     :param version: version to tag the image with
     :param base_image: base name of the image (e.g.,
         `*****.dkr.ecr.us-east-1.amazonaws.com/amp`)
-    :param target_registry: target Docker registry to push to (e.g.,
-        `aws_ecr.ck` or `dockerhub.causify`)
+    :param target_registry: name of the registry of `repo_config.yaml` to push
+        to (e.g., `ghcr`, `ecr`, `dockerhub`); empty for the first registry
     :param container_dir_name: directory where Dockerfile is located
     :param source_stage: source stage of the image (must be one of `local` or
         `prod`)
@@ -268,6 +267,10 @@ def _docker_tag_and_push_multi_arch_image(
     """
     hdbg.dassert_in(source_stage, ("local", "prod"))
     hdbg.dassert_in(target_stage, ("dev", "prod"))
+    if not target_registry:
+        target_registry = (
+            hrecouti.get_repo_config().get_default_container_registry()
+        )
     hltltado.docker_login(ctx, target_registry)
     # Get source version string.
     if source_stage == "local":
@@ -289,22 +292,16 @@ def _docker_tag_and_push_multi_arch_image(
         source_image_versioned,
         target_registry,
     )
-    if target_registry == "aws_ecr.ck":
-        # Use AWS Docker registry.
-        target_base_image = ""
-    elif target_registry == "dockerhub.causify":
-        # Use public GitHub Docker registry.
-        target_base_image_name = (
-            hrecouti.get_repo_config().get_docker_base_image_name()
-        )
-        target_base_image = f"causify/{target_base_image_name}"
-    else:
-        raise ValueError(
-            f"Invalid target Docker image registry='{target_registry}'"
-        )
-    # Only create a versioned image for the 'dev' stage or for the
-    # `dockerhub.causify` registry.
-    if target_stage == "dev" or target_registry == "dockerhub.causify":
+    # The target image is `<registry URL>/<image name>` for every registry
+    # (e.g., `ghcr.io/gpsaggese/helpers`).
+    registry_base_path = hltltado.get_registry_base_path(
+        registry=target_registry
+    )
+    image_name = hrecouti.get_repo_config().get_docker_base_image_name()
+    target_base_image = f"{registry_base_path}/{image_name}"
+    # Only create a versioned image for the 'dev' stage or for the `dockerhub`
+    # registry.
+    if target_stage == "dev" or target_registry == "dockerhub":
         # Tag and push the source image as versioned target image.
         target_versioned_image = hltltado.get_image(
             target_base_image, target_stage, source_stage_version
@@ -686,7 +683,7 @@ def docker_tag_push_multi_build_local_image_as_dev(  # type: ignore
     ctx,
     version,
     local_base_image="",
-    target_registry=_DEFAULT_TARGET_REGISTRY,
+    target_registry="",
     container_dir_name=".",
 ):
     """
@@ -701,9 +698,9 @@ def docker_tag_push_multi_build_local_image_as_dev(  # type: ignore
     :param version: version to tag the image and code with
     :param local_base_image: base name of a local image,
         e.g., *****.dkr.ecr.us-east-1.amazonaws.com/amp
-    :param target_registry: target Docker image registry to push the image to
-        - "dockerhub.causify": public Causify Docker image registry
-        - "aws_ecr.ck": private AWS CK ECR
+    :param target_registry: name of the registry of `repo_config.yaml` to push
+        the image to (e.g., `ghcr`, `ecr`, `dockerhub`); empty for the first
+        registry
     :param container_dir_name: directory where the Dockerfile is located
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
@@ -735,7 +732,7 @@ def docker_release_multi_build_dev_image(  # type: ignore
     # TODO(Grisha): use iterable values, see
     # https://docs.pyinvoke.org/en/stable/concepts/invoking-tasks.html#iterable-flag-values
     # target_registries=...
-    target_registries=_DEFAULT_TARGET_REGISTRY,
+    target_registries="",
     container_dir_name=".",
 ):
     """
@@ -750,14 +747,16 @@ def docker_release_multi_build_dev_image(  # type: ignore
         skipped
     :param qa_tests: run QA tests (e.g., end-to-end linter tests)
     :param poetry_mode: update package dependencies using poetry
-    :param target_registries: comma separated list of target Docker
-        image registries to push the image to. E.g.,
-        "aws_ecr.ck,dockerhub.causify". See `docker_login()` for
-        details.
+    :param target_registries: comma separated list of the registries of
+        `repo_config.yaml` to push the image to (e.g., "ghcr,ecr"); empty for
+        all the registries. See `docker_login()` for details.
     :param container_dir_name: directory where the Dockerfile is located
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
-    target_registries = target_registries.split(",")
+    if target_registries:
+        target_registries = target_registries.split(",")
+    else:
+        target_registries = hrecouti.get_repo_config().get_container_registries()
     # 1) Build "local" image remotely in the CK AWS ECR registry and pull once
     # it is built.
     docker_build_local_image(
@@ -887,7 +886,7 @@ def docker_build_prod_image(  # type: ignore
         --tag {image_versioned_prod} \
         --file {dockerfile} \
         --build-arg VERSION={dev_version} \
-        --build-arg ECR_BASE_PATH={os.environ["CSFY_ECR_BASE_PATH"]} \
+        --build-arg REGISTRY_BASE_PATH={hltltado.get_registry_base_path()} \
         --build-arg IMAGE_NAME={image_name} \
         {git_root_dir}
     """
@@ -951,7 +950,7 @@ def docker_build_multi_arch_prod_image(  # type: ignore
     dev_version = hltltado.to_dev_version(prod_version)
     build_args = [
         ("VERSION", dev_version),
-        ("ECR_BASE_PATH", os.environ["CSFY_ECR_BASE_PATH"]),
+        ("REGISTRY_BASE_PATH", hltltado.get_registry_base_path()),
     ]
     build_args = " ".join(f"--build-arg {k}={v}" for k, v in build_args)
     # Login to AWS ECR because for multi-arch we need to build the local
@@ -973,7 +972,7 @@ def docker_tag_push_multi_arch_prod_image(  # type: ignore
     ctx,
     version,
     base_image="",
-    target_registry=_DEFAULT_TARGET_REGISTRY,
+    target_registry="",
     container_dir_name=".",
 ):
     """
@@ -986,9 +985,9 @@ def docker_tag_push_multi_arch_prod_image(  # type: ignore
     :param ctx: invoke context
     :param version: version to tag the image and code with
     :param base_image: e.g., *****.dkr.ecr.us-east-1.amazonaws.com/amp
-    :param target_registry: target Docker image registry to push the image to
-        - "dockerhub.causify": public Causify Docker image registry
-        - "aws_ecr.ck": private AWS CK ECR
+    :param target_registry: name of the registry of `repo_config.yaml` to push
+        the image to (e.g., `ghcr`, `ecr`, `dockerhub`); empty for the first
+        registry
     :param container_dir_name: directory where the Dockerfile is located
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
@@ -1121,19 +1120,20 @@ def docker_release_multi_arch_prod_image(
     :param slow_tests: run slow tests, unless all tests skipped
     :param superslow_tests: run superslow tests, unless all tests skipped
     :param qa_tests: run QA tests (e.g., end-to-end linter tests)
-    :param docker_registry: list of Docker image registries to push the image to
+    :param docker_registry: list of the registries of `repo_config.yaml` to
+        push the image to; empty for all the registries
     :param container_dir_name: directory where the Dockerfile is located
         Example usage:
         > invoke docker_release_multi_arch_prod_image \
             --version 1.2.0
-            --docker-registry dockerhub.causify \
-            --docker-registry aws_ecr.ck
+            --docker-registry dockerhub \
+            --docker-registry ghcr
     """
     hltltaut.report_task()
     # The default value for iterative task parameter will be an empty list.
     # https://docs.pyinvoke.org/en/stable/concepts/invoking-tasks.html#iterable-flag-values
     if len(docker_registry) == 0:
-        docker_registry = [_DEFAULT_TARGET_REGISTRY]
+        docker_registry = hrecouti.get_repo_config().get_container_registries()
         _LOG.warning(
             "No Docker registries provided, using default: %s", docker_registry
         )
@@ -1634,24 +1634,22 @@ def docker_build_frontend_feature_image(
             raise FileNotFoundError(
                 f"App changelog file not found. Provide app version explicitly. Errors: {errors}"
             )
-    # Set ECR base path.
-    if stage in ("test", "preprod"):
-        ecr_base_path = "623860924167.dkr.ecr.eu-north-1.amazonaws.com"
-    else:
-        ecr_base_path = "726416904550.dkr.ecr.us-east-1.amazonaws.com"
+    # The image builds on the first registry of `repo_config.yaml` for every
+    # stage.
+    registry_base_path = hltltado.get_registry_base_path()
     # Set prod docker file name.
     dockerfile = "devops/docker_build/prod.Dockerfile"
     dockerfile = _to_abs_path(dockerfile)
     # Set image tag.
     image_name = hrecouti.get_repo_config().get_docker_base_image_name()
-    image_tag = f"{ecr_base_path}/{image_name}:{stage}-{app_version}"
+    image_tag = f"{registry_base_path}/{image_name}:{stage}-{app_version}"
     git_root_dir = hgit.find_git_root()
     # Docker build command.
     cmd = rf"""
     docker build --no-cache \
     --file {dockerfile} \
     --build-arg VERSION={dev_image_version} \
-    --build-arg ECR_BASE_PATH={ecr_base_path} \
+    --build-arg REGISTRY_BASE_PATH={registry_base_path} \
     --build-arg IMAGE_NAME={image_name} \
     --tag {image_tag} \
     {git_root_dir}

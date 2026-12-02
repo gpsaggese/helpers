@@ -192,6 +192,36 @@ class Test_get_container_registries(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_get_default_container_registry
+# #############################################################################
+
+
+class Test_get_default_container_registry(hunitest.TestCase):
+    """
+    Test `RepoConfig.get_default_container_registry()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the default registry is the first one of the file.
+        """
+        # Prepare inputs.
+        data = {
+            "container_registry_info": {
+                "ecr": "123.dkr.ecr.eu-north-1.amazonaws.com",
+                "ghcr": "ghcr.io/test_owner",
+            }
+        }
+        repo_config = hrecouti.RepoConfig(data)
+        # Prepare outputs.
+        expected = "ecr"
+        # Run test.
+        actual = repo_config.get_default_container_registry()
+        # Check outputs.
+        self.assert_equal(actual, expected)
+
+
+# #############################################################################
 # Test__read_yaml_file
 # #############################################################################
 
