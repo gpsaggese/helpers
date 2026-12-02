@@ -54,6 +54,11 @@
 - [ ] PR_A2: Read the registry of every image task from `repo_config.yaml`, and
       remove `CSFY_ECR_BASE_PATH`
   - Depends on: PR_B4
+- [ ] PR_B5: Skip the CK infra tests in the CI of a repo with no AWS account, and
+      stop two tests from running the dev image
+  - Depends on: PR_B1, the first image at `ghcr.io/gpsaggese/helpers:dev`
+- Also in the stack, outside this plan: #1487 (`hserver` supports macOS versions
+  newer than Tahoe), found while testing the image on macOS 27
 
 ## PR_B1: Make the AWS Step of the CI Workflows Optional
 
@@ -170,3 +175,20 @@
 - Update the tests and the golden outcomes
 - Write the migration note: removed env var, renamed targets (`I8`)
 - Maintainer, after the merge: delete the repo variable `CK_ECR_BASE_PATH`
+
+## PR_B5: Skip the CK Infra Tests in the CI of a Repo With No AWS Account
+
+### PR_B5: Changes
+
+- No spec: found on the first CI run of `PR_B1` that reached "Run tests" (fast: 5
+  failed, slow: 1 failed)
+- `hserver.is_inside_ci_without_aws()`: inside CI and `CSFY_AWS_DEFAULT_REGION`
+  empty, which is how the workflows pass it when `PR_B1` skips the AWS step
+- `lib_tasks_pytest._get_custom_marker()`: skip `requires_ck_infra` also in that CI
+  (`test_hs3.py::Test_s3_1`)
+- `hserver.is_CK_S3_available()`: `False` in that CI (`test_hsecrets.py`)
+- `test_pytest_multi_build.py::Test_run_build`: mock `hsystem.system` and check the
+  commands; test2 and test3 ran `invoke docker_cmd`, which now pulls the dev image
+  and timed out (5 s, 30 s)
+- Tests: `Test_is_inside_ci_without_aws1`, two marker tests; the marker tests that
+  mock `is_inside_ci` also mock the new function
