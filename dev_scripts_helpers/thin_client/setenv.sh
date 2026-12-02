@@ -124,7 +124,7 @@ fi
 # #############################################################################
 
 # Set CSFY environment variables.
-set_csfy_env_vars
+set_helpers_env_vars
 
 # Set specific configuration of the project.
 configure_specific_project
