@@ -56,7 +56,7 @@ TIMEOUT = 30
 HEADERS = {
     "User-Agent": (
         "download_images.py/1.0 "
-        "(https://github.com/causify-ai/umd_classes; saggese@gmail.com)"
+        "(https://github.com/gpsaggese/umd_classes; saggese@gmail.com)"
     )
 }
 
@@ -162,9 +162,7 @@ def _convert_and_save(content: bytes, output_file: str) -> None:
         _LOG.info("Converted image from '%s' to '%s'", source_format, format_)
 
 
-def download_image(
-    url: str, output_file: str, *, dry_run: bool = False
-) -> None:
+def download_image(url: str, output_file: str, *, dry_run: bool = False) -> None:
     """
     Download the image at `url`, convert it to the format implied by
     `output_file`'s extension, and save it there.
@@ -231,9 +229,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
         and not args.no_incremental
         and not args.dry_run
     ):
-        _LOG.warning(
-            "Output file already exists, skipping: '%s'", args.output
-        )
+        _LOG.warning("Output file already exists, skipping: '%s'", args.output)
         return
     download_image(args.url, args.output, dry_run=args.dry_run)
 

@@ -351,7 +351,7 @@ class Test_purify_directory_paths(hunitest.TestCase):
         ):
             self.helper(input_, expected)
 
-    def _get_git_root_and_fake_csfy_env_vars(
+    def _get_git_root_and_fake_env_vars(
         self,
     ) -> Tuple[str, str, Dict[str, str]]:
         """
@@ -363,15 +363,15 @@ class Test_purify_directory_paths(hunitest.TestCase):
             value
         """
         git_root = hgit.get_client_root(super_module=False)
-        csfy_host_git_root = "/tmp/csfy_host_git_root"
-        env_vars = {"HELPERS_HOST_GIT_ROOT_PATH": csfy_host_git_root}
-        return git_root, csfy_host_git_root, env_vars
+        host_git_root = "/tmp/host_git_root"
+        env_vars = {"HELPERS_HOST_GIT_ROOT_PATH": host_git_root}
+        return git_root, host_git_root, env_vars
 
     def test1(self) -> None:
         """
         Test the replacement of `GIT_ROOT` using real git root.
         """
-        git_root, _, env_vars = self._get_git_root_and_fake_csfy_env_vars()
+        git_root, _, env_vars = self._get_git_root_and_fake_env_vars()
         input_ = os.path.join(git_root, "src/subdir/file.py")
         expected = "$GIT_ROOT/src/subdir/file.py"
         self.helper_with_env_and_pwd_mocking(
@@ -382,10 +382,10 @@ class Test_purify_directory_paths(hunitest.TestCase):
         """
         Test the replacement of `HELPERS_HOST_GIT_ROOT_PATH` using real git root.
         """
-        git_root, csfy_host_git_root, env_vars = (
-            self._get_git_root_and_fake_csfy_env_vars()
+        git_root, host_git_root, env_vars = (
+            self._get_git_root_and_fake_env_vars()
         )
-        input_ = f"{csfy_host_git_root}/other/file.py"
+        input_ = f"{host_git_root}/other/file.py"
         expected = "$HELPERS_HOST_GIT_ROOT_PATH/other/file.py"
         self.helper_with_env_and_pwd_mocking(
             input_, expected, env_vars, git_root
@@ -395,7 +395,7 @@ class Test_purify_directory_paths(hunitest.TestCase):
         """
         Test the replacement of `PWD` using real git root and pwd.
         """
-        git_root, _, env_vars = self._get_git_root_and_fake_csfy_env_vars()
+        git_root, _, env_vars = self._get_git_root_and_fake_env_vars()
         git_root = git_root.rstrip("/")
         pwd = os.path.dirname(git_root)
         # TODO(gp): Skip test if pwd is "/": the purification function
@@ -817,12 +817,12 @@ class Test_purify_super_module_references(hunitest.TestCase):
     def test1(self) -> None:
         """
         Test stripping an arbitrary super-module checkout dir name (e.g.,
-        `csfy1`, as opposed to the hardcoded `amp`/`app` names) from a plain
+        `umd_classes1`, as opposed to the hardcoded `amp`/`app` names) from a plain
         dotted qualname.
         """
         # Prepare inputs.
-        super_module_root = "/Users/user/src/csfy1"
-        txt = "csfy1.helpers_root.helpers.test.test_hobject._Object1"
+        super_module_root = "/Users/user/src/umd_classes1"
+        txt = "umd_classes1.helpers_root.helpers.test.test_hobject._Object1"
         # Prepare outputs.
         expected = "helpers_root.helpers.test.test_hobject._Object1"
         # Run test.
@@ -834,10 +834,8 @@ class Test_purify_super_module_references(hunitest.TestCase):
         at 0x...>`-style repr.
         """
         # Prepare inputs.
-        super_module_root = "/Users/user/src/csfy1"
-        txt = (
-            "<csfy1.helpers_root.helpers.test.test_hobject._Object1 at 0x123456>"
-        )
+        super_module_root = "/Users/user/src/umd_classes1"
+        txt = "<umd_classes1.helpers_root.helpers.test.test_hobject._Object1 at 0x123456>"
         # Prepare outputs.
         expected = (
             "<helpers_root.helpers.test.test_hobject._Object1 at 0x123456>"
@@ -851,8 +849,8 @@ class Test_purify_super_module_references(hunitest.TestCase):
         reference.
         """
         # Prepare inputs.
-        super_module_root = "/Users/user/src/csfy1"
-        txt = "class 'csfy1.helpers_root.helpers.test.test_hdbg._Man'"
+        super_module_root = "/Users/user/src/umd_classes1"
+        txt = "class 'umd_classes1.helpers_root.helpers.test.test_hdbg._Man'"
         # Prepare outputs.
         expected = "class 'helpers_root.helpers.test.test_hdbg._Man'"
         # Run test.
@@ -860,7 +858,7 @@ class Test_purify_super_module_references(hunitest.TestCase):
 
     def test4(self) -> None:
         """
-        Test that a super-module name other than `csfy1` is also handled,
+        Test that a super-module name other than `umd_classes1` is also handled,
         since the prefix is derived dynamically instead of hardcoded.
         """
         # Prepare inputs.
@@ -889,7 +887,7 @@ class Test_purify_super_module_references(hunitest.TestCase):
         Test that text with no super-module reference is left unchanged.
         """
         # Prepare inputs.
-        super_module_root = "/Users/user/src/csfy1"
+        super_module_root = "/Users/user/src/umd_classes1"
         txt = "helpers.test.test_hobject._Object1"
         # Prepare outputs.
         expected = "helpers.test.test_hobject._Object1"
@@ -902,9 +900,9 @@ class Test_purify_super_module_references(hunitest.TestCase):
         """
         # Prepare inputs.
         super_module_root = "/"
-        txt = "csfy1.helpers_root.helpers.test.test_hobject._Object1"
+        txt = "umd_classes1.helpers_root.helpers.test.test_hobject._Object1"
         # Prepare outputs.
-        expected = "csfy1.helpers_root.helpers.test.test_hobject._Object1"
+        expected = "umd_classes1.helpers_root.helpers.test.test_hobject._Object1"
         # Run test.
         self.helper(super_module_root, txt, expected)
 
@@ -912,7 +910,7 @@ class Test_purify_super_module_references(hunitest.TestCase):
         """
         Test with empty string input.
         """
-        super_module_root = "/Users/user/src/csfy1"
+        super_module_root = "/Users/user/src/umd_classes1"
         txt = ""
         expected = ""
         self.helper(super_module_root, txt, expected)
@@ -921,7 +919,7 @@ class Test_purify_super_module_references(hunitest.TestCase):
         """
         Test with single character input.
         """
-        super_module_root = "/Users/user/src/csfy1"
+        super_module_root = "/Users/user/src/umd_classes1"
         txt = "a"
         expected = "a"
         self.helper(super_module_root, txt, expected)

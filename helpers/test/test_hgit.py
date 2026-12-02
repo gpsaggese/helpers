@@ -1331,11 +1331,11 @@ class Test_find_git_root6(hunitest.TestCase):
     `-- .git/
         |-- config
         `-- worktrees/
-            `-- csfy2/
+            `-- repo2/
                 |-- HEAD
                 `-- config
-    csfy2/ (worktree)
-    `-- .git (points to /main_repo/.git/worktrees/csfy2)
+    repo2/ (worktree)
+    `-- .git (points to /main_repo/.git/worktrees/repo2)
     """
 
     def set_up_test(self) -> None:
@@ -1346,10 +1346,10 @@ class Test_find_git_root6(hunitest.TestCase):
         self.git_dir = os.path.join(self.main_repo_dir, ".git")
         hio.create_dir(self.git_dir, incremental=False)
         # Create worktree git metadata directory.
-        self.worktree_git_dir = os.path.join(self.git_dir, "worktrees", "csfy2")
+        self.worktree_git_dir = os.path.join(self.git_dir, "worktrees", "repo2")
         hio.create_dir(self.worktree_git_dir, incremental=False)
         # Create worktree directory.
-        self.worktree_dir = os.path.join(temp_dir, "csfy2")
+        self.worktree_dir = os.path.join(temp_dir, "repo2")
         hio.create_dir(self.worktree_dir, incremental=False)
         # Create pointer from worktree to the git directory.
         worktree_git_file = os.path.join(self.worktree_dir, ".git")
@@ -1382,13 +1382,13 @@ class Test_find_git_root7(hunitest.TestCase):
     main_repo/
     `-- .git/
         `-- worktrees/
-            `-- csfy2/
+            `-- repo2/
                 `-- modules/
                     `-- helpers_root/
-    csfy2/ (worktree)
-    |-- .git (points to /main_repo/.git/worktrees/csfy2)
+    repo2/ (worktree)
+    |-- .git (points to /main_repo/.git/worktrees/repo2)
     `-- helpers_root/ (submodule)
-        `-- .git (points to /main_repo/.git/worktrees/csfy2/modules/helpers_root)
+        `-- .git (points to /main_repo/.git/worktrees/repo2/modules/helpers_root)
     """
 
     def set_up_test(self) -> None:
@@ -1397,14 +1397,14 @@ class Test_find_git_root7(hunitest.TestCase):
         # submodule.
         self.main_repo_dir = os.path.join(temp_dir, "main_repo")
         self.worktree_git_dir = os.path.join(
-            self.main_repo_dir, ".git", "worktrees", "csfy2"
+            self.main_repo_dir, ".git", "worktrees", "repo2"
         )
         self.submodule_git_dir = os.path.join(
             self.worktree_git_dir, "modules", "helpers_root"
         )
         hio.create_dir(self.submodule_git_dir, incremental=False)
         # Create worktree directory.
-        self.worktree_dir = os.path.join(temp_dir, "csfy2")
+        self.worktree_dir = os.path.join(temp_dir, "repo2")
         hio.create_dir(self.worktree_dir, incremental=False)
         hio.to_file(
             os.path.join(self.worktree_dir, ".git"),

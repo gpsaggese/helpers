@@ -743,10 +743,10 @@ def _generate_docker_compose_file(
     # version='#1 SMP Fri Jan 14 13:59:45 UTC 2022'
     # machine='x86_64'
     # ```
-    csfy_host_os_name = os.uname()[0]
-    csfy_host_name = os.uname()[1]
-    csfy_host_os_version = os.uname()[2]
-    csfy_host_user_name = getpass.getuser()
+    host_os_name = os.uname()[0]
+    host_name = os.uname()[1]
+    host_os_version = os.uname()[2]
+    host_user_name = getpass.getuser()
     # We assume that we don't use this code inside a container, since otherwise
     # we would need to distinguish the container style (see
     # docs/work_tools/docker/all.dockerized_flow.explanation.md) to find the
@@ -784,10 +784,10 @@ def _generate_docker_compose_file(
     environment = [
         f"HELPERS_ENABLE_DIND={HELPERS_ENABLE_DIND}",
         "HELPERS_FORCE_TEST_FAIL=$HELPERS_FORCE_TEST_FAIL",
-        f"HELPERS_HOST_NAME={csfy_host_name}",
-        f"HELPERS_HOST_OS_NAME={csfy_host_os_name}",
-        f"HELPERS_HOST_OS_VERSION={csfy_host_os_version}",
-        f"HELPERS_HOST_USER_NAME={csfy_host_user_name}",
+        f"HELPERS_HOST_NAME={host_name}",
+        f"HELPERS_HOST_OS_NAME={host_os_name}",
+        f"HELPERS_HOST_OS_VERSION={host_os_version}",
+        f"HELPERS_HOST_USER_NAME={host_user_name}",
         "HELPERS_REPO_CONFIG_CHECK=True",
         # Use inferred path for `repo_config.py`.
         "HELPERS_REPO_CONFIG_PATH=",
