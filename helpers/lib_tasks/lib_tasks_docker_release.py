@@ -130,6 +130,24 @@ def _create_multiarch_builder(
 DOCKER_BUILDKIT = 0
 
 
+def _get_tar_build_context_cmd() -> str:
+    """
+    Return the `tar` command that streams the build context to `docker build`.
+
+    The `tar` of macOS (`bsdtar`) adds the extended attributes of the files
+    (e.g., `com.apple.provenance`) to the stream, and the Docker daemon fails
+    with `lsetxattr ... operation not supported`, so they are left out.
+
+    :return: `tar` command writing the compressed current dir to stdout
+    """
+    cmd = "tar -czh"
+    # Check the OS that runs `tar`, not the host of the container, since GNU
+    # `tar` has no `--no-mac-metadata`.
+    if os.uname()[0] == "Darwin":
+        cmd += " --no-xattrs --no-mac-metadata"
+    return cmd
+
+
 def _build_multi_arch_image(
     ctx: Any,
     opts: str,
@@ -154,7 +172,7 @@ def _build_multi_arch_image(
     # links) into a tar stream and pipes it to the `docker build` command.
     # See HelpersTask197.
     cmd = rf"""
-    tar -czh . | DOCKER_BUILDKIT={DOCKER_BUILDKIT} \
+    {_get_tar_build_context_cmd()} . | DOCKER_BUILDKIT={DOCKER_BUILDKIT} \
         time \
         docker buildx build \
         {opts} \
@@ -250,7 +268,6 @@ def _docker_tag_and_push_multi_arch_image(
     """
     hdbg.dassert_in(source_stage, ("local", "prod"))
     hdbg.dassert_in(target_stage, ("dev", "prod"))
-    #
     hltltado.docker_login(ctx, target_registry)
     # Get source version string.
     if source_stage == "local":
@@ -319,9 +336,7 @@ def docker_push_dev_image(  # type: ignore
     :param container_dir_name: directory where the Dockerfile is located
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
-    #
     dev_version = _get_dev_version(version, container_dir_name)
-    #
     hltltado.docker_login(ctx)
     # Push Docker versioned tag.
     image_versioned_dev = hltltado.get_image(base_image, "dev", dev_version)
@@ -353,13 +368,11 @@ def docker_push_prod_image(  # type: ignore
     prod_version = hltltado.resolve_version_value(
         version, container_dir_name=container_dir_name
     )
-    #
     hltltado.docker_login(ctx)
     # Push versioned tag.
     image_versioned_prod = hltltado.get_image(base_image, "prod", prod_version)
     cmd = f"docker push {image_versioned_prod}"
     hltltaut.run(ctx, cmd, pty=True)
-    #
     latest_version = None
     image_prod = hltltado.get_image(base_image, "prod", latest_version)
     cmd = f"docker push {image_prod}"
@@ -469,7 +482,6 @@ def docker_build_local_image(  # type: ignore
     # Build the local image.
     stage = "local"
     image_local = hltltado.get_image(base_image, stage, dev_version)
-    #
     dockerfile = "devops/docker_build/dev.Dockerfile"
     # Keep the relative path instead of an absolute path to ensure it matches
     # files inside the tar stream and avoids file not found errors.
@@ -501,7 +513,7 @@ def docker_build_local_image(  # type: ignore
         # links) into a tar stream and pipes it to the `docker build` command.
         # See HelpersTask197.
         cmd = rf"""
-        tar -czh . | DOCKER_BUILDKIT={DOCKER_BUILDKIT} \
+        {_get_tar_build_context_cmd()} . | DOCKER_BUILDKIT={DOCKER_BUILDKIT} \
             time \
             docker build \
             {opts} \
@@ -523,6 +535,9 @@ def docker_build_local_image(  # type: ignore
             f"--version {version}",
             f"--cmd '{cmd}'",
         ]
+        if base_image:
+            # Use the image just built, not the default image of the repo.
+            opts.append(f"--base-image {base_image}")
         opts.append("--skip-pull")
         cmd = "invoke docker_cmd " + " ".join(opts)
         hltltaut.run(ctx, cmd)
@@ -850,7 +865,6 @@ def docker_build_prod_image(  # type: ignore
         image_versioned_prod = hltltado.get_image(
             base_image, "prod", prod_version
         )
-    #
     dockerfile = "devops/docker_build/prod.Dockerfile"
     dockerfile = _to_abs_path(dockerfile)
     #
@@ -887,7 +901,6 @@ def docker_build_prod_image(  # type: ignore
         image_prod = hltltado.get_image(base_image, "prod", latest_version)
         cmd = f"docker tag {image_versioned_prod} {image_prod}"
         hltltaut.run(ctx, cmd)
-        #
         _list_image(ctx, image_prod)
 
 
@@ -1009,7 +1022,6 @@ def docker_push_prod_candidate_image(  # type: ignore
     :param container_dir_name: directory where the Dockerfile is located
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
-    #
     hltltado.docker_login(ctx)
     # Push image with tagged with a hash ID.
     image_versioned_prod = hltltado.get_image(base_image, "prod", None)
@@ -1417,7 +1429,6 @@ def copy_ecs_task_definition_image_url(ctx, src_task_def, dst_task_def):  # type
     # See for detals: https://github.com/cryptokaizen/cmamp/issues/8086.
     import helpers.haws as haws
 
-    #
     _ = ctx
     src_image_url = haws.get_task_definition_image_url(
         src_task_def, region=hs3.AWS_EUROPE_REGION_1
@@ -1525,7 +1536,7 @@ def docker_update_prod_task_definition(
             successful_uploads.append(dag_s3_path)
         # Upload new tag to ECS.
         docker_push_prod_image(ctx, prod_version)
-    except Exception as ex:
+    except Exception:
         _LOG.info("Rollback started!")
         # Rollback prod task definition image URL.
         haws.update_task_definition(
@@ -1581,7 +1592,7 @@ def docker_update_prod_task_definition(
             else "No S3 uploads."
         )
         _LOG.info("Rollback completed! %s", s3_rollback_message)
-        raise ex
+        raise
 
 
 @task
@@ -1824,7 +1835,7 @@ def docker_tag_push_dev_image(
     ctx,
     version="",
     base_image="",
-    target_registries="ghcr,ecr",
+    target_registries="",
     container_dir_name=".",
     dry_run=False,
 ):
@@ -1838,9 +1849,10 @@ def docker_tag_push_dev_image(
     :param base_image: base image path to pull from (e.g.,
         ghcr.io/causify-ai/csfy). If empty, uses GHCR from repo config
     :param target_registries: comma separated list of target Docker
-        image registries to push the image to. E.g., "ghcr,ecr".
-        See the `helpers.repo_config_utils.RepoConfig.get_container_registry_url()`
-        for supported registry names
+        image registries to push the image to (e.g., "ghcr,ecr"). If empty,
+        uses all the registries in `container_registry_info` of
+        `repo_config.yaml`, see
+        `helpers.repo_config_utils.RepoConfig.get_container_registries()`
     :param container_dir_name: directory where the Dockerfile is located
     :param dry_run: if True, only print the commands without executing
         them
@@ -1860,7 +1872,12 @@ def docker_tag_push_dev_image(
     cmd = f"docker pull {source_dev_image_versioned}"
     hltltaut.run(ctx, cmd, pty=True, dry_run=dry_run)
     # Tag and push to target registries.
-    for registry in target_registries.split(","):
+    if target_registries:
+        registries = target_registries.split(",")
+    else:
+        registries = hrecouti.get_repo_config().get_container_registries()
+    _LOG.info("Pushing to registries=%s", registries)
+    for registry in registries:
         # Strip whitespace from registry name.
         registry = registry.strip()
         # Tag and push the image to the target registry as latest dev image.

@@ -238,7 +238,7 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
             --tag test-registry.com/test-image:local-$USER_NAME-1.0.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
-        invoke docker_cmd --stage local --version 1.0.0 --cmd 'cp -f /install/poetry.lock.out /install/pip_list.txt .' --skip-pull
+        invoke docker_cmd --stage local --version 1.0.0 --cmd 'cp -f /install/poetry.lock.out /install/pip_list.txt .' --base-image test-registry.com/test-image --skip-pull
         cp -f poetry.lock.out ./devops/docker_build/poetry.lock
         cp -f pip_list.txt ./devops/docker_build/pip_list.txt
         docker image ls test-registry.com/test-image:local-$USER_NAME-1.0.0
@@ -290,7 +290,7 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
             --file devops/docker_build/dev.Dockerfile \
             -
         docker pull test-registry.com/test-image:local-$USER_NAME-1.0.0
-        invoke docker_cmd --stage local --version 1.0.0 --cmd 'cp -f /install/poetry.lock.out /install/pip_list.txt .' --skip-pull
+        invoke docker_cmd --stage local --version 1.0.0 --cmd 'cp -f /install/poetry.lock.out /install/pip_list.txt .' --base-image test-registry.com/test-image --skip-pull
         cp -f poetry.lock.out ./devops/docker_build/poetry.lock
         cp -f pip_list.txt ./devops/docker_build/pip_list.txt
         docker image ls test-registry.com/test-image:local-$USER_NAME-1.0.0
@@ -1493,11 +1493,20 @@ class Test_docker_tag_push_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
             "ghcr": "ghcr.io/causify-ai",
             "ecr": "test.ecr.path",
         }.get(registry, "ghcr.io/causify-ai")
+        # Mock the registries listed in the repo config.
+        self.get_container_registries_patcher = umock.patch(
+            "helpers.repo_config_utils.RepoConfig.get_container_registries"
+        )
+        self.mock_get_container_registries = (
+            self.get_container_registries_patcher.start()
+        )
+        self.mock_get_container_registries.return_value = ["ghcr"]
         # Add new patchers to cleanup list.
         self.patchers.update(
             {
                 "changelog_version": self.changelog_version_patcher,
                 "container_registry_url": self.get_container_registry_url_patcher,
+                "container_registries": self.get_container_registries_patcher,
             }
         )
 
@@ -1544,6 +1553,29 @@ class Test_docker_tag_push_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         docker push test.ecr.path/test-image:dev
         docker tag ghcr.io/causify-ai/test-image:dev-1.0.0 test.ecr.path/test-image:dev-1.0.0
         docker push test.ecr.path/test-image:dev-1.0.0
+        """
+        _check_docker_command_output(
+            self, expected, self.mock_ctx.run.call_args_list
+        )
+
+    def test_default_registries1(self) -> None:
+        """
+        Test that no `target_registries` pushes to the registries of the repo
+        config only.
+        """
+        # Call tested function.
+        hltltdore.docker_tag_push_dev_image(
+            self.mock_ctx,
+            container_dir_name=".",
+            dry_run=False,
+        )
+        # Verify expected Docker commands were executed.
+        expected = r"""
+        docker pull ghcr.io/causify-ai/test-image:dev-1.0.0
+        docker tag ghcr.io/causify-ai/test-image:dev-1.0.0 ghcr.io/causify-ai/test-image:dev
+        docker push ghcr.io/causify-ai/test-image:dev
+        docker tag ghcr.io/causify-ai/test-image:dev-1.0.0 ghcr.io/causify-ai/test-image:dev-1.0.0
+        docker push ghcr.io/causify-ai/test-image:dev-1.0.0
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list

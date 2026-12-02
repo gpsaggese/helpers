@@ -186,7 +186,7 @@ def _get_env_var(
     """
     if env_name not in os.environ:
         if abort_on_missing:
-            assert 0, f"Can't find env var '{env_name}' in '{str(os.environ)}'"
+            assert 0, f"Can't find env var '{env_name}' in '{os.environ!s}'"
         else:
             return default_value
     value = os.environ[env_name]
@@ -237,7 +237,7 @@ class RepoConfig:
                 type(data),
             )
         except Exception as e:
-            raise ValueError(f"Error reading YAML file {file_name}: {e}")
+            raise ValueError(f"Error reading YAML file {file_name}: {e}") from e
         return cls(data)
 
     # TODO(gp): -> __str__?
@@ -461,16 +461,47 @@ class RepoConfig:
         )
         return value
 
-    # TODO(gp): Add functions for container_registry_info.
-
-    def get_container_registry_url(self, registry: str = "ecr") -> str:
+    def get_container_registries(self) -> List[str]:
         """
-        Return the URL of the container registry.
+        Return the names of the container registries of the repo.
 
-        :param registry: the name of the container registry (e.g., `ecr`, `ghcr`)
-        :return: the URL of the container registry
+        E.g., `["ghcr"]` for `container_registry_info: {ghcr: ghcr.io/gpsaggese}`.
+
+        :return: the registry names, in the order of `repo_config.yaml`
         """
-        return self._data["container_registry_info"][registry]
+        registry_info = self._get_container_registry_info()
+        registries = list(registry_info.keys())
+        return registries
+
+    def get_container_registry_url(self, registry: str) -> str:
+        """
+        Return the URL of a container registry.
+
+        :param registry: the name of the container registry (e.g., `ghcr`)
+        :return: the URL of the container registry (e.g., `ghcr.io/gpsaggese`)
+        """
+        registry_info = self._get_container_registry_info()
+        # We can't use `hdbg` since it creates a circular import.
+        assert registry in registry_info, (
+            f"Can't find 'container_registry_info.{registry}' in "
+            f"repo_config.yaml: the registries are {list(registry_info.keys())}"
+        )
+        url: str = registry_info[registry]
+        return url
+
+    def _get_container_registry_info(self) -> Dict[str, str]:
+        """
+        Return the `container_registry_info` section of `repo_config.yaml`.
+
+        :return: the map from registry name to registry URL
+        """
+        registry_info: Dict[str, str] = self._data.get(
+            "container_registry_info", {}
+        )
+        assert registry_info, (
+            "Can't find a non-empty 'container_registry_info' in repo_config.yaml"
+        )
+        return registry_info
 
     # Utils.
 

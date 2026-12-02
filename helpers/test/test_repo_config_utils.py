@@ -80,6 +80,118 @@ class Test_repo_config1(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_get_container_registry_url
+# #############################################################################
+
+
+class Test_get_container_registry_url(hunitest.TestCase):
+    """
+    Test `RepoConfig.get_container_registry_url()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that a listed registry returns its URL.
+        """
+        # Prepare inputs.
+        data = {
+            "container_registry_info": {
+                "ghcr": "ghcr.io/test_owner",
+                "ecr": "123.dkr.ecr.eu-north-1.amazonaws.com",
+            }
+        }
+        repo_config = hrecouti.RepoConfig(data)
+        # Prepare outputs.
+        expected = "ghcr.io/test_owner"
+        # Run test.
+        actual = repo_config.get_container_registry_url("ghcr")
+        # Check outputs.
+        self.assert_equal(actual, expected)
+
+    def test2(self) -> None:
+        """
+        Test that a registry that is not listed fails with the name of its key.
+        """
+        # Prepare inputs.
+        data = {"container_registry_info": {"ghcr": "ghcr.io/test_owner"}}
+        repo_config = hrecouti.RepoConfig(data)
+        # Prepare outputs.
+        expected = (
+            "Can't find 'container_registry_info.ecr' in repo_config.yaml: the "
+            "registries are ['ghcr']"
+        )
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            repo_config.get_container_registry_url("ecr")
+        # Check outputs.
+        actual = str(cm.exception)
+        self.assert_equal(actual, expected)
+
+
+# #############################################################################
+# Test_get_container_registries
+# #############################################################################
+
+
+class Test_get_container_registries(hunitest.TestCase):
+    """
+    Test `RepoConfig.get_container_registries()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the registries are returned in the order of the file.
+        """
+        # Prepare inputs.
+        data = {
+            "container_registry_info": {
+                "ghcr": "ghcr.io/test_owner",
+                "ecr": "123.dkr.ecr.eu-north-1.amazonaws.com",
+                "dockerhub": "test_owner",
+            }
+        }
+        repo_config = hrecouti.RepoConfig(data)
+        # Prepare outputs.
+        expected = ["ghcr", "ecr", "dockerhub"]
+        # Run test.
+        actual = repo_config.get_container_registries()
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test2(self) -> None:
+        """
+        Test that a missing `container_registry_info` section fails.
+        """
+        # Prepare inputs.
+        data = {"repo_info": {"repo_name": "helpers"}}
+        repo_config = hrecouti.RepoConfig(data)
+        # Prepare outputs.
+        expected = "Can't find a non-empty 'container_registry_info' in repo_config.yaml"
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            repo_config.get_container_registries()
+        # Check outputs.
+        actual = str(cm.exception)
+        self.assert_equal(actual, expected)
+
+    def test3(self) -> None:
+        """
+        Test that an empty `container_registry_info` section fails.
+        """
+        # Prepare inputs.
+        data = {"container_registry_info": None}
+        repo_config = hrecouti.RepoConfig(data)
+        # Prepare outputs.
+        expected = "Can't find a non-empty 'container_registry_info' in repo_config.yaml"
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            repo_config.get_container_registries()
+        # Check outputs.
+        actual = str(cm.exception)
+        self.assert_equal(actual, expected)
+
+
+# #############################################################################
 # Test__read_yaml_file
 # #############################################################################
 

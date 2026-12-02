@@ -20,8 +20,8 @@ env:
 permissions:
   # This is required for actions/checkout.
   contents: read
-  # This is required for pulling the Docker image from GHCR.
-  packages: read
+  # This is required for pulling and pushing the Docker image on GHCR.
+  packages: write
 jobs:
   dev_image_release:
     runs-on: ubuntu-latest
