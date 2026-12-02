@@ -551,6 +551,4 @@
   - Keep the outputs of past runs, the Google Drive accounts and local clients of
     the repo owner, and the content and data that quote the name: rejected
     (user decision 2026-12-02), they are removed or replaced with neutral names
-- **Status**: proposed (2026-12-02): the spec of `PR_R4` listed `specs/`,
-  `docs_mkdocs/`, the papers and blogs, the S3 buckets, and the commit history;
-  the other groups wait for review
+- **Status**: accepted (2026-12-02): the user reviewed the list
