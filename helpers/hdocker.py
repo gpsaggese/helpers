@@ -505,7 +505,7 @@ def get_docker_base_cmd(
     E.g.,
     ```
     docker run --rm --user $(id -u):$(id -g) \
-        -e CSFY_AWS_PROFILE -e CSFY_ECR_BASE_PATH \
+        -e CSFY_AWS_PROFILE \
         ...
         -e OPENAI_API_KEY
     ```

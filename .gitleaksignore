@@ -142,3 +142,14 @@ dfb830c8148bc34c672e87a45437786b5ae8a163:work_evaluation/all.asana_utiuls_guide.
 dfb830c8148bc34c672e87a45437786b5ae8a163:work_evaluation/all.asana_utiuls_guide.html:rule318:6363
 dfb830c8148bc34c672e87a45437786b5ae8a163:work_evaluation/all.asana_utiuls_guide.html:rule318:6363
 
+################################################################################
+# Files: MkDocs site on the `gh-pages` branch (commit `59247373`, 2026-05-01).
+# The scheduled scan runs `git log --all`, so it scans `gh-pages` too.
+# False positives:
+# - rule318: the heading anchor of the Asana token section
+# - rule622: a placeholder `BEGIN PRIVATE KEY` block, with no key in it
+################################################################################
+59247373d61f3f4234ee0717609d5495750b40bd:tools/notebooks/all.gsheet_into_pandas.how_to_guide.html:rule622:5423
+59247373d61f3f4234ee0717609d5495750b40bd:work_evaluation/all.asana_utiuls_guide.html:rule318:4739
+59247373d61f3f4234ee0717609d5495750b40bd:work_evaluation/all.asana_utiuls_guide.html:rule318:5541
+59247373d61f3f4234ee0717609d5495750b40bd:work_evaluation/all.asana_utiuls_guide.html:rule318:5947

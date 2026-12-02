@@ -320,7 +320,6 @@ class TestSetenvOutput(_SetenvTestCase):
             "CSFY_HOST_OS_VERSION=",
             "CSFY_AWS_PROFILE=",
             "CSFY_AWS_S3_BUCKET=",
-            "CSFY_ECR_BASE_PATH=",
         ]
         # Check for expected environment variables.
         for var in expected_vars:
