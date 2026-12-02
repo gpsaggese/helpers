@@ -83,28 +83,39 @@
 
 ## Build the Image on a Laptop
 
-- The first push, and any push before the workflows run, can use the existing tasks,
-  starting from [`docker_build_local_image`](https://github.com/gpsaggese/helpers/blob/3f92b5c6da80f643a39824f75e7083a6aa494339/helpers/lib_tasks/lib_tasks_docker_release.py#L417)
-  (`lib_tasks_docker_release.py:417`)
+- The first push, and any push before the workflows run, can use
+  [`docker_build_local_image`](https://github.com/gpsaggese/helpers/blob/3f92b5c6da80f643a39824f75e7083a6aa494339/helpers/lib_tasks/lib_tasks_docker_release.py#L417)
+  (`lib_tasks_docker_release.py:417`) with `--multi-arch`, so that one run on an
+  arm64 Mac builds and pushes both `linux/amd64` (CI) and `linux/arm64` (Macs)
   ```bash
   > docker login ghcr.io -u <user>  # Token with `write:packages`.
-  > V=1.7.0; B=ghcr.io/gpsaggese/helpers
-  > invoke docker_build_local_image --version $V --base-image $B
-  > invoke docker_tag_local_image_as_dev --version $V --base-image $B
-  > invoke docker_push_dev_image --version $V --base-image $B
+  > V=1.7.0; B=ghcr.io/gpsaggese/helpers; U=$(whoami)
+  > invoke docker_build_local_image --version $V --base-image $B \
+      --multi-arch linux/amd64,linux/arm64
+  > docker buildx imagetools create -t $B:dev-$V $B:local-$U-$V
+  > docker buildx imagetools create -t $B:dev $B:local-$U-$V
   ```
 - Facts:
+  - `--multi-arch` runs `docker buildx build --push --platform ...` with a
+    `docker-container` builder, so the local tag lands on GHCR
+    (`_build_multi_arch_image`, `lib_tasks_docker_release.py:133`)
+  - Docker Desktop on the arm64 Mac lists `linux/amd64` among its buildx platforms,
+    via emulation (checked on 2026-12-02)
+  - The `docker_login` call of the multi-arch path returns early for `//helpers`
+    when `is_dev_csfy()` is false, which it is on this Mac
+    (`lib_tasks_docker.py:188`), so no ECR login happens
+  - `imagetools create` copies the manifest list, so `dev` keeps both
+    architectures; `docker_tag_local_image_as_dev` with `docker tag` would keep only
+    the host one
   - `--version` must be newer than the changelog (`helpers-1.6.1`), or pass
-    `--just-do-it`
-  - Without `--multi-arch`, the build runs `docker build` for the host
-    architecture; `--multi-arch` calls `docker_login`, which targets ECR
-  - The default `--poetry-mode update` resolves every package again (`D24`)
-  - `docker_push_dev_image` calls `docker_login`, which returns early for
-    `//helpers` (`lib_tasks_docker.py:188`)
-- Inferred, not tested: `tasks.py:185` needs `CSFY_ECR_BASE_PATH` set to any value
-  until `PR_A2`; `--base-image` overrides it
-- An image built on an arm64 Mac is arm64 only: CI on `ubuntu-latest` needs amd64,
-  so build on amd64 or with `--multi-arch` once `PR_A2` adds the GHCR login
+    `--just-do-it`; the default `--poetry-mode update` resolves every package again
+    (`D24`)
+- Inferred, not tested:
+  - `tasks.py:185` needs `CSFY_ECR_BASE_PATH` set to any value until `PR_A2`
+  - The amd64 half under emulation is slow: expect a much longer build than native
+- Alternative: build on an amd64 host (a Linux box, or a CI runner once the dev
+  image workflows are on) without `--multi-arch`, then use
+  `docker_tag_local_image_as_dev` and `docker_push_dev_image`
 
 ## Interaction with Existing Code
 
