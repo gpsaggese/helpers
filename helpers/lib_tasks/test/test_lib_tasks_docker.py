@@ -265,7 +265,7 @@ class Test_docker_login(hunitest.TestCase):
         repo_config = hrecouti.RepoConfig(data)
         ctx = invoke.MockContext()
         # Prepare outputs.
-        expected = "['ecr', 'ghcr', 'dockerhub']"
+        expected = "['ecr', 'ghcr']"
         # Run test.
         with (
             umock.patch(

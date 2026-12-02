@@ -258,7 +258,7 @@ def _docker_tag_and_push_multi_arch_image(
     :param base_image: base name of the image (e.g.,
         `*****.dkr.ecr.us-east-1.amazonaws.com/amp`)
     :param target_registry: name of the registry of `repo_config.yaml` to push
-        to (e.g., `ghcr`, `ecr`, `dockerhub`); empty for the first registry
+        to (e.g., `ghcr`, `ecr`); empty for the first registry
     :param container_dir_name: directory where Dockerfile is located
     :param source_stage: source stage of the image (must be one of `local` or
         `prod`)
@@ -299,9 +299,8 @@ def _docker_tag_and_push_multi_arch_image(
     )
     image_name = hrecouti.get_repo_config().get_docker_base_image_name()
     target_base_image = f"{registry_base_path}/{image_name}"
-    # Only create a versioned image for the 'dev' stage or for the `dockerhub`
-    # registry.
-    if target_stage == "dev" or target_registry == "dockerhub":
+    # Only create a versioned image for the 'dev' stage.
+    if target_stage == "dev":
         # Tag and push the source image as versioned target image.
         target_versioned_image = hltltado.get_image(
             target_base_image, target_stage, source_stage_version
@@ -699,8 +698,7 @@ def docker_tag_push_multi_build_local_image_as_dev(  # type: ignore
     :param local_base_image: base name of a local image,
         e.g., *****.dkr.ecr.us-east-1.amazonaws.com/amp
     :param target_registry: name of the registry of `repo_config.yaml` to push
-        the image to (e.g., `ghcr`, `ecr`, `dockerhub`); empty for the first
-        registry
+        the image to (e.g., `ghcr`, `ecr`); empty for the first registry
     :param container_dir_name: directory where the Dockerfile is located
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
@@ -986,8 +984,7 @@ def docker_tag_push_multi_arch_prod_image(  # type: ignore
     :param version: version to tag the image and code with
     :param base_image: e.g., *****.dkr.ecr.us-east-1.amazonaws.com/amp
     :param target_registry: name of the registry of `repo_config.yaml` to push
-        the image to (e.g., `ghcr`, `ecr`, `dockerhub`); empty for the first
-        registry
+        the image to (e.g., `ghcr`, `ecr`); empty for the first registry
     :param container_dir_name: directory where the Dockerfile is located
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
@@ -1126,7 +1123,7 @@ def docker_release_multi_arch_prod_image(
         Example usage:
         > invoke docker_release_multi_arch_prod_image \
             --version 1.2.0
-            --docker-registry dockerhub \
+            --docker-registry ecr \
             --docker-registry ghcr
     """
     hltltaut.report_task()

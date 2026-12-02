@@ -18,14 +18,12 @@ from invoke import task
 # We want to minimize the dependencies from non-standard Python packages since
 # this code needs to run with minimal dependencies and without Docker.
 import helpers.hdbg as hdbg
-import helpers.hdict as hdict
 import helpers.hdocker as hdocker
 import helpers.henv as henv
 import helpers.hgit as hgit
 import helpers.hio as hio
 import helpers.hprint as hprint
 import helpers.hs3 as hs3
-import helpers.hsecrets as hsecret
 import helpers.hserver as hserver
 import helpers.hsystem as hsystem
 import helpers.hversion as hversio
@@ -87,19 +85,6 @@ def get_registry_base_path(registry: str = "") -> str:
         registry = repo_config.get_default_container_registry()
     base_path = repo_config.get_container_registry_url(registry)
     return base_path
-
-
-def _docker_login_dockerhub() -> None:
-    """
-    Log into the Docker Hub which is a public Docker image registry.
-    """
-    _LOG.info("Logging in to the target registry")
-    secret_id = "causify_dockerhub"
-    secret = hsecret.get_secret(secret_id)
-    username = hdict.typed_get(secret, "username", expected_type=str)
-    password = hdict.typed_get(secret, "password", expected_type=str)
-    cmd = f"docker login -u {username} -p {password}"
-    hsystem.system(cmd, suppress_output=False)
 
 
 def _docker_login_ecr() -> None:
@@ -178,7 +163,6 @@ def docker_login(ctx, target_registry=""):  # type: ignore
         `repo_config.yaml`, whose kind is the name
         - "ecr": AWS ECR
         - "ghcr": GitHub Container Registry
-        - "dockerhub": Docker Hub
         - "": the first registry of `container_registry_info`
     """
     _ = ctx
@@ -192,7 +176,6 @@ def docker_login(ctx, target_registry=""):  # type: ignore
     login_funcs = {
         "ecr": _docker_login_ecr,
         "ghcr": _docker_login_ghcr,
-        "dockerhub": _docker_login_dockerhub,
     }
     hdbg.dassert_in(
         target_registry,

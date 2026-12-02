@@ -147,12 +147,12 @@ class Test_get_container_registries(hunitest.TestCase):
             "container_registry_info": {
                 "ghcr": "ghcr.io/test_owner",
                 "ecr": "123.dkr.ecr.eu-north-1.amazonaws.com",
-                "dockerhub": "test_owner",
+                "quay": "quay.io/test_owner",
             }
         }
         repo_config = hrecouti.RepoConfig(data)
         # Prepare outputs.
-        expected = ["ghcr", "ecr", "dockerhub"]
+        expected = ["ghcr", "ecr", "quay"]
         # Run test.
         actual = repo_config.get_container_registries()
         # Check outputs.

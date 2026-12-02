@@ -115,7 +115,7 @@ def _set_up_docker_flow_test(self: _DockerFlowTestAttrs) -> None:
     # Mock the registries of `repo_config.yaml`: the first one is `ecr`.
     self.get_container_registries_patcher = umock.patch(
         "helpers.repo_config_utils.RepoConfig.get_container_registries",
-        return_value=["ecr", "ghcr", "dockerhub"],
+        return_value=["ecr", "ghcr"],
     )
     self.get_container_registries_patcher.start()
     self.get_container_registry_url_patcher = umock.patch(
@@ -123,7 +123,6 @@ def _set_up_docker_flow_test(self: _DockerFlowTestAttrs) -> None:
         side_effect=lambda registry: {
             "ecr": "test.ecr.path",
             "ghcr": "ghcr.io/test-owner",
-            "dockerhub": "myorg",
         }[registry],
     )
     self.get_container_registry_url_patcher.start()
@@ -561,26 +560,25 @@ class Test_docker_tag_push_multi_arch_prod_image(
             self, expected, self.mock_ctx.run.call_args_list
         )
 
-    def test_dockerhub1(self) -> None:
+    def test_ghcr1(self) -> None:
         """
-        Test pushing to DockerHub from AWS ECR.
+        Test pushing to GHCR from AWS ECR.
 
         This test checks:
         - Multi-arch image tagging
-        - DockerHub registry (differs from AWS ECR test)
-        - Version and latest tagging
+        - GHCR registry (differs from AWS ECR test)
+        - Latest tagging only for the prod stage
         - Cross-registry image copying
         """
         # Call tested function.
-        target_registry = "dockerhub"
+        target_registry = "ghcr"
         hltltdore.docker_tag_push_multi_arch_prod_image(
             self.mock_ctx,
             self.test_version,
             target_registry=target_registry,
         )
         expected = r"""
-        docker buildx imagetools create -t myorg/test-image:prod-1.0.0 test.ecr.path/test-image:prod-1.0.0
-        docker buildx imagetools create -t myorg/test-image:prod test.ecr.path/test-image:prod-1.0.0
+        docker buildx imagetools create -t ghcr.io/test-owner/test-image:prod test.ecr.path/test-image:prod-1.0.0
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -635,26 +633,26 @@ class Test_docker_tag_push_multi_build_local_image_as_dev(
             self, expected, self.mock_ctx.run.call_args_list
         )
 
-    def test_dockerhub1(self) -> None:
+    def test_ghcr1(self) -> None:
         """
-        Test pushing to DockerHub from AWS ECR.
+        Test pushing to GHCR from AWS ECR.
 
         This test checks:
         - Multi-arch image tagging
-        - DockerHub registry (differs from AWS ECR test)
+        - GHCR registry (differs from AWS ECR test)
         - Version and latest tagging
         - Cross-registry image copying
         """
         # Call tested function.
-        target_registry = "dockerhub"
+        target_registry = "ghcr"
         hltltdore.docker_tag_push_multi_build_local_image_as_dev(
             self.mock_ctx,
             self.test_version,
             target_registry=target_registry,
         )
         expected = r"""
-        docker buildx imagetools create -t myorg/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
-        docker buildx imagetools create -t myorg/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
+        docker buildx imagetools create -t ghcr.io/test-owner/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
+        docker buildx imagetools create -t ghcr.io/test-owner/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -885,7 +883,7 @@ class Test_docker_release_multi_build_dev_image(
 
         This test checks:
         - Multi-arch build workflow
-        - Multiple registry targets (AWS ECR and DockerHub)
+        - Multiple registry targets (AWS ECR and GHCR)
         - Parallel image tagging
         - Image retagging for different registries
         """
@@ -899,7 +897,7 @@ class Test_docker_release_multi_build_dev_image(
             slow_tests=False,
             superslow_tests=False,
             qa_tests=False,
-            target_registries="ecr,dockerhub",
+            target_registries="ecr,ghcr",
         )
         expected = r"""
         cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
@@ -926,8 +924,8 @@ class Test_docker_release_multi_build_dev_image(
         docker image ls test.ecr.path/test-image:local-$USER_NAME-1.0.0
         docker buildx imagetools create -t test.ecr.path/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
         docker buildx imagetools create -t test.ecr.path/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
-        docker buildx imagetools create -t myorg/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
-        docker buildx imagetools create -t myorg/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
+        docker buildx imagetools create -t ghcr.io/test-owner/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
+        docker buildx imagetools create -t ghcr.io/test-owner/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -1101,11 +1099,11 @@ class Test_docker_release_multi_arch_prod_image(
 
     def test_multiple_registries1(self) -> None:
         """
-        Test releasing to AWS ECR and DockerHub.
+        Test releasing to AWS ECR and GHCR.
 
         This test checks:
         - Multi-arch build workflow
-        - AWS ECR and DockerHub target registries
+        - AWS ECR and GHCR target registries
         - Test skipping options
         - Image tagging and pushing
         """
@@ -1119,7 +1117,7 @@ class Test_docker_release_multi_arch_prod_image(
             slow_tests=False,
             superslow_tests=False,
             qa_tests=False,
-            docker_registry=["ecr", "dockerhub"],
+            docker_registry=["ecr", "ghcr"],
         )
         expected = r"""
         cp -f devops/docker_build/dockerignore.prod $GIT_ROOT/.dockerignore
@@ -1142,8 +1140,7 @@ class Test_docker_release_multi_arch_prod_image(
         docker pull test.ecr.path/test-image:prod-1.0.0
         docker image ls test.ecr.path/test-image:prod-1.0.0
         docker buildx imagetools create -t test.ecr.path/test-image:prod test.ecr.path/test-image:prod-1.0.0
-        docker buildx imagetools create -t myorg/test-image:prod-1.0.0 test.ecr.path/test-image:prod-1.0.0
-        docker buildx imagetools create -t myorg/test-image:prod test.ecr.path/test-image:prod-1.0.0
+        docker buildx imagetools create -t ghcr.io/test-owner/test-image:prod test.ecr.path/test-image:prod-1.0.0
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
