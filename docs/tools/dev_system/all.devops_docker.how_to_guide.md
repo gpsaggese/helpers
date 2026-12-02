@@ -399,6 +399,13 @@
 - Pushing `dev` or `prod` image means sending them to our docker registries
 - Once an image is pushed, it can be used by the team members by running
   `i docker_pull`
+- `i docker_pull` pulls with no login: a public image needs no credentials
+  - If the pull fails (e.g., a private image), it runs `i docker_login` and pulls
+    again once; a second failure is an error
+- The push and release tasks always log in the target registry first
+  - GHCR: with the token of `GITHUB_TOKEN` if it is set (e.g., in GitHub
+    Actions), else with `gh auth token`
+  - The token needs the `write:packages` scope to push
 - Local git tag `${repo_name}-${version}`, e.g. `cmamp-1.0.0`, is pushed at this
   stage to the remote repository to allow others to properly control sync between
   code and container

@@ -21,6 +21,7 @@
     + [Create Custom Symbolic Links](#create-custom-symbolic-links)
   * [5) Build Container and Running Tests](#5-build-container-and-running-tests)
     + [Build a Container for a Super-Repo](#build-a-container-for-a-super-repo)
+    + [Pull and Push the Image of a Super-Repo](#pull-and-push-the-image-of-a-super-repo)
     + [Check If the Regressions Are Passing](#check-if-the-regressions-are-passing)
   * [Configure Regressions Via Github Actions](#configure-regressions-via-github-actions)
     + [Set Repository Secrets/Variables](#set-repository-secretsvariables)
@@ -149,11 +150,17 @@
     docker_info:
       docker_image_name: cmamp
     ...
+    container_registry_info:
+      # Registry name -> base path; the first one is the default.
+      ghcr: ghcr.io/myorg
+    ...
     runnable_dir_info:
       use_helpers_as_nested_module: 1
       ...
       dir_suffix: cmamp
     ```
+    - `docker_image_name` and the first registry of `container_registry_info`
+      give the image of the repo, e.g., `ghcr.io/myorg/cmamp:dev`
   - `tasks.py`: the `invoke` tasks available in this container
     - This can be modified if needed
 
@@ -349,6 +356,23 @@
   to add new registry with default settings
   - Make sure the registry name matches the repo name for consistency
   - By default we add new containers to Stockholm region (`eu-north-1`)
+
+### Pull and Push the Image of a Super-Repo
+
+- The `invoke` tasks of `helpers` read the `repo_config.yaml` of the super-repo,
+  so they pull and push the image of the super-repo, not the one of `helpers`
+  - `docker_info.docker_image_name` is the name of the image
+  - `container_registry_info` lists the registries; the first one is the default
+- `i docker_pull` pulls the image with no login
+  - A public image needs no credentials
+  - If the pull fails (e.g., a private image), the task logs in the registry and
+    pulls again once
+- The push and release tasks (e.g., `i docker_tag_push_dev_image`) always log in
+  the target registry first
+  - GHCR: the token of `GITHUB_TOKEN` if set, else the one of `gh auth token`
+  - The token needs the `write:packages` scope to push
+- `helpers` has no special case for the name of a super-repo: a repo gets its
+  behavior from its `repo_config.yaml`
 
 ### Check If the Regressions Are Passing
 

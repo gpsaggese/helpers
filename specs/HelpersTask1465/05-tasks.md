@@ -243,7 +243,7 @@
 - [x] PR_R3: Remove the Causify host checks, and replace the CK markers with
       `requires_aws`
   - Depends on: PR_R2
-- [ ] PR_R5: Remove the branches on including repos, and log in only when a pull
+- [x] PR_R5: Remove the branches on including repos, and log in only when a pull
       fails
   - Depends on: PR_R3
 - [ ] PR_R4: Remove the remaining Causify names, and list the matches that stay
