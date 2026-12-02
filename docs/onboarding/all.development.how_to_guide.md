@@ -15,7 +15,6 @@
     + [Start a server](#start-a-server)
     + [Using the dev box](#using-the-dev-box)
     + [Using Windows browser](#using-windows-browser)
-- [How to create a private fork](#how-to-create-a-private-fork)
 
 <!-- tocstop -->
 
@@ -267,17 +266,3 @@
 - Open the link saved in the clipboard in the Windows browser
 - For some reason, Chrome saves the link instead of opening, so you need to
   click on the saved link
-
-## How to create a private fork
-
-- Https://stackoverflow.com/questions/10065526/github-how-to-make-a-fork-of-public-repository-private
-- From
-  https://docs.github.com/en/github/creating-cloning-and-archiving-repositories/creating-a-repository-on-github/duplicating-a-repository
-
-  ```bash
-  > git clone --bare git@github.com:alphamatic/amp.git amp_bare
-
-  > git push --mirror https://github.com/cryptomtc/cmamp.git
-  ```
-
-- It worked only as cryptomtc, but not using my key
