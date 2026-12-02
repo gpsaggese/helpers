@@ -427,7 +427,9 @@
 - **Why**: the including repo chooses the provider (`I2`), and the settings of
   `helpers` apply to `helpers` only (`I5`)
 - **Alternatives**: make GHCR, or keep ECR, as the default in the code
-- **Status**: proposed
+- **Status**: accepted (2026-12-02): `repo_config.yaml` of `helpers` lists only
+  `ghcr: ghcr.io/gpsaggese`, per
+  [`D32`](#d32-move-pr_a2-to-v01-and-list-only-ghcr)
 
 ### `D31` (Replace the branches on repo names with settings)
 
@@ -437,3 +439,17 @@
 - **Why**: `I1` and `I3`, and the Causify grep does not match these names
 - **Alternatives**: keep the branches until the including repos are ported
 - **Status**: proposed
+
+### `D32` (Move PR_A2 to v0.1 and list only GHCR)
+
+- **Decision**:
+  - `PR_A2` moves from `v0.4` to `v0.1`, after `PR_B4`
+  - `container_registry_info` of the `repo_config.yaml` of `helpers` lists only
+    `ghcr: ghcr.io/gpsaggese`: no ECR, no Causify value
+  - The code reads the registry from `repo_config.yaml`, so `PR_A2` takes the
+    registry part of `PR_R1`, and the env var `CSFY_ECR_BASE_PATH` goes away
+- **Why**: the user wants to build and push the dev image, and start the tests in
+  `v0.1`, before the rename of `v0.2`
+- **Alternatives**: keep `PR_A2` in `v0.4`, and set `CSFY_ECR_BASE_PATH` to
+  `ghcr.io/gpsaggese` in the thin environment until then
+- **Status**: accepted (2026-12-02)

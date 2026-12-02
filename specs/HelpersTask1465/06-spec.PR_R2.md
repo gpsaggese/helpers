@@ -32,7 +32,7 @@
 | `AM_CONTAINER_VERSION`, `CK_CONTAINER_VERSION`                                       | `HELPERS_CONTAINER_VERSION`            |
 | `CSFY_DOCKER_ENGINE`                                                                 | `HELPERS_DOCKER_ENGINE`                |
 | `CSFY_DOCKER_FORCE_REBUILD`                                                          | `HELPERS_DOCKER_FORCE_REBUILD`         |
-| `CSFY_ECR_BASE_PATH`, `AM_ECR_BASE_PATH`, `CK_ECR_BASE_PATH`                         | `HELPERS_ECR_BASE_PATH`                |
+| `CSFY_ECR_BASE_PATH`, `AM_ECR_BASE_PATH`, `CK_ECR_BASE_PATH`                         | Removed by `PR_A2` (`D32`)             |
 | `AM_EMAIL_ADDRESS`                                                                   | `HELPERS_EMAIL_ADDRESS`                |
 | `AM_EMAIL_PASSWORD`                                                                  | `HELPERS_EMAIL_PASSWORD`               |
 | `CSFY_ENABLE_DIND`, `AM_ENABLE_DIND`                                                 | `HELPERS_ENABLE_DIND`                  |
@@ -90,8 +90,8 @@
   - Only for the values that the repo uses: `helpers` needs no AWS value, per `I5` of
     the [design invariants](/docs/tools/helpers/all.design_invariants.explanation.md)
   - Secrets: `CSFY_AWS_ACCESS_KEY_ID`, `CSFY_AWS_SECRET_ACCESS_KEY`
-  - Variables: `CSFY_AWS_DEFAULT_REGION`, `CSFY_AWS_S3_BUCKET`,
-    `CSFY_ECR_BASE_PATH`
+  - Variables: `CSFY_AWS_DEFAULT_REGION`, `CSFY_AWS_S3_BUCKET` (`PR_A2` removes
+    `CSFY_ECR_BASE_PATH`)
 - Check the list again after `PR_B1`, which makes the AWS step optional
 
 ## Risks
