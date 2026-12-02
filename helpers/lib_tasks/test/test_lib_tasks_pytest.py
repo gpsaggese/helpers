@@ -72,13 +72,16 @@ class Test_build_run_command_line1(hunitest.TestCase):
         collect_only = False
         tee_to_file = False
         n_threads = "1"
-        #
         with (
             umock.patch.object(
                 hserver, "is_dev_csfy", return_value=is_dev_csfy_return_value
             ),
             umock.patch.object(
                 hserver, "is_inside_ci", return_value=is_inside_ci_return_value
+            ),
+            # Keep the CI of these tests the one with AWS.
+            umock.patch.object(
+                hserver, "is_inside_ci_without_aws", return_value=False
             ),
         ):
             actual = hltltapy._build_run_command_line(
@@ -164,13 +167,16 @@ class Test_build_run_command_line1(hunitest.TestCase):
         collect_only = True
         tee_to_file = False
         n_threads = "1"
-        #
         with (
             umock.patch.object(
                 hserver, "is_dev_csfy", return_value=is_dev_csfy_return_value
             ),
             umock.patch.object(
                 hserver, "is_inside_ci", return_value=is_inside_ci_return_value
+            ),
+            # Keep the CI of these tests the one with AWS.
+            umock.patch.object(
+                hserver, "is_inside_ci_without_aws", return_value=False
             ),
         ):
             actual = hltltapy._build_run_command_line(
@@ -272,7 +278,6 @@ class Test_build_run_command_line1(hunitest.TestCase):
         }
         incremental = True
         hunitest.create_test_dir(dir_name, incremental, file_dict)
-        #
         test_list_name = "fast_tests"
         custom_marker = ""
         pytest_opts = ""
@@ -281,7 +286,6 @@ class Test_build_run_command_line1(hunitest.TestCase):
         collect_only = False
         tee_to_file = False
         n_threads = "1"
-        #
         actual = hltltapy._build_run_command_line(
             test_list_name,
             custom_marker,
@@ -317,13 +321,16 @@ class Test_build_run_command_line1(hunitest.TestCase):
         collect_only = False
         tee_to_file = True
         n_threads = "1"
-        #
         with (
             umock.patch.object(
                 hserver, "is_dev_csfy", return_value=is_dev_csfy_return_value
             ),
             umock.patch.object(
                 hserver, "is_inside_ci", return_value=is_inside_ci_return_value
+            ),
+            # Keep the CI of these tests the one with AWS.
+            umock.patch.object(
+                hserver, "is_inside_ci_without_aws", return_value=False
             ),
         ):
             actual = hltltapy._build_run_command_line(
@@ -413,13 +420,16 @@ class Test_build_run_command_line1(hunitest.TestCase):
         collect_only = False
         tee_to_file = False
         n_threads = "1"
-        #
         with (
             umock.patch.object(
                 hserver, "is_dev_csfy", return_value=is_dev_csfy_return_value
             ),
             umock.patch.object(
                 hserver, "is_inside_ci", return_value=is_inside_ci_return_value
+            ),
+            # Keep the CI of these tests the one with AWS.
+            umock.patch.object(
+                hserver, "is_inside_ci_without_aws", return_value=False
             ),
         ):
             actual = hltltapy._build_run_command_line(
@@ -505,13 +515,16 @@ class Test_build_run_command_line1(hunitest.TestCase):
         collect_only = False
         tee_to_file = False
         n_threads = "auto"
-        #
         with (
             umock.patch.object(
                 hserver, "is_dev_csfy", return_value=is_dev_csfy_return_value
             ),
             umock.patch.object(
                 hserver, "is_inside_ci", return_value=is_inside_ci_return_value
+            ),
+            # Keep the CI of these tests the one with AWS.
+            umock.patch.object(
+                hserver, "is_inside_ci_without_aws", return_value=False
             ),
         ):
             actual = hltltapy._build_run_command_line(
@@ -613,6 +626,10 @@ class Test_build_run_command_line1(hunitest.TestCase):
             umock.patch.object(
                 hserver, "is_inside_ci", return_value=is_inside_ci_return_value
             ),
+            # Keep the CI of these tests the one with AWS.
+            umock.patch.object(
+                hserver, "is_inside_ci_without_aws", return_value=False
+            ),
         ):
             custom_marker = hltltapy._get_custom_marker(
                 run_only_test_list=run_only_test_list,
@@ -658,6 +675,44 @@ class Test_build_run_command_line1(hunitest.TestCase):
             is_inside_ci_return_value,
             expected,
         )
+
+    def test_get_custom_marker3_ci_without_aws(self) -> None:
+        """
+        Test that the CI of a repo with no AWS account skips CK infra tests.
+        """
+        # Prepare inputs.
+        with (
+            umock.patch.object(hserver, "is_dev_csfy", return_value=False),
+            umock.patch.object(hserver, "is_inside_ci", return_value=True),
+            umock.patch.dict(os.environ, {"CSFY_AWS_DEFAULT_REGION": ""}),
+        ):
+            # Run test.
+            actual = hltltapy._get_custom_marker(
+                run_only_test_list="", skip_test_list=""
+            )
+        # Check outputs.
+        expected = "not requires_ck_infra"
+        self.assert_equal(actual, expected)
+
+    def test_get_custom_marker4_ci_with_aws(self) -> None:
+        """
+        Test that the CI of a repo with an AWS account runs CK infra tests.
+        """
+        # Prepare inputs.
+        with (
+            umock.patch.object(hserver, "is_dev_csfy", return_value=False),
+            umock.patch.object(hserver, "is_inside_ci", return_value=True),
+            umock.patch.dict(
+                os.environ, {"CSFY_AWS_DEFAULT_REGION": "eu-north-1"}
+            ),
+        ):
+            # Run test.
+            actual = hltltapy._get_custom_marker(
+                run_only_test_list="", skip_test_list=""
+            )
+        # Check outputs.
+        expected = ""
+        self.assert_equal(actual, expected)
 
     def get_custom_marker2_empty(self) -> None:
         # Input params.
@@ -972,7 +1027,6 @@ class Test_pytest_repro_end_to_end(hunitest.TestCase):
         else:
             test_output_start = 0
         lines_test_output = lines[test_output_start:]
-        #
         actual = "\n".join([line_cmd] + lines_test_output)
         regex = "init_logger"
         actual = hprint.filter_text(regex, actual)
