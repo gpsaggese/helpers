@@ -93,4 +93,47 @@
 
 ## PR_R4: Result (to Fill in Once Implemented)
 
-- To fill in
+- Implemented on branch `HelpersTask1490_Cleanup_v0_2_No_Causify_Names_5`
+  (2026-12-02), one commit per category, except as noted below
+- `hgit.get_amp_abs_path()` -> `get_code_root_abs_path()`, with every caller and
+  the test class
+- Links: `causify-ai/helpers` -> `gpsaggese/helpers` (the issue numbers match,
+  checked with `gh api`); the links to the other Causify repos are removed, with
+  their sentence when the sentence was only the link
+  - `amp_fix_md_links.py` now recognizes the links of the GitHub account of
+    `repo_config.yaml`, instead of the two company accounts
+  - The KaizenFlow and Causify names of the docs are replaced (e.g., the intern
+    docs now name `helpers`; "Causify markdown" -> "extended markdown")
+- Registries and ECR account: neutral test values (`ghcr.io/myorg`,
+  `myorg/test-image`, `123456789012`); `dockerized_ty.py` builds on
+  `ghcr.io/gpsaggese/helpers:dev`
+  - The dead login cache code and `_check_docker_login()` are removed
+  - Deviation: the Docker Hub secret id `causify_dockerhub` is kept and listed in
+    `D37`, since both options of the spec change `docker_login --target-registry
+    dockerhub`
+- Issue ids: the `skipif` reasons say the reason in words; the `CmTask` /
+  `CmampTask` ids in comments (no grep match) stay
+- Names in code: `csfy_*` local vars, `csfy1` / `csfy2` test data, the `//cmamp`
+  constant of `test_repo_config_amp.py`, `docs/kaizenflow/` paths
+  - Renamed public names: the prompt `code_transform_apply_csfy_style` ->
+    `code_transform_apply_style`, the image style `causify` -> `style3` of
+    `generate_images.py`, the default destination dir `kaizenflow1` -> `amp1` of
+    `lib_tasks_integrate.py`, the default `--dst_file` of
+    `generate_script_catalog.py`
+  - The `["ck", "csfy"]` AWS profile lists stay (`PR_A3`, out of scope)
+- Build files: the `ck.infra` lines of `dockerignore.prod` and
+  `lib_tasks_docker_release.py` are deleted; `infra` is the example runnable dir
+  in the docs, the tests, and the golden outcome of
+  `Test_generate_compose_file2.test3`
+- Deleted (listed in the migration note): `dev_scripts_helpers/github/gh_migration/`,
+  `dev_scripts_helpers/update_devops_packages/notebooks/CmampTask7097_test_data.*`,
+  `CmampTask7292_ns_vs_us.*`, and
+  `dev_scripts_helpers/release_sorrentum/git_release_sorrentum_repo.sh`
+  - Kept: `Master_buildmeister_dashboard.*` (the buildmeister doc links it; it
+    reads the S3 buckets of `PR_A1`), the rest of `release_sorrentum/`, and
+    `cleanup_scripts/` (no grep match)
+- [`D37`](/specs/HelpersTask1465/03-decisions.md#d37-keep-the-listed-causify-matches)
+  lists the matches that stay; it is `proposed` since it adds groups to the
+  spec
+- New test `helpers/test/test_no_company_names.py`: the Causify grep minus the
+  paths and lines of `D37` is empty

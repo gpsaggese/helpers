@@ -519,3 +519,55 @@
     the login should depend on what the task does, not on a setting)
   - Never log in on pull
 - **Status**: accepted (2026-12-02)
+
+### `D37` (Keep the listed Causify matches)
+
+- **Decision**: after `PR_R4`, the Causify grep
+  `git grep -i -E "causify|csfy|cryptokaizen|kaizen|623860924167|ck\.infra"`
+  matches only these paths and lines, which
+  `helpers/test/test_no_company_names.py` lists:
+  - The history of the cleanup: `specs/`, `docs/reorg_plan.txt`, the commit
+    history, and `changelog.txt` (no match today)
+  - `docs_mkdocs/`, until `PR_W3`
+  - `papers/`, `docs/blogging/`, `.claude/skills/blog.rules.md`, per
+    [`D26`](#d26-keep-the-remaining-papers-and-the-blogs-as-they-are)
+  - The S3 buckets and the AWS profiles (`ck`, `csfy`), until `PR_A1` and
+    `PR_A3`:
+    - The files `helpers/hs3.py`, `helpers/haws.py`, `helpers/hcache_simple.py`,
+      `helpers/test/test_hs3.py`, and the buildmeister dashboard notebook
+      `dev_scripts_helpers/update_devops_packages/notebooks/Master_buildmeister_dashboard.*`
+    - The bucket names `cryptokaizen-data`, `cryptokaizen-unit-test`, and
+      `cryptokaizen-html` in any file, e.g., `s3_bucket_info` of
+      `repo_config.yaml`, `thin_client_utils.sh`, and the docs
+  - `LICENSE`: the copyright notice
+  - The old -> new tables of the migration notes, and the tests that grep for the
+    old names: `docs/tools/dev_system/all.devops_docker.reference.md`, the
+    `dockerhub.causify` line of `all.devops_docker.how_to_guide.md`,
+    `helpers/test/test_no_company_env_vars.py`,
+    `helpers/test/test_no_company_names.py`
+  - The outputs of past runs: `pyright.txt` (until `PR_C1`),
+    `config_root/config/scripts/config.log`, the e-mails of
+    `docs/onboarding/all.organize_email.how_to_guide.md`, and the log of
+    `docs/tools/invoke/all.invoke_git_branch_copy.how_to_guide.md`
+  - The Google Drive accounts and the local clients of the repo owner:
+    `dev_scripts_helpers/google/`, `dev_scripts_helpers/gdrive/README.md`,
+    `dev_scripts_helpers/documentation/run_latex.py`, `run_latex.sh`, and
+    `.claude/skills/git.update_references/SKILL.md`
+  - Content and data that quote the name:
+    `dev_scripts_helpers/generate_videos_veo3/example.txt`, the input and output
+    of `Test_preprocess_notes_end_to_end2.test_run_all1`, the cell outputs of
+    `helpers/notebooks/hgoodle_drive_api.tutorial.ipynb`, and the images of the
+    docs hosted under `github.com/kaizen-ai/kaizenflow/assets/`
+  - The Docker Hub secret id `causify_dockerhub` of `lib_tasks_docker.py`: the
+    spec allows reading it from `repo_config.yaml` or removing it, and both
+    change the behavior of `invoke docker_login --target-registry dockerhub`
+- **Why**: the grep is a check only if what stays is listed; the spec named the
+  first groups, and `PR_R4` keeps the others since changing them would rewrite
+  history, data, or the setup of the owner
+- **Alternatives**:
+  - Rewrite the recorded outputs and the data with neutral names
+  - Remove the Docker Hub login, or read its secret id from a new key of
+    `repo_config.yaml`
+- **Status**: proposed (2026-12-02): the spec of `PR_R4` listed `specs/`,
+  `docs_mkdocs/`, the papers and blogs, the S3 buckets, and the commit history;
+  the other groups wait for review
