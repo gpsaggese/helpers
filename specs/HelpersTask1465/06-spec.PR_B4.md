@@ -50,7 +50,8 @@
 - `CSFY_ECR_BASE_PATH`, `invoke docker_pull` on a laptop, `docker_login`, the
   multi-arch flow, and the ECR account URLs of the code: `PR_A2`
 - The first push of the image: the maintainer, before `PR_B1`, per
-  [`D24`](/specs/HelpersTask1465/03-decisions.md#d24-publish-a-public-image-from-a-rebuild)
+  [`D24`](/specs/HelpersTask1465/03-decisions.md#d24-publish-a-public-image-from-a-rebuild);
+  see "Build the Image on a Laptop" below
 
 ## Current State
 
@@ -79,6 +80,31 @@
   run: echo "${{ secrets.GITHUB_TOKEN }}"
     | docker login ghcr.io -u ${{ github.actor }} --password-stdin
   ```
+
+## Build the Image on a Laptop
+
+- The first push, and any push before the workflows run, can use the existing tasks,
+  starting from [`docker_build_local_image`](https://github.com/gpsaggese/helpers/blob/3f92b5c6da80f643a39824f75e7083a6aa494339/helpers/lib_tasks/lib_tasks_docker_release.py#L417)
+  (`lib_tasks_docker_release.py:417`)
+  ```bash
+  > docker login ghcr.io -u <user>  # Token with `write:packages`.
+  > V=1.7.0; B=ghcr.io/gpsaggese/helpers
+  > invoke docker_build_local_image --version $V --base-image $B
+  > invoke docker_tag_local_image_as_dev --version $V --base-image $B
+  > invoke docker_push_dev_image --version $V --base-image $B
+  ```
+- Facts:
+  - `--version` must be newer than the changelog (`helpers-1.6.1`), or pass
+    `--just-do-it`
+  - Without `--multi-arch`, the build runs `docker build` for the host
+    architecture; `--multi-arch` calls `docker_login`, which targets ECR
+  - The default `--poetry-mode update` resolves every package again (`D24`)
+  - `docker_push_dev_image` calls `docker_login`, which returns early for
+    `//helpers` (`lib_tasks_docker.py:188`)
+- Inferred, not tested: `tasks.py:185` needs `CSFY_ECR_BASE_PATH` set to any value
+  until `PR_A2`; `--base-image` overrides it
+- An image built on an arm64 Mac is arm64 only: CI on `ubuntu-latest` needs amd64,
+  so build on amd64 or with `--multi-arch` once `PR_A2` adds the GHCR login
 
 ## Interaction with Existing Code
 
