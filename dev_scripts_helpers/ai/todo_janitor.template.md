@@ -101,5 +101,5 @@
   ```
   > GH_ISSUE_NUM=$(git branch --show-current | sed 's/.*Task\([0-9]*\).*/\1/')
   > gh issue comment $GH_ISSUE_NUM --body "PR ${GH_PR_NUM} ready to review and merge"
-  https://github.com/causify-ai/helpers/issues/1292#issuecomment-5024710557
+  https://github.com/gpsaggese/helpers/issues/1292#issuecomment-5024710557
   ```

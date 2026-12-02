@@ -24,7 +24,6 @@ with active review tracking and executable documentation validation.
 
 - Software components
   - `build`
-  - `kaizenflow`
   - `datapull`
   - `dataflow`
   - `trade_execution`
@@ -157,4 +156,4 @@ with active review tracking and executable documentation validation.
       pipelines.
 - `docs/work_organization/`
   - Team process documentation: roles, workflows, feedback, issue tracking, and
-    collaboration practices like Scrum and Kaizen.
+    collaboration practices like Scrum and continuous improvement.

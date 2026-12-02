@@ -478,7 +478,7 @@ TODO(gp): Describe
       that calls `check_string`, and this method B is called in the test method
       A.
 - For more details see
-  [CmTask528](https://github.com/cryptokaizen/cmamp/issues/528).
+  CmTask528.
 
 ### Lint Workflows
 

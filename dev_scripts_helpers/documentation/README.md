@@ -2,7 +2,7 @@
 
 Documentation generation toolchain for converting raw notes, slides, and LaTeX
 into polished PDFs, HTML, and presentations. Supports multiple workflows
-including standard LaTeX, Causify markdown extensions, notes, slides, books, and
+including standard LaTeX, the `helpers` markdown extensions, notes, slides, books, and
 Jupyter books with 30+ specialized tools for automation and consistency.
 
 ## Structure of the Dir
@@ -31,7 +31,6 @@ The toolchain supports multiple documentation workflows:
   - **latex**
     - Standard Latex code to convert into PDF files
     - E.g., [`//cmamp/papers`]
-    - E.g., [`//cmamp/papers/KaizenFlow`]
     - Each project lives in its own directory (e.g., under `//papers`) and is
       built and linted by calling the main scripts directly, without
       per-project wrapper scripts
@@ -44,14 +43,14 @@ The toolchain supports multiple documentation workflows:
       > lint_text.py -i papers/DataFlow_stream_computing_framework/paper.tex --use_dockerized_prettier
       ```
   - **markdown**
-    - Documentation using Causify markdown extensions
+    - Documentation using the `helpers` markdown extensions
       - E.g., `//helpers/docs`, `//cmamp/docs`, `//tutorials/docs`
       - E.g.,
-      [https://github.com/causify-ai/helpers/tree/master/docs](https://github.com/causify-ai/helpers/tree/master/docs)
+      [https://github.com/gpsaggese/helpers/tree/master/docs](https://github.com/gpsaggese/helpers/tree/master/docs)
     - It is automatically rendered with `mkdocs` and published on GitHub
-      - E.g., [https://causify-ai.github.io/helpers](https://causify-ai.github.io/helpers)
+      - E.g., [https://gpsaggese.github.io/helpers](https://gpsaggese.github.io/helpers)
   - **notes** (aka **.txt**)
-    - `Pandoc` markdown with Causify extensions, including
+    - `Pandoc` markdown with the `helpers` extensions, including
       - Latex
       - Block comments
       - Calls to external tools, such as `mermaid`, `plantuml`, `tikz`, ...
@@ -83,8 +82,8 @@ The toolchain supports multiple documentation workflows:
       ```
   - **jupyter books**
 
-## Causify Extended Markdown
-- We refer to it to "Causify markdown" as some extension we use on top of
+## Extended Markdown
+- We refer to it to "extended markdown" as some extension we use on top of
   `Pandoc` markdown
 - The goal is invariants in formatting that we enforce so that the code looks
   nicely formatted for a human
@@ -114,7 +113,7 @@ The toolchain supports multiple documentation workflows:
     ```
   - Automatically update `> notes_to_pdf.py -h`
 
-- Causify extended markdown is rendered for different backends (e.g., slides,
+- Extended markdown is rendered for different backends (e.g., slides,
   mkdocs, ...) by converting the source markdown into something that can be
   rendered by the target tool (e.g., `mkdocs`, `Pandoc`), e.g.,
   - [`//helpers/dev_scripts_helpers/documentation/mkdocs/preprocess_mkdocs.py`]
@@ -127,7 +126,7 @@ The toolchain supports multiple documentation workflows:
     - `lint_text.py`: Lints and formats Markdown/LaTeX/txt notes
     - `notes_to_pdf.py`: Main tool for converting notes to PDF/HTML/slides with
       automatic PDF compression
-    - `preprocess_notes.py`: Converts Causify notes to Pandoc Markdown
+    - `preprocess_notes.py`: Converts the extended notes to Pandoc Markdown
     - `render_images.py`: Auto-renders diagrams (PlantUML, Mermaid, TikZ,
       Graphviz)
     - `run_latex.py`: Renders diagrams and compiles LaTeX files to PDF in Docker
@@ -1397,7 +1396,7 @@ The `--md_end "END"` special value is useful for reading from a starting section
 ## `preprocess_notes.py`
 
 ### What It Does
-- Convert Causify-extended notes format into standard Pandoc Markdown
+- Convert the extended notes format into standard Pandoc Markdown
 - Prepares notes for conversion with `notes_to_pdf.py`
 - Applies comprehensive transformations:
   - Handle comment blocks and single-line comments

@@ -15,7 +15,7 @@
 
 ## On-boarding
 
-- [Signing up for KaizenFlow](/docs/onboarding/intern.signing_up.how_to_guide.md)
+- [Signing up](/docs/onboarding/intern.signing_up.how_to_guide.md)
 
 ## How to start developing
 
@@ -31,7 +31,7 @@ This contains the absolute minimal amount of info to start developing
 
 - [First Review Process](/docs/coding/all.submit_code_for_review.how_to_guide.md)
 
-- [KaizenFlow Python coding style guide](/docs/coding/all.coding_style.how_to_guide.md)
+- [Python coding style guide](/docs/coding/all.coding_style.how_to_guide.md)
 
 - [Jupyter notebook best practices](/docs/tools/notebooks/all.jupyter_notebook.how_to_guide.md)
 

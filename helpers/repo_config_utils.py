@@ -270,7 +270,7 @@ class RepoConfig:
 
     def get_github_repo_account(self) -> str:
         """
-        Return the account name of the repo on GitHub, e.g., `causify-ai`,
+        Return the account name of the repo on GitHub, e.g., `myorg`,
         `gpsaggese`.
         """
         value = self._data["repo_info"]["github_repo_account"]
@@ -285,7 +285,7 @@ class RepoConfig:
 
     def get_repo_full_name(self) -> str:
         """
-        Return the full name of the repo, e.g., `causify-ai/amp`,
+        Return the full name of the repo, e.g., `myorg/amp`,
         `gpsaggese/notes`.
         """
         github_repo_account = self._data["repo_info"]["github_repo_account"]
@@ -295,7 +295,7 @@ class RepoConfig:
 
     def get_repo_full_name_with_hostname(self) -> str:
         """
-        Return the full name of the repo, e.g., `github.com/causify-ai/amp`.
+        Return the full name of the repo, e.g., `github.com/myorg/amp`.
         """
         repo_full_name = self.get_repo_full_name()
         host_name = self.get_host_name()
@@ -310,8 +310,8 @@ class RepoConfig:
 
         E.g.,
         ```
-        {"amp": "causify-ai/amp"}
-        {"helpers": "causify-ai/helpers"}
+        {"amp": "myorg/amp"}
+        {"helpers": "gpsaggese/helpers"}
         ```
         """
         repo_name = self._data["repo_info"]["repo_name"]

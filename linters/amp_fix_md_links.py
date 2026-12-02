@@ -129,10 +129,9 @@ def _check_md_link_format(
         # update is impossible.
         return line, warnings
     if link.startswith(("http", "mailto", "ftp", "tel")):
-        if not any(
-            x in link
-            for x in ["://github.com/cryptokaizen", "://github.com/causify-ai"]
-        ):
+        # The GitHub account of the repo, e.g., `gpsaggese`.
+        github_repo_account = hrecouti.get_repo_config().get_github_repo_account()
+        if f"://github.com/{github_repo_account}/" not in link:
             # The link is to an external resource; update is not needed.
             return line, warnings
         if "blob/master" not in link:
@@ -140,7 +139,7 @@ def _check_md_link_format(
             # update is not needed.
             return line, warnings
         link_repo_short_name = link.split("/blob/master")[0].split(
-            "/causify-ai/"
+            f"/{github_repo_account}/"
         )[-1]
         if (
             hrecouti.get_repo_config().get_repo_short_name()

@@ -1426,7 +1426,6 @@ def copy_ecs_task_definition_image_url(ctx, src_task_def, dst_task_def):  # type
         northeast-1)
     """
     # TODO(Vlad): Import locally to avoid redundant dependencies.
-    # See for detals: https://github.com/cryptokaizen/cmamp/issues/8086.
     import helpers.haws as haws
 
     _ = ctx
@@ -1458,7 +1457,6 @@ def docker_update_prod_task_definition(
      currently our prod ECS task definitions match short name of repos.
     """
     # TODO(Nikola): Convert `haws` part to script so it can be called via `docker_cmd`.
-    #   https://github.com/cryptokaizen/cmamp/pull/2594/files#r948551787
     import helpers.haws as haws
 
     #

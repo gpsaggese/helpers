@@ -156,7 +156,7 @@ def fetch_runs(
     The runs are not filtered by branch on the GH side: callers filter on the
     `headBranch` field.
 
-    :param repo_full_name_with_host: e.g., `github.com/causify-ai/helpers`
+    :param repo_full_name_with_host: e.g., `github.com/gpsaggese/helpers`
         - If empty, use the repo that the CWD is in (`gh`'s default)
     :param limit: max number of runs to fetch
         - `gh run list` returns only the 20 most recent runs by default, so the
@@ -170,7 +170,7 @@ def fetch_runs(
     hdbg.dassert_lt(0, limit, "The number of runs to fetch must be positive")
     # Check of the claim "`gh run list --branch=<branch>` can return stale
     # runs", which the old `ci_state.py` script made. Checked on 2026-11-01 for
-    # `master` of `causify-ai/helpers`:
+    # `master` of `gpsaggese/helpers`:
     # > gh run list --branch master --limit 20 --json ...
     # > gh run list --limit 200 --json ...
     # Both gave the same newest `master` run for every workflow (e.g.,
@@ -981,7 +981,7 @@ def gh_issue_create(  # type: ignore
         cmd = " ".join(cmd)
         # Execute the command and capture output.
         # gh issue create outputs the URL of the created issue, e.g.,
-        # https://github.com/cryptokaizen/csfy/issues/7572
+        # https://github.com/gpsaggese/helpers/issues/7572
         _, output = hsystem.system_to_string(cmd)
     finally:
         os.remove(body_file_name)
@@ -1236,7 +1236,7 @@ def gh_get_open_prs(repo: str) -> List[Dict[str, Any]]:
     Return a list of open PRs.
 
     :param repo: repo name in the format "organization/repo", e.g.,
-        "cryptokaizen/cmamp"
+        "gpsaggese/helpers"
     """
     cmd = f"gh pr list --state 'open' --json id --repo {repo}"
     pull_requests = _gh_run_and_get_json(cmd)
@@ -1263,7 +1263,7 @@ def _get_best_workflow_run(
         {
             'conclusion': 'success',
             'status': 'completed',
-            'url': 'https://github.com/cryptokaizen/cmamp/actions/runs/8714881296',
+            'url': 'https://github.com/gpsaggese/helpers/actions/runs/8714881296',
             'workflowName': 'Allure fast tests'
         }
     """
@@ -1297,7 +1297,7 @@ def gh_get_workflows(
     Get a list of workflows for a given repo.
 
     :param repo_name: git repo name in the format "organization/repo",
-        e.g., "cryptokaizen/cmamp"
+        e.g., "gpsaggese/helpers"
     :param sort: if True, sort the list of workflow names
     :return: list of workflows, e.g., [{"id": "12520125", "name": "Fast
         tests"}, {"id": "12520124", "name": "Slow tests"}]
@@ -1324,7 +1324,7 @@ def gh_get_workflow_details(
     Return the stats for a given workflow.
 
     :param repo_name: git repo name in the format "organization/repo",
-        e.g., "cryptokaizen/cmamp"
+        e.g., "gpsaggese/helpers"
     :param workflow_id: workflow id, e.g., "12520125"
     :param fields: list of fields to return, e.g., ["workflowName", "status"]
     :param limit: number of runs to return
@@ -1335,7 +1335,7 @@ def gh_get_workflow_details(
             {
                 "conclusion": "success",
                 "status": "completed",
-                "url": "https://github.com/cryptokaizen/cmamp/actions/runs/7757345960",
+                "url": "https://github.com/gpsaggese/helpers/actions/runs/7757345960",
                 "workflowName": "Slow tests"
             }
         ]
@@ -1368,12 +1368,12 @@ def gh_get_details_for_all_workflows(
     Get status for all the workflows.
 
     :param repo_list: list of repos to get the status for e.g.,
-        ["cryptokaizen/cmamp", "cryptokaizen/orange"]
+        ["gpsaggese/helpers", "gpsaggese/tutorials"]
     :return: a table with the status of all the workflows, e.g.,
     ```
     Repo                workflowName       url                                                status
-    cryptokaizen/cmamp  Allure fast tests  https://github.com/cryptokaizen/cmamp/actions/...  completed
-    cryptokaizen/cmamp  Allure slow tests  https://github.com/cryptokaizen/cmamp/actions/...  completed
+    gpsaggese/helpers   Allure fast tests  https://github.com/gpsaggese/helpers/actions/...  completed
+    gpsaggese/helpers   Allure slow tests  https://github.com/gpsaggese/helpers/actions/...  completed
     ```
     """
     import pandas as pd
@@ -1472,7 +1472,7 @@ def gh_get_workflow_type_names(
     Get a list of workflow names for a given repo.
 
     :param repo_name: git repo name in the format "organization/repo",
-        e.g., "cryptokaizen/cmamp"
+        e.g., "gpsaggese/helpers"
     :param sort: if True, sort the list of workflow names
     :return: list of workflow names, e.g., ["Fast tests", "Slow tests"]
     """
@@ -1496,7 +1496,7 @@ def gh_get_org_team_names(org_name: str = "", *, sort: bool = True) -> List[str]
     """
     Get a list of team names for a GitHub organization.
 
-    :param org_name: organization name, e.g., "causify-ai". If empty,
+    :param org_name: organization name, e.g., "gpsaggese". If empty,
         infers from the current repo
     :param sort: if True, sort team names alphabetically
     :return: list of team names (slugs)
@@ -1525,7 +1525,7 @@ def gh_get_team_member_names(team_slug: str, *, org_name: str = "") -> List[str]
     organization.
 
     :param team_slug: team slug (URL-friendly team name), e.g., "dev_system"
-    :param org_name: organization name, e.g., "causify-ai". If empty,
+    :param org_name: organization name, e.g., "gpsaggese". If empty,
         infers from the current repo
     :return: list of member usernames (login names)
         Example output:
@@ -1554,7 +1554,7 @@ def make_clickable(url: str) -> str:
     """
     Wrap a URL as an HTML anchor tag.
 
-    :param url: URL to wrap (e.g., "https://github.com/causify-ai/cmamp/actions/...")
+    :param url: URL to wrap (e.g., "https://github.com/myorg/myrepo/actions/...")
     :return: HTML anchor string that makes the URL clickable in rendered Markdown
     """
     anchor = f'<a href="{url}" target="_blank">{url}</a>'
@@ -1809,5 +1809,5 @@ def gh_create_mock_fixture(ctx):  # type: ignore
 # #############################################################################
 
 # def gh_get_pr_title(pr_url: str) -> str:
-# > gh pr view https://github.com/causify-ai/helpers/pull/754 --json title -q .title
+# > gh pr view https://github.com/gpsaggese/helpers/pull/754 --json title -q .title
 # HelpersTask705_Extend_coverage_in_pytest_to_cover_when_we_run_through_system

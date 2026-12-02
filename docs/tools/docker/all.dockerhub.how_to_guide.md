@@ -16,7 +16,7 @@
 
 https://hub.docker.com/
 
-Username: sorrentum Email: gp@crypto-kaizen.com
+Username: sorrentum
 
 There are several public images
 

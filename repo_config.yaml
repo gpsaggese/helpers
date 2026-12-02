@@ -1,7 +1,7 @@
 repo_info:
   # Name of the repo, like in `//helpers`, `//amp`.
   repo_name: helpers
-  # Account name of the repo on GitHub, e.g., `causify-ai`, `gpsaggese`.
+  # Account name of the repo on GitHub, e.g., `myorg`, `gpsaggese`.
   github_repo_account: gpsaggese
   # Host name of the repo on GitHub, e.g., `github.com`.
   github_host_name: github.com

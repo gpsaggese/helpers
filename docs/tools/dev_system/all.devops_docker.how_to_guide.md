@@ -569,8 +569,6 @@ Check-list:
     `REGISTRY_BASE_PATH`
 
 ### Post-release Check-list
-- [ ] Make an integration with the `kaizenflow` repository in order to copy all the
-      changes from the `cmamp` repository
 - [ ] Tag the new `dev` image to GHCR namespace and push it to GHCR registry
 
 ## Build Prod Image
