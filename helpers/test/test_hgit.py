@@ -266,13 +266,13 @@ class Test_git_path1(hunitest.TestCase):
 
 
 # #############################################################################
-# Test_get_amp_abs_path
+# Test_get_code_root_abs_path
 # #############################################################################
 
 
-class Test_get_amp_abs_path(hunitest.TestCase):
+class Test_get_code_root_abs_path(hunitest.TestCase):
     """
-    Test `get_amp_abs_path()`.
+    Test `get_code_root_abs_path()`.
     """
 
     @pytest.mark.skipif(
@@ -286,8 +286,8 @@ class Test_get_amp_abs_path(hunitest.TestCase):
         # Prepare outputs.
         expected = hgit.get_client_root(super_module=False)
         # Run test.
-        hgit.get_amp_abs_path.cache_clear()
-        actual = hgit.get_amp_abs_path()
+        hgit.get_code_root_abs_path.cache_clear()
+        actual = hgit.get_code_root_abs_path()
         # Check outputs.
         self.assert_equal(actual, expected)
 
@@ -305,7 +305,7 @@ class Test_find_docker_file1(hunitest.TestCase):
         Test for a file `amp/helpers/test/test_hgit.py` that is not from Docker
         (i.e., it doesn't start with `/app`) and exists in the repo.
         """
-        amp_dir = hgit.get_amp_abs_path()
+        amp_dir = hgit.get_code_root_abs_path()
         # Use this file since `find_docker_file()` needs to do a `find` in the
         # repo, and we need to have a fixed file structure.
         file_name = hgit.find_file_in_git_tree("test_hgit.py")
@@ -321,7 +321,7 @@ class Test_find_docker_file1(hunitest.TestCase):
         Test for a file `/app/amp/helpers/test/test_hgit.py` that is from
         Docker (i.e., it starts with `/app`) and exists in the repo.
         """
-        amp_dir = hgit.get_amp_abs_path()
+        amp_dir = hgit.get_code_root_abs_path()
         # Use this file since `find_docker_file()` needs to do a `find` in the
         # repo, and we need to have a fixed file structure.
         file_name = hgit.find_file_in_git_tree("test_hgit.py")
@@ -348,7 +348,7 @@ class Test_find_docker_file1(hunitest.TestCase):
         Test for a file `./core/dataflow/utils.py` that is from Docker (i.e.,
         it starts with `/app`), but has multiple copies in the repo.
         """
-        amp_dir = hgit.get_amp_abs_path()
+        amp_dir = hgit.get_code_root_abs_path()
         file_name = "/app/amp/core/dataflow/utils.py"
         dir_depth = 1
         candidate_files = [
@@ -368,7 +368,7 @@ class Test_find_docker_file1(hunitest.TestCase):
         self.assert_equal(str(actual), str(expected), purify_text=True)
 
     def test5(self) -> None:
-        amp_dir = hgit.get_amp_abs_path()
+        amp_dir = hgit.get_code_root_abs_path()
         file_name = "/app/amp/core/dataflow/utils.py"
         dir_depth = -1
         candidate_files = [

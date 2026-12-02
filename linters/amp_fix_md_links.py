@@ -60,7 +60,7 @@ def _make_path_module_agnostic(path: str) -> str:
     # Get the absolute path of the `amp` dir.
     # TODO(gp): This is not general enough since not all repos have `amp`.
     # E.g., `//notes``, `//tutorials`.
-    amp_path = hgit.get_amp_abs_path()
+    amp_path = hgit.get_code_root_abs_path()
     # Compile the module-agnostic path.
     upd_path = os.path.join(amp_path, path.lstrip("/"))
     return upd_path

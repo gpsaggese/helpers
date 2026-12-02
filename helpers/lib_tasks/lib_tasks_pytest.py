@@ -1361,7 +1361,7 @@ def pytest_find_unused_goldens(  # type: ignore
         cmd = f"rm {out_file_name}"
         hltltaut.run(ctx, cmd)
     # Prepare the command line.
-    amp_abs_path = hgit.get_amp_abs_path()
+    amp_abs_path = hgit.get_code_root_abs_path()
     amp_path = amp_abs_path.replace(
         os.path.commonpath([os.getcwd(), amp_abs_path]), ""
     )

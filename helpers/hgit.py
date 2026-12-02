@@ -1287,7 +1287,7 @@ def get_path_from_git_root(
 
 
 @functools.lru_cache
-def get_amp_abs_path() -> str:
+def get_code_root_abs_path() -> str:
     """
     Return the absolute path of the root of the `helpers` code.
 

@@ -148,7 +148,7 @@ def _run_notebook(
             os.path.basename(dst_dir), experiment_result_dir
         )
         # TODO(gp): Look for the script.
-        amp_dir = hgit.get_amp_abs_path()
+        amp_dir = hgit.get_code_root_abs_path()
         script_path = os.path.join(
             amp_dir,
             "helpers_root/dev_scripts_helpers/notebooks",

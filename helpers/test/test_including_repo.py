@@ -52,9 +52,9 @@ class Test_including_repo1(hunitest.TestCase):
     @staticmethod
     def _clear_git_caches() -> None:
         """
-        Clear the cache of the Git functions used by `get_amp_abs_path()`.
+        Clear the cache of the Git functions used by `get_code_root_abs_path()`.
         """
-        hgit.get_amp_abs_path.cache_clear()
+        hgit.get_code_root_abs_path.cache_clear()
         hgit.get_client_root.cache_clear()
         hgit.is_inside_submodule.cache_clear()
         hgit.find_file_in_git_tree.cache_clear()
@@ -132,7 +132,7 @@ class Test_including_repo1(hunitest.TestCase):
         self._clear_git_caches()
         try:
             with hsystem.cd(repo_dir):
-                actual = hgit.get_amp_abs_path()
+                actual = hgit.get_code_root_abs_path()
         finally:
             self._clear_git_caches()
         # Check outputs.

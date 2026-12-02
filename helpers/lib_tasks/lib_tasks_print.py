@@ -53,7 +53,7 @@ def print_tasks(ctx, as_code=False):  # type: ignore
     _ = ctx
     func_names = []
     lib_tasks_file_name = os.path.join(
-        hgit.get_amp_abs_path(), "helpers/lib_tasks.py"
+        hgit.get_code_root_abs_path(), "helpers/lib_tasks.py"
     )
     hdbg.dassert_file_exists(lib_tasks_file_name)
     # TODO(gp): Use __file__ instead of hardwiring the file.

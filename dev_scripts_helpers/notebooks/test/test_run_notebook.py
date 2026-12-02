@@ -192,7 +192,7 @@ def run_cmd_line(
 
 
 def _get_files() -> Tuple[str, str]:
-    amp_path = hgit.get_amp_abs_path()
+    amp_path = hgit.get_code_root_abs_path()
     #
     exec_file = hgit.find_file_in_git_tree("run_notebook.py")
     hdbg.dassert_file_exists(exec_file)
@@ -403,7 +403,7 @@ class TestRunNotebook3(hunitest.TestCase):
         :return: return code as int and log file path
         """
         # Get notebook path.
-        amp_dir = hgit.get_amp_abs_path()
+        amp_dir = hgit.get_code_root_abs_path()
         input_dir = self.get_input_dir(use_only_test_class=True)
         notebook_name = "simple_notebook.ipynb"
         notebook_path = os.path.join(amp_dir, input_dir, notebook_name)

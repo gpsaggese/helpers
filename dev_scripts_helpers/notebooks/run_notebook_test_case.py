@@ -30,7 +30,7 @@ class Test_Run_Notebook_TestCase(hunitest.TestCase):
         Test that a notebook runs end-to-end.
 
         :param notebook_path: path to a notebook file to run, use
-            `hgit.get_amp_abs_path()` when testing a notebook that is in `amp`
+            `hgit.get_code_root_abs_path()` when testing a notebook that is in `amp`
         :param config_builder: a function to use as config builder that returns
             a list of configs
         :param extra_opts: options for "run_notebook.py", e.g., "--publish_notebook"
