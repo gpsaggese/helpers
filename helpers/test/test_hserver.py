@@ -1,4 +1,5 @@
 import logging
+import unittest.mock as umock
 
 import pytest
 
@@ -320,3 +321,144 @@ class Test_hserver_outside_docker_container_on_gp_mac1(
 # TODO(gp): Add test mocking the environment variables in _get_setup_signature.
 # We should have one class for each set up (e.g., outside Mac, outside Linux,
 # inside Docker, inside CI, etc.)
+
+
+# #############################################################################
+# Test_get_host_mac_version1
+# #############################################################################
+
+
+class Test_get_host_mac_version1(hunitest.TestCase):
+    """
+    Test the macOS version functions with a mocked Darwin kernel version.
+    """
+
+    def helper(self, host_os_version: str, expected: str) -> None:
+        """
+        Check `get_host_mac_version()` for a Darwin kernel version.
+        """
+        # Run test.
+        with umock.patch.object(
+            hserver, "_get_host_os_version", return_value=host_os_version
+        ):
+            actual = hserver.get_host_mac_version()
+        # Check outputs.
+        self.assert_equal(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test that a known Darwin version returns its macOS name.
+        """
+        self.helper("25.2.0", "Tahoe")
+
+    def test2(self) -> None:
+        """
+        Test that Darwin 23 returns Sonoma.
+        """
+        self.helper("23.6.0", "Sonoma")
+
+    def test3(self) -> None:
+        """
+        Test that a Darwin version newer than the mapping does not fail.
+        """
+        self.helper("27.2.0", "Darwin27")
+
+    def test4(self) -> None:
+        """
+        Test that an unsupported old Darwin version fails.
+        """
+        # Run test.
+        with (
+            umock.patch.object(
+                hserver, "_get_host_os_version", return_value="18.7.0"
+            ),
+            self.assertRaises(ValueError) as cm,
+        ):
+            hserver.get_host_mac_version()
+        # Check outputs.
+        self.assertIn("Darwin version 18", str(cm.exception))
+
+
+# #############################################################################
+# Test_is_mac_version_with_sibling_containers1
+# #############################################################################
+
+
+class Test_is_mac_version_with_sibling_containers1(hunitest.TestCase):
+    """
+    Test `_is_mac_version_with_sibling_containers()`.
+    """
+
+    def helper(self, host_os_version: str, expected: bool) -> None:
+        """
+        Check the function on a Mac with a Darwin kernel version.
+        """
+        # Run test.
+        with (
+            umock.patch.object(hserver, "is_host_mac", return_value=True),
+            umock.patch.object(
+                hserver, "_get_host_os_version", return_value=host_os_version
+            ),
+        ):
+            actual = hserver._is_mac_version_with_sibling_containers()
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test that Catalina has no sibling containers.
+        """
+        self.helper("19.6.0", False)
+
+    def test2(self) -> None:
+        """
+        Test that Tahoe has sibling containers.
+        """
+        self.helper("25.2.0", True)
+
+    def test3(self) -> None:
+        """
+        Test that a macOS newer than the mapping has sibling containers.
+        """
+        self.helper("27.2.0", True)
+
+
+# #############################################################################
+# Test_is_host_mac_version1
+# #############################################################################
+
+
+class Test_is_host_mac_version1(hunitest.TestCase):
+    """
+    Test `is_host_mac_version()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that a Linux host is not a Mac of any version.
+        """
+        # Run test.
+        with (
+            umock.patch.object(hserver, "is_host_mac", return_value=False),
+            umock.patch.object(
+                hserver, "_get_host_os_version", return_value="5.15.0-1081-aws"
+            ),
+        ):
+            actual = hserver.is_host_mac_version("Tahoe")
+        # Check outputs.
+        self.assertFalse(actual)
+
+    def test2(self) -> None:
+        """
+        Test that a Mac with Darwin 25 is Tahoe.
+        """
+        # Run test.
+        with (
+            umock.patch.object(hserver, "is_host_mac", return_value=True),
+            umock.patch.object(
+                hserver, "_get_host_os_version", return_value="25.2.0"
+            ),
+        ):
+            actual = hserver.is_host_mac_version("Tahoe")
+        # Check outputs.
+        self.assertTrue(actual)
