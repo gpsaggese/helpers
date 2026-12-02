@@ -29,7 +29,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Configure AWS only when the repo sets the `CSFY_AWS_DEFAULT_REGION`
+      # variable (an unset variable evaluates to `''`), so a repo with no cloud
+      # account skips this step.
       - name: Configure AWS credentials
+        if: ${{ vars.CSFY_AWS_DEFAULT_REGION != '' }}
         uses: aws-actions/configure-aws-credentials@v1
         with:
           role-to-assume: ${{ vars.GH_ACTION_AWS_ROLE_ARN }}

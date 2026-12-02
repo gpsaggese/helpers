@@ -27,9 +27,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Pass AWS credentials via GH secrets. This is needed to pull the Docker
-      # image and in case the workflow needs to access AWS resources.
+      # Pass AWS credentials via GH secrets, in case the workflow needs to
+      # access AWS resources. This step runs only when the repo sets the
+      # `CSFY_AWS_DEFAULT_REGION` variable (an unset variable evaluates to
+      # `''`), so a repo with no cloud account skips it.
       - name: Configure AWS credentials
+        if: ${{ vars.CSFY_AWS_DEFAULT_REGION != '' }}
         uses: aws-actions/configure-aws-credentials@v1
         with:
           aws-access-key-id: ${{ secrets.CSFY_AWS_ACCESS_KEY_ID }}
@@ -104,8 +107,10 @@ jobs:
           echo "$MESSAGE" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
 
-      # Send Slack notification for release.
+      # Send Slack notification for release, only when the repo sets the
+      # `SLACK_BUILD_NOTIF_CHANNEL_ID` variable.
       - name: Send Slack notification for release
+        if: ${{ vars.SLACK_BUILD_NOTIF_CHANNEL_ID != '' }}
         uses: slackapi/slack-github-action@v1.27.0
         with:
           # You can pass in multiple channels to post to by providing a
