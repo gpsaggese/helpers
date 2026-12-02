@@ -28,9 +28,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Pass AWS credentials via GH secrets. This is needed to pull the Docker
-      # image and in case the workflow needs to access AWS resources.
+      # Pass AWS credentials via GH secrets, only when the repo sets
+      # `CSFY_AWS_DEFAULT_REGION`: a repo with no AWS account skips this step.
+      # AWS is needed in case the workflow needs to access AWS resources.
       - name: Configure AWS credentials
+        if: ${{ vars.CSFY_AWS_DEFAULT_REGION != '' }}
         uses: aws-actions/configure-aws-credentials@v1
         with:
           aws-access-key-id: ${{ secrets.CSFY_AWS_ACCESS_KEY_ID }}

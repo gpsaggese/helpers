@@ -33,9 +33,11 @@ jobs:
     if: ${{ github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     steps:
-      # Pass AWS credentials via GH secrets. This is needed to pull the Docker
-      # image and in case the tests need to access AWS resources.
+      # Pass AWS credentials via GH secrets, only when the repo sets
+      # `CSFY_AWS_DEFAULT_REGION`: a repo with no AWS account skips this step.
+      # AWS is needed in case the tests need to access AWS resources.
       - name: Configure AWS credentials
+        if: ${{ vars.CSFY_AWS_DEFAULT_REGION != '' }}
         uses: aws-actions/configure-aws-credentials@v1
         with:
           role-to-assume: ${{ vars.GH_ACTION_AWS_ROLE_ARN }}
@@ -123,7 +125,8 @@ jobs:
         # workflow run.
         # Alternative, head_ref is only available when the event that triggers a
         # workflow run is either pull_request or pull_request_target.
-        if: ${{ failure() && github.ref_name == 'master' }}
+        # Notify only when the repo sets the Slack channel.
+        if: ${{ failure() && github.ref_name == 'master' && vars.SLACK_BUILD_NOTIF_CHANNEL_ID != '' }}
         uses: slackapi/slack-github-action@v1.27.0
         with:
           # You can pass in multiple channels to post to by providing a
