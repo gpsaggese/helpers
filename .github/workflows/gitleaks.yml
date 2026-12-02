@@ -20,7 +20,7 @@ on:
     - cron: "0 0 */1 * *"
 
 env:
-  CSFY_CI: true
+  HELPERS_CI: true
 jobs:
   run_gitleaks:
     name: Run gitleaks
