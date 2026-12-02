@@ -150,18 +150,14 @@ def _build_run_command_line(
     # and on the custom marker, if present.
     skipped_tests = _select_tests_to_skip(test_list_name)
     timeout_in_sec = _TEST_TIMEOUTS_IN_SECS[test_list_name]
-    # Detect if we are running on a CK dev server / inside CI
-    # or a laptop outside the CK infra.
-    is_outside_ck_infra = (
-        not hserver.is_dev_csfy() and not hserver.is_inside_ci()
-    )
-    if is_outside_ck_infra:
+    # The timeouts are set for CI: outside CI (e.g., on a laptop) we increase
+    # them, since the machine can be slower and busy with other work.
+    if not hserver.is_inside_ci():
         timeout_multiplier = 10
         _LOG.warning(
-            f"Tests are running outside the CK server and CI, timeout increased {timeout_multiplier} times."
+            "Tests are running outside CI, timeout increased %s times.",
+            timeout_multiplier,
         )
-        # Since we are running outside the CK server we increase the duration
-        # of the timeout, since the thresholds are set for the CK server.
         timeout_in_sec *= timeout_multiplier
     if custom_marker != "":
         pytest_opts_tmp.append(f'-m "{custom_marker} and {skipped_tests}"')
@@ -414,25 +410,20 @@ def _get_custom_marker(
 
     :param run_only_test_list: a string of comma-separated markers to
         run, e.g. `run_only_test_list =
-        "requires_ck_infra,requires_aws"`
+        "requires_aws,requires_docker_in_docker"`
     :param skip_test_list: a string of comma-separated markers to skip
     :return: custom pytest marker
     """
-    # If we are running outside the CK server / CI, or in the CI of a repo with
-    # no AWS account, tests requiring CK infra should be automatically skipped.
-    is_outside_ck_infra = (
-        not hserver.is_dev_csfy() and not hserver.is_inside_ci()
-    ) or hserver.is_inside_ci_without_aws()
-    # Skip tests that requires CK infra.
-    if is_outside_ck_infra:
+    # Skip the tests that require AWS when there is no AWS access (e.g., on a
+    # laptop with no credentials, or in the CI of a repo with no AWS account).
+    if not hserver.has_aws_access():
         _LOG.warning(
-            "Skipping the tests that require CK "
-            "infra when running outside the CK server / CI, or in CI with no AWS."
+            "Skipping the tests that require AWS, since there is no AWS access."
         )
         if skip_test_list:
-            skip_test_list = "requires_ck_infra," + skip_test_list
+            skip_test_list = "requires_aws," + skip_test_list
         else:
-            skip_test_list = "requires_ck_infra"
+            skip_test_list = "requires_aws"
     # Convert string representations of lists to actual lists.
     if run_only_test_list:
         # This works as expected when there is a single test in the list.
@@ -445,7 +436,7 @@ def _get_custom_marker(
         skip_test_list_items = skip_test_list.split(",")
         _LOG.warning("Skipping the tests inside %s.", skip_test_list_items)
     else:
-        # The list can be empty when running inside CK infra.
+        # The list can be empty when there is AWS access.
         skip_test_list_items = []
     # Convert marker strings for `pytest -m` using `and` and `not`.
     run_only_marker_string = " and ".join(run_only_test_list_items)
@@ -487,7 +478,7 @@ def run_fast_tests(  # type: ignore
     :param stage: select a specific stage for the Docker image
     :param pytest_opts: additional options for `pytest` invocation. It can be empty
     :param run_only_test_list: select markers to run. Takes comma-separated tokens,
-           e.g. `--run_only_test_list = requires_ck_infra,requires_aws`
+           e.g. `--run_only_test_list = requires_aws,requires_docker_in_docker`
     :param skip_test_list: select markers to skip. Takes comma-separated tokens.
     :param skip_submodules: ignore all the dir inside a submodule
     :param coverage: enable coverage computation

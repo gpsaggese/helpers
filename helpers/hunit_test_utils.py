@@ -458,18 +458,6 @@ def execute_only_on_ci() -> None:
         pytest.skip("Only run in CI")
 
 
-def execute_only_on_dev4() -> None:
-    is_dev4_ = hserver.is_dev4()
-    if not is_dev4_:
-        pytest.skip("Only run on dev4")
-
-
-def execute_only_on_dev_csfy() -> None:
-    is_dev_csfy_ = hserver.is_dev_csfy()
-    if not is_dev_csfy_:
-        pytest.skip("Only run on dev CSFY")
-
-
 def execute_only_on_mac(*, version: Optional[str] = None) -> None:
     is_host_mac_ = hserver.is_host_mac()
     if version:

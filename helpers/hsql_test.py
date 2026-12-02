@@ -253,11 +253,7 @@ networks:
         # Create env file.
         txt = []
         if not hserver.use_docker_db_container_name_to_connect():
-            if hserver.is_dev4():
-                host = "cf-spm-dev4"
-            else:
-                # host = os.environ["HELPERS_HOST_NAME"]
-                host = "localhost"
+            host = "localhost"
         else:
             # Use the service name, e.g., `im_postgres...`.
             host = service_name

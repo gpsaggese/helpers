@@ -56,21 +56,6 @@ class TestRepoConfig_Amp(hunitest.TestCase):
     def test_config_func_to_str(self) -> None:
         _LOG.info(hserver.config_func_to_str())
 
-    def test_is_dev4(self) -> None:
-        """
-        Amp could run on dev4 or not.
-        """
-        _ = hserver.is_dev4()
-
-    def test_is_CK_S3_available(self) -> None:
-        """
-        When running Amp on dev_csfy, the CSFY bucket should be available.
-        """
-        if hserver.is_dev_csfy():
-            actual = hserver.is_CK_S3_available()
-            expected = True
-            self.assertEqual(actual, expected)
-
 
 # #############################################################################
 # TestRepoConfig_Amp_signature
@@ -86,49 +71,6 @@ class TestRepoConfig_Amp(hunitest.TestCase):
 
 
 class TestRepoConfig_Amp_signature1(hunitest.TestCase):
-    def test_dev_csfy_server(self) -> None:
-        target_name = "amp"
-        hunteuti.execute_only_in_target_repo(target_name)
-        hunteuti.execute_only_on_dev_csfy()
-        expected = r"""
-        # Repo config:
-          # repo_config.config
-            enable_privileged_mode='True'
-            get_docker_base_image_name='amp'
-            get_docker_shared_group=''
-            get_docker_user=''
-            get_host_name='github.com'
-            get_invalid_words='[]'
-            get_shared_data_dirs='{'/data/shared': '/shared_data'}'
-            has_dind_support='True'
-            has_docker_sudo='True'
-            is_CK_S3_available='True'
-            run_docker_as_root='False'
-            skip_submodules_test='False'
-            use_docker_db_container_name_to_connect='False'
-            use_docker_network_mode_host='False'
-            use_docker_sibling_containers='False'
-            # Server config:
-            # hserver.config
-              is_AM_S3_available()='True'
-              is_dev4()='False'
-              is_dev_csfy()='True'
-              is_inside_ci()='False'
-              is_inside_docker()='True'
-              is_mac(version='Catalina')='False'
-              is_mac(version='Monterey')='False'
-              is_mac(version='Sequoia')='False'
-              is_mac(version='Ventura')='False'
-        # Env vars:
-          HELPERS_ENABLE_DIND='1'
-          HELPERS_FORCE_TEST_FAIL=''
-          HELPERS_REPO_CONFIG_CHECK='True'
-          HELPERS_REPO_CONFIG_PATH=''
-          HELPERS_CI=''
-          GH_ACTION_ACCESS_TOKEN=empty
-          """
-        hunteuti.check_env_to_str(self, expected)
-
     def test_mac(self) -> None:
         target_name = "amp"
         hunteuti.execute_only_in_target_repo(target_name)
