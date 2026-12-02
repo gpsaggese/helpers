@@ -20,9 +20,15 @@
 
 # Set up development environment locally
 
-- One only develops locally on their laptop during the intern stage. All
-  permanent members of the team should develop on our server. Interns will get
-  access to the server once they "graduate" to a permanent position.
+- Everyone develops locally on their laptop or Linux machine
+- The code supports these setups (see `helpers/hserver.py`):
+  - A Mac, inside or outside the Docker container
+  - A Linux machine, inside or outside the Docker container
+  - CI (GitHub Actions)
+  - A prod container
+- The tests marked `requires_aws` run only when the AWS credentials and the test
+  bucket are set up (see `hserver.has_aws_access()` and
+  [Set up AWS credentials](#set-up-aws-credentials))
 
 ## Clone the code
 

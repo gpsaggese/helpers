@@ -33,7 +33,9 @@ integration.
 - `henv.py`
   - Environment variable checks and module installation management
 - `hserver.py`
-  - Identify which server the code is running on
+  - Identify the setup the code is running on: Mac, Linux, CI, or a prod
+    container, inside or outside Docker
+  - `has_aws_access()` tells whether the tests marked `requires_aws` can run
 - `hversion.py`
   - Code version control and Docker container compatibility checking
 - `hlogging.py`

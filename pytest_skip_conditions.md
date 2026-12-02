@@ -12,8 +12,8 @@ configuration to ensure they run only when appropriate
   - `need_dev_container`: Tests requiring dependencies not available in the base
     environment
   - `no_container`: Tests that run without a container (invoke target tests)
-  - `requires_ck_aws`: Tests that require CK AWS connection
-  - `requires_ck_infra`: Tests that require CK infrastructure
+  - `requires_aws`: Tests that require AWS credentials and a test bucket;
+    `invoke run_*_tests` skips them when `hserver.has_aws_access()` is false
   - `requires_docker_in_docker`: Tests requiring docker children or sibling
     containers
   - `slow`: Tests considered slow (~30s timeout)
@@ -53,14 +53,6 @@ Tests affected by CI execution context:
 | `not hserver.is_inside_ci()`                                    | Skipped outside CI; the test requires the CI environment                |
 | `hserver.is_inside_ci() or not hgit.is_in_amp_as_supermodule()` | Skipped in CI, or whenever the repo isn't set up as the AMP supermodule |
 
-### Infrastructure and Deployment Context
-Tests requiring specific Causify infrastructure:
-
-| Condition                                                  | Effect                                                              |
-| :--------------------------------------------------------- | :------------------------------------------------------------------ |
-| `not hserver.is_inside_docker_container_on_csfy_server()`  | Skipped unless running inside a Docker container on the Csfy server |
-| `not hserver.is_outside_docker_container_on_csfy_server()` | Skipped unless running outside Docker on the Csfy server            |
-
 ### Repository Structure and Configuration
 Tests tied to specific repository configurations:
 
@@ -93,10 +85,9 @@ Tests requiring specific external tools or libraries:
 ### Cloud and AWS Services
 Tests requiring cloud service availability:
 
-| Condition                          | Effect                                                                     |
-| :--------------------------------- | :------------------------------------------------------------------------- |
-| `not hserver.is_CK_S3_available()` | Skipped when CK AWS S3 isn't available                                     |
-| `hserver.is_CK_S3_available()`     | Skipped when CK AWS S3 is available; the test targets the unavailable path |
+| Condition                     | Effect                                                         |
+| :---------------------------- | :------------------------------------------------------------- |
+| `not hserver.has_aws_access()` | Skipped when AWS credentials or the test bucket are not set up |
 
 ## Known Issues and References
 Tests reference specific issues and tasks related to skip conditions:
@@ -118,11 +109,8 @@ Understanding when tests execute helps with debugging and maintenance
 
 ### Tests Requiring Infrastructure
 - Infrastructure and cloud access:
-  - `requires_ck_infra`: Needs CK infrastructure access
-  - `requires_ck_aws`: Needs CK AWS connection
-  - Csfy server checks (e.g.,
-    `hserver.is_inside_docker_container_on_csfy_server()`): Require Csfy
-    infrastructure
+  - `requires_aws`: Needs AWS credentials and a test bucket (see
+    `hserver.has_aws_access()`)
 
 ### Tests Requiring Development Environment
 - Development environment dependencies:

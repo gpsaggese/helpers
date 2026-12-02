@@ -139,6 +139,29 @@
 - Reviewers: check each `requires_ck_infra` test that loses its marker: it must
   pass in CI with no AWS
 
-## PR_R3: Result (to Fill in Once Implemented)
+## PR_R3: Result
 
-- To fill in
+- Implemented on branch `HelpersTask1490_Cleanup_v0_2_No_Causify_Names_3`
+- `hserver.py`: removed the server, `dev4`, and `ig_prod` checks, the Docker user
+  and group, the two S3 checks, and `is_inside_ci_without_aws()`; added
+  `has_aws_access()`; renamed `is_prod_csfy()` -> `is_inside_prod_container()`;
+  the setups are Mac, Linux, CI, and prod container
+- `lib_tasks_perms.py`: `fix_perms` keeps only the external-host branch; the
+  private helpers of the `dev4` fixes were dead code and are deleted
+- `hunit_test_utils.py`: deleted `execute_only_on_dev4()` and
+  `execute_only_on_dev_csfy()`; `thin_client_utils.sh`: deleted `is_dev_csfy()`
+- Markers: `requires_aws` registered; `requires_ck_infra` and `requires_ck_aws`
+  removed everywhere
+  - Kept or set `requires_aws`: the S3, secrets, parquet, pandas S3 tests,
+    `Test_s3_get_credentials1`, `Test_s3_1`, `Test_purify_from_env_vars`
+  - Dropped the marker: `S3Mock_TestCase` (keeps its `requires_aws`), the `loky`
+    tests, `Test_from_env_var1`, `Test_git_submodule1.test_is_amp`,
+    `Test_find_docker_file1`, `Test_generate_compose_file1.test4`, and the
+    `amp`-only tests (still skipped outside `amp`; `PR_R5` deletes them)
+- `test_repo_config_amp.py`: removed the 3 tests that call removed functions;
+  the golden text of the other `amp`-only tests is left to `PR_R5`
+- Tested in the container on a Mac: `test_hserver.py`,
+  `Test_build_run_command_line1`, and the tests that lost the marker pass;
+  `Test_s3_get_credentials1` and `Test_s3_1.test_exists2` fail when run by
+  `pytest` directly with no `ck` profile, as before, and `invoke run_*_tests`
+  skips them through `requires_aws`
