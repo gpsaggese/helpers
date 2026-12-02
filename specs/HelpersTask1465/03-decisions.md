@@ -541,8 +541,7 @@
       `repo_config.yaml`, `thin_client_utils.sh`, and the docs
   - `LICENSE`: the copyright notice
   - The old -> new tables of the migration notes, and the tests that grep for the
-    old names: `docs/tools/dev_system/all.devops_docker.reference.md`, the
-    `dockerhub.causify` line of `all.devops_docker.how_to_guide.md`,
+    old names: `docs/tools/dev_system/all.devops_docker.reference.md`,
     `helpers/test/test_no_company_env_vars.py`,
     `helpers/test/test_no_company_names.py`
   - The outputs of past runs: `pyright.txt` (until `PR_C1`),
@@ -558,16 +557,11 @@
     of `Test_preprocess_notes_end_to_end2.test_run_all1`, the cell outputs of
     `helpers/notebooks/hgoodle_drive_api.tutorial.ipynb`, and the images of the
     docs hosted under `github.com/kaizen-ai/kaizenflow/assets/`
-  - The Docker Hub secret id `causify_dockerhub` of `lib_tasks_docker.py`: the
-    spec allows reading it from `repo_config.yaml` or removing it, and both
-    change the behavior of `invoke docker_login --target-registry dockerhub`
 - **Why**: the grep is a check only if what stays is listed; the spec named the
   first groups, and `PR_R4` keeps the others since changing them would rewrite
   history, data, or the setup of the owner
 - **Alternatives**:
   - Rewrite the recorded outputs and the data with neutral names
-  - Remove the Docker Hub login, or read its secret id from a new key of
-    `repo_config.yaml`
 - **Status**: proposed (2026-12-02): the spec of `PR_R4` listed `specs/`,
   `docs_mkdocs/`, the papers and blogs, the S3 buckets, and the commit history;
   the other groups wait for review

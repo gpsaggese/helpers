@@ -52,10 +52,6 @@ _KEPT_LINE_REGEXES = [
     r"cryptokaizen-(data|unit-test|html)",
     # The images of the docs hosted on GitHub.
     r"github\.com/kaizen-ai/kaizenflow/assets/",
-    # The old registry name in the migration note of `PR_A2`.
-    r"dockerhub\.causify",
-    # The secret id of the Docker Hub login.
-    r"causify_dockerhub",
 ]
 
 

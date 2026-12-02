@@ -137,3 +137,7 @@
   spec
 - New test `helpers/test/test_no_company_names.py`: the Causify grep minus the
   paths and lines of `D37` is empty
+- Follow-ups (user decision 2026-12-02): removed the Docker Hub registry support
+  (`_docker_login_dockerhub()`, its secret id, the how-to guide), the whole
+  `dev_scripts_helpers/release_sorrentum/`, and `lib_tasks_integrate.py` with its
+  docs and scripts; `D37` no longer lists the Docker Hub secret id
