@@ -172,44 +172,37 @@ There is some structure in the env vars:
 
 The following env vars might need also to be duplicated in v2.x
 
-- `AM_ECR_BASE_PATH`
-- `AM_FORCE_TEST_FAIL`
-- `AM_PUBLISH_NOTEBOOK_LOCAL_PATH`
-- `AM_TELEGRAM_TOKEN`
+- `HELPERS_FORCE_TEST_FAIL`
+- `HELPERS_PUBLISH_NOTEBOOK_LOCAL_PATH`
+- `HELPERS_TELEGRAM_TOKEN`
 
 The AWS authentication variables are passed through `~/.aws` when used by humans and
 through env vars / secrets for GH Actions
 
 For simplicity we pass all the env vars through Docker and as GitHub secrets even if
 an env var might not be strictly needed for GitHub Actions (e.g.,
-`AM_FORCE_TEST_FAIL` is not used in the GH Actions)
+`HELPERS_FORCE_TEST_FAIL` is not used in the GH Actions)
 
 ## List of the Tokens
 
 The needed tokens are listed below. The secret values are stored in 1Password.
 
-### AM_ECR_BASE_PATH
-
-- Use: points to the AM ECR used to pull Docker image
-- Value: `<AM_ECR_BASE_PATH>`
-
-### AM_FORCE_TEST_FAIL
+### HELPERS_FORCE_TEST_FAIL
 
 - Use: force failing a task to verify that a unit test failure is detected as part of
   QA tests
 
-### AM_AWS_S3_BUCKET
+### HELPERS_AWS_S3_BUCKET
 
-- Aka `AM_S3_BUCKET` in v1.x
 - Use: reference the AM S3 bucket
-- Value: `<AM_AWS_S3_BUCKET>`
+- Value: `<HELPERS_AWS_S3_BUCKET>`
 
-### AM_TELEGRAM_TOKEN
+### HELPERS_TELEGRAM_TOKEN
 
 - Use: send notifications to users for jobs from the container
 - Value: it needs to be defined in CI (but empty) to make the tests happy
 
-### AM_TG_BUILDBOT_TOKEN
+### HELPERS_TG_BUILDBOT_TOKEN
 
 - Use: notify the users about CI breaks
 - To get the token:
@@ -220,63 +213,63 @@ The needed tokens are listed below. The secret values are stored in 1Password.
   5. Enter bot handle, e.g., `CK_cmamp_buildbot` (should always end with `bot`)
   6. Receive and set token in GitHub Action Secrets
 
-### AM_TG_BUILDBOT_CHATID
+### HELPERS_TG_BUILDBOT_CHATID
 
 - To get the chat ID:
   1. Add the Telegram bot to the group
-  2. Get the list of updates for your bot, where `<AM_TG_BUILDBOT_TOKEN>` is the
+  2. Get the list of updates for your bot, where `<HELPERS_TG_BUILDBOT_TOKEN>` is the
      token from the BotFather:
      ```text
-     https://api.telegram.org/bot<AM_TG_BUILDBOT_TOKEN>/getUpdates
+     https://api.telegram.org/bot<HELPERS_TG_BUILDBOT_TOKEN>/getUpdates
      ```
   3. Look for the `chat` object:
      ```text
      {"update_id":8393,"message":{"message_id":3,"from":{"id":7474,"first_name":"AAA"},"chat":{"id":<ID>,"title":""},"date":25497,"new_chat_participant":{"id":71,"first_name":"NAME","username":"YOUR_BOT_NAME"}}}
      ```
-  4. Use the `id` field of the `chat` object as `AM_TG_BUILDBOT_CHATID`
+  4. Use the `id` field of the `chat` object as `HELPERS_TG_BUILDBOT_CHATID`
 - If you created the new group with the bot and you only get
   `{"ok":true,"result":[]}`, remove and add the bot again to the group
 - Current values for `cmamp`:
   ```bash
-  AM_TG_BUILDBOT_CHATID=<CMAMP_AM_TG_BUILDBOT_CHATID>
-  AM_TG_BUILDBOT_TOKEN=<CMAMP_AM_TG_BUILDBOT_TOKEN>
+  HELPERS_TG_BUILDBOT_CHATID=<CMAMP_AM_TG_BUILDBOT_CHATID>
+  HELPERS_TG_BUILDBOT_TOKEN=<CMAMP_AM_TG_BUILDBOT_TOKEN>
   ```
 - Current values for `dev_tools`:
   ```bash
-  AM_TG_BUILDBOT_CHATID=<DEV_TOOLS_AM_TG_BUILDBOT_CHATID>
-  AM_TG_BUILDBOT_TOKEN=<DEV_TOOLS_AM_TG_BUILDBOT_TOKEN>
+  HELPERS_TG_BUILDBOT_CHATID=<DEV_TOOLS_AM_TG_BUILDBOT_CHATID>
+  HELPERS_TG_BUILDBOT_TOKEN=<DEV_TOOLS_AM_TG_BUILDBOT_TOKEN>
   ```
 
-### AM_AWS_ACCESS_KEY_ID
+### HELPERS_AWS_ACCESS_KEY_ID
 
 - Aka `AWS_ACCESS_KEY_ID` in v1.x
 - Value: generate on AWS IAM
   - It's generated to the user `gihub_actions`
-  - `<AM_AWS_ACCESS_KEY_ID>`
+  - `<HELPERS_AWS_ACCESS_KEY_ID>`
 
-### AM_AWS_SECRET_ACCESS_KEY
+### HELPERS_AWS_SECRET_ACCESS_KEY
 
 - Aka `AWS_ACCESS_KEY_ID` in v1.x
 - Value: generate on AWS IAM
-  - `<AM_AWS_SECRET_ACCESS_KEY>`
+  - `<HELPERS_AWS_SECRET_ACCESS_KEY>`
 
-### AM_AWS_DEFAULT_REGION
+### HELPERS_AWS_DEFAULT_REGION
 
-- Aka `AM_DEFAULT_REGION` in v1.x
+- Aka `HELPERS_DEFAULT_REGION` in v1.x
 - Value: `us-east-1`
 
-### CK_AWS_ACCESS_KEY_ID
+### HELPERS_AWS_ACCESS_KEY_ID
 
-- Value: `<CK_AWS_ACCESS_KEY_ID>`
+- Value: `<HELPERS_AWS_ACCESS_KEY_ID>`
 
-### CK_AWS_SECRET_ACCESS_KEY
+### HELPERS_AWS_SECRET_ACCESS_KEY
 
-- Value: `<CK_AWS_SECRET_ACCESS_KEY>`
+- Value: `<HELPERS_AWS_SECRET_ACCESS_KEY>`
 
-### CK_AWS_S3_BUCKET
+### HELPERS_AWS_S3_BUCKET
 
 - Use: to reference the CK S3 bucket
-- Value: `<CK_AWS_S3_BUCKET>`
+- Value: `<HELPERS_AWS_S3_BUCKET>`
 
 ### GH_ACTION_ACCESS_TOKEN
 
@@ -301,15 +294,15 @@ The needed tokens are listed below. The secret values are stored in 1Password.
 
 - Value: same as above
 
-### AM_ACTION_CLONE_PAT
+### HELPERS_ACTION_CLONE_PAT
 
 - In CK create a PAT from a user (e.g., `gpsaggese`) to access `cmamp` so that we can
   run GH actions in CK
 
 ![New personal access token page](all.github_actions.explanation.figs/Design.figs/image2.png)
 
-- Add it to `alphamatic` secrets as `AM_ACTION_CLONE_PAT`
-- Value: `<AM_ACTION_CLONE_PAT>`
+- Add it to `alphamatic` secrets as `HELPERS_ACTION_CLONE_PAT`
+- Value: `<HELPERS_ACTION_CLONE_PAT>`
 
 ## SSH Key to Check Out `dev_tools`
 
@@ -535,9 +528,9 @@ will be used to run the action.
 - name: Configure AWS credentials
   uses: aws-actions/configure-aws-credentials@v1
   with:
-    aws-access-key-id: ${{ secrets.AM_AWS_ACCESS_KEY_ID }}
-    aws-secret-access-key: ${{ secrets.AM_AWS_SECRET_ACCESS_KEY }}
-    aws-region: ${{ secrets.AM_AWS_DEFAULT_REGION }}
+    aws-access-key-id: ${{ secrets.HELPERS_AWS_ACCESS_KEY_ID }}
+    aws-secret-access-key: ${{ secrets.HELPERS_AWS_SECRET_ACCESS_KEY }}
+    aws-region: ${{ secrets.HELPERS_AWS_DEFAULT_REGION }}
 ```
 
 ### Login to Amazon ECR
@@ -591,7 +584,7 @@ Clone `cmamp` manually using GH token:
   with:
     repository: cryptomtc/cmamp
     path: amp
-    token: ${{ secrets.AM_CRYPTOMTC_CLONE_PAT }}
+    token: ${{ secrets.HELPERS_CLONE_PAT }}
 ```
 
 Reset `cmamp` to the right commit, i.e., to the one against which `dev_tools` is
@@ -645,8 +638,6 @@ Pull the latest Docker image to run on
 
 ```yaml
 - name: Pull image
-  env:
-    AM_ECR_BASE_PATH: ${{ secrets.AM_ECR_BASE_PATH }}
   run: invoke docker_pull
 ```
 
@@ -663,17 +654,16 @@ E.g.,
 - name: Run superslow tests
   env:
     GH_ACTION_ACCESS_TOKEN: ${{ secrets.GH_ACTION_ACCESS_TOKEN }}
-    AM_AWS_ACCESS_KEY_ID: ${{ secrets.AM_AWS_ACCESS_KEY_ID }}
-    AM_AWS_SECRET_ACCESS_KEY: ${{ secrets.AM_AWS_SECRET_ACCESS_KEY }}
-    AM_AWS_DEFAULT_REGION: ${{ secrets.AM_AWS_DEFAULT_REGION }}
-    AM_ECR_BASE_PATH: ${{ secrets.AM_ECR_BASE_PATH }}
-    AM_AWS_S3_BUCKET: ${{ secrets.AM_AWS_S3_BUCKET }}
-    AM_TELEGRAM_TOKEN: ${{ secrets.AM_TELEGRAM_TOKEN }}
-    CK_AWS_ACCESS_KEY_ID: ${{ secrets.CK_AWS_ACCESS_KEY_ID }}
-    CK_AWS_SECRET_ACCESS_KEY: ${{ secrets.CK_AWS_SECRET_ACCESS_KEY }}
-    CK_AWS_DEFAULT_REGION: ${{ secrets.CK_AWS_DEFAULT_REGION }}
-    CK_AWS_S3_BUCKET: ${{ secrets.CK_AWS_S3_BUCKET }}
-    CK_TELEGRAM_TOKEN: ${{ secrets.CK_TELEGRAM_TOKEN }}
+    HELPERS_AWS_ACCESS_KEY_ID: ${{ secrets.HELPERS_AWS_ACCESS_KEY_ID }}
+    HELPERS_AWS_SECRET_ACCESS_KEY: ${{ secrets.HELPERS_AWS_SECRET_ACCESS_KEY }}
+    HELPERS_AWS_DEFAULT_REGION: ${{ secrets.HELPERS_AWS_DEFAULT_REGION }}
+    HELPERS_AWS_S3_BUCKET: ${{ secrets.HELPERS_AWS_S3_BUCKET }}
+    HELPERS_TELEGRAM_TOKEN: ${{ secrets.HELPERS_TELEGRAM_TOKEN }}
+    HELPERS_AWS_ACCESS_KEY_ID: ${{ secrets.HELPERS_AWS_ACCESS_KEY_ID }}
+    HELPERS_AWS_SECRET_ACCESS_KEY: ${{ secrets.HELPERS_AWS_SECRET_ACCESS_KEY }}
+    HELPERS_AWS_DEFAULT_REGION: ${{ secrets.HELPERS_AWS_DEFAULT_REGION }}
+    HELPERS_AWS_S3_BUCKET: ${{ secrets.HELPERS_AWS_S3_BUCKET }}
+    HELPERS_TELEGRAM_TOKEN: ${{ secrets.HELPERS_TELEGRAM_TOKEN }}
   run: invoke run_superslow_tests
 ```
 
@@ -714,8 +704,8 @@ E.g.,
   if: ${{ failure() && github.ref_name == 'master' }}
   uses: appleboy/telegram-action@master
   with:
-    to: ${{ secrets.AM_TG_BUILDBOT_CHATID }}
-    token: ${{ secrets.AM_TG_BUILDBOT_TOKEN }}
+    to: ${{ secrets.HELPERS_TG_BUILDBOT_CHATID }}
+    token: ${{ secrets.HELPERS_TG_BUILDBOT_TOKEN }}
     message: |
       💣 SUPERSLOW TESTS FAILED
       Build failure '${{ github.workflow }}'
@@ -930,12 +920,11 @@ We'll use `run_fast_test` as an example:
 - The content of the `pull-request.json` file can be copied from the previous section
 - Don't forget to set all the required GH secrets in the `.secrets` file. The minimum
   required env variables for this job are:
-  - `AM_AWS_ACCESS_KEY_ID`
-  - `AM_AWS_SECRET_ACCESS_KEY`
-  - `AM_AWS_DEFAULT_REGION`
-  - `AM_ECR_BASE_PATH`
-  - `AM_S3_BUCKET`
-  - `AM_TELEGRAM_TOKEN`
+  - `HELPERS_AWS_ACCESS_KEY_ID`
+  - `HELPERS_AWS_SECRET_ACCESS_KEY`
+  - `HELPERS_AWS_DEFAULT_REGION`
+    - `HELPERS_S3_BUCKET`
+  - `HELPERS_TELEGRAM_TOKEN`
 - There are 3 fast tests that keep failing, all of them connected to `gh` login: "You
   are not logged into any GitHub hosts. Run gh auth login to authenticate." (for more
   details see

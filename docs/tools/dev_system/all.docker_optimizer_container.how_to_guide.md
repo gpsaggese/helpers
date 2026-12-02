@@ -268,7 +268,7 @@ TODO(gp): Implement this
       - We need to have a way to determine in which container we are running
         - Solution: we can use the env vars we use for versioning
         ```
-        > echo $AM_CONTAINER_VERSION
+        > echo $HELPERS_CONTAINER_VERSION
         amp-1.0.3-
         ```
 - Given the pros and cons, we decided to follow Solution 1 and Solution 3

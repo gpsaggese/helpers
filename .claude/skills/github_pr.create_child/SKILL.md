@@ -96,9 +96,9 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [PR<PLAN_NUM>]"
   > git commit -F $PREFIX.commit_msg.txt
 
   # Run the tests, in the container and outside.
-  > export CSFY_DOCKER_ENGINE="docker"; i docker_cmd --stage=local -v 1.6.0 --cmd "./$PR2.pytest.sh 2>&1 | tee build1.txt"
-  > export CSFY_DOCKER_ENGINE="docker"; ./$PR2.pytest.sh 2>&1 | tee build2.txt
-  > export CSFY_DOCKER_ENGINE="apple"; ./$PR2.pytest.sh 2>&1 | tee build3.txt
+  > export HELPERS_DOCKER_ENGINE="docker"; i docker_cmd --stage=local -v 1.6.0 --cmd "./$PR2.pytest.sh 2>&1 | tee build1.txt"
+  > export HELPERS_DOCKER_ENGINE="docker"; ./$PR2.pytest.sh 2>&1 | tee build2.txt
+  > export HELPERS_DOCKER_ENGINE="apple"; ./$PR2.pytest.sh 2>&1 | tee build3.txt
 
   # Push, create the PR, and watch the CI.
   > git push

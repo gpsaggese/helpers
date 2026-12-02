@@ -297,7 +297,7 @@ jobs:
         with:
           role-to-assume: ${{ vars.GH_ACTION_AWS_ROLE_ARN }}
           role-session-name: ${{ vars.GH_ACTION_AWS_SESSION_NAME }}
-          aws-region: ${{ vars.CSFY_AWS_DEFAULT_REGION }}
+          aws-region: ${{ vars.HELPERS_AWS_DEFAULT_REGION }}
       - name: Publish to S3
         run: |
           aws s3 sync ./docs_mkdocs/site s3://your-bucket-name --delete

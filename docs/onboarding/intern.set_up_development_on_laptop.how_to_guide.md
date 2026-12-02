@@ -394,14 +394,14 @@
   tests, e.g.,
 
   ```bash
-  WARNING: The AM_AWS_ACCESS_KEY_ID variable is not set. Defaulting to a blank string.
-  WARNING: The AM_AWS_DEFAULT_REGION variable is not set. Defaulting to a blank string.
-  WARNING: The AM_AWS_SECRET_ACCESS_KEY variable is not set. Defaulting to a blank string.
-  WARNING: The AM_FORCE_TEST_FAIL variable is not set. Defaulting to a blank string.
-  WARNING: The CK_AWS_ACCESS_KEY_ID variable is not set. Defaulting to a blank string.
-  WARNING: The CK_AWS_DEFAULT_REGION variable is not set. Defaulting to a blank string.
-  WARNING: The CK_AWS_SECRET_ACCESS_KEY variable is not set. Defaulting to a blank string.
-  WARNING: The CK_TELEGRAM_TOKEN variable is not set. Defaulting to a blank string.
+  WARNING: The HELPERS_AWS_ACCESS_KEY_ID variable is not set. Defaulting to a blank string.
+  WARNING: The HELPERS_AWS_DEFAULT_REGION variable is not set. Defaulting to a blank string.
+  WARNING: The HELPERS_AWS_SECRET_ACCESS_KEY variable is not set. Defaulting to a blank string.
+  WARNING: The HELPERS_FORCE_TEST_FAIL variable is not set. Defaulting to a blank string.
+  WARNING: The HELPERS_AWS_ACCESS_KEY_ID variable is not set. Defaulting to a blank string.
+  WARNING: The HELPERS_AWS_DEFAULT_REGION variable is not set. Defaulting to a blank string.
+  WARNING: The HELPERS_AWS_SECRET_ACCESS_KEY variable is not set. Defaulting to a blank string.
+  WARNING: The HELPERS_TELEGRAM_TOKEN variable is not set. Defaulting to a blank string.
   -----------------------------------------------------------------------------
   This code is not in sync with the container:
   code_version='1.4.1' != container_version='1.4.0'

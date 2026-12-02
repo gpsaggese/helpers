@@ -9,8 +9,8 @@ class Test_no_company_env_vars1(hunitest.TestCase):
 
     def test1(self) -> None:
         """
-        Check that `git grep` finds no `CSFY_`, `AM_`, or `CK_` name outside
-        `specs/`, except the old -> new table of the migration note.
+        Check that `git grep` finds no Causify-era env var name outside `specs/`,
+        except the old -> new table of the migration note.
         """
         # Prepare inputs.
         cmd = (

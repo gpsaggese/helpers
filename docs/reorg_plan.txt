@@ -200,7 +200,7 @@ Paths use current file names (two files were renamed, see 0.2).
   accepted value in helpers/lib_tasks/lib_tasks_docker_release.py (+ tests)
   - Action: rename the id in code and tests (e.g., `dockerhub.public`), then
     update the doc
-- [ ] `CSFY_*` env vars (CSFY_AWS_PROFILE, CSFY_ECR_BASE_PATH, ...) in
+- [ ] `HELPERS_*` env vars (HELPERS_AWS_PROFILE, ...) in
   docs/onboarding/all.development.how_to_guide.md, publish_mkdocs,
   transition_to_cmamp2. They are read by tasks.py and devops/docker_run/*
   - Action: rename in code, then update the docs

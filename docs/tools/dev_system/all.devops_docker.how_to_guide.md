@@ -552,9 +552,10 @@ Check-list:
   ```
 
 - Migration note (HelpersTask1481):
-  - The env var `CSFY_ECR_BASE_PATH` is gone: the images are pulled from, and
-    built on, the first registry of `container_registry_info` in
-    `repo_config.yaml`, so list the registry of your repo first
+  - The env var of the ECR base path is gone (see the old -> new table of
+    `all.devops_docker.reference.md`): the images are pulled from, and built on,
+    the first registry of `container_registry_info` in `repo_config.yaml`, so list
+    the registry of your repo first
   - The targets `aws_ecr.ck` and `dockerhub.causify` are renamed to `ecr` and
     `dockerhub`
   - The build arg `ECR_BASE_PATH` of `prod.Dockerfile` is renamed to

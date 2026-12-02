@@ -28,8 +28,8 @@ class Test_get_helpers_env_vars1(hunitest.TestCase):
         env = {
             "HELPERS_CI": "1",
             "HELPERS_HOST_NAME": "host",
-            "CSFY_CI": "1",
-            "AM_CI": "1",
+            "FOO_CI": "1",
+            "BAR_CI": "1",
             "PATH": "/usr/bin",
         }
         # Run test.

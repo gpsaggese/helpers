@@ -254,13 +254,13 @@
 
   > i git_pull
 
-  > AM_BRANCH=AmpTask1786_Integrate_20220916
-  > (cd amp; gco $AM_BRANCH)
+  > HELPERS_BRANCH=AmpTask1786_Integrate_20220916
+  > (cd amp; gco $HELPERS_BRANCH)
 
   > i pytest_collect_only
   > i pytest_buildmeister
 
-  > i git_branch_create -b $AM_BRANCH
+  > i git_branch_create -b $HELPERS_BRANCH
   ```
 
 - Check `lime` on dev4
