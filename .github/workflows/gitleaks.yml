@@ -40,4 +40,5 @@ jobs:
           GITLEAKS_ENABLE_SUMMARY: true
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
           GITLEAKS_CONFIG: .github/gitleaks-rules.toml
-          GITLEAKS_VERSION: latest
+          # Pin the version, so that a new release does not change the result.
+          GITLEAKS_VERSION: 8.30.1

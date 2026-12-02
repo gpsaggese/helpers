@@ -56,6 +56,7 @@ def _system_to_string(cmd: str) -> Tuple[int, str]:
     """
     result = subprocess.run(
         cmd,
+        check=False,
         stdout=subprocess.PIPE,
         # Redirect stderr to stdout.
         stderr=subprocess.STDOUT,
@@ -228,25 +229,66 @@ def is_host_csfy_server() -> bool:
     return ret
 
 
+# Map the name of a macOS version to the major version of its Darwin kernel
+# (see `uname -r`), e.g., macOS 26 Tahoe uses Darwin 25.x.
 _MAC_OS_VERSION_MAPPING = {
-    "Catalina": "19.",
-    "Monterey": "21.",
-    "Ventura": "22.",
-    "Sequoia": "24.",
-    # macOS 26 Tahoe uses Darwin 25.x (see `uname -r`).
-    "Tahoe": "25.",
+    "Catalina": 19,
+    "Monterey": 21,
+    "Ventura": 22,
+    "Sonoma": 23,
+    "Sequoia": 24,
+    "Tahoe": 25,
 }
+# Docker Desktop runs sibling containers and no Docker-in-Docker starting from
+# macOS Monterey.
+_FIRST_MAC_DARWIN_VERSION_WITH_SIBLING_CONTAINERS = 21
+
+
+def _get_darwin_major_version(host_os_version: str) -> int:
+    """
+    Return the major version of a Darwin kernel version.
+
+    E.g., `25` for `25.2.0`.
+
+    :param host_os_version: Darwin kernel version (e.g., `25.2.0`)
+    :return: major version
+    """
+    major = host_os_version.split(".")[0]
+    if not major.isdigit():
+        raise ValueError(f"Invalid host_os_version='{host_os_version}'")
+    return int(major)
+
+
+def get_host_mac_darwin_version() -> int:
+    """
+    Return the major version of the Darwin kernel of the Mac host.
+
+    E.g., `25` for macOS 26 Tahoe.
+
+    :return: major version of the Darwin kernel
+    """
+    host_os_version = _get_host_os_version()
+    darwin_version = _get_darwin_major_version(host_os_version)
+    return darwin_version
 
 
 def get_host_mac_version() -> str:
     """
-    Get the macOS version (e.g., "Catalina", "Monterey", "Ventura", "Tahoe").
+    Get the name of the macOS version (e.g., "Catalina", "Monterey", "Tahoe").
+
+    A macOS newer than the ones in `_MAC_OS_VERSION_MAPPING` returns
+    `Darwin<major version>` (e.g., `Darwin27`), so that a new release works
+    before its name is added.
+
+    :return: name of the macOS version
     """
-    host_os_version = _get_host_os_version()
-    for version, tag in _MAC_OS_VERSION_MAPPING.items():
-        if tag in host_os_version:
+    darwin_version = get_host_mac_darwin_version()
+    for version, version_darwin in _MAC_OS_VERSION_MAPPING.items():
+        if version_darwin == darwin_version:
             return version
-    raise ValueError(f"Invalid host_os_version='{host_os_version}'")
+    if darwin_version > max(_MAC_OS_VERSION_MAPPING.values()):
+        return f"Darwin{darwin_version}"
+    raise ValueError(f"Unsupported macOS with Darwin version {darwin_version}")
 
 
 def is_host_mac_version(version: str) -> bool:
@@ -255,8 +297,8 @@ def is_host_mac_version(version: str) -> bool:
     "Catalina", "Monterey", "Ventura").
     """
     assert version in _MAC_OS_VERSION_MAPPING, f"Invalid version='{version}'"
-    host_mac_version = get_host_mac_version()
-    ret = version.lower() == host_mac_version.lower()
+    # A host that is not a Mac has no macOS version.
+    ret = is_host_mac() and version.lower() == get_host_mac_version().lower()
     return ret
 
 
@@ -285,6 +327,19 @@ def is_inside_ci() -> bool:
         ret = False
     else:
         ret = os.environ["CSFY_CI"] != ""
+    return ret
+
+
+def is_inside_ci_without_aws() -> bool:
+    """
+    Return whether we are running in the CI of a repo with no AWS account.
+
+    The CI workflows configure AWS only when the repo sets the variable
+    `CSFY_AWS_DEFAULT_REGION`, and otherwise pass it as an empty env var.
+
+    :return: whether we are inside CI and `CSFY_AWS_DEFAULT_REGION` is empty
+    """
+    ret = is_inside_ci() and os.environ.get("CSFY_AWS_DEFAULT_REGION", "") == ""
     return ret
 
 
@@ -321,7 +376,6 @@ def is_dev4() -> bool:
     dev4 = "cf-spm-dev4"
     _LOG.debug("host_name=%s csfy_host_name=%s", host_name, csfy_host_name)
     is_dev4_ = dev4 in (host_name, csfy_host_name)
-    #
     if not is_dev4_:
         dev4 = "cf-spm-dev8"
         _LOG.debug("host_name=%s csfy_host_name=%s", host_name, csfy_host_name)
@@ -356,26 +410,10 @@ def is_host_mac(*, version: Optional[str] = None) -> bool:
         if not is_mac_:
             _LOG.debug("is_mac_=%s", is_mac_)
             return False
-    # Check the macOS version we are running.
-    if version == "Catalina":
-        # Darwin gpmac.local 19.6.0 Darwin Kernel Version 19.6.0:
-        # root:xnu-6153.141.2~1/RELEASE_X86_64 x86_64
-        macos_tag = "19.6"
-    elif version == "Monterey":
-        # Darwin alpha.local 21.5.0 Darwin Kernel Version 21.5.0:
-        # root:xnu-8020.121.3~4/RELEASE_ARM64_T6000 arm64
-        macos_tag = "21."
-    elif version == "Ventura":
-        macos_tag = "22."
-    elif version == "Sequoia":
-        # Darwin gpmac.local 24.4.0 Darwin Kernel Version 24.4.0:
-        # root:xnu-11417.101.15~1/RELEASE_ARM64_T8112 arm64
-        macos_tag = "24."
-    elif version == "Tahoe":
-        # Darwin … 25.1.0 Darwin Kernel Version 25.1.0: … /RELEASE_ARM64_… arm64
-        macos_tag = "25."
-    else:
+    # Check the macOS version we are running, e.g., `Darwin 25.2.0` is Tahoe.
+    if version not in _MAC_OS_VERSION_MAPPING:
         raise ValueError(f"Invalid version='{version}'")
+    macos_tag = f"{_MAC_OS_VERSION_MAPPING[version]}."
     _LOG.debug("macos_tag=%s", macos_tag)
     host_os_version = os.uname()[2]
     # 'Darwin Kernel Version 19.6.0: Mon Aug 31 22:12:52 PDT 2020;
@@ -386,7 +424,9 @@ def is_host_mac(*, version: Optional[str] = None) -> bool:
         host_os_version,
         csfy_host_os_version,
     )
-    is_mac_ = macos_tag in host_os_version or macos_tag in csfy_host_os_version
+    is_mac_ = host_os_version.startswith(
+        macos_tag
+    ) or csfy_host_os_version.startswith(macos_tag)
     _LOG.debug("is_mac_=%s", is_mac_)
     return is_mac_
 
@@ -398,7 +438,7 @@ def is_prod_csfy() -> bool:
     This env var is set inside `devops/docker_build/prod.Dockerfile`.
     """
     # TODO(gp): CK -> CSFY
-    return bool(os.environ.get("CK_IN_PROD_CMAMP_CONTAINER", False))
+    return bool(os.environ.get("CK_IN_PROD_CMAMP_CONTAINER", ""))
 
 
 # TODO(gp): Obsolete.
@@ -411,7 +451,7 @@ def is_ig_prod() -> bool:
     # CF sets up `DOCKER_BUILD` so we can use it to determine if we are inside
     # a CF container or not.
     # print("os.environ\n", str(os.environ))
-    return bool(os.environ.get("DOCKER_BUILD", False))
+    return bool(os.environ.get("DOCKER_BUILD", ""))
 
 
 # TODO(Grisha): consider adding to `setup_to_str()`.
@@ -582,13 +622,10 @@ def _get_setup_settings() -> List[Tuple[str, bool]]:
     func_names = [
         "is_inside_docker_container_on_csfy_server",
         "is_outside_docker_container_on_csfy_server",
-        #
         "is_inside_docker_container_on_host_mac",
         "is_outside_docker_container_on_host_mac",
-        #
         "is_inside_docker_container_on_external_linux",
         "is_outside_docker_container_on_external_linux",
-        #
         "is_dev4",
         "is_ig_prod",
         "is_prod_csfy",
@@ -667,7 +704,7 @@ else:
 # doesn't exist on the system.
 
 
-@functools.lru_cache()
+@functools.lru_cache
 def has_docker() -> bool:
     """
     Return whether we have Docker installed.
@@ -683,16 +720,16 @@ def has_docker_sibling_containers_support() -> bool:
     if not is_inside_docker():
         return False
     # We assume that if the socket exists then we can run sibling containers.
-    if os.path.exists("/var/run/docker.sock"):
-        return True
-    return False
+    ret = os.path.exists("/var/run/docker.sock")
+    return ret
 
 
 def _is_mac_version_with_sibling_containers() -> bool:
     if not is_host_mac():
         return False
-    mac_version = get_host_mac_version()
-    return mac_version in ("Monterey", "Ventura", "Sequoia", "Tahoe")
+    darwin_version = get_host_mac_darwin_version()
+    ret = darwin_version >= _FIRST_MAC_DARWIN_VERSION_WITH_SIBLING_CONTAINERS
+    return ret
 
 
 # #############################################################################
@@ -706,7 +743,7 @@ def _is_mac_version_with_sibling_containers() -> bool:
 
 
 # TODO(gp): -> has_docker_privileged_mode
-@functools.lru_cache()
+@functools.lru_cache
 def has_dind_support() -> bool:
     """
     Return whether the current container supports privileged mode.
@@ -770,7 +807,7 @@ def use_docker_sibling_containers() -> bool:
     return has_docker_sibling_containers_support()
 
 
-@functools.lru_cache()
+@functools.lru_cache
 def docker_needs_sudo() -> bool:
     """
     Return whether Docker commands need to be run with sudo.
@@ -790,13 +827,11 @@ def docker_needs_sudo() -> bool:
     rc = os.system("docker run hello-world 2>&1 >/dev/null")
     if rc == 0:
         return False
-    #
     rc = os.system("sudo docker run hello-world 2>&1 >/dev/null")
-    if rc == 0:
-        return True
     # If Docker is not running or not accessible, return False (don't need
     # sudo).
-    return False
+    ret = rc == 0
+    return ret
 
 
 def get_docker_executable() -> str:
@@ -810,7 +845,7 @@ def get_docker_executable() -> str:
     return executable
 
 
-@functools.lru_cache()
+@functools.lru_cache
 def has_docker_privileged_mode() -> bool:
     """
     Return whether the current container supports privileged mode.
@@ -865,25 +900,19 @@ def can_run_docker_from_docker() -> bool:
 
 def get_docker_info() -> str:
     txt_tmp: List[str] = []
-    #
     has_docker_ = has_docker()
     txt_tmp.append(f"has_docker={has_docker_}")
-    #
     cmd = r"docker version --format '{{.Server.Version}}'"
     rc, docker_version = _system_to_string(cmd)
     if rc != 0:
         docker_version = "N/A"
     txt_tmp.append(f"docker_version='{docker_version}'")
-    #
     docker_needs_sudo_ = docker_needs_sudo()
     txt_tmp.append(f"docker_needs_sudo={docker_needs_sudo_}")
-    #
     has_privileged_mode_ = has_docker_privileged_mode()
     txt_tmp.append(f"has_privileged_mode={has_privileged_mode_}")
-    #
     is_inside_docker_ = is_inside_docker()
     txt_tmp.append(f"is_inside_docker={is_inside_docker_}")
-    #
     if is_inside_docker_:
         has_docker_sibling_containers_support_ = (
             has_docker_sibling_containers_support()
@@ -931,22 +960,24 @@ def enable_privileged_mode() -> bool:
         ret = False
     else:
         # Keep this in alphabetical order.
-        if is_dev_csfy():
-            ret = True
-        elif is_inside_ci():
-            ret = True
-        elif is_external_linux():
+        if is_dev_csfy() or is_inside_ci() or is_external_linux():
             ret = True
         elif is_host_mac():
-            mac_version = get_host_mac_version()
-            if mac_version == "Catalina":
+            darwin_version = get_host_mac_darwin_version()
+            if darwin_version == _MAC_OS_VERSION_MAPPING["Catalina"]:
                 # Docker for macOS Catalina supports dind.
                 ret = True
-            elif mac_version in ("Monterey", "Ventura", "Sequoia", "Tahoe"):
-                # Docker doesn't seem to support dind for these versions of macOS.
+            elif (
+                darwin_version
+                >= _FIRST_MAC_DARWIN_VERSION_WITH_SIBLING_CONTAINERS
+            ):
+                # Docker doesn't seem to support dind for macOS Monterey and
+                # later.
                 ret = False
             else:
-                raise ValueError(f"Invalid version='{mac_version}'")
+                raise ValueError(
+                    f"Unsupported macOS with Darwin version {darwin_version}"
+                )
             # Docker doesn't seem to support dind for these versions of macOS.
             ret = False
         elif is_prod_csfy():
@@ -964,9 +995,7 @@ def has_docker_sudo() -> bool:
     Return whether Docker commands should be run with `sudo` or not.
     """
     # Keep this in alphabetical order.
-    if is_dev_csfy():
-        ret = True
-    elif is_external_linux():
+    if is_dev_csfy() or is_external_linux():
         ret = True
     elif is_inside_ci():
         ret = False
@@ -1078,9 +1107,7 @@ def run_docker_as_root() -> bool:
         # see https://github.com/alphamatic/amp/issues/1864
         # So we run as root in GH actions.
         ret = True
-    elif is_host_mac():
-        ret = False
-    elif is_prod_csfy():
+    elif is_host_mac() or is_prod_csfy():
         ret = False
     else:
         ret = False
@@ -1125,10 +1152,9 @@ def skip_submodules_test() -> bool:
     repo_name = hrecouti.get_repo_config().get_name()
     # TODO(gp): Why do we want to skip running tests?
     # TODO(gp): Remove this dependency from a repo.
-    if repo_name in ("//dev_tools",):
-        # Skip running `amp` tests from `dev_tools`.
-        return True
-    return False
+    # Skip running `amp` tests from `dev_tools`.
+    ret = repo_name in ("//dev_tools",)
+    return ret
 
 
 # #############################################################################
@@ -1145,7 +1171,10 @@ def is_AM_S3_available() -> bool:
 
 def is_CK_S3_available() -> bool:
     val = True
-    if is_inside_ci():
+    if is_inside_ci_without_aws():
+        # The CI of a repo with no AWS account has no CK bucket.
+        val = False
+    elif is_inside_ci():
         import helpers.repo_config_utils as hrecouti
 
         repo_name = hrecouti.get_repo_config().get_name()
