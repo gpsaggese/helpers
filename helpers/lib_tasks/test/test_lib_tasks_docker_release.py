@@ -112,19 +112,28 @@ def _set_up_docker_flow_test(self: _DockerFlowTestAttrs) -> None:
         "helpers.lib_tasks.lib_tasks_docker.docker_login"
     )
     self.mock_docker_login = self.docker_login_patcher.start()
-    # Mock environment variable.
-    self.env_patcher = umock.patch.dict(
-        "os.environ", {"CSFY_ECR_BASE_PATH": "test.ecr.path"}
+    # Mock the registries of `repo_config.yaml`: the first one is `ecr`.
+    self.get_container_registries_patcher = umock.patch(
+        "helpers.repo_config_utils.RepoConfig.get_container_registries",
+        return_value=["ecr", "ghcr", "dockerhub"],
     )
+    self.get_container_registries_patcher.start()
+    self.get_container_registry_url_patcher = umock.patch(
+        "helpers.repo_config_utils.RepoConfig.get_container_registry_url",
+        side_effect=lambda registry: {
+            "ecr": "test.ecr.path",
+            "ghcr": "ghcr.io/test-owner",
+            "dockerhub": "causify",
+        }[registry],
+    )
+    self.get_container_registry_url_patcher.start()
     self.get_default_param_patcher = umock.patch(
         "helpers.lib_tasks.lib_tasks_utils.get_default_param",
         side_effect=lambda param: {
-            "CSFY_ECR_BASE_PATH": "test.ecr.path",
             "BASE_IMAGE": "test-image",
         }.get(param, ""),
     )
     self.mock_get_default_param = self.get_default_param_patcher.start()
-    self.env_patcher.start()
     self.get_docker_base_image_name_patcher = umock.patch(
         "helpers.repo_config_utils.RepoConfig.get_docker_base_image_name"
     )
@@ -141,7 +150,8 @@ def _set_up_docker_flow_test(self: _DockerFlowTestAttrs) -> None:
     self.patchers = {
         "version": self.version_patcher,
         "docker_login": self.docker_login_patcher,
-        "env": self.env_patcher,
+        "container_registries": self.get_container_registries_patcher,
+        "container_registry_url": self.get_container_registry_url_patcher,
         "docker_base_image_name": self.get_docker_base_image_name_patcher,
         "default_param": self.get_default_param_patcher,
     }
@@ -159,7 +169,9 @@ def _tear_down_docker_flow_test(self: _DockerFlowTestAttrs) -> None:
 
     :param self: test case instance holding the mocks to tear down
     """
-    for patcher in self.patchers.values():
+    # Stop in reverse order, so that a test class that patches again a target of
+    # the shared setup restores it last.
+    for patcher in reversed(list(self.patchers.values())):
         patcher.stop()
     self.sys_calls_stack.close()
 
@@ -361,7 +373,7 @@ class Test_docker_build_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
             --tag test-registry.com/test-image:prod-1.0.0 \
             --file /app/devops/docker_build/prod.Dockerfile \
             --build-arg VERSION=1.0.0 \
-            --build-arg ECR_BASE_PATH=test.ecr.path \
+            --build-arg REGISTRY_BASE_PATH=test.ecr.path \
             --build-arg IMAGE_NAME=test-image \
             /app
         docker tag test-registry.com/test-image:prod-1.0.0 test-registry.com/test-image:prod
@@ -404,7 +416,7 @@ class Test_docker_build_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
             --no-cache \
             --push \
             --platform linux/amd64,linux/arm64 \
-            --build-arg VERSION=1.0.0 --build-arg ECR_BASE_PATH=test.ecr.path \
+            --build-arg VERSION=1.0.0 --build-arg REGISTRY_BASE_PATH=test.ecr.path \
             --tag test-registry.com/test-image:prod-1.0.0 \
             --file devops/docker_build/prod.Dockerfile \
             -
@@ -449,7 +461,7 @@ class Test_docker_build_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
             --tag test-registry.com/test-image:prod-test_tag \
             --file /app/devops/docker_build/prod.Dockerfile \
             --build-arg VERSION=1.0.0 \
-            --build-arg ECR_BASE_PATH=test.ecr.path \
+            --build-arg REGISTRY_BASE_PATH=test.ecr.path \
             --build-arg IMAGE_NAME=test-image \
             /app
         docker image ls test-registry.com/test-image:prod-test_tag
@@ -493,7 +505,7 @@ class Test_docker_build_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
             --tag test-registry.com/test-image:prod-test_user-test_tag \
             --file /app/devops/docker_build/prod.Dockerfile \
             --build-arg VERSION=1.0.0 \
-            --build-arg ECR_BASE_PATH=test.ecr.path \
+            --build-arg REGISTRY_BASE_PATH=test.ecr.path \
             --build-arg IMAGE_NAME=test-image \
             /app
         docker image ls test-registry.com/test-image:prod-test_user-test_tag
@@ -536,7 +548,7 @@ class Test_docker_tag_push_multi_arch_prod_image(
         - Production image versioning
         """
         # Call tested function.
-        target_registry = "aws_ecr.ck"
+        target_registry = "ecr"
         hltltdore.docker_tag_push_multi_arch_prod_image(
             self.mock_ctx,
             self.test_version,
@@ -560,7 +572,7 @@ class Test_docker_tag_push_multi_arch_prod_image(
         - Cross-registry image copying
         """
         # Call tested function.
-        target_registry = "dockerhub.causify"
+        target_registry = "dockerhub"
         hltltdore.docker_tag_push_multi_arch_prod_image(
             self.mock_ctx,
             self.test_version,
@@ -609,7 +621,7 @@ class Test_docker_tag_push_multi_build_local_image_as_dev(
         - Default and versioned tagging
         """
         # Call tested function.
-        target_registry = "aws_ecr.ck"
+        target_registry = "ecr"
         hltltdore.docker_tag_push_multi_build_local_image_as_dev(
             self.mock_ctx,
             self.test_version,
@@ -634,7 +646,7 @@ class Test_docker_tag_push_multi_build_local_image_as_dev(
         - Cross-registry image copying
         """
         # Call tested function.
-        target_registry = "dockerhub.causify"
+        target_registry = "dockerhub"
         hltltdore.docker_tag_push_multi_build_local_image_as_dev(
             self.mock_ctx,
             self.test_version,
@@ -778,7 +790,7 @@ class Test_docker_release_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
             --tag test.ecr.path/test-image:prod-1.0.0 \
             --file /app/devops/docker_build/prod.Dockerfile \
             --build-arg VERSION=1.0.0 \
-            --build-arg ECR_BASE_PATH=test.ecr.path \
+            --build-arg REGISTRY_BASE_PATH=test.ecr.path \
             --build-arg IMAGE_NAME=test-image \
             /app
         docker tag test.ecr.path/test-image:prod-1.0.0 test.ecr.path/test-image:prod
@@ -835,7 +847,7 @@ class Test_docker_release_multi_build_dev_image(
             slow_tests=False,
             superslow_tests=False,
             qa_tests=False,
-            target_registries="aws_ecr.ck",
+            target_registries="ecr",
         )
         expected = r"""
         cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
@@ -887,7 +899,7 @@ class Test_docker_release_multi_build_dev_image(
             slow_tests=False,
             superslow_tests=False,
             qa_tests=False,
-            target_registries="aws_ecr.ck,dockerhub.causify",
+            target_registries="ecr,dockerhub",
         )
         expected = r"""
         cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
@@ -1107,7 +1119,7 @@ class Test_docker_release_multi_arch_prod_image(
             slow_tests=False,
             superslow_tests=False,
             qa_tests=False,
-            docker_registry=["aws_ecr.ck", "dockerhub.causify"],
+            docker_registry=["ecr", "dockerhub"],
         )
         expected = r"""
         cp -f devops/docker_build/dockerignore.prod $GIT_ROOT/.dockerignore
@@ -1123,7 +1135,7 @@ class Test_docker_release_multi_arch_prod_image(
             --no-cache \
             --push \
             --platform linux/amd64,linux/arm64 \
-            --build-arg VERSION=1.0.0 --build-arg ECR_BASE_PATH=test.ecr.path \
+            --build-arg VERSION=1.0.0 --build-arg REGISTRY_BASE_PATH=test.ecr.path \
             --tag test.ecr.path/test-image:prod-1.0.0 \
             --file devops/docker_build/prod.Dockerfile \
             -
@@ -1505,8 +1517,8 @@ class Test_docker_tag_push_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         self.patchers.update(
             {
                 "changelog_version": self.changelog_version_patcher,
-                "container_registry_url": self.get_container_registry_url_patcher,
-                "container_registries": self.get_container_registries_patcher,
+                "class_container_registry_url": self.get_container_registry_url_patcher,
+                "class_container_registries": self.get_container_registries_patcher,
             }
         )
 
@@ -1749,7 +1761,7 @@ class Test_docker_build_test_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
                 "bump_version": self.bump_version_patcher,
                 "get_release_team": self.get_release_team_patcher,
                 "get_issue_prefix": self.get_issue_prefix_patcher,
-                "container_registry_url": self.get_container_registry_url_patcher,
+                "class_container_registry_url": self.get_container_registry_url_patcher,
                 "gh_get_team_member_names": self.gh_get_team_member_names_patcher,
                 "gh_create_pr": self.gh_create_pr_patcher,
                 "get_client_root": self.get_client_root_patcher,

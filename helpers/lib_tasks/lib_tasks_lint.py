@@ -163,7 +163,7 @@ def _get_lint_docker_cmd(
     :return: the full command to run
     """
     if base_image == "":
-        base_path = os.environ["CSFY_ECR_BASE_PATH"]
+        base_path = hltltado.get_registry_base_path()
         # Get an image to run the linter on.
         linter_image = f"{base_path}/helpers"
     else:
@@ -357,7 +357,6 @@ def lint_create_branch(ctx, dry_run=False):  # type: ignore
     The dir needs to be specified to ensure the set-up is correct.
     """
     hltltaut.report_task()
-    #
     date = datetime.datetime.now().date()
     date_as_str = date.strftime("%Y%m%d")
     branch_name = f"AmpTask1955_Lint_{date_as_str}"
@@ -381,7 +380,6 @@ def lint_sync_code(ctx, git_client_name="helpers1", revert_to_original=False):  
     hltltaut.report_task()
     # Copy the code from the src Git client to the current one.
     src_git_dir = hgit.resolve_git_client_dir(git_client_name)
-    #
     files_to_copy = [
         # "hgit.py",
         # "hmarkdown.py",
@@ -406,11 +404,9 @@ def lint_sync_code(ctx, git_client_name="helpers1", revert_to_original=False):  
     src_helpers_dir = hgit.find_helpers_root(src_git_dir)
     hdbg.dassert_ne(src_helpers_dir, "")
     hdbg.dassert_dir_exists(src_helpers_dir)
-    #
     dst_helpers_dir = hgit.find_helpers_root()
     hdbg.dassert_dir_exists(dst_helpers_dir)
     _LOG.debug(hprint.to_str("src_helpers_dir dst_helpers_dir"))
-    #
     _LOG.info(
         "Copying files from '%s' to '%s' ...", src_helpers_dir, dst_helpers_dir
     )
@@ -431,14 +427,17 @@ def lint_sync_code(ctx, git_client_name="helpers1", revert_to_original=False):  
         _LOG.debug(hprint.to_str("src_file_path dst_file_path"))
         dir_name = os.path.dirname(dst_file_path)
         # Check that the files are different.
-        if os.path.exists(src_file_path) and os.path.isdir(dst_file_path):
-            if filecmp.cmp(src_file_path, dst_file_path, shallow=False):
-                _LOG.info(
-                    "File '%s' is identical to '%s', skipping",
-                    src_file_path,
-                    dst_file_path,
-                )
-                continue
+        if (
+            os.path.exists(src_file_path)
+            and os.path.isdir(dst_file_path)
+            and filecmp.cmp(src_file_path, dst_file_path, shallow=False)
+        ):
+            _LOG.info(
+                "File '%s' is identical to '%s', skipping",
+                src_file_path,
+                dst_file_path,
+            )
+            continue
         # Copy the file.
         hio.create_dir(dir_name, incremental=True)
         cmd = f"cp -f {src_file_path} {dst_file_path}"
