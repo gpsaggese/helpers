@@ -730,7 +730,7 @@ class Test_find_git_root1(hunitest.TestCase):
     |-- .git/
     `-- amp/
         |-- .git (points to ../.git/modules/amp)
-        |-- ck.infra/
+        |-- infra/
         `-- helpers_root/
             `-- .git (points to ../../.git/modules/amp/modules/helpers_root)
     """
@@ -767,8 +767,8 @@ class Test_find_git_root1(hunitest.TestCase):
             self.repo_dir, ".git", "modules", "amp", "modules", "helpers_root"
         )
         hio.create_dir(subsubmodule_git_file_dir, incremental=False)
-        # Create `ck.infra` runnable dir under `amp`.
-        self.runnable_dir = os.path.join(self.submodule_dir, "ck.infra")
+        # Create `infra` runnable dir under `amp`.
+        self.runnable_dir = os.path.join(self.submodule_dir, "infra")
         hio.create_dir(self.runnable_dir, incremental=False)
 
     def test1(self) -> None:
@@ -795,7 +795,7 @@ class Test_find_git_root1(hunitest.TestCase):
     def test4(self) -> None:
         """
         Check that the function returns the correct git root if
-        - the caller is in a runnable dir (e.g. ck.infra) under the
+        - the caller is in a runnable dir (e.g. infra) under the
             first level submodule (e.g. //amp)
         """
         self._helper_find_git_root("runnable_dir")
@@ -815,7 +815,7 @@ class Test_find_git_root2(hunitest.TestCase):
     Directory structure:
     cmamp/
     |-- .git/
-    |-- ck.infra/
+    |-- infra/
     `-- helpers_root/
         `-- .git (points to ../.git/modules/helpers_root)
     """
@@ -842,8 +842,8 @@ class Test_find_git_root2(hunitest.TestCase):
             self.repo_dir, ".git", "modules", "helpers_root"
         )
         hio.create_dir(submodule_git_file_dir, incremental=False)
-        # Create `ck.infra` runnable dir under `cmamp`.
-        self.runnable_dir = os.path.join(self.repo_dir, "ck.infra")
+        # Create `infra` runnable dir under `cmamp`.
+        self.runnable_dir = os.path.join(self.repo_dir, "infra")
         hio.create_dir(self.runnable_dir, incremental=False)
 
     def test1(self) -> None:
@@ -863,7 +863,7 @@ class Test_find_git_root2(hunitest.TestCase):
     def test3(self) -> None:
         """
         Check that the function returns the correct git root if
-        - the caller is in a runnable dir (e.g. ck.infra)
+        - the caller is in a runnable dir (e.g. infra)
         """
         self._helper_find_git_root("runnable_dir")
 

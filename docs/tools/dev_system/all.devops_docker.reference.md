@@ -109,7 +109,7 @@
   - The dev build context is only `devops/`, so everything else is ignored
 - `dockerignore.prod`: exclude files from the build context when building the
   prod image
-  - E.g., `docs/`, `.git/`, `ck.infra`
+  - E.g., `docs/`, `.git/`
 - `etc_sudoers`: give sudo permission to all users inside the container
 - `fstab`: mount S3 and other dir in the container
   - TODO(gp): Not sure if it's needed anymore

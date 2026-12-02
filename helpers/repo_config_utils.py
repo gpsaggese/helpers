@@ -525,7 +525,7 @@ class RepoConfig:
             # client_root = _find_git_root()
             # We cannot use git root here because the config file doesn't always
             # reside in the root of the repo (e.g., it can be in subdir such as
-            # //cmamp/ck.infra for runnable dir).
+            # //cmamp/infra for runnable dir).
             file_path = _find_config_file("repo_config.yaml")
             file_path = os.path.abspath(file_path)
             _LOG.debug("Reading file_name='%s'", file_path)

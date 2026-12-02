@@ -178,10 +178,10 @@ class Test_generate_compose_file2(hunitest.TestCase):
     def test3(self) -> None:
         """
         Check that file is generated correctly when the repo is `//cmamp` and
-        `//cmamp/ck.infra` is a runnable dir.
+        `//cmamp/infra` is a runnable dir.
         """
         self.helper(
-            mock_getcwd="/data/dummy/src/cmamp1/ck.infra",
+            mock_getcwd="/data/dummy/src/cmamp1/infra",
             mock_find_git_root="/data/dummy/src/cmamp1",
             mock_find_helpers_root="/data/dummy/src/cmamp1/helpers_root",
             mock_is_in_helpers_as_supermodule=False,

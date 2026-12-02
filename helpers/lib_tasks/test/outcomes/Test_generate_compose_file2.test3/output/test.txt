@@ -35,11 +35,11 @@ services:
     extends: base_app
     volumes:
       - /data/dummy/src/cmamp1:/app
-    working_dir: /app/ck.infra
+    working_dir: /app/infra
   linter:
     extends: base_app
     volumes:
-      - /data/dummy/src/cmamp1/ck.infra:/src
+      - /data/dummy/src/cmamp1/infra:/src
     working_dir: /src
     environment:
       - MYPYPATH
