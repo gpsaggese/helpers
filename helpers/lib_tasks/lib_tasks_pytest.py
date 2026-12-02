@@ -197,7 +197,7 @@ def _build_run_command_line(
         pytest_opts_tmp.append("--collect-only")
     # Indicate the number of threads for parallelization.
     if n_threads != "serial":
-        pytest_opts_tmp.append(f"-n {str(n_threads)}")
+        pytest_opts_tmp.append(f"-n {n_threads!s}")
     if allure_dir is not None:
         pytest_opts_tmp.append(f"--alluredir={allure_dir}")
     # Generate test report.
@@ -392,7 +392,6 @@ def run_tests(  # type: ignore
             if abort_on_first_error:
                 sys.exit(-1)
         results.append((test_list_name, rc))
-    #
     rc = any(result[1] for result in results)
     # Summarize the results.
     _LOG.info("# Tests run summary:")
@@ -419,16 +418,16 @@ def _get_custom_marker(
     :param skip_test_list: a string of comma-separated markers to skip
     :return: custom pytest marker
     """
-    # If we are running outside the CK server / CI, tests requiring CK infra
-    # should be automatically skipped.
+    # If we are running outside the CK server / CI, or in the CI of a repo with
+    # no AWS account, tests requiring CK infra should be automatically skipped.
     is_outside_ck_infra = (
         not hserver.is_dev_csfy() and not hserver.is_inside_ci()
-    )
+    ) or hserver.is_inside_ci_without_aws()
     # Skip tests that requires CK infra.
     if is_outside_ck_infra:
         _LOG.warning(
             "Skipping the tests that require CK "
-            "infra when running outside the CK server / CI."
+            "infra when running outside the CK server / CI, or in CI with no AWS."
         )
         if skip_test_list:
             skip_test_list = "requires_ck_infra," + skip_test_list
@@ -723,7 +722,6 @@ def run_qa_tests(  # type: ignore
     :param stage: select a specific stage for the Docker image
     """
     hltltaut.report_task()
-    #
     qa_test_fn = hltltaut.get_default_param("QA_TEST_FUNCTION")
     # Run the call back function.
     rc = qa_test_fn(ctx, stage, version)
@@ -853,7 +851,6 @@ def run_coverage_report(  # type: ignore
     # Check that coverage files are present for both fast and slow tests.
     hdbg.dassert_file_exists(fast_tests_coverage_file)
     hdbg.dassert_file_exists(slow_tests_coverage_file)
-    #
     report_cmd: List[str] = []
     # Clean the previous coverage results. For some docker-specific reasons
     # command which combines stats does not work when being run first in
@@ -1098,7 +1095,6 @@ def traceback(  # type: ignore
     :param from_pb: read traceback from system clipboard instead of file
     """
     hltltaut.report_task()
-    #
     dst_cfile = "cfile"
     hio.delete_file(dst_cfile)
     # Convert the traceback into a cfile.
@@ -1269,7 +1265,6 @@ def pytest_repro(  # type: ignore
     res = [f"pytest {t}" for t in targets]
     res = "\n".join(res)
     failed_test_output_str += res
-    #
     if show_stacktrace:
         # Get the stacktrace block from the pytest output.
         txt = hio.from_file(file_name)
@@ -1441,7 +1436,6 @@ def _purify_log_file(
             txt,
             flags=re.MULTILINE,
         )
-    #
     if grep_regex:
         lines = []
         for line in txt.split("\n"):
@@ -1464,11 +1458,9 @@ def pytest_compare_logs(  # type: ignore
     :param grep_regex: select lines based on a regex
     """
     suffix = "tmp"
-    #
     txt = _purify_log_file(file1, remove_line_numbers, grep_regex)
     file1_tmp = hio.add_suffix_to_filename(file1, suffix)
     hio.to_file(file1_tmp, txt)
-    #
     txt = _purify_log_file(file2, remove_line_numbers, grep_regex)
     file2_tmp = hio.add_suffix_to_filename(file2, suffix)
     hio.to_file(file2_tmp, txt)
@@ -1543,7 +1535,6 @@ def pytest_buildmeister_check(ctx, print_output=False):  # type: ignore
     log_file = "bm.log.txt"
     cmd = 'cat $(find . -name "bm.log*.txt" | sort) >' + log_file
     _run(cmd)
-    #
     if print_output:
         print(hprint.frame("Print output"))
         cmd = f"cat {log_file}"
@@ -1554,7 +1545,6 @@ def pytest_buildmeister_check(ctx, print_output=False):  # type: ignore
     if os.path.exists("./tmp.pytest_repro.sh"):
         cmd = "sudo -u sasm rm ./tmp.pytest_repro.sh"
         _run(cmd)
-    #
     cmd = f"invoke pytest_repro -f {log_file}"
     _run(cmd)
     # Report failures using `grep`.
@@ -1589,17 +1579,13 @@ def pytest_buildmeister(  # type: ignore
     # Clean and sync.
     cmd = "invoke git_clean -f"
     _run(cmd)
-    #
     cmd = "invoke git_pull"
     _run(cmd)
-    #
     log_file = "bm.log*txt"
     if os.path.exists(log_file):
         cmd = f"rm -rf {log_file}"
         _run(cmd)
-    #
     files_to_merge = []
-    #
     target = "run_fast_tests"
     cmd = _get_invoke_cmd_line(target, opts, pytest_opts)
     log_file = f"bm.log.{target}.txt"
@@ -1607,10 +1593,8 @@ def pytest_buildmeister(  # type: ignore
     cmd = f"({cmd} | tee {log_file};" + " exit ${PIPESTATUS[0]})"
     cmd = f"bash -c '{cmd}'"
     _run_cmd_and_tg(cmd)
-    #
     cmd = "invoke fix_perms"
     hsystem.system(cmd)
-    #
     target = "run_slow_tests"
     cmd = _get_invoke_cmd_line(target, opts, pytest_opts)
     log_file = f"bm.log.{target}.txt"
@@ -1618,10 +1602,8 @@ def pytest_buildmeister(  # type: ignore
     cmd = f"({cmd} | tee {log_file};" + " exit ${PIPESTATUS[0]})"
     cmd = f"bash -c '{cmd}'"
     _run_cmd_and_tg(cmd)
-    #
     cmd = "invoke fix_perms"
     _run(cmd)
-    #
     target = "run_superslow_tests"
     log_file = f"bm.log.{target}.txt"
     files_to_merge.append(log_file)
@@ -1629,7 +1611,6 @@ def pytest_buildmeister(  # type: ignore
     cmd = f"({cmd} | tee {log_file};" + " exit ${PIPESTATUS[0]})"
     cmd = f"bash -c '{cmd}'"
     _run_cmd_and_tg(cmd)
-    #
     pytest_buildmeister_check(ctx)
 
 
