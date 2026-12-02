@@ -5,6 +5,7 @@ import sys
 import unittest.mock as umock
 from typing import Dict, Optional
 
+import invoke
 import pytest
 
 import helpers.hgit as hgit
@@ -14,6 +15,7 @@ import helpers.hunit_test as hunitest
 import helpers.hunit_test_purification as huntepur
 import helpers.lib_tasks.lib_tasks_docker as hlitadoc
 import helpers.lib_tasks.test.test_lib_tasks as httestlib
+import helpers.repo_config_utils as hrecouti
 
 _LOG = logging.getLogger(__name__)
 
@@ -39,7 +41,6 @@ class Test_generate_compose_file1(hunitest.TestCase):
         use_main_network: bool = False,
     ) -> None:
         txt = []
-        #
         params = [
             "stage",
             "use_privileged_mode",
@@ -50,7 +51,6 @@ class Test_generate_compose_file1(hunitest.TestCase):
         ]
         txt_tmp = hprint.to_str(" ".join(params))
         txt.append(txt_tmp)
-        #
         file_name = None
         txt_tmp = hlitadoc._generate_docker_compose_file(
             stage,
@@ -71,7 +71,6 @@ class Test_generate_compose_file1(hunitest.TestCase):
         )
         txt_tmp = hprint.filter_text("_API_KEY", txt_tmp)
         txt.append(txt_tmp)
-        #
         txt = "\n".join(txt)
         txt = hprint.filter_text(r"working_dir", txt)
         self.check_string(txt)
@@ -95,9 +94,7 @@ class Test_generate_compose_file1(hunitest.TestCase):
     @pytest.mark.skipif(
         hgit.is_in_amp_as_submodule(), reason="Only run in amp directly"
     )
-    @pytest.mark.skipif(
-        hserver.is_host_mac(), reason="Docker compose mismatch"
-    )
+    @pytest.mark.skipif(hserver.is_host_mac(), reason="Docker compose mismatch")
     def test4(self) -> None:
         self.helper(stage="dev")
 
@@ -132,7 +129,6 @@ class Test_generate_compose_file2(hunitest.TestCase):
         use_main_network: bool = False,
     ) -> None:
         txt = []
-        #
         params = [
             "stage",
             "use_privileged_mode",
@@ -143,7 +139,6 @@ class Test_generate_compose_file2(hunitest.TestCase):
         ]
         txt_tmp = hprint.to_str(" ".join(params))
         txt.append(txt_tmp)
-        #
         file_name = None
         with (
             umock.patch.object(os, "getcwd", return_value=mock_getcwd),
@@ -173,13 +168,10 @@ class Test_generate_compose_file2(hunitest.TestCase):
         txt_tmp = hprint.filter_text("CSFY_HOST_", txt_tmp)
         txt_tmp = hprint.filter_text("_API_KEY", txt_tmp)
         txt.append(txt_tmp)
-        #
         txt = "\n".join(txt)
         self.check_string(txt)
 
-    @pytest.mark.skipif(
-        hserver.is_host_mac(), reason="Docker compose mismatch"
-    )
+    @pytest.mark.skipif(hserver.is_host_mac(), reason="Docker compose mismatch")
     def test1(self) -> None:
         """
         Check that file is generated correctly when the repo is `//cmamp`.
@@ -191,9 +183,7 @@ class Test_generate_compose_file2(hunitest.TestCase):
             mock_is_in_helpers_as_supermodule=False,
         )
 
-    @pytest.mark.skipif(
-        hserver.is_host_mac(), reason="Docker compose mismatch"
-    )
+    @pytest.mark.skipif(hserver.is_host_mac(), reason="Docker compose mismatch")
     def test2(self) -> None:
         """
         Check that file is generated correctly when the repo is `//helpers`.
@@ -205,9 +195,7 @@ class Test_generate_compose_file2(hunitest.TestCase):
             mock_is_in_helpers_as_supermodule=True,
         )
 
-    @pytest.mark.skipif(
-        hserver.is_host_mac(), reason="Docker compose mismatch"
-    )
+    @pytest.mark.skipif(hserver.is_host_mac(), reason="Docker compose mismatch")
     def test3(self) -> None:
         """
         Check that file is generated correctly when the repo is `//cmamp` and
@@ -220,9 +208,7 @@ class Test_generate_compose_file2(hunitest.TestCase):
             mock_is_in_helpers_as_supermodule=False,
         )
 
-    @pytest.mark.skipif(
-        hserver.is_host_mac(), reason="Docker compose mismatch"
-    )
+    @pytest.mark.skipif(hserver.is_host_mac(), reason="Docker compose mismatch")
     def test4(self) -> None:
         """
         Check that file is generated correctly when the repo is `//orange`.
@@ -253,6 +239,9 @@ class TestLibTasksGetDockerCmd1(httestlib._LibTasksTestCase):
         timestamp_regex = r"\.\d{8}_\d{6}"
         actual = re.sub(timestamp_regex, "", actual)
         actual = huntepur.purify_txt_from_client(actual)
+        # Replace the registry of `repo_config.yaml`, which depends on the repo.
+        registry_base_path = hlitadoc.get_registry_base_path()
+        actual = actual.replace(registry_base_path, "$REGISTRY_BASE_PATH")
         # This is required when different repos run Docker with user vs root / remap.
         actual = hprint.filter_text("--user", actual)
         self.assert_equal(actual, expected, fuzzy_match=True)
@@ -285,7 +274,7 @@ class TestLibTasksGetDockerCmd1(httestlib._LibTasksTestCase):
             print_docker_config=print_docker_config,
         )
         expected = r"""
-        IMAGE=$CSFY_ECR_BASE_PATH/amp_test:dev-1.0.0 \
+        IMAGE=$REGISTRY_BASE_PATH/amp_test:dev-1.0.0 \
             docker compose \
             --file $GIT_ROOT/devops/compose/tmp.docker-compose.yml \
             --env-file devops/env/default.env \
@@ -317,7 +306,7 @@ class TestLibTasksGetDockerCmd1(httestlib._LibTasksTestCase):
             cmd,
             print_docker_config=print_docker_config,
         )
-        expected = r"""IMAGE=$CSFY_ECR_BASE_PATH/amp_test:local-$USER_NAME-1.0.0 \
+        expected = r"""IMAGE=$REGISTRY_BASE_PATH/amp_test:local-$USER_NAME-1.0.0 \
                 docker compose \
                 --file $GIT_ROOT/devops/compose/tmp.docker-compose.yml \
                 --env-file devops/env/default.env \
@@ -351,7 +340,7 @@ class TestLibTasksGetDockerCmd1(httestlib._LibTasksTestCase):
             print_docker_config=print_docker_config,
         )
         expected = r"""
-        IMAGE=$CSFY_ECR_BASE_PATH/amp_test:local-$USER_NAME-1.0.0 \
+        IMAGE=$REGISTRY_BASE_PATH/amp_test:local-$USER_NAME-1.0.0 \
         PORT=9999 \
         SKIP_RUN=1 \
             docker compose \
@@ -387,7 +376,7 @@ class TestLibTasksGetDockerCmd1(httestlib._LibTasksTestCase):
                 print_docker_config=print_docker_config,
             )
             expected = r"""
-            IMAGE=$CSFY_ECR_BASE_PATH/amp_test:dev-1.0.0 \
+            IMAGE=$REGISTRY_BASE_PATH/amp_test:dev-1.0.0 \
             docker compose \
             --file $GIT_ROOT/devops/compose/tmp.docker-compose.yml \
             --env-file devops/env/default.env \
@@ -418,7 +407,7 @@ class TestLibTasksGetDockerCmd1(httestlib._LibTasksTestCase):
             print_docker_config=print_docker_config,
         )
         expected = r"""
-        IMAGE=$CSFY_ECR_BASE_PATH/amp_test:dev-1.0.0 \
+        IMAGE=$REGISTRY_BASE_PATH/amp_test:dev-1.0.0 \
         PORT=9999 \
             docker compose \
             --file $GIT_ROOT/devops/compose/tmp.docker-compose.yml \
@@ -430,6 +419,85 @@ class TestLibTasksGetDockerCmd1(httestlib._LibTasksTestCase):
             jupyter_server_test
         """
         self.check(actual, expected)
+
+
+# #############################################################################
+# Test_get_registry_base_path
+# #############################################################################
+
+
+class Test_get_registry_base_path(hunitest.TestCase):
+    """
+    Test `get_registry_base_path()`.
+    """
+
+    def helper(self, registry: str, expected: str) -> None:
+        """
+        Check the base path of `registry` with a test `repo_config.yaml`.
+        """
+        # Prepare inputs.
+        data = {
+            "container_registry_info": {
+                "ghcr": "ghcr.io/test_owner",
+                "ecr": "123.dkr.ecr.eu-north-1.amazonaws.com",
+            }
+        }
+        repo_config = hrecouti.RepoConfig(data)
+        # Run test.
+        with umock.patch(
+            "helpers.repo_config_utils.get_repo_config", return_value=repo_config
+        ):
+            actual = hlitadoc.get_registry_base_path(registry=registry)
+        # Check outputs.
+        self.assert_equal(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test that no registry name returns the first registry.
+        """
+        self.helper("", "ghcr.io/test_owner")
+
+    def test2(self) -> None:
+        """
+        Test that a registry name returns that registry.
+        """
+        self.helper("ecr", "123.dkr.ecr.eu-north-1.amazonaws.com")
+
+
+# #############################################################################
+# Test_docker_login
+# #############################################################################
+
+
+class Test_docker_login(hunitest.TestCase):
+    """
+    Test `docker_login()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that an unknown registry fails with the known registries.
+        """
+        # Prepare inputs.
+        data = {
+            "repo_info": {"repo_name": "test_repo"},
+            "container_registry_info": {"ghcr": "ghcr.io/test_owner"},
+        }
+        repo_config = hrecouti.RepoConfig(data)
+        ctx = invoke.MockContext()
+        # Prepare outputs.
+        expected = "['ecr', 'ghcr', 'dockerhub']"
+        # Run test.
+        with (
+            umock.patch(
+                "helpers.repo_config_utils.get_repo_config",
+                return_value=repo_config,
+            ),
+            self.assertRaises(AssertionError) as cm,
+        ):
+            hlitadoc.docker_login(ctx, target_registry="quay")
+        # Check outputs.
+        self.assertIn(expected, str(cm.exception))
 
 
 # #############################################################################

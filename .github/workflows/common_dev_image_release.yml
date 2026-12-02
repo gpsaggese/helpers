@@ -9,19 +9,12 @@ on:
             default: '.'
 env:
   CSFY_CI: true
-  # CSFY_ECR_BASE_PATH: ${{ vars.CSFY_ECR_BASE_PATH }}
-  # CSFY_ECR_BASE_PATH is the source path for fetching the image.
-  # If you prefer pulling the image from ECR, comment out the following
-  # line and uncomment the one above.
-  # TODO(Vlad): Rename the variable to CSFY_CR_BASE_PATH since it can be
-  # either GHCR or ECR.
-  CSFY_ECR_BASE_PATH: ghcr.io/${{ github.repository_owner }}
 # Set up permissions for OIDC authentication.
 permissions:
   # This is required for actions/checkout.
   contents: read
-  # This is required for pulling the Docker image from GHCR.
-  packages: read
+  # This is required for pulling and pushing the Docker image on GHCR.
+  packages: write
 jobs:
   dev_image_release:
     runs-on: ubuntu-latest
