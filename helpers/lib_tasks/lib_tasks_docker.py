@@ -207,7 +207,7 @@ def _docker_login_ghcr() -> None:
 @task
 def docker_login(ctx, target_registry=""):  # type: ignore
     """
-    Log in the target registry and skip if we are in kaizenflow.
+    Log in the target registry.
 
     :param ctx: invoke context
     :param target_registry: name of a registry of `container_registry_info` in
@@ -219,14 +219,6 @@ def docker_login(ctx, target_registry=""):  # type: ignore
     """
     _ = ctx
     hltltaut.report_task()
-    # No login required as the `helpers` and `tutorials` images are accessible
-    # on the public DockerHub registry.
-    if hrecouti.get_repo_config().get_name() in [
-        "//helpers",
-        "//tutorials",
-    ]:
-        _LOG.warning("Skipping Docker login process for Helpers or Tutorials")
-        return
     # We run everything using `hsystem.system(...)` but `ctx` is needed
     # to make the function work as an invoke target.
     if not target_registry:
@@ -625,14 +617,30 @@ def _docker_pull(
     ctx: Any, base_image: str, stage: str, version: Optional[str]
 ) -> None:
     """
-    Pull images from the registry.
+    Pull an image from the registry, logging in only if the pull fails.
+
+    A public image needs no credentials, so the pull runs first. If it fails
+    (e.g., a private image and no login), log in the registry and retry once.
+
+    :param ctx: invoke context
+    :param base_image: e.g., `ghcr.io/myorg/myrepo`; empty for the image of
+        `repo_config.yaml`
+    :param stage: e.g., `dev`, `prod`
+    :param version: version of the image; None for the latest one
     """
-    docker_login(ctx)
     image = get_image(base_image, stage, version)
     _LOG.info("image='%s'", image)
     dassert_is_image_name_valid(image)
     cmd = f"docker pull {image}"
-    hltltaut.run(ctx, cmd, pty=True)
+    # Do not raise on a failed pull, so that we can log in and retry.
+    rc = hltltaut.run(ctx, cmd, pty=True, warn=True)
+    if rc != 0:
+        _LOG.warning(
+            "Pulling '%s' failed with rc=%s: logging in and retrying", image, rc
+        )
+        docker_login(ctx)
+        rc = hltltaut.run(ctx, cmd, pty=True, warn=True)
+        hdbg.dassert_eq(rc, 0, "Pulling '%s' failed after logging in", image)
 
 
 @task
@@ -729,13 +737,11 @@ def _get_linter_service(stage: str) -> DockerComposeServiceSpec:
     return linter_service_spec
 
 
-# TODO(gp): Remove mount_as_submodule
 def _generate_docker_compose_file(
     stage: str,
     use_privileged_mode: bool,
     use_sibling_container: bool,
     shared_data_dirs: Optional[Dict[str, str]],
-    mount_as_submodule: bool,
     use_network_mode_host: bool,
     use_main_network: bool,
     file_name: Optional[str],
@@ -752,7 +758,6 @@ def _generate_docker_compose_file(
             "use_privileged_mode "
             "use_sibling_container "
             "shared_data_dirs "
-            "mount_as_submodule "
             "use_network_mode_host "
             "use_main_network "
             "file_name "
@@ -1032,17 +1037,6 @@ def _get_docker_compose_files(
     :return: list of the Docker compose paths
     """
     docker_compose_files = []
-    # Get the repo short name (e.g., `amp`).
-    repo_short_name = hrecouti.get_repo_config().get_repo_short_name()
-    _LOG.debug("repo_short_name=%s", repo_short_name)
-    # Check submodule status, if needed.
-    mount_as_submodule = False
-    if repo_short_name in ("amp", "cmamp"):
-        # Check if `amp` is a submodule.
-        path, _ = hgit.get_path_from_supermodule()
-        if path != "":
-            _LOG.warning("amp is a submodule")
-            mount_as_submodule = True
     # Write Docker compose file.
     file_name = get_base_docker_compose_path()
     if service_name == "linter":
@@ -1067,7 +1061,6 @@ def _get_docker_compose_files(
             enable_privileged_mode,
             use_docker_sibling_containers,
             get_shared_data_dirs,
-            mount_as_submodule,
             use_docker_network_mode_host,
             use_main_network,
             file_name,

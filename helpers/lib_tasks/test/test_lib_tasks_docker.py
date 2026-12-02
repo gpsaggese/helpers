@@ -1,9 +1,8 @@
 import logging
 import os
-import re
 import sys
 import unittest.mock as umock
-from typing import Dict, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import invoke
 import pytest
@@ -11,10 +10,9 @@ import pytest
 import helpers.hgit as hgit
 import helpers.hprint as hprint
 import helpers.hserver as hserver
+import helpers.hsystem as hsystem
 import helpers.hunit_test as hunitest
-import helpers.hunit_test_purification as huntepur
 import helpers.lib_tasks.lib_tasks_docker as hlitadoc
-import helpers.lib_tasks.test.test_lib_tasks as httestlib
 import helpers.repo_config_utils as hrecouti
 
 _LOG = logging.getLogger(__name__)
@@ -36,7 +34,6 @@ class Test_generate_compose_file1(hunitest.TestCase):
         use_privileged_mode: bool = False,
         use_sibling_container: bool = False,
         shared_data_dirs: Optional[Dict[str, str]] = None,
-        mount_as_submodule: bool = False,
         use_network_mode_host: bool = True,
         use_main_network: bool = False,
     ) -> None:
@@ -46,7 +43,6 @@ class Test_generate_compose_file1(hunitest.TestCase):
             "use_privileged_mode",
             "use_sibling_container",
             "shared_data_dirs",
-            "mount_as_submodule",
             "use_network_mode_host",
         ]
         txt_tmp = hprint.to_str(" ".join(params))
@@ -57,7 +53,6 @@ class Test_generate_compose_file1(hunitest.TestCase):
             use_privileged_mode,
             use_sibling_container,
             shared_data_dirs,
-            mount_as_submodule,
             use_network_mode_host,
             use_main_network,
             file_name,
@@ -89,19 +84,8 @@ class Test_generate_compose_file1(hunitest.TestCase):
     def test3(self) -> None:
         self.helper(stage="prod", use_main_network=True)
 
-    # TODO(ShaopengZ): This hangs outside CK infra, so we skip it.
-    @pytest.mark.skipif(
-        hgit.is_in_amp_as_submodule(), reason="Only run in amp directly"
-    )
     @pytest.mark.skipif(hserver.is_host_mac(), reason="Docker compose mismatch")
     def test4(self) -> None:
-        self.helper(stage="dev")
-
-    # TODO(ShaopengZ): This hangs outside CK infra, so we skip it.
-    @pytest.mark.skipif(
-        not hgit.is_in_amp_as_submodule(), reason="Only run in amp as submodule"
-    )
-    def test5(self) -> None:
         self.helper(stage="dev")
 
 
@@ -122,7 +106,6 @@ class Test_generate_compose_file2(hunitest.TestCase):
         use_privileged_mode: bool = True,
         use_sibling_container: bool = False,
         shared_data_dirs: Optional[Dict[str, str]] = None,
-        mount_as_submodule: bool = False,
         use_network_mode_host: bool = True,
         use_main_network: bool = False,
     ) -> None:
@@ -132,7 +115,6 @@ class Test_generate_compose_file2(hunitest.TestCase):
             "use_privileged_mode",
             "use_sibling_container",
             "shared_data_dirs",
-            "mount_as_submodule",
             "use_network_mode_host",
         ]
         txt_tmp = hprint.to_str(" ".join(params))
@@ -157,7 +139,6 @@ class Test_generate_compose_file2(hunitest.TestCase):
                 use_privileged_mode,
                 use_sibling_container,
                 shared_data_dirs,
-                mount_as_submodule,
                 use_network_mode_host,
                 use_main_network,
                 file_name,
@@ -217,202 +198,6 @@ class Test_generate_compose_file2(hunitest.TestCase):
             mock_find_helpers_root="/data/dummy/src/orange1/amp/helpers_root",
             mock_is_in_helpers_as_supermodule=False,
         )
-
-
-# #############################################################################
-# TestLibTasksGetDockerCmd1
-# #############################################################################
-
-
-# TODO(ShaopengZ): This hangs outside CK infra, so we skip it.
-class TestLibTasksGetDockerCmd1(httestlib._LibTasksTestCase):
-    """
-    Test `_get_docker_compose_cmd()`.
-    """
-
-    def check(self, actual: str, expected: str) -> None:
-        # Remove current timestamp (e.g., `20220317_232120``) from the `--name`
-        # so that the tests pass.
-        timestamp_regex = r"\.\d{8}_\d{6}"
-        actual = re.sub(timestamp_regex, "", actual)
-        actual = huntepur.purify_txt_from_client(actual)
-        # Replace the registry of `repo_config.yaml`, which depends on the repo.
-        registry_base_path = hlitadoc.get_registry_base_path()
-        actual = actual.replace(registry_base_path, "$REGISTRY_BASE_PATH")
-        # This is required when different repos run Docker with user vs root / remap.
-        actual = hprint.filter_text("--user", actual)
-        self.assert_equal(actual, expected, fuzzy_match=True)
-
-    # TODO(gp): After using a single docker file as part of AmpTask2308
-    #  "Update_amp_container" we can probably run these tests in any repo, so
-    #  we should be able to remove this `skipif`.
-    @pytest.mark.skipif(
-        not hgit.is_in_amp_as_submodule(), reason="Only run in amp as submodule"
-    )
-    def test_docker_bash1(self) -> None:
-        """
-        Command for docker_bash target.
-        """
-        base_image = ""
-        stage = "dev"
-        version = "1.0.0"
-        cmd = "bash"
-        service_name = "app"
-        use_entrypoint = False
-        print_docker_config = False
-        actual = hlitadoc._get_docker_compose_cmd(
-            base_image,
-            stage,
-            version,
-            cmd,
-            service_name=service_name,
-            use_entrypoint=use_entrypoint,
-            print_docker_config=print_docker_config,
-        )
-        expected = r"""
-        IMAGE=$REGISTRY_BASE_PATH/amp_test:dev-1.0.0 \
-            docker compose \
-            --file $GIT_ROOT/devops/compose/tmp.docker-compose.yml \
-            --env-file devops/env/default.env \
-            run \
-            --rm \
-            --name $USER_NAME.amp_test.app.app \
-            --entrypoint bash \
-            app
-        """
-        self.check(actual, expected)
-
-    @pytest.mark.skipif(
-        not hgit.is_in_amp_as_submodule(), reason="Only run in amp as submodule"
-    )
-    def test_docker_bash2(self) -> None:
-        """
-        Command for docker_bash with entrypoint.
-        """
-        base_image = ""
-        stage = "local"
-        version = "1.0.0"
-        cmd = "bash"
-        print_docker_config = False
-        actual = hlitadoc._get_docker_compose_cmd(
-            base_image,
-            stage,
-            version,
-            cmd,
-            print_docker_config=print_docker_config,
-        )
-        expected = r"""IMAGE=$REGISTRY_BASE_PATH/amp_test:local-$USER_NAME-1.0.0 \
-                docker compose \
-                --file $GIT_ROOT/devops/compose/tmp.docker-compose.yml \
-                --env-file devops/env/default.env \
-                run \
-                --rm \
-                --name $USER_NAME.amp_test.app.app \
-                app \
-                bash """
-        self.check(actual, expected)
-
-    @pytest.mark.skipif(
-        not hgit.is_in_amp_as_submodule(), reason="Only run in amp as submodule"
-    )
-    def test_docker_bash3(self) -> None:
-        """
-        Command for docker_bash with some env vars.
-        """
-        base_image = ""
-        stage = "local"
-        version = "1.0.0"
-        cmd = "bash"
-        extra_env_vars = ["PORT=9999", "SKIP_RUN=1"]
-        print_docker_config = False
-        actual = hlitadoc._get_docker_compose_cmd(
-            base_image,
-            stage,
-            version,
-            cmd,
-            extra_env_vars=extra_env_vars,
-            print_docker_config=print_docker_config,
-        )
-        expected = r"""
-        IMAGE=$REGISTRY_BASE_PATH/amp_test:local-$USER_NAME-1.0.0 \
-        PORT=9999 \
-        SKIP_RUN=1 \
-            docker compose \
-            --file $GIT_ROOT/devops/compose/tmp.docker-compose.yml \
-            --env-file devops/env/default.env \
-            run \
-            --rm \
-            --name $USER_NAME.amp_test.app.app \
-            app \
-            bash
-        """
-        self.check(actual, expected)
-
-    if False:
-
-        @pytest.mark.skipif(
-            not hgit.is_in_amp_as_supermodule(),
-            reason="Only run in amp as supermodule",
-        )
-        def test_docker_bash4(self) -> None:
-            base_image = ""
-            stage = "dev"
-            version = "1.0.0"
-            cmd = "bash"
-            entrypoint = False
-            print_docker_config = False
-            actual = hlitadoc._get_docker_compose_cmd(
-                base_image,
-                stage,
-                version,
-                cmd,
-                entrypoint=entrypoint,
-                print_docker_config=print_docker_config,
-            )
-            expected = r"""
-            IMAGE=$REGISTRY_BASE_PATH/amp_test:dev-1.0.0 \
-            docker compose \
-            --file $GIT_ROOT/devops/compose/tmp.docker-compose.yml \
-            --env-file devops/env/default.env \
-            run \
-            --rm \
-            --name $USER_NAME.amp_test.app.app \
-            --entrypoint bash \
-            app
-            """
-            self.check(actual, expected)
-
-    @pytest.mark.skipif(
-        not hgit.is_in_amp_as_submodule(), reason="Only run in amp as submodule"
-    )
-    def test_docker_jupyter1(self) -> None:
-        base_image = ""
-        stage = "dev"
-        version = "1.0.0"
-        port = 9999
-        self_test = True
-        print_docker_config = False
-        actual = hlitadoc._get_docker_jupyter_cmd(
-            base_image,
-            stage,
-            version,
-            port,
-            self_test,
-            print_docker_config=print_docker_config,
-        )
-        expected = r"""
-        IMAGE=$REGISTRY_BASE_PATH/amp_test:dev-1.0.0 \
-        PORT=9999 \
-            docker compose \
-            --file $GIT_ROOT/devops/compose/tmp.docker-compose.yml \
-            --env-file devops/env/default.env \
-            run \
-            --rm \
-            --name $USER_NAME.amp_test.jupyter_server_test.app \
-            --service-ports \
-            jupyter_server_test
-        """
-        self.check(actual, expected)
 
 
 # #############################################################################
@@ -492,6 +277,134 @@ class Test_docker_login(hunitest.TestCase):
             hlitadoc.docker_login(ctx, target_registry="quay")
         # Check outputs.
         self.assertIn(expected, str(cm.exception))
+
+    def test2(self) -> None:
+        """
+        Test that the repo `helpers` logs in its registry, with no skip.
+        """
+        # Prepare inputs.
+        data = {
+            "repo_info": {"repo_name": "helpers"},
+            "container_registry_info": {"ghcr": "ghcr.io/test_owner"},
+        }
+        repo_config = hrecouti.RepoConfig(data)
+        ctx = invoke.MockContext()
+        env_vars = {"GITHUB_TOKEN": "test_token", "GITHUB_ACTOR": "test_user"}
+        # Prepare outputs.
+        expected = [
+            umock.call(
+                'echo "$GITHUB_TOKEN" | docker login ghcr.io -u test_user '
+                "--password-stdin",
+                suppress_output=False,
+            )
+        ]
+        # Run test.
+        with (
+            umock.patch(
+                "helpers.repo_config_utils.get_repo_config",
+                return_value=repo_config,
+            ),
+            umock.patch.dict(os.environ, env_vars),
+            umock.patch.object(hsystem, "system", return_value=0) as mock_system,
+        ):
+            hlitadoc.docker_login(ctx)
+        # Check outputs.
+        self.assertEqual(mock_system.call_args_list, expected)
+
+
+# #############################################################################
+# Test__docker_pull
+# #############################################################################
+
+
+class Test__docker_pull(hunitest.TestCase):
+    """
+    Test `_docker_pull()`.
+    """
+
+    def helper(
+        self, pull_rcs: List[int]
+    ) -> Tuple[invoke.MockContext, Any, Optional[AssertionError]]:
+        """
+        Run `_docker_pull()` with pulls returning `pull_rcs`.
+
+        The registry login runs through `hsystem.system()`, which is patched.
+
+        :param pull_rcs: return code of each `docker pull`
+        :return: the context, the mock of `hsystem.system()`, and the error
+            raised by `_docker_pull()`, if any
+        """
+        data = {
+            "repo_info": {"repo_name": "myrepo"},
+            "container_registry_info": {"ghcr": "ghcr.io/myorg"},
+        }
+        repo_config = hrecouti.RepoConfig(data)
+        ctx = invoke.MockContext(
+            run=[invoke.Result(exited=rc) for rc in pull_rcs]
+        )
+        env_vars = {"GITHUB_TOKEN": "test_token", "GITHUB_ACTOR": "test_user"}
+        with (
+            umock.patch(
+                "helpers.repo_config_utils.get_repo_config",
+                return_value=repo_config,
+            ),
+            umock.patch.dict(os.environ, env_vars),
+            umock.patch.object(hsystem, "system", return_value=0) as mock_system,
+        ):
+            error = None
+            try:
+                hlitadoc._docker_pull(
+                    ctx,
+                    base_image="ghcr.io/myorg/myrepo",
+                    stage="dev",
+                    version=None,
+                )
+            except AssertionError as e:
+                error = e
+        return ctx, mock_system, error
+
+    def test1(self) -> None:
+        """
+        Test that a successful pull does not log in.
+        """
+        # Run test.
+        ctx, mock_system, error = self.helper([0])
+        # Check outputs.
+        self.assertIsNone(error)
+        self.assertEqual(ctx.run.call_count, 1)
+        self.assertEqual(mock_system.call_count, 0)
+
+    def test2(self) -> None:
+        """
+        Test that a failed pull logs in once and pulls again.
+        """
+        # Prepare outputs.
+        expected = [
+            umock.call(
+                "docker pull ghcr.io/myorg/myrepo:dev",
+                echo=False,
+                pty=True,
+                warn=True,
+            )
+        ] * 2
+        # Run test.
+        ctx, mock_system, error = self.helper([1, 0])
+        # Check outputs.
+        self.assertIsNone(error)
+        self.assertEqual(ctx.run.call_args_list, expected)
+        self.assertEqual(mock_system.call_count, 1)
+        self.assertIn("docker login ghcr.io", mock_system.call_args[0][0])
+
+    def test3(self) -> None:
+        """
+        Test that a pull failing twice logs in once and raises.
+        """
+        # Run test.
+        ctx, mock_system, error = self.helper([1, 1])
+        # Check outputs.
+        self.assertEqual(ctx.run.call_count, 2)
+        self.assertEqual(mock_system.call_count, 1)
+        self.assertIn("failed after logging in", str(error))
 
 
 # #############################################################################

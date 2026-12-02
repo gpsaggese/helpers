@@ -3,13 +3,7 @@ _HAS_MOTO = True
 try:
     import moto  # type: ignore[possibly-unbound]
 except ImportError:
-    # `moto` may not be installed in a non-cmamp repo, so we skip it (see "DevTools376:
-    # Break 2022-02-22").
-    import helpers.hgit as hgit
-
-    assert not hgit.is_cmamp(), (
-        "`cmamp` should have moto, while other repos are allowed to not have it)"
-    )
+    # `moto` may not be installed in a repo, so we skip the tests.
     _HAS_MOTO = False
 
 if _HAS_MOTO:

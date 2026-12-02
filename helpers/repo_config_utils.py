@@ -319,16 +319,6 @@ class RepoConfig:
         repo_map = {repo_name: f"{github_repo_account}/{repo_name}"}
         return repo_map
 
-    # TODO(gp): Is this needed?
-    def get_extra_amp_repo_sym_name(self) -> str:
-        github_repo_account = self._data["repo_info"]["github_repo_account"]
-        repo_name = self._data["repo_info"]["repo_name"]
-        if repo_name in ["orange", "lemonade"]:
-            # TODO(Grisha): it should return cmamp name, not the current
-            return f"{github_repo_account}/cmamp"
-        else:
-            return f"{github_repo_account}/{repo_name}"
-
     # TODO(gp): -> get_github_host_name
     def get_host_name(self) -> str:
         """

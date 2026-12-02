@@ -845,40 +845,30 @@ def enable_privileged_mode() -> bool:
     """
     Return whether a host supports privileged mode for its containers.
     """
-    import helpers.repo_config_utils as hrecouti
-
-    repo_name = hrecouti.get_repo_config().get_name()
-    # TODO(gp): Remove this dependency from a repo.
-    if repo_name in ("//dev_tools",):
-        ret = False
-    else:
-        # Keep this in alphabetical order.
-        if is_inside_ci() or is_external_linux():
+    # Keep this in alphabetical order.
+    if is_inside_ci() or is_external_linux():
+        ret = True
+    elif is_host_mac():
+        darwin_version = get_host_mac_darwin_version()
+        if darwin_version == _MAC_OS_VERSION_MAPPING["Catalina"]:
+            # Docker for macOS Catalina supports dind.
             ret = True
-        elif is_host_mac():
-            darwin_version = get_host_mac_darwin_version()
-            if darwin_version == _MAC_OS_VERSION_MAPPING["Catalina"]:
-                # Docker for macOS Catalina supports dind.
-                ret = True
-            elif (
-                darwin_version
-                >= _FIRST_MAC_DARWIN_VERSION_WITH_SIBLING_CONTAINERS
-            ):
-                # Docker doesn't seem to support dind for macOS Monterey and
-                # later.
-                ret = False
-            else:
-                raise ValueError(
-                    f"Unsupported macOS with Darwin version {darwin_version}"
-                )
-            # Docker doesn't seem to support dind for these versions of macOS.
-            ret = False
-        elif is_inside_prod_container():
+        elif darwin_version >= _FIRST_MAC_DARWIN_VERSION_WITH_SIBLING_CONTAINERS:
+            # Docker doesn't seem to support dind for macOS Monterey and
+            # later.
             ret = False
         else:
-            ret = False
-            only_warning = True
-            _raise_invalid_host(only_warning)
+            raise ValueError(
+                f"Unsupported macOS with Darwin version {darwin_version}"
+            )
+        # Docker doesn't seem to support dind for these versions of macOS.
+        ret = False
+    elif is_inside_prod_container():
+        ret = False
+    else:
+        ret = False
+        only_warning = True
+        _raise_invalid_host(only_warning)
     return ret
 
 
@@ -983,23 +973,6 @@ def run_docker_as_root() -> bool:
     return ret
 
 
-# TODO(gp): -> repo_config.yaml
-def skip_submodules_test() -> bool:
-    """
-    Return whether the tests in the submodules should be skipped.
-
-    E.g. while running `i run_fast_tests`.
-    """
-    import helpers.repo_config_utils as hrecouti
-
-    repo_name = hrecouti.get_repo_config().get_name()
-    # TODO(gp): Why do we want to skip running tests?
-    # TODO(gp): Remove this dependency from a repo.
-    # Skip running `amp` tests from `dev_tools`.
-    ret = repo_name in ("//dev_tools",)
-    return ret
-
-
 # #############################################################################
 # AWS.
 # #############################################################################
@@ -1066,7 +1039,6 @@ def config_func_to_str() -> str:
         "is_inside_prod_container",
         "is_inside_unit_test",
         "run_docker_as_root",
-        "skip_submodules_test",
         "use_docker_db_container_name_to_connect",
         "use_docker_network_mode_host",
         "use_docker_sibling_containers",

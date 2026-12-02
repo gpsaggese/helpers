@@ -174,10 +174,6 @@ def _build_run_command_line(
     pytest_opts_tmp.append(
         f'--reruns {num_reruns} --only-rerun "Failed: Timeout"'
     )
-    if hserver.skip_submodules_test():
-        # For some repos submodules should be skipped
-        # regardless of the passed value.
-        skip_submodules = True
     if skip_submodules:
         submodule_paths = hgit.get_submodule_paths()
         _LOG.warning(
@@ -857,12 +853,6 @@ def run_coverage_report(  # type: ignore
     if target_dir == ".":
         # Include all dirs.
         include_in_report = "*"
-        if hserver.skip_submodules_test():
-            # Exclude submodules.
-            submodule_paths = hgit.get_submodule_paths()
-            exclude_from_report = ",".join(
-                path + "/*" for path in submodule_paths
-            )
     else:
         # Include only the target dir.
         include_in_report = f"*/{target_dir}/*"
@@ -898,7 +888,7 @@ def _get_inclusion_settings(target_dir: str) -> Tuple[str, Optional[str]]:
     :return: glob pattern to include and a comma-separated glob pattern to omit
 
     Examples:
-    1. Cover everything (no submodules to omit):
+    1. Cover everything:
        `_get_inclusion_settings(".")` -> `("*", "")`
 
     2. Only cover code under a specific directory:
@@ -909,7 +899,7 @@ def _get_inclusion_settings(target_dir: str) -> Tuple[str, Optional[str]]:
       `_get_inclusion_settings(".")` corresponds to
       ```
       > coverage report --include=* --sort=Cover
-      > coverage html --include=* [--omit=submodule1/*,submodule2/*]
+      > coverage html --include=*
       ```
 
     - To cover a single-directory:
@@ -922,11 +912,6 @@ def _get_inclusion_settings(target_dir: str) -> Tuple[str, Optional[str]]:
     if target_dir == ".":
         include_in_report = "*"
         exclude_from_report = ""
-        if hserver.skip_submodules_test():
-            submodule_paths: List[str] = hgit.get_submodule_paths()
-            exclude_from_report = ",".join(
-                f"{path}/*" for path in submodule_paths
-            )
     else:
         include_in_report = f"*/{target_dir}/*"
         exclude_from_report = None

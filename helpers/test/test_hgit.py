@@ -2,7 +2,7 @@ import logging
 import os
 import tempfile
 import unittest.mock as umock
-from typing import Generator, List, Optional, Tuple
+from typing import List, Optional, Tuple
 
 import pytest
 
@@ -83,12 +83,6 @@ class Test_git_submodule1(hunitest.TestCase):
 
     def test_is_inside_submodule1(self) -> None:
         actual = hgit.is_inside_submodule()
-        _LOG.debug("actual=%s", actual)
-
-    # Outside CK infra, the following call hangs, so we skip it.
-    # TODO(gp): I don't see why it requires our infra.
-    def test_is_amp(self) -> None:
-        actual = hgit.is_amp()
         _LOG.debug("actual=%s", actual)
 
     def test_get_path_from_supermodule1(self) -> None:
@@ -242,30 +236,6 @@ class Test_git_repo_name1(hunitest.TestCase):
 
 # Outside CK infra, the following class hangs, so we skip it.
 class Test_git_path1(hunitest.TestCase):
-    @pytest.mark.skipif(
-        not hgit.is_in_amp_as_supermodule(),
-        reason="Run only in amp as super-module",
-    )
-    def test_get_path_from_git_root1(self) -> None:
-        file_name = "/app/helpers/test/test_hgit.py"
-        actual = hgit.get_path_from_git_root(file_name, super_module=True)
-        _LOG.debug("get_path_from_git_root()=%s", actual)
-        # Check.
-        expected = "helpers/test/test_hgit.py"
-        self.assert_equal(actual, expected)
-
-    @pytest.mark.skipif(
-        not hgit.is_in_amp_as_submodule(),
-        reason="Run only in amp as sub-module",
-    )
-    def test_get_path_from_git_root2(self) -> None:
-        file_name = "/app/amp/helpers/test/test_hgit.py"
-        actual = hgit.get_path_from_git_root(file_name, super_module=True)
-        _LOG.debug("get_path_from_git_root()=%s", actual)
-        # Check.
-        expected = "amp/helpers/test/test_hgit.py"
-        self.assert_equal(actual, expected)
-
     def test_get_path_from_git_root3(self) -> None:
         file_name = "/app/amp/helpers/test/test_hgit.py"
         git_root = "/app"
@@ -296,55 +266,30 @@ class Test_git_path1(hunitest.TestCase):
 
 
 # #############################################################################
-# Test_git_modified_files1
+# Test_get_amp_abs_path
 # #############################################################################
 
 
-# Outside CK infra, the following class hangs, so we skip it.
-@pytest.mark.slow(reason="Around 7s")
-@pytest.mark.skipif(
-    not hgit.is_in_amp_as_supermodule(),
-    reason="Run only in amp as super-module",
-)
-class Test_git_modified_files1(hunitest.TestCase):
-    # This will be run before and after each test.
-    @pytest.fixture(autouse=True)
-    def setup_teardown_test(self) -> Generator:
-        # Run before each test.
-        self.set_up_test()
-        yield
+class Test_get_amp_abs_path(hunitest.TestCase):
+    """
+    Test `get_amp_abs_path()`.
+    """
 
-    def set_up_test(self) -> None:
+    @pytest.mark.skipif(
+        not hgit.is_in_helpers_as_supermodule(),
+        reason="Run only in helpers as super-module",
+    )
+    def test1(self) -> None:
         """
-        All these tests need a reference to Git master branch.
+        Test that in `helpers` the path is the root of the Git client.
         """
-        hgit.fetch_origin_master_if_needed()
-
-    def test_get_modified_files1(self) -> None:
-        actual = hgit.get_modified_files()
-        _LOG.debug("actual=%s", actual)
-
-    def test_get_previous_committed_files1(self) -> None:
-        actual = hgit.get_previous_committed_files()
-        _LOG.debug("actual=%s", actual)
-
-    def test_get_modified_files_in_branch1(self) -> None:
-        actual = hgit.get_modified_files_in_branch("master")
-        _LOG.debug("actual=%s", actual)
-
-    def test_get_modified_files_in_branch2(self) -> None:
-        actual = hgit.get_modified_files_in_branch(
-            "master", use_branch_point=True
-        )
-        _LOG.debug("actual=%s", actual)
-
-    def test_get_summary_files_in_branch1(self) -> None:
-        actual = hgit.get_summary_files_in_branch("master")
-        _LOG.debug("actual=%s", actual)
-
-    def test_git_log1(self) -> None:
-        actual = hgit.git_log()
-        _LOG.debug("actual=%s", actual)
+        # Prepare outputs.
+        expected = hgit.get_client_root(super_module=False)
+        # Run test.
+        hgit.get_amp_abs_path.cache_clear()
+        actual = hgit.get_amp_abs_path()
+        # Check outputs.
+        self.assert_equal(actual, expected)
 
 
 # #############################################################################
