@@ -533,6 +533,22 @@
   - Merge `PR_A3` and `PR_A5` into one PR
 - **Status**: accepted (2026-12-03)
 
+### `D50` (Pass the AWS env vars to the container only when they are set)
+
+- **Decision**: the compose file of `helpers` lists the AWS env vars and
+  `HELPERS_S3_BUCKET` by name only, so the container gets a var only when the host
+  sets it
+  - `set_up_docker_aws()`, which unsets the empty AWS vars, goes
+- **Why**: an including repo that uses no AWS stores nothing for AWS, and its
+  container has no AWS env var (`I4`, `I5`); a repo that uses AWS sets the vars on
+  the host or in CI, with no change in `helpers`
+- **Alternatives**:
+  - `NAME=$NAME`, as today: every container gets the vars, empty when unset
+  - Pass the AWS vars only when `repo_config.yaml` has an `aws_info` section:
+    no AWS name in the compose file, but a user with only `AWS_PROFILE` gets
+    nothing
+- **Status**: accepted (2026-12-03)
+
 ## Layout and Docs
 
 ### `D17` (Keep only linters2)

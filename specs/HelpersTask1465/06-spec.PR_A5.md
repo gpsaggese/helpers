@@ -35,13 +35,24 @@
   `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AWS_DEFAULT_REGION`,
   `AWS_PROFILE`, `HELPERS_S3_BUCKET`; `henv.get_env_vars()` and
   `get_secret_env_vars()` list them
+- **Pass only when set**, per
+  [`D50`](/specs/HelpersTask1465/03-decisions.md#d50-pass-the-aws-env-vars-to-the-container-only-when-they-are-set)
+  - The compose file lists the bare names (`- AWS_ACCESS_KEY_ID`), not
+    `AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID`: a var unset on the host is not set in
+    the container (Docker Compose docs; check it in the PR)
+  - The `docker run` commands keep the bare `-e <NAME>` form
+    (`hdocker.py:508`), which already behaves this way
+  - A repo with no AWS stores nothing: no host env var, no GitHub secret or
+    variable, no `repo_config.yaml` key, and its container has no `AWS_*` var
 - **The coverage upload in CI** uses the env vars that the AWS CLI reads: the
   `sudo aws configure set` block of `_publish_html_coverage_report_on_s3()` and
   the `sudo` prefix go, and `--profile` is omitted in CI
 - **The thin environment sets no company value**: `configure_specific_project()`
   drops `HELPERS_AWS_PROFILE="ck"`, `HELPERS_AWS_S3_BUCKET="cryptokaizen-data"`,
-  and the unused `DEV1`/`DEV2` IPs; `set_up_docker_aws()` unsets the empty
-  `AWS_*` vars and drops `aws configure --profile am list`
+  and the unused `DEV1`/`DEV2` IPs
+- **`set_up_docker_aws()` goes**: with pass-only-when-set no empty var reaches
+  the container, so the entrypoint (`devops/docker_run/entrypoint.sh:67`) has
+  nothing to unset, and `aws configure --profile am list` goes with it
 
 ## PR_A5: Trade-off and Alternative Design
 
@@ -122,6 +133,11 @@
   and the standard env vars
 - `helpers/test/test_hserver.py`: `has_aws_access()` with and without
   `HELPERS_S3_BUCKET` and credentials
+- `helpers/lib_tasks/test/test_lib_tasks_docker.py`: the generated compose
+  file lists the AWS vars with no value
+- Manual: `invoke docker_bash` in a shell with no `AWS_*` and no
+  `HELPERS_S3_BUCKET`, then `env | grep -E 'AWS_|HELPERS_S3'` in the container
+  prints nothing
 - Goldens: `Test_generate_compose_file*`, `Test_purify_from_env_vars`,
   `test_hunit_test_purification.py`, `test_setenv.py` (no `HELPERS_AWS_*`)
 - Grep test: `git grep HELPERS_AWS_` returns only the kept historical paths
@@ -134,6 +150,9 @@
 - `boto3.Session(profile_name=...)` with an explicit profile ignores the env var
   credentials (inferred from the `botocore` docs, check it in the PR): CI still
   needs `generate_aws_files()` until `PR_A3` passes `None`
+- The workflows set `HELPERS_S3_BUCKET: ${{ vars.HELPERS_S3_BUCKET }}`, which is
+  an empty string when the variable is not set: it reaches the container empty,
+  and `has_aws_access()` treats empty as not set
 - The ECS task template of an including repo sets `HELPERS_AWS_DEFAULT_REGION`
   by index (`lib_tasks_aws.py:253`): the template must rename it
 

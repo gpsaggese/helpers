@@ -302,3 +302,4 @@
 |            | Wrote the task plan and the specs of `v0.4` (`PR_A1`, `PR_A5`, `PR_A3`);    |
 |            | accepted `D9`, `D46`-`D49`: default AWS profile, `HELPERS_S3_BUCKET`,       |
 |            | stage buckets in `repo_config.yaml`, stack `A1`, `A5`, `A3`, `A6`           |
+|            | Accepted `D50`: the container gets the AWS env vars only when set           |

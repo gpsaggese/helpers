@@ -520,7 +520,7 @@
   [`D9`](/specs/HelpersTask1465/03-decisions.md#d9-the-kept-aws-library-reads-the-standard-aws-env-vars),
   [`D22`](/specs/HelpersTask1465/03-decisions.md#d22-keep-helpers-cloud-agnostic-with-optional-cloud-services),
   [`D25`](/specs/HelpersTask1465/03-decisions.md#d25-do-not-install-the-aws-cli-in-the-image),
-  [`D46`](/specs/HelpersTask1465/03-decisions.md#d46-use-the-default-aws-profile-and-read-the-profiles-of-an-environment-from-repo_configyaml)-[`D49`](/specs/HelpersTask1465/03-decisions.md#d49-order-the-v04-stack-as-a1-a5-a3-a6)
+  [`D46`](/specs/HelpersTask1465/03-decisions.md#d46-use-the-default-aws-profile-and-read-the-profiles-of-an-environment-from-repo_configyaml)-[`D50`](/specs/HelpersTask1465/03-decisions.md#d50-pass-the-aws-env-vars-to-the-container-only-when-they-are-set)
 - The PRs merge as one stack, on top of the `v0.3` code
   (`HelpersTask1465_v0.4_specs`, based on `HelpersTask1465_v0.3_specs`, which has
   the whole `v0.3` stack)
@@ -593,11 +593,12 @@
 
 - One commit per area, as in `D33`
 - Python: `hs3.py` (no profile prefix, `_AWS_ENV_VARS`, `HELPERS_S3_BUCKET`),
-  `hserver.has_aws_access()`, `henv.py`, `lib_tasks_docker.py` (compose env),
+  `hserver.has_aws_access()`, `henv.py`, `lib_tasks_docker.py` (compose env
+  with bare names, passed only when set on the host, per `D50`),
   `lib_tasks_pytest.py` (no `sudo aws configure set`), `hmoto.py`,
   `hunit_test_purification.py`, `hunit_test_utils.py`, and the tests and goldens
 - Shell: `thin_client_utils.sh` (`configure_specific_project()` sets no company
-  value; `set_up_docker_aws()` unsets the empty `AWS_*`)
+  value; remove `set_up_docker_aws()` and its call in `entrypoint.sh`)
 - Workflows: the 5 workflows pass the `AWS_*` of `configure-aws-credentials` as
   they are, gate on `vars.AWS_DEFAULT_REGION`, read the secrets `AWS_*`, and pass
   `HELPERS_S3_BUCKET`; `set_secrets_and_variables.py` with neutral placeholders
