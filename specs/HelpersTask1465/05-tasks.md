@@ -193,7 +193,7 @@
 - Tests: `Test_is_inside_ci_without_aws1`, two marker tests; the marker tests that
   mock `is_inside_ci` also mock the new function
 
-# [ ] Cleanup v0.2: No Causify Names
+# [x] Cleanup v0.2: No Causify Names
 
 ## Overview
 
@@ -235,18 +235,18 @@
 
 ### Solution
 
-- [ ] PR_R1: Remove the `oms` import of `tasks.py`, and test `invoke --list` with
+- [x] PR_R1: Remove the `oms` import of `tasks.py`, and test `invoke --list` with
       an empty environment
   - Depends on: nothing (`v0.1` stack)
-- [ ] PR_R2: Rename the `CSFY_*`, `AM_*`, and `CK_*` env vars to `HELPERS_*`
+- [x] PR_R2: Rename the `CSFY_*`, `AM_*`, and `CK_*` env vars to `HELPERS_*`
   - Depends on: PR_R1
-- [ ] PR_R3: Remove the Causify host checks, and replace the CK markers with
+- [x] PR_R3: Remove the Causify host checks, and replace the CK markers with
       `requires_aws`
   - Depends on: PR_R2
-- [ ] PR_R5: Remove the branches on including repos, and log in only when a pull
+- [x] PR_R5: Remove the branches on including repos, and log in only when a pull
       fails
   - Depends on: PR_R3
-- [ ] PR_R4: Remove the remaining Causify names, and list the matches that stay
+- [x] PR_R4: Remove the remaining Causify names, and list the matches that stay
   - Depends on: PR_R5
 
 ## PR_R1: Make tasks.py Work Without Company Env Vars

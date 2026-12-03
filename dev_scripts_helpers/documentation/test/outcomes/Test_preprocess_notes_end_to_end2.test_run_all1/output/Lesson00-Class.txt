@@ -117,7 +117,7 @@ MSML610: Advanced Machine Learning
 - **Email**: gsaggese@umd.edu
 - **In the real-world**
   - Research scientist at NVIDIA, Synopys, Teza, Engineers' Gate
-  - 3x AI and fin-tech startup founder (ZeroSoft, June, Causify AI)
+  - 3x AI and fin-tech startup founder (ZeroSoft, June, Acme AI)
   - 20+ academic papers, 2 US patents
 - **UMD**:
   - 2023-, Lecturer for UMD DATA605: Big Data Systems

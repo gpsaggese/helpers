@@ -170,9 +170,9 @@ def _preprocess_txt(
     txt = re.sub(r"”", '"', txt)
     txt = re.sub(r"[‘’]", "'", txt)
     # Convert
-    #   ## **How We Ask for Feedback at Causify**
+    #   ## **How We Ask for Feedback**
     # to
-    #   ## How We Ask for Feedback at Causify
+    #   ## How We Ask for Feedback
     txt = re.sub(r"^(#+)\s+\*\*(.*?)\*\*\s*$", r"\1 \2", txt, flags=re.MULTILINE)
     # Remove lines with ---.
     txt = re.sub(r"^---\s*$", "", txt, flags=re.MULTILINE)

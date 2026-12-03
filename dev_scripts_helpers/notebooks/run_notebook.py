@@ -147,11 +147,10 @@ def _run_notebook(
         html_subdir_name = os.path.join(
             os.path.basename(dst_dir), experiment_result_dir
         )
-        # TODO(gp): Look for the script.
-        amp_dir = hgit.get_amp_abs_path()
+        helpers_root = hgit.find_helpers_root()
         script_path = os.path.join(
-            amp_dir,
-            "helpers_root/dev_scripts_helpers/notebooks",
+            helpers_root,
+            "dev_scripts_helpers/notebooks",
             "publish_notebook.py",
         )
         cmd = (

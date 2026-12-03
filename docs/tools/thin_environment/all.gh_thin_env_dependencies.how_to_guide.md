@@ -61,7 +61,7 @@ Example:
 - If the new package is needed for the `invoke` target only in the container, we
   should move the import to the function where it is strictly needed
 - See the `gh_publish_buildmeister_dashboard_to_s3()` in the
-  [/helpers/lib_tasks_gh.py](https://github.com/cryptokaizen/cmamp/blob/master/helpers/lib_tasks_gh.py#L469)
+  /helpers/lib_tasks_gh.py
   for reference.
 
 ## Update Requirements File
@@ -69,8 +69,7 @@ Example:
 - Update both the requirements file if relevant
   [/dev_scripts/client_setup/requirements.txt](/dev_scripts/client_setup/requirements.txt)
   and [/.github/gh_requirements.txt](/.github/gh_requirements.txt)
-  - This file should be changed in every repository (e.g., `cmamp`,
-    `kaizenflow`, `orange`)
+  - This file should be changed in every repository that includes `helpers`
 - After adding the new requirements the build team will run all the tests
   locally as well as on GitHub
 
@@ -86,7 +85,7 @@ them to rebuild the thin env.
 
 Example:
 ```
-Hi! In the PR: https://github.com/cryptokaizen/cmamp/pull/6800 we removed
+Hi! In the PR: <PR URL> we removed
 unused packages from the thin environment.
 
 You need to update the thin environment by running:

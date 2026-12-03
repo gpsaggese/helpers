@@ -149,4 +149,35 @@
 
 ## PR_R5: Result (to Fill in Once Implemented)
 
-- To fill in
+- Implemented on branch `HelpersTask1490_Cleanup_v0_2_No_Causify_Names_4`
+  (2026-12-02), as specified, except as noted below
+- Deleted: `get_extra_amp_repo_sym_name()`, `skip_submodules_test()` and its 3
+  calls, the `//dev_tools` branch of `enable_privileged_mode()`, the
+  `//helpers` / `//tutorials` skip of `docker_login`, `mount_as_submodule` (a
+  parameter of `_generate_docker_compose_file()`), `hgit.is_amp()`,
+  `is_cmamp()`, `is_lem()`, `is_lime()`, `is_in_amp_as_submodule()`,
+  `is_in_amp_as_supermodule()`
+- `get_amp_abs_path()`: returns the Git client root when it holds
+  `helpers/hgit.py`, else the `helpers_root` dir found from the super-module
+  - Change for a repo with `amp` code (e.g., `cmamp`): the function now returns
+    the dir of the `helpers` code, not the `amp` dir
+- `_docker_pull()`: runs `docker pull` with `warn=True` through the invoke
+  context (not `hsystem`), so that the dry-run and release tests that record
+  `ctx.run()` keep one `docker pull` line; on a non-zero exit it calls
+  `docker_login()` and pulls again; a second failure raises an `AssertionError`
+- Deleted tests (each ran only inside `amp` or `cmamp`): `TestDryRunTasks2` and
+  its 28 golden dirs, `TestLibTasksGetDockerCmd1`,
+  `Test_generate_compose_file1.test5`, `Test_git_path1.test_get_path_from_git_root1/2`,
+  `Test_git_modified_files1`, `Test_git_submodule1.test_is_amp`,
+  `TestLibTasksRunTests1.test7`, `Test_build_run_command_line1.test_run_fast_tests4`,
+  `Test__create_patch`, `helpers/test/test_master_buildmeister_dashboard.py`,
+  `TestRepoConfig_Amp.test_repo_name2/3`, `TestRepoConfig_Amp_signature1`; the
+  dead helpers `_LibTasksTestCase`, `_CheckDryRunTestCase`, `_get_default_params`
+- Added tests: `Test__docker_pull` (3 cases) and `Test_docker_login.test2` with
+  `hsystem.system()` patched for the login and an `invoke.MockContext` for the
+  pulls; `Test_get_amp_abs_path`; `helpers/test/test_including_repo.py` with
+  `Test_including_repo1` (image from the `repo_config.yaml` of a temp repo; code
+  root is its `helpers_root`) and `Test_helpers_imports1` (the import graph)
+- `pytest_skip_conditions.md`: removed the rows of the deleted functions
+- `hgit.is_amp_present()` stays: used by `get_head_hash()` and
+  `release_dags_to_airflow` (`PR_A3`)

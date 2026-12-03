@@ -96,9 +96,9 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [PR<PLAN_NUM>]"
   > git commit -F $PREFIX.commit_msg.txt
 
   # Run the tests, in the container and outside.
-  > export CSFY_DOCKER_ENGINE="docker"; i docker_cmd --stage=local -v 1.6.0 --cmd "./$PR2.pytest.sh 2>&1 | tee build1.txt"
-  > export CSFY_DOCKER_ENGINE="docker"; ./$PR2.pytest.sh 2>&1 | tee build2.txt
-  > export CSFY_DOCKER_ENGINE="apple"; ./$PR2.pytest.sh 2>&1 | tee build3.txt
+  > export HELPERS_DOCKER_ENGINE="docker"; i docker_cmd --stage=local -v 1.6.0 --cmd "./$PR2.pytest.sh 2>&1 | tee build1.txt"
+  > export HELPERS_DOCKER_ENGINE="docker"; ./$PR2.pytest.sh 2>&1 | tee build2.txt
+  > export HELPERS_DOCKER_ENGINE="apple"; ./$PR2.pytest.sh 2>&1 | tee build3.txt
 
   # Push, create the PR, and watch the CI.
   > git push
@@ -109,7 +109,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [PR<PLAN_NUM>]"
   phase with this one
   ```bash
   # Copy only the listed files from another Git client.
-  > export SRC_DIR=/Users/saggese/src/csfy1/helpers_root
+  > export SRC_DIR=/Users/saggese/src/umd_classes1/helpers_root
   > export DST_DIR=/Users/saggese/src/notes1/helpers_root
   > diff_to_vimdiff.py --dir1 $SRC_DIR --dir2 $DST_DIR
   > copy_across_clients.py --dir1 $SRC_DIR --dir2 $DST_DIR --from_file $SRC_DIR/$PR2.files.txt

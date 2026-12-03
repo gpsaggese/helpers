@@ -811,40 +811,12 @@ def get_project_dirname(only_index: bool = False) -> str:
     return ret
 
 
-def is_amp() -> bool:
-    """
-    Return whether we are inside `amp` repo.
-
-    Either as super module or a sub module depending on a current working
-    directory.
-    """
-    return _is_repo("amp") or _is_repo("cmamp") or _is_repo("sorr")
-
-
 def is_in_helpers_as_supermodule() -> bool:
     """
     Return whether we are in the `helpers` repo and it's a super-module, i.e.,
     `helpers` by itself.
     """
     return is_helpers() and not is_inside_submodule(".")
-
-
-# TODO(gp): Be consistent with submodule and sub-module in the code. Same for
-#  supermodule.
-def is_in_amp_as_submodule() -> bool:
-    """
-    Return whether we are in the `amp` repo and it's a sub-module, e.g., of
-    `lm`.
-    """
-    return is_amp() and is_inside_submodule(".")
-
-
-def is_in_amp_as_supermodule() -> bool:
-    """
-    Return whether we are in the `amp` repo and it's a super-module, i.e.,
-    `amp` by itself.
-    """
-    return is_amp() and not is_inside_submodule(".")
 
 
 def is_amp_present(*, dir_name: str = ".") -> bool:
@@ -859,32 +831,6 @@ def is_amp_present(*, dir_name: str = ".") -> bool:
     """
     amp_path = os.path.join(dir_name, "amp")
     return os.path.exists(amp_path)
-
-
-# Using these functions is the last resort to skip / change the tests depending
-# on the repo. We should control the tests through what functionalities they
-# have, rather than the name of the repo.
-
-
-def is_cmamp() -> bool:
-    """
-    Return whether we are inside `cmamp` repo.
-    """
-    return _is_repo("cmamp")
-
-
-def is_lem() -> bool:
-    """
-    Return whether we are inside `lem` repo.
-    """
-    return _is_repo("lem")
-
-
-def is_lime() -> bool:
-    """
-    Return whether we are inside `lime` repo.
-    """
-    return _is_repo("lime")
 
 
 # #############################################################################
@@ -1338,44 +1284,6 @@ def get_path_from_git_root(
         ret,
     )
     return str(ret)
-
-
-# TODO(gp): Rewrite this function in a better way.
-@functools.lru_cache
-def get_amp_abs_path() -> str:
-    """
-    Return the absolute path of `amp` dir.
-    """
-    repo_sym_name = get_repo_full_name_from_client(super_module=False)
-    _LOG.debug("repo_sym_name=%s", repo_sym_name)
-    repo_sym_names = ["alphamatic/amp"]
-    import helpers.repo_config_utils as hrecouti
-
-    extra_amp_repo_sym_name = (
-        hrecouti.get_repo_config().get_extra_amp_repo_sym_name()
-    )
-    repo_sym_names.append(extra_amp_repo_sym_name)
-    _LOG.debug("repo_sym_names=%s", repo_sym_names)
-    # Compare only the repo name and ignore the GitHub account, so that forks
-    # (e.g., `gpsaggese/helpers` vs `causify-ai/helpers`) are recognized.
-    repo_names = [name.split("/")[-1] for name in repo_sym_names]
-    _LOG.debug("repo_names=%s", repo_names)
-    if repo_sym_name.split("/")[-1] in repo_names:
-        # If we are in the amp repo, then the git client root is the amp
-        # directory.
-        git_root = get_client_root(super_module=False)
-        amp_dir = git_root
-    else:
-        # If we are not in the amp repo, then look for the amp dir.
-        amp_dir = find_file_in_git_tree(
-            "amp", super_module=True, remove_tmp_base=True
-        )
-        git_root = get_client_root(super_module=True)
-        amp_dir = os.path.join(git_root, amp_dir)
-    amp_dir = os.path.abspath(amp_dir)
-    # Sanity check.
-    hdbg.dassert_dir_exists(amp_dir)
-    return amp_dir
 
 
 # TODO(gp): Is this needed?

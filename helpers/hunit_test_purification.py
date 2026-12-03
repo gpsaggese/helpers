@@ -27,7 +27,7 @@ def purify_directory_paths(txt: str) -> str:
 
     Apply replacements in this order:
     1. Replace Git root paths with `$GIT_ROOT`.
-    2. Replace `CSFY_HOST_GIT_ROOT_PATH` with `$CSFY_HOST_GIT_ROOT_PATH`.
+    2. Replace `HELPERS_HOST_GIT_ROOT_PATH` with `$HELPERS_HOST_GIT_ROOT_PATH`.
     3. Replace current working directory with `$PWD`.
 
     :param txt: input text that needs to be purified
@@ -47,14 +47,14 @@ def purify_directory_paths(txt: str) -> str:
         else:
             # Skip git root path if it is `/`.
             pass
-    # 2. CSFY_HOST_GIT_ROOT_PATH environment variable.
-    # Replace the CSFY_HOST_GIT_ROOT_PATH with `$CSFY_HOST_GIT_ROOT_PATH`.
-    csfy_git_root = os.environ.get("CSFY_HOST_GIT_ROOT_PATH")
-    if csfy_git_root:
-        replacements.append((csfy_git_root, "$CSFY_HOST_GIT_ROOT_PATH"))
+    # 2. HELPERS_HOST_GIT_ROOT_PATH environment variable.
+    # Replace the HELPERS_HOST_GIT_ROOT_PATH with `$HELPERS_HOST_GIT_ROOT_PATH`.
+    host_git_root = os.environ.get("HELPERS_HOST_GIT_ROOT_PATH")
+    if host_git_root:
+        replacements.append((host_git_root, "$HELPERS_HOST_GIT_ROOT_PATH"))
         _LOG.debug(
-            "Added CSFY_HOST_GIT_ROOT_PATH '%s' for replacement",
-            csfy_git_root,
+            "Added HELPERS_HOST_GIT_ROOT_PATH '%s' for replacement",
+            host_git_root,
         )
     # 3. Current working directory.
     # Replace the path of current working directory with `$PWD`.
@@ -215,7 +215,7 @@ def purify_super_module_references(txt: str) -> str:
     - When `helpers_root` is checked out as a submodule under a super-repo with
       a different name pytest's import machinery bakes that ancestor dir name
       into `__module__`/qualname strings (e.g.,
-      `csfy1.helpers_root.helpers.test...`), which this dynamically strips
+      `umd_classes1.helpers_root.helpers.test...`), which this dynamically strips
       using the actual super-module root name instead of a hardcoded literal
 
     :param txt: input text containing dotted module qualnames
@@ -247,7 +247,7 @@ def purify_from_env_vars(txt: str) -> str:
     :return: text with environment variable values replaced
     """
     for env_var in [
-        "CSFY_AWS_S3_BUCKET",
+        "HELPERS_AWS_S3_BUCKET",
     ]:
         if env_var in os.environ:
             val = os.environ[env_var]
@@ -454,18 +454,18 @@ def purify_docker_cmd(txt: str) -> str:
       (Apple engine), e.g. `docker run --rm ...` vs
       `container run --rm ...`.
     - The `-e VAR` flags list the env vars currently set in the host
-      environment (`AM_*`, `CK_*`, `CSFY_*`, `*_API_KEY`), which differs
+      environment (`HELPERS_*`, `*_API_KEY`), which differs
       across machines and can also be wrapped across multiple lines.
 
     E.g.,
     ```
-    docker run --rm --user $(id -u):$(id -g) -e CSFY_AWS_PROFILE --workdir ...
+    docker run --rm --user $(id -u):$(id -g) -e HELPERS_AWS_PROFILE --workdir ...
     ```
     and
     ```
     container run --rm --user $(id -u):$(id -g)
-    -e AM_GDRIVE_PATH
-    -e CSFY_HOST_NAME --workdir ...
+    -e HELPERS_GDRIVE_PATH
+    -e HELPERS_HOST_NAME --workdir ...
     ```
     both become
     ```
@@ -512,9 +512,9 @@ def purify_docker_cmd(txt: str) -> str:
     )
     if hserver.is_inside_docker():
         # Inside dev_container (with sibling containers, not DinD) some paths
-        # refer to CSFY_HOST_GIT_ROOT_PATH instead of GIT_ROOT, so we normalize
+        # refer to HELPERS_HOST_GIT_ROOT_PATH instead of GIT_ROOT, so we normalize
         # it.
-        txt = txt.replace("CSFY_HOST_GIT_ROOT_PATH", "GIT_ROOT")
+        txt = txt.replace("HELPERS_HOST_GIT_ROOT_PATH", "GIT_ROOT")
     return txt
 
 

@@ -95,11 +95,11 @@ class Test_get_org_name(hunitest.TestCase):
         Test `_get_org_name()` when org_name is empty (infers from repo).
         """
         # Setup mocks.
-        mock_get_repo.return_value = "causify-ai/helpers"
+        mock_get_repo.return_value = "gpsaggese/helpers"
         # Prepare inputs.
         org_name = ""
         # Prepare outputs.
-        expected = "causify-ai"
+        expected = "gpsaggese"
         # Run test.
         result = hltltagh._get_org_name(org_name)
         # Check outputs.
@@ -205,7 +205,7 @@ class Test_gh_get_workflows(hunitest.TestCase):
 
     # Repo recorded into the fixture; helpers must be called with this name so
     # the patched `_gh_run_and_get_json()` lookup hits a recorded entry.
-    _REPO = "causify-ai/helpers"
+    _REPO = "gpsaggese/helpers"
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -282,7 +282,7 @@ class Test_gh_get_open_prs(hunitest.TestCase):
 
     # Repo recorded into the fixture; helpers must be called with this name so
     # the patched `_gh_run_and_get_json()` lookup hits a recorded entry.
-    _REPO = "causify-ai/helpers"
+    _REPO = "gpsaggese/helpers"
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -337,7 +337,7 @@ class Test_gh_get_workflow_type_names(hunitest.TestCase):
 
     # Repo recorded into the fixture; helpers must be called with this name so
     # the patched `_gh_run_and_get_json()` lookup hits a recorded entry.
-    _REPO = "causify-ai/helpers"
+    _REPO = "gpsaggese/helpers"
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -392,7 +392,7 @@ class Test_gh_get_workflow_details(hunitest.TestCase):
 
     # Repo recorded into the fixture; helpers must be called with this name so
     # the patched `_gh_run_and_get_json()` lookup hits a recorded entry.
-    _REPO = "causify-ai/helpers"
+    _REPO = "gpsaggese/helpers"
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -796,13 +796,13 @@ class Test_get_latest_runs_per_workflow(hunitest.TestCase):
         """
         # Prepare inputs.
         branch = "master"
-        repo_full_name_with_host = "github.com/causify-ai/helpers"
+        repo_full_name_with_host = "github.com/gpsaggese/helpers"
         limit = 50
         # Prepare outputs.
         expected = (
             "gh run list --limit 50"
             " --json=name,status,conclusion,databaseId,updatedAt,createdAt,headBranch"
-            " --repo github.com/causify-ai/helpers"
+            " --repo github.com/gpsaggese/helpers"
         )
         # Run test.
         with umock.patch.object(
@@ -983,7 +983,7 @@ class Test_gh_workflow_list(hunitest.TestCase):
         """
         # Prepare inputs.
         ctx = httestlib._build_mock_context_returning_ok()
-        repo_full_name_with_host = "github.com/causify-ai/helpers"
+        repo_full_name_with_host = "github.com/gpsaggese/helpers"
         stdout = io.StringIO()
 
         def _call() -> None:
@@ -1317,7 +1317,7 @@ class Test_gh_workflow_list(hunitest.TestCase):
             umock.patch.object(
                 hltltagh,
                 "_get_repo_full_name_from_cmd",
-                return_value=("github.com/causify-ai/helpers", "helpers"),
+                return_value=("github.com/gpsaggese/helpers", "helpers"),
             ),
             umock.patch.object(
                 hsystem, "system_to_string", return_value=(0, gh_output)
@@ -1377,11 +1377,11 @@ class Test_gh_workflow_run(hunitest.TestCase):
         expected = [
             (
                 "gh workflow run fast_tests.yml --ref master"
-                " --repo github.com/causify-ai/helpers"
+                " --repo github.com/gpsaggese/helpers"
             ),
             (
                 "gh workflow run slow_tests.yml --ref master"
-                " --repo github.com/causify-ai/helpers"
+                " --repo github.com/gpsaggese/helpers"
             ),
         ]
         # Run test.
@@ -1390,7 +1390,7 @@ class Test_gh_workflow_run(hunitest.TestCase):
             umock.patch.object(
                 hltltagh,
                 "_get_repo_full_name_from_cmd",
-                return_value=("github.com/causify-ai/helpers", "helpers"),
+                return_value=("github.com/gpsaggese/helpers", "helpers"),
             ),
         ):
             hltltagh.gh_workflow_run(ctx, branch=branch, workflows=workflows)
@@ -1410,7 +1410,7 @@ class Test_gh_workflow_run(hunitest.TestCase):
         expected = [
             (
                 "gh workflow run custom_workflow.yml --ref feature_x"
-                " --repo github.com/causify-ai/helpers"
+                " --repo github.com/gpsaggese/helpers"
             )
         ]
         # Run test.
@@ -1422,7 +1422,7 @@ class Test_gh_workflow_run(hunitest.TestCase):
             umock.patch.object(
                 hltltagh,
                 "_get_repo_full_name_from_cmd",
-                return_value=("github.com/causify-ai/helpers", "helpers"),
+                return_value=("github.com/gpsaggese/helpers", "helpers"),
             ),
         ):
             hltltagh.gh_workflow_run(ctx, branch=branch, workflows=workflows)
@@ -1443,7 +1443,7 @@ class Test_gh_workflow_run(hunitest.TestCase):
             umock.patch.object(
                 hltltagh,
                 "_get_repo_full_name_from_cmd",
-                return_value=("github.com/causify-ai/amp", "amp"),
+                return_value=("github.com/myorg/amp", "amp"),
             ) as mock_get_repo,
         ):
             hltltagh.gh_workflow_run(
@@ -1458,7 +1458,7 @@ class Test_gh_workflow_run(hunitest.TestCase):
         expected = [
             (
                 "gh workflow run fast_tests.yml --ref master"
-                " --repo github.com/causify-ai/amp"
+                " --repo github.com/myorg/amp"
             )
         ]
         self.assert_equal(str(actual), str(expected))
@@ -1547,7 +1547,7 @@ class Test_gh_create_pr(hunitest.TestCase):
             umock.patch.object(
                 hltltagh,
                 "_get_repo_full_name_from_cmd",
-                return_value=("github.com/causify-ai/helpers", "helpers"),
+                return_value=("github.com/gpsaggese/helpers", "helpers"),
             ),
             umock.patch.object(
                 hltltagh, "_check_if_pr_exists", return_value=False
@@ -1563,7 +1563,7 @@ class Test_gh_create_pr(hunitest.TestCase):
         actual = [call.args[0] for call in ctx.run.mock_calls]
         expected = [
             (
-                "gh pr create --repo github.com/causify-ai/helpers --draft "
+                "gh pr create --repo github.com/gpsaggese/helpers --draft "
                 "--title HelpersTask123_Fix_bug "
                 "--body-file tmp.gh_create_pr.body.txt"
             )
@@ -1585,7 +1585,7 @@ class Test_gh_create_pr(hunitest.TestCase):
             umock.patch.object(
                 hltltagh,
                 "_get_repo_full_name_from_cmd",
-                return_value=("github.com/causify-ai/helpers", "helpers"),
+                return_value=("github.com/gpsaggese/helpers", "helpers"),
             ),
             umock.patch.object(
                 hltltagh, "_check_if_pr_exists", return_value=True
@@ -1613,7 +1613,7 @@ class Test_gh_create_pr(hunitest.TestCase):
             umock.patch.object(
                 hltltagh,
                 "_get_repo_full_name_from_cmd",
-                return_value=("github.com/causify-ai/helpers", "helpers"),
+                return_value=("github.com/gpsaggese/helpers", "helpers"),
             ),
             umock.patch.object(
                 hltltagh, "_check_if_pr_exists", return_value=False
@@ -1655,7 +1655,8 @@ class Test_gh_publish_buildmeister_dashboard_to_s3(hunitest.TestCase):
             umock.patch.object(
                 hgit, "find_file_in_git_tree", return_value="run_notebook.py"
             ),
-            umock.patch.object(hgit, "get_amp_abs_path", return_value="/repo"),
+            umock.patch.object(hgit, "find_helpers_root", return_value="/repo"),
+            umock.patch.object(hgit, "get_client_root", return_value="/repo"),
             umock.patch.object(hsystem, "system"),
             umock.patch.object(hio, "listdir", return_value=[html_file]),
             umock.patch("helpers.hs3.copy_file_to_s3") as mock_copy,
@@ -1664,7 +1665,7 @@ class Test_gh_publish_buildmeister_dashboard_to_s3(hunitest.TestCase):
             umock.patch.object(
                 hltltagh,
                 "_get_repo_full_name_from_cmd",
-                return_value=("github.com/causify-ai/helpers", "helpers"),
+                return_value=("github.com/gpsaggese/helpers", "helpers"),
             ),
         ):
             hltltagh.gh_publish_buildmeister_dashboard_to_s3(
@@ -1710,14 +1711,15 @@ class Test_gh_publish_buildmeister_dashboard_to_s3(hunitest.TestCase):
             umock.patch.object(
                 hgit, "find_file_in_git_tree", return_value="run_notebook.py"
             ),
-            umock.patch.object(hgit, "get_amp_abs_path", return_value="/repo"),
+            umock.patch.object(hgit, "find_helpers_root", return_value="/repo"),
+            umock.patch.object(hgit, "get_client_root", return_value="/repo"),
             umock.patch.object(hsystem, "system"),
             umock.patch.object(hio, "listdir", return_value=[html_file]),
             umock.patch("helpers.hs3.copy_file_to_s3"),
             umock.patch.object(
                 hltltagh,
                 "_get_repo_full_name_from_cmd",
-                return_value=("github.com/causify-ai/amp", "amp"),
+                return_value=("github.com/myorg/amp", "amp"),
             ) as mock_get_repo,
         ):
             hltltagh.gh_publish_buildmeister_dashboard_to_s3(
@@ -1764,7 +1766,7 @@ class Test_gh_delete_workflow_runs(hunitest.TestCase):
             umock.patch.object(
                 hltltagh,
                 "_get_repo_full_name_from_cmd",
-                return_value=("github.com/causify-ai/helpers", "helpers"),
+                return_value=("github.com/gpsaggese/helpers", "helpers"),
             ),
             umock.patch.object(
                 hltltagh,
@@ -1818,8 +1820,8 @@ class Test_gh_delete_workflow_runs(hunitest.TestCase):
         # Check outputs.
         actual = [call.args[0] for call in ctx.run.mock_calls]
         expected = [
-            "gh api -X DELETE /repos/causify-ai/helpers/actions/runs/1",
-            "gh api -X DELETE /repos/causify-ai/helpers/actions/runs/2",
+            "gh api -X DELETE /repos/gpsaggese/helpers/actions/runs/1",
+            "gh api -X DELETE /repos/gpsaggese/helpers/actions/runs/2",
         ]
         self.assert_equal(str(actual), str(expected))
 
@@ -1848,7 +1850,7 @@ class Test_gh_delete_workflow_runs(hunitest.TestCase):
             umock.patch.object(
                 hltltagh,
                 "_get_repo_full_name_from_cmd",
-                return_value=("github.com/causify-ai/amp", "amp"),
+                return_value=("github.com/myorg/amp", "amp"),
             ) as mock_get_repo,
             umock.patch.object(
                 hltltagh,
@@ -1869,7 +1871,7 @@ class Test_gh_delete_workflow_runs(hunitest.TestCase):
         mock_get_repo.assert_called_once_with("amp")
         actual = [call.args[0] for call in ctx.run.mock_calls]
         expected = [
-            "gh api -X DELETE /repos/causify-ai/amp/actions/runs/1",
+            "gh api -X DELETE /repos/myorg/amp/actions/runs/1",
         ]
         self.assert_equal(str(actual), str(expected))
 
@@ -1900,7 +1902,7 @@ class Test_gh_create_mock_fixture(hunitest.TestCase):
             umock.patch.object(
                 hgit,
                 "get_repo_full_name_from_dirname",
-                return_value="causify-ai/helpers",
+                return_value="gpsaggese/helpers",
             ),
             umock.patch.object(
                 hplayba, "recording", return_value=contextlib.nullcontext()
@@ -1929,7 +1931,7 @@ class Test_gh_create_mock_fixture(hunitest.TestCase):
         _, _, mock_details = self.helper(workflows)
         # Check outputs.
         mock_details.assert_called_once_with(
-            "causify-ai/helpers",
+            "gpsaggese/helpers",
             "42",
             ["conclusion", "status", "url", "workflowName"],
             1,
