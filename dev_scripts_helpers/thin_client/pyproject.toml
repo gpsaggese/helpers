@@ -15,6 +15,7 @@ dependencies = []
 
 [tool.uv]
 package = false
+# The GitHub workflows install this version with `astral-sh/setup-uv`.
 # Keep in sync with the `uv` entry of the group `thin` and with
 # `devops/docker_build/pyproject.toml`.
 required-version = "==0.13.12"
