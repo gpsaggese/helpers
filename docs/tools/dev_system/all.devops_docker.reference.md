@@ -53,6 +53,7 @@
   |   |-- install_os_packages.sh*
   |   |-- install_python_packages.sh*
   |   |-- os_packages/
+  |   |   |-- install_os_aws_cli.sh*
   |   |   |-- install_os_github_cli.sh*
   |   |   |-- install_os_graphviz.sh*
   |   |   |-- install_os_publishing_tools.sh*
@@ -232,6 +233,8 @@
     - Lines starting with `#` are treated as comments
     - Empty lines are ignored
   - Available install scripts:
+    - `install_os_aws_cli.sh`: install AWS CLI V2 for multiple architectures
+      (disabled by default)
     - `install_os_github_cli.sh`: install GitHub CLI and configure repository
     - `install_os_graphviz.sh`: install GraphViz and related packages for
       diagram generation
@@ -245,14 +248,16 @@
   - **Enable** a package: remove the `#` from the beginning of the line
   ```
   install_os_publishing_tools.sh
+  # install_os_aws_cli.sh          <- disabled
   install_os_github_cli.sh
   install_os_graphviz.sh
   ```
 
-- **Migration note**: the image does not install the AWS CLI. A repo that needs
-  the `aws` command installs it itself, e.g., in its own `os_packages` script or
-  in its Dockerfile. The code that calls `aws` asserts with a message when the
-  command is missing
+- **Migration note**: the image does not install the AWS CLI by default:
+  `install_os_aws_cli.sh` is commented out in `os_packages.txt`. A repo that
+  needs the `aws` command enables that line in its own `os_packages.txt`, or
+  installs the CLI in its Dockerfile. The code that calls `aws` asserts with a
+  message when the command is missing
 
 - **Important**: While it is technically possible to build the Docker image
   without any OS packages listed in `os_packages.txt` (by commenting out all
@@ -262,8 +267,9 @@
   example:
   - `hs3.py` functions like `copy_file_to_s3()` and
     `copy_data_from_s3_to_local_dir()` use AWS CLI commands (`aws s3 cp`,
-    `aws s3 sync`), which the image does not install: they assert with a clear
-    message when the `aws` command is missing
+    `aws s3 sync`), which the image does not install unless
+    `install_os_aws_cli.sh` is enabled: they assert with a clear message when
+    the `aws` command is missing
   - `lib_tasks_gh.py` functions like `gh_create_pr()`, `gh_workflow_list()`, and
     `gh_issue_title()` use GitHub CLI commands (`gh pr create`,
     `gh workflow list`, `gh issue view`) which require the `gh` package
