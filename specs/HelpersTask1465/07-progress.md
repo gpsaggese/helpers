@@ -10,7 +10,7 @@
 | Milestone                   | Target date | Status      | PR |
 | :-------------------------- | :---------- | :---------- | :- |
 | `v0.1` Build green          | Not set     | Not started |    |
-| `v0.2` No Causify names     | Not set     | Specs ready |    |
+| `v0.2` No Causify names     | 2026-12-03  | Done        | #1491-#1495 |
 | `v0.3` One package manager  | Not set     | Not started |    |
 | `v0.4` Optional cloud       | Not set     | Not started |    |
 | `v0.5` Lean dev image       | Not set     | Not started |    |
@@ -20,6 +20,18 @@
 ## Built
 
 - The plan docs of the project: see [`README.md`](/specs/HelpersTask1465/README.md)
+- `v0.2` (issue #1490): the env vars are `HELPERS_*`, and the Causify code and
+  names are gone except the paths of `D37`
+  - The dev image `helpers-2.0.0` is on `ghcr.io/gpsaggese/helpers:dev` and
+    `:dev-2.0.0` (`linux/amd64`, `linux/arm64`, same packages as `1.7.0`)
+  - Tested on 2026-12-03: the image sets `HELPERS_CONTAINER_VERSION=2.0.0`, and
+    `env` in the container has no `CSFY_`, `AM_`, or `CK_` var
+  - Fast tests: 4264 passed, 3 failed; slow tests: 51 passed, 1 failed
+    - `Test_get_gh_issue_title::test4` fails also on `1.7.0` (`gh` HTTP 401)
+    - `Test_notes_to_pdf_latex_colors::test4` fails also on `1.7.0`
+    - The two grep tests failed on the first changelog entry, which quoted the old
+      names; fixed in the entry
+  - Follow-up: issue #1496 removes the `orange` and `lemonade` repo names
 
 ## Findings
 
@@ -253,3 +265,6 @@
 | 2026-12-02 | Wrote the task plan and the specs of `v0.2` (`PR_R2`-`PR_R5`); accepted     |
 |            | `D31`, `D33`-`D36`; added the docs rule to the conventions of `04-plan.md`  |
 |            | Opened the `v0.2` stack: #1491-#1494 and #1495 (`PR_R4`); `D37` proposed    |
+| 2026-12-03 | Merged the `v0.2` stack #1491-#1495 into the specs branch; accepted         |
+|            | `D37`; removed the QA test hook of the release tasks; filed #1496           |
+|            | Released the dev image `helpers-2.0.0` with the `HELPERS_*` env vars        |
