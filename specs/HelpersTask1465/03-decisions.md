@@ -406,7 +406,8 @@
   - `build.py` creates the venv with `python3 -m venv`, installs that `uv` with the
     `pip` of the venv, and runs `<venv>/bin/uv sync --frozen --only-group thin`
   - Both `pyproject.toml` files set `[tool.uv] required-version = "==<X.Y.Z>"`, the
-    image installs that version, and CI runs `pip install uv==<X.Y.Z>`
+    image installs that version, and CI installs it with `astral-sh/setup-uv`
+    and `version-file` pointing at the thin env `pyproject.toml` (2026-12-03)
 - **Why**:
   - A developer still needs only `python3`, as today; `uv lock` of
     [`D38`](#d38-update-the-lock-file-of-the-image-on-the-host) uses the `uv` of the
