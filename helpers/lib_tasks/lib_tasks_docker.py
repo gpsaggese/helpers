@@ -23,7 +23,6 @@ import helpers.henv as henv
 import helpers.hgit as hgit
 import helpers.hio as hio
 import helpers.hprint as hprint
-import helpers.hs3 as hs3
 import helpers.hserver as hserver
 import helpers.hsystem as hsystem
 import helpers.hversion as hversio
@@ -103,20 +102,23 @@ def _docker_login_ecr() -> None:
     #   -p eyJ... \
     #   -e none \
     #   https://*****.dkr.ecr.us-east-1.amazonaws.com
-    # TODO(gp): Move this to var in repo_config.py.
-    # TODO(gp): Hack
-    profile = "ck"
-    region = hs3.AWS_EUROPE_REGION_1
+    # The ECR region is the one in the URL, e.g., `eu-north-1` in
+    # `<account>.dkr.ecr.eu-north-1.amazonaws.com`.
+    ecr_base_path = get_registry_base_path(registry="ecr")
+    m = re.search(r"\.ecr\.([a-z0-9-]+)\.amazonaws\.com", ecr_base_path)
+    hdbg.dassert_is_not(m, None, "Can't find the region of '%s'", ecr_base_path)
+    assert m is not None
+    region = m.group(1)
+    # No profile is passed: the AWS CLI uses the default profile.
     cmd = ""
     if major_version == 1:
-        cmd = f"eval $(aws ecr get-login --profile {profile} --no-include-email --region {region})"
+        cmd = f"eval $(aws ecr get-login --no-include-email --region {region})"
     elif major_version == 2:
-        ecr_base_path = get_registry_base_path(registry="ecr")
         # TODO(Nikola): Remove `_get_aws_cli_version()` and use only `aws ecr get-login-password`
         #  as it is present in both versions of `awscli`.
         cmd = (
             "docker login -u AWS -p "
-            f"$(aws ecr get-login-password --profile {profile}) "
+            "$(aws ecr get-login-password) "
             f"https://{ecr_base_path}"
         )
     else:

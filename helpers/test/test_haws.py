@@ -11,13 +11,11 @@ if not hserver.is_inside_docker():
 
 
 import boto3
-
 from botocore.client import BaseClient
 from moto import mock_aws
 
 import helpers.haws as haws
 import helpers.hunit_test as hunitest
-
 
 # #############################################################################
 # Haws_test_case
@@ -187,7 +185,7 @@ class Test_get_task_definition_image_url(Haws_test_case):
             ],
         )
         image_url = haws.get_task_definition_image_url(
-            task_definition_name, environment="test"
+            task_definition_name, aws_profile=None
         )
         self.assertEqual(image_url, mock_image_url)
 
@@ -229,7 +227,7 @@ class Test_update_task_definition(Haws_test_case):
             task_definition_name,
             new_image_url,
             region=region,
-            environment="test",
+            aws_profile=None,
         )
         # Check if the task definition is updated.
         task_description = mock_client.describe_task_definition(

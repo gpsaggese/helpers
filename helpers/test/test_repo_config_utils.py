@@ -585,3 +585,114 @@ class Test_s3_bucket_info(hunitest.TestCase):
         # Check outputs.
         self.assertFalse(repo_config.has_html_bucket())
         self.assertNotIn("s3_bucket_info", custom_data)
+
+
+# #############################################################################
+# Test_aws_info1
+# #############################################################################
+
+
+class Test_aws_info1(hunitest.TestCase):
+    """
+    Test the optional `aws_info`, `airflow_info`, and data bucket accessors.
+    """
+
+    def _get_repo_config(self, yaml_txt: str) -> hrecouti.RepoConfig:
+        """
+        Return a `RepoConfig` from the given YAML text.
+        """
+        yaml_txt = hprint.dedent(yaml_txt)
+        file_name = os.path.join(self.get_scratch_space(), "yaml.txt")
+        hio.to_file(file_name, yaml_txt)
+        return hrecouti.RepoConfig.from_file(file_name)
+
+    def _get_full_yaml(self) -> str:
+        """
+        Return a YAML text with all the optional keys.
+        """
+        yaml_txt = """
+        aws_info:
+          profile_by_environment:
+            test: myprofile_test
+            preprod:
+            prod: myprofile_prod
+        airflow_info:
+          dags_dir:
+            test: /test/dags
+            EC2: /ec2/dags
+            K8: /k8/dags
+        s3_bucket_info:
+          data_bucket_name:
+            test: myorg-data-test
+            preprod: myorg-data.preprod
+            prod: myorg-data
+        """
+        return yaml_txt
+
+    def test1(self) -> None:
+        """
+        Test that each accessor returns the value of its key, and that a
+        profile set to empty is the default profile.
+        """
+        # Prepare inputs.
+        repo_config = self._get_repo_config(self._get_full_yaml())
+        # Run test.
+        actual = [
+            repo_config.get_aws_profile("test"),
+            repo_config.get_aws_profile("preprod"),
+            repo_config.get_aws_profile("prod"),
+            repo_config.get_airflow_dags_dir("EC2"),
+            repo_config.get_airflow_dags_dir("test"),
+            repo_config.get_data_bucket_name("preprod"),
+        ]
+        # Check outputs.
+        expected = [
+            "myprofile_test",
+            None,
+            "myprofile_prod",
+            "/ec2/dags",
+            "/test/dags",
+            "myorg-data.preprod",
+        ]
+        self.assert_equal(str(actual), str(expected))
+
+    def test2(self) -> None:
+        """
+        Test that each accessor asserts with the key name when the key is
+        missing, with no section at all.
+        """
+        # Prepare inputs.
+        repo_config = self._get_repo_config("repo_info:\n  repo_name: helpers\n")
+        # Run test.
+        for call, key in [
+            (
+                lambda: repo_config.get_aws_profile("test"),
+                "aws_info.profile_by_environment",
+            ),
+            (
+                lambda: repo_config.get_airflow_dags_dir("EC2"),
+                "airflow_info.dags_dir",
+            ),
+            (
+                lambda: repo_config.get_data_bucket_name("test"),
+                "s3_bucket_info.data_bucket_name",
+            ),
+        ]:
+            with self.assertRaises(AssertionError) as cm:
+                call()
+            # Check outputs.
+            self.assertIn(f"'{key}'", str(cm.exception))
+
+    def test3(self) -> None:
+        """
+        Test that an environment missing from a map asserts with its name.
+        """
+        # Prepare inputs.
+        repo_config = self._get_repo_config(self._get_full_yaml())
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            repo_config.get_aws_profile("staging")
+        # Check outputs.
+        self.assertIn(
+            "'aws_info.profile_by_environment.staging'", str(cm.exception)
+        )

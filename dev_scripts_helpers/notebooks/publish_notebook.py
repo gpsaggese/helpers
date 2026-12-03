@@ -277,12 +277,14 @@ def _main(parser: argparse.ArgumentParser) -> None:
         if hs3.is_s3_path(src_file_name):
             # We use AWS CLI to minimize the dependencies from Python packages.
             aws_profile = args.aws_profile
+            # The AWS CLI uses the default profile when no profile is passed.
+            profile_arg = f"--profile {aws_profile} " if aws_profile else ""
             # Check that the file exists.
-            cmd = f"aws s3 ls --profile {aws_profile} {src_file_name}"
+            cmd = f"aws s3 ls {profile_arg}{src_file_name}"
             hsystem.system(cmd)
             # Copy.
             local_file_name = os.path.basename(src_file_name)
-            cmd = f"aws s3 cp --profile {aws_profile} {src_file_name} {local_file_name}"
+            cmd = f"aws s3 cp {profile_arg}{src_file_name} {local_file_name}"
             hsystem.system(cmd)
             _LOG.info("Copied remote url to '%s'", local_file_name)
         else:
@@ -314,9 +316,8 @@ def _main(parser: argparse.ArgumentParser) -> None:
         if target_dir is None:
             # Set defait tatget dir for the notebook publishing.
             target_dir = os.path.join(html_bucket_path, "notebooks")
-            # TODO(Grisha): we should infer the profile from the HTML bucket or extend `get_html_bucket_path()`
-            # so that it also returns the `aws_profile`.
-            aws_profile = "ck"
+            # The default profile of the user is used, see `aws_profile=None`.
+            aws_profile = None
             _LOG.info(
                 "`target_dir` was not provided, using the default one='%s', aws_profile='%s'",
                 target_dir,
@@ -332,9 +333,10 @@ def _main(parser: argparse.ArgumentParser) -> None:
             # Copy to S3.
             s3_file_name = _post_to_s3(html_file_name, target_dir, aws_profile)
             # TODO(gp): Remove the file or save it directly in a temp dir.
+            profile_arg = f" --aws_profile {aws_profile}" if aws_profile else ""
             cmd = f"""
             # To open the notebook from S3 run:
-            > publish_notebook.py -i {s3_file_name} --action open --aws_profile {aws_profile}
+            > publish_notebook.py -i {s3_file_name} --action open{profile_arg}
             """
             print(hprint.dedent(cmd))
             if target_dir.startswith(html_bucket_path):

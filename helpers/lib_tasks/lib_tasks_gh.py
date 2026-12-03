@@ -1203,7 +1203,7 @@ def gh_publish_buildmeister_dashboard_to_s3(  # type: ignore
         hrecouti.get_repo_config().get_html_bucket_path(),
         "build/buildmeister_dashboard",
     )
-    aws_profile = "ck"
+    aws_profile = None
     if mark_as_latest:
         # Copy the dashboard notebook to S3 as latest build.
         s3_latest_build_path = os.path.join(
