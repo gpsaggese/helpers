@@ -846,6 +846,19 @@ def generate_aws_files(
             config_file_name,
         )
         return
+    # Without an AWS account, e.g., in CI with no AWS settings, there is nothing
+    # to write.
+    missing_env_vars = [
+        env_var
+        for env_var in sorted(_AWS_ENV_VARS.values())
+        if not os.environ.get(env_var)
+    ]
+    if missing_env_vars:
+        _LOG.warning(
+            "AWS env vars %s are not set: skipping the AWS files",
+            missing_env_vars,
+        )
+        return
     if aws_profiles is None:
         aws_profiles = ["default"]
     config_file_text = []

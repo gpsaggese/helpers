@@ -648,3 +648,27 @@ class Test_dassert_aws_cli1(hunitest.TestCase):
         hs3.dassert_is_valid_aws_profile("s3://bucket/key", None)
         with self.assertRaises(AssertionError):
             hs3.dassert_is_valid_aws_profile("/local/key", "ck")
+
+
+# TestGenerateAwsFilesNoEnv
+# #############################################################################
+
+
+class TestGenerateAwsFilesNoEnv(hunitest.TestCase):
+    def test1(self) -> None:
+        """
+        Check that no AWS file is written when the AWS env vars are not set,
+        e.g., in CI with no AWS account.
+        """
+        # Prepare inputs.
+        home_dir = self.get_scratch_space()
+        env = {
+            "AWS_ACCESS_KEY_ID": "",
+            "AWS_SECRET_ACCESS_KEY": "",
+            "AWS_DEFAULT_REGION": "",
+        }
+        # Run.
+        with umock.patch.dict(os.environ, env):
+            hs3.generate_aws_files(home_dir=home_dir)
+        # Check.
+        self.assertFalse(os.path.exists(os.path.join(home_dir, ".aws")))
