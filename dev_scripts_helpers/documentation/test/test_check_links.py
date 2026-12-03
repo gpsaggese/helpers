@@ -148,7 +148,7 @@ class Test_extract_urls_from_text(hunitest.TestCase):
         # Run test.
         with mock.patch(
             "dev_scripts_helpers.documentation.check_links._get_git_repo_info",
-            return_value=("https://github.com/causify-ai/helpers", "HEAD"),
+            return_value=("https://github.com/gpsaggese/helpers", "HEAD"),
         ):
             actual = dshdchli._extract_urls_from_text_with_original_line_numbers(
                 text, filtered_text
@@ -192,7 +192,7 @@ class Test_extract_urls_from_text(hunitest.TestCase):
         # Prepare outputs.
         expected = [
             (
-                "https://github.com/causify-ai/helpers/blob/HEAD//github.com/gpsaggese/umd_classes/blob/master/class_project/DATA605/Spring2025/project_description.md",
+                "https://github.com/gpsaggese/helpers/blob/HEAD//github.com/gpsaggese/umd_classes/blob/master/class_project/DATA605/Spring2025/project_description.md",
                 2,
             ),
             (
@@ -252,7 +252,7 @@ class Test_extract_urls_from_text(hunitest.TestCase):
         # Prepare outputs.
         expected = [
             ("https://example.com", 1),
-            ("https://github.com/causify-ai/helpers/blob/HEAD//example.com", 2),
+            ("https://github.com/gpsaggese/helpers/blob/HEAD//example.com", 2),
         ]
         # Run test.
         self._helper(text, expected)
@@ -288,7 +288,7 @@ class Test_extract_urls_from_text(hunitest.TestCase):
         # Prepare outputs.
         expected = [
             ("https://example.com", 1),
-            ("https://github.com/causify-ai/helpers/blob/HEAD//test.org", 3),
+            ("https://github.com/gpsaggese/helpers/blob/HEAD//test.org", 3),
             ("https://test.org", 3),
         ]
         # Run test.
@@ -327,7 +327,7 @@ class Test_extract_urls_from_text(hunitest.TestCase):
         expected = [
             ("https://example.com/page", 1),
             (
-                "https://github.com/causify-ai/helpers/blob/HEAD//valid-url.com",
+                "https://github.com/gpsaggese/helpers/blob/HEAD//valid-url.com",
                 5,
             ),
             ("https://valid-url.com", 5),
@@ -424,7 +424,7 @@ class Test_check_links_in_file(hunitest.TestCase):
         # Run test.
         with mock.patch(
             "dev_scripts_helpers.documentation.check_links._get_git_repo_info",
-            return_value=("https://github.com/causify-ai/helpers", "HEAD"),
+            return_value=("https://github.com/gpsaggese/helpers", "HEAD"),
         ):
             reachable_urls, broken_urls = dshdchli._check_links_in_file(
                 test_file
@@ -482,7 +482,7 @@ class Test_check_links_in_file(hunitest.TestCase):
         # Run test with mock.
         with mock.patch(
             "dev_scripts_helpers.documentation.check_links._get_git_repo_info",
-            return_value=("https://github.com/causify-ai/helpers", "HEAD"),
+            return_value=("https://github.com/gpsaggese/helpers", "HEAD"),
         ):
             reachable_urls, broken_urls = dshdchli._check_links_in_file(
                 test_file
@@ -494,7 +494,7 @@ class Test_check_links_in_file(hunitest.TestCase):
             ("https://this-domain-absolutely-does-not-exist-12345.com", 4),
             ("https://another-non-existent-domain-98765.com", 5),
             (
-                "https://github.com/causify-ai/helpers/blob/HEAD//another-non-existent-domain-98765.com",
+                "https://github.com/gpsaggese/helpers/blob/HEAD//another-non-existent-domain-98765.com",
                 5,
             ),
         ]

@@ -179,7 +179,7 @@
       `//tutorials`
     - `repo_config_utils.py` branches on `orange` and `lemonade`
     - `hgit.py` checks for the repos `amp`, `cmamp`, `sorr`, `lem`, and `lime`
-    - `tasks.py` imports `oms.lib_tasks_binance`
+    - `tasks.py` imports `oms.lib_tasks_binance` (removed by `PR_R1`, issue #1490)
 
 16. Company values outside `repo_config.yaml` (read in the code on 2026-11-30)
     - `haws.py` and `hsecrets.py` hardcode the AWS profile `ck`
@@ -252,3 +252,4 @@
 |            | `PR_T5`, and `D29`-`D31` (proposed)                                         |
 | 2026-12-02 | Wrote the task plan and the specs of `v0.2` (`PR_R2`-`PR_R5`); accepted     |
 |            | `D31`, `D33`-`D36`; added the docs rule to the conventions of `04-plan.md`  |
+|            | Opened the `v0.2` stack: #1491-#1494 and #1495 (`PR_R4`); `D37` proposed    |

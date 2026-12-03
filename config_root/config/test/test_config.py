@@ -1328,7 +1328,6 @@ class Test_dassert_is_serializable1(hunitest.TestCase):
 
 
 class Test_from_env_var1(hunitest.TestCase):
-    @pytest.mark.requires_ck_infra
     @pytest.mark.slow("~10 seconds.")
     def test1(self) -> None:
         eval_config = cconfig.Config.from_dict(
@@ -1345,7 +1344,7 @@ class Test_from_env_var1(hunitest.TestCase):
         self.assertTrue(eval_config.is_serializable())
         #
         python_code = eval_config.to_python(check=True)
-        env_var = "AM_CONFIG_CODE"
+        env_var = "HELPERS_CONFIG_CODE"
         pre_cmd = f'export {env_var}="{python_code}"'
         python_code = (
             "import config_root.config as cconfig; "

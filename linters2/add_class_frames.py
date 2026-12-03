@@ -34,13 +34,13 @@ def _check_above_initialization(
       and comments from the class initialization. E.g.,
         - 1 line should be skipped here:
             ```
-            @pytest.mark.requires_ck_infra
+            @pytest.mark.requires_aws
             class MyClass():
             ```
         - 2 lines should be skipped here:
             ```
             # TODO(*): Refactor.
-            @pytest.mark.requires_ck_infra
+            @pytest.mark.requires_aws
             class MyClass():
             ```
         - 0 lines should be skipped here:

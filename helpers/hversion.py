@@ -133,11 +133,11 @@ def get_container_version() -> Optional[str]:
     """
     container_version: Optional[str] = None
     if hserver.is_inside_docker():
-        env_var = "AM_CONTAINER_VERSION"
+        env_var = "HELPERS_CONTAINER_VERSION"
         if env_var not in os.environ:
             # This can happen when GH Actions pull the image using invoke
             # inside their container (but not inside ours), thus there is no
-            # AM_CONTAINER_VERSION.
+            # HELPERS_CONTAINER_VERSION.
             print(
                 _WARNING
                 + f": The env var {env_var} should be defined when running inside a"
@@ -147,7 +147,7 @@ def get_container_version() -> Optional[str]:
             # We are running inside a container.
             # Keep the code and the container in sync by versioning both and
             # requiring to be the same.
-            container_version = os.environ["AM_CONTAINER_VERSION"]
+            container_version = os.environ["HELPERS_CONTAINER_VERSION"]
     return container_version
 
 
@@ -202,7 +202,7 @@ def check_version(container_dir_name: str) -> None:
     :param container_dir_name: container directory relative to the root
         directory
     """
-    # TODO(gp): -> CK_SKIP_VERSION_CHECK.
+    # TODO(gp): -> HELPERS_SKIP_VERSION_CHECK.
     if "SKIP_VERSION_CHECK" in os.environ:
         # Skip the check altogether.
         return
@@ -236,7 +236,7 @@ def get_latest_changelog_entry(
     in_entry = False
     for line in lines:
         line = line.rstrip()
-        # Check for version header (e.g., "# csfy-2.2.0").
+        # Check for version header (e.g., "# helpers-1.7.0").
         version_match = re.match(r"^#\s+(.+)$", line)
         if version_match:
             if version is None:

@@ -1,6 +1,7 @@
 import logging
 import os
 import unittest.mock as umock
+from typing import Dict, Optional
 
 import pytest
 
@@ -25,12 +26,6 @@ class _TestCase1:
 
     def test_consistency1(self) -> None:
         hserver._dassert_setup_consistency()
-
-    def test_is_host_csfy_server1(self) -> None:
-        val = hserver.is_host_csfy_server()
-        _LOG.info("val=\n%s", val)
-        if self.exp_is_host_csfy_server is not None:
-            self.assertEqual(val, self.exp_is_host_csfy_server)
 
     def test_is_host_mac1(self) -> None:
         val = hserver.is_host_mac()
@@ -82,7 +77,6 @@ class Test_hserver1(_TestCase1, hunitest.TestCase):
         self.exp_get_docker_info = None
         self.exp_get_setup_settings = None
         self.exp_get_setup_signature = None
-        self.exp_is_host_csfy_server = None
         self.exp_is_host_mac = None
         self.exp_is_inside_ci = None
 
@@ -114,113 +108,16 @@ class Test_hserver_inside_ci1(_TestCase1, hunitest.TestCase):
               has_docker_children_containers_support=True
             """)
         self.exp_get_setup_settings = hprint.dedent(r"""
-            is_inside_docker_container_on_csfy_server     False
-            is_outside_docker_container_on_csfy_server    False
             is_inside_docker_container_on_host_mac        False
             is_outside_docker_container_on_host_mac       False
             is_inside_docker_container_on_external_linux  False
             is_outside_docker_container_on_external_linux False
-            is_dev4                                       False
-            is_ig_prod                                    False
-            is_prod_csfy                                  False
+            is_inside_prod_container                      False
             is_inside_ci                                  True
             """)
         self.exp_get_setup_signature = None
-        self.exp_is_host_csfy_server = False
         self.exp_is_host_mac = False
         self.exp_is_inside_ci = True
-
-
-# #############################################################################
-# Test_hserver_inside_docker_container_on_csfy_server1
-# #############################################################################
-
-
-@pytest.mark.skipif(
-    not hserver.is_inside_docker_container_on_csfy_server(),
-    reason="Config not matching",
-)
-class Test_hserver_inside_docker_container_on_csfy_server1(
-    _TestCase1, hunitest.TestCase
-):
-    """
-    Run tests inside Docker container on a Causify dev server.
-    """
-
-    def setUp(self) -> None:
-        super().setUp()
-        self.exp_config_func_to_str = ""
-        self.exp_get_docker_info = hprint.dedent(r"""
-            Docker info
-              has_docker=True
-              docker_needs_sudo=False
-              has_privileged_mode=True
-              is_inside_docker=True
-              has_docker_sibling_containers_support=True
-              has_docker_children_containers_support=True
-            """)
-        self.exp_get_setup_settings = hprint.dedent(r"""
-            is_inside_docker_container_on_csfy_server     True
-            is_outside_docker_container_on_csfy_server    False
-            is_inside_docker_container_on_host_mac        False
-            is_outside_docker_container_on_host_mac       False
-            is_inside_docker_container_on_external_linux  False
-            is_outside_docker_container_on_external_linux False
-            is_dev4                                       False
-            is_ig_prod                                    False
-            is_prod_csfy                                  False
-            is_inside_ci                                  False
-            """)
-        self.exp_get_setup_signature = ""
-        self.exp_is_host_csfy_server = True
-        self.exp_is_host_mac = False
-        self.exp_is_inside_ci = False
-
-
-# #############################################################################
-# Test_hserver_outside_docker_container_on_csfy_server1
-# #############################################################################
-
-
-@pytest.mark.skipif(
-    not hserver.is_outside_docker_container_on_csfy_server(),
-    reason="Config not matching",
-)
-class Test_hserver_outside_docker_container_on_csfy_server1(
-    _TestCase1, hunitest.TestCase
-):
-    """
-    Run tests outside Docker container on a Causify dev server.
-    """
-
-    def setUp(self) -> None:
-        super().setUp()
-        self.exp_config_func_to_str = ""
-        self.exp_get_docker_info = hprint.dedent(r"""
-            Docker info
-              has_docker=True
-              docker_needs_sudo=False
-              has_privileged_mode=True
-              is_inside_docker=False
-              has_docker_sibling_containers_support=*undef*
-              has_docker_children_containers_support=*undef*
-            """)
-        self.exp_get_setup_settings = hprint.dedent(r"""
-            is_inside_docker_container_on_csfy_server     False
-            is_outside_docker_container_on_csfy_server    True
-            is_inside_docker_container_on_host_mac        False
-            is_outside_docker_container_on_host_mac       False
-            is_inside_docker_container_on_external_linux  False
-            is_outside_docker_container_on_external_linux False
-            is_dev4                                       False
-            is_ig_prod                                    False
-            is_prod_csfy                                  False
-            is_inside_ci                                  False
-            """)
-        self.exp_get_setup_signature = ""
-        self.exp_is_host_csfy_server = True
-        self.exp_is_host_mac = False
-        self.exp_is_inside_ci = False
 
 
 # #############################################################################
@@ -252,19 +149,14 @@ class Test_hserver_inside_docker_container_on_gp_mac1(
               has_docker_children_containers_support=True
             """)
         self.exp_get_setup_settings = hprint.dedent(r"""
-            is_inside_docker_container_on_csfy_server     False
-            is_outside_docker_container_on_csfy_server    False
             is_inside_docker_container_on_host_mac        True
             is_outside_docker_container_on_host_mac       False
             is_inside_docker_container_on_external_linux  False
             is_outside_docker_container_on_external_linux False
-            is_dev4                                       False
-            is_ig_prod                                    False
-            is_prod_csfy                                  False
+            is_inside_prod_container                      False
             is_inside_ci                                  False
             """)
         self.exp_get_setup_signature = ""
-        self.exp_is_host_csfy_server = False
         self.exp_is_host_mac = True
         self.exp_is_inside_ci = False
 
@@ -299,19 +191,14 @@ class Test_hserver_outside_docker_container_on_gp_mac1(
               has_docker_children_containers_support=*undef*
             """)
         self.exp_get_setup_settings = hprint.dedent(r"""
-            is_inside_docker_container_on_csfy_server     False
-            is_outside_docker_container_on_csfy_server    False
             is_inside_docker_container_on_host_mac        False
             is_outside_docker_container_on_host_mac       True
             is_inside_docker_container_on_external_linux  False
             is_outside_docker_container_on_external_linux False
-            is_dev4                                       False
-            is_ig_prod                                    False
-            is_prod_csfy                                  False
+            is_inside_prod_container                      False
             is_inside_ci                                  False
             """)
         self.exp_get_setup_signature = ""
-        self.exp_is_host_csfy_server = False
         self.exp_is_host_mac = True
         self.exp_is_inside_ci = False
 
@@ -466,48 +353,132 @@ class Test_is_host_mac_version1(hunitest.TestCase):
 
 
 # #############################################################################
-# Test_is_inside_ci_without_aws1
+# Test_has_aws_access1
 # #############################################################################
 
 
-class Test_is_inside_ci_without_aws1(hunitest.TestCase):
+class Test_has_aws_access1(hunitest.TestCase):
     """
-    Test `is_inside_ci_without_aws()` and its use in `is_CK_S3_available()`.
+    Test `has_aws_access()`.
     """
 
     def helper(
-        self, csfy_ci: str, region: str, expected: bool, expected_s3: bool
+        self, env: Dict[str, str], has_credentials_file: bool, expected: bool
     ) -> None:
         """
-        Check both functions with the CI and AWS region env vars.
+        Check `has_aws_access()` with the passed env vars.
+
+        :param env: env vars to set; the AWS env vars not in it are unset
+        :param has_credentials_file: whether `~/.aws/credentials` exists
+        :param expected: expected value of `has_aws_access()`
         """
         # Prepare inputs.
-        env = {"CSFY_CI": csfy_ci, "CSFY_AWS_DEFAULT_REGION": region}
+        env_vars = {
+            "HELPERS_AWS_S3_BUCKET": "",
+            "HELPERS_AWS_ACCESS_KEY_ID": "",
+            "AWS_PROFILE": "",
+        }
+        env_vars.update(env)
         # Run test.
         with (
-            umock.patch.dict(os.environ, env),
-            umock.patch.object(hserver, "is_dev4", return_value=False),
+            umock.patch.dict(os.environ, env_vars),
+            umock.patch.object(
+                hserver.os.path, "exists", return_value=has_credentials_file
+            ),
+            umock.patch.object(
+                hserver, "is_inside_ecs_container", return_value=False
+            ),
         ):
-            actual = hserver.is_inside_ci_without_aws()
-            actual_s3 = hserver.is_CK_S3_available()
+            actual = hserver.has_aws_access()
         # Check outputs.
         self.assertEqual(actual, expected)
-        self.assertEqual(actual_s3, expected_s3)
 
     def test1(self) -> None:
         """
-        Test the CI of a repo with no AWS account.
+        Test that there is no access without a bucket, even with credentials.
         """
-        self.helper("true", "", True, False)
+        env = {"HELPERS_AWS_ACCESS_KEY_ID": "key_id"}
+        self.helper(env, True, False)
 
     def test2(self) -> None:
         """
-        Test the CI of a repo with an AWS account.
+        Test that a bucket and an access key give access.
         """
-        self.helper("true", "eu-north-1", False, True)
+        env = {
+            "HELPERS_AWS_S3_BUCKET": "bucket",
+            "HELPERS_AWS_ACCESS_KEY_ID": "key_id",
+        }
+        self.helper(env, False, True)
 
     def test3(self) -> None:
         """
-        Test outside CI, where the region doesn't matter.
+        Test that a bucket and a profile give access.
         """
-        self.helper("", "", False, True)
+        env = {"HELPERS_AWS_S3_BUCKET": "bucket", "AWS_PROFILE": "profile"}
+        self.helper(env, False, True)
+
+    def test4(self) -> None:
+        """
+        Test that a bucket and a credentials file give access.
+        """
+        env = {"HELPERS_AWS_S3_BUCKET": "bucket"}
+        self.helper(env, True, True)
+
+    def test5(self) -> None:
+        """
+        Test that a bucket without credentials gives no access.
+        """
+        env = {"HELPERS_AWS_S3_BUCKET": "bucket"}
+        self.helper(env, False, False)
+
+    def test6(self) -> None:
+        """
+        Test the CI of a repo with no AWS account: the bucket var is empty.
+        """
+        env = {"HELPERS_CI": "true", "HELPERS_AWS_S3_BUCKET": ""}
+        self.helper(env, False, False)
+
+
+# #############################################################################
+# Test_is_inside_prod_container1
+# #############################################################################
+
+
+class Test_is_inside_prod_container1(hunitest.TestCase):
+    """
+    Test `is_inside_prod_container()`.
+    """
+
+    def helper(self, value: Optional[str], expected: bool) -> None:
+        """
+        Check `is_inside_prod_container()` with the passed env var value.
+
+        :param value: value of `HELPERS_IN_PROD_CONTAINER`; `None` to unset it
+        :param expected: expected value of `is_inside_prod_container()`
+        """
+        # Run test.
+        with umock.patch.dict(os.environ, {}):
+            os.environ.pop("HELPERS_IN_PROD_CONTAINER", None)
+            if value is not None:
+                os.environ["HELPERS_IN_PROD_CONTAINER"] = value
+            actual = hserver.is_inside_prod_container()
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test that the env var set means a prod container.
+        """
+        self.helper("1", True)
+
+    def test2(self) -> None:
+        """
+        Test that an unset env var means no prod container.
+        """
+        self.helper(None, False)
+
+    def test3(self) -> None:
+        """
+        Test that an empty env var means no prod container.
+        """
+        self.helper("", False)

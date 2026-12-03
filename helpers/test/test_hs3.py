@@ -66,11 +66,10 @@ class TestReplaceStarWithDoubleStar(hunitest.TestCase):
 # #############################################################################
 
 
-@pytest.mark.requires_ck_infra
 @pytest.mark.requires_aws
 @pytest.mark.skipif(
-    not hserver.is_CK_S3_available(),
-    reason="Run only if CK S3 is available",
+    not hserver.has_aws_access(),
+    reason="Run only with AWS access",
 )
 class TestToFileAndFromFile1(hmoto.S3Mock_TestCase):
     def write_read_helper(self, file_name: str, force_flush: bool) -> None:
@@ -155,11 +154,10 @@ class TestToFileAndFromFile1(hmoto.S3Mock_TestCase):
 # #############################################################################
 
 
-@pytest.mark.requires_ck_infra
 @pytest.mark.requires_aws
 @pytest.mark.skipif(
-    not hserver.is_CK_S3_available(),
-    reason="Run only if CK S3 is available",
+    not hserver.has_aws_access(),
+    reason="Run only with AWS access",
 )
 class TestListdir1(hmoto.S3Mock_TestCase):
     def prepare_test_data(self) -> Tuple[str, hs3.AwsProfile]:
@@ -300,11 +298,10 @@ class TestListdir1(hmoto.S3Mock_TestCase):
 # #############################################################################
 
 
-@pytest.mark.requires_ck_infra
 @pytest.mark.requires_aws
 @pytest.mark.skipif(
-    not hserver.is_CK_S3_available(),
-    reason="Run only if CK S3 is available",
+    not hserver.has_aws_access(),
+    reason="Run only with AWS access",
 )
 class TestDu1(hmoto.S3Mock_TestCase):
     def test_du1(self) -> None:
@@ -488,7 +485,6 @@ _S3_DENIED_REASON = (
 
 
 @pytest.mark.requires_aws
-@pytest.mark.requires_ck_infra
 class Test_s3_get_credentials1(hunitest.TestCase):
     def test1(self) -> None:
         res = hs3.get_aws_credentials(_AWS_PROFILE)
@@ -517,7 +513,6 @@ class Test_s3_functions1(hunitest.TestCase):
 
 
 @pytest.mark.requires_aws
-@pytest.mark.requires_ck_infra
 class Test_s3_1(hunitest.TestCase):
     @pytest.mark.skip(reason=_S3_DENIED_REASON)
     def test_ls1(self) -> None:
@@ -536,7 +531,6 @@ class Test_s3_1(hunitest.TestCase):
         self.assertGreater(len(file_names), 0)
 
     @pytest.mark.requires_aws
-    @pytest.mark.requires_ck_infra
     @pytest.mark.skip(reason=_S3_DENIED_REASON)
     def test_glob1(self) -> None:
         # > aws s3 ls s3://alphamatic-data/data/ib/metadata/
@@ -557,7 +551,6 @@ class Test_s3_1(hunitest.TestCase):
         self.assertGreater(len(file_names), 0)
 
     @pytest.mark.requires_aws
-    @pytest.mark.requires_ck_infra
     @pytest.mark.skip(reason=_S3_DENIED_REASON)
     def test_exists1(self) -> None:
         s3fs = hs3.get_s3fs(_AWS_PROFILE)
@@ -572,7 +565,6 @@ class Test_s3_1(hunitest.TestCase):
         self.assertEqual(actual, expected)
 
     @pytest.mark.requires_aws
-    @pytest.mark.requires_ck_infra
     def test_exists2(self) -> None:
         s3fs = hs3.get_s3fs(_AWS_PROFILE)
         file_path = os.path.join(
@@ -586,7 +578,6 @@ class Test_s3_1(hunitest.TestCase):
         self.assertEqual(actual, expected)
 
     @pytest.mark.requires_aws
-    @pytest.mark.requires_ck_infra
     @pytest.mark.skip(reason=_S3_DENIED_REASON)
     def test_exists3(self) -> None:
         # > aws s3 ls alphamatic-data/data/ib/metadata/symbols-2021-04-01-143112738505.csv

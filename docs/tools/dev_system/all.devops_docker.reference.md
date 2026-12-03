@@ -109,7 +109,7 @@
   - The dev build context is only `devops/`, so everything else is ignored
 - `dockerignore.prod`: exclude files from the build context when building the
   prod image
-  - E.g., `docs/`, `.git/`, `ck.infra`
+  - E.g., `docs/`, `.git/`
 - `etc_sudoers`: give sudo permission to all users inside the container
 - `fstab`: mount S3 and other dir in the container
   - TODO(gp): Not sure if it's needed anymore
@@ -156,6 +156,62 @@
 ### `env/`
   - `default.env`: set some variables and their defaults
     - TODO(gp): This seems useless
+
+### Old -> New Env Var Names
+
+- Migration note (HelpersTask1490): the env vars are renamed to `HELPERS_*`
+- Several old names merge into one new name: if two of them are set to
+  different values, one is lost
+- A repo that sets an old name is ignored without an error: rename it at once
+
+| Old names | New name |
+| :-- | :-- |
+| `CSFY_AWS_ACCESS_KEY_ID`, `AM_AWS_ACCESS_KEY_ID`, `CK_AWS_ACCESS_KEY_ID` | `HELPERS_AWS_ACCESS_KEY_ID` |
+| `CSFY_AWS_DEFAULT_REGION`, `AM_AWS_DEFAULT_REGION`, `CK_AWS_DEFAULT_REGION` | `HELPERS_AWS_DEFAULT_REGION` |
+| `CSFY_AWS_PROFILE`, `AM_AWS_PROFILE` | `HELPERS_AWS_PROFILE` |
+| `CSFY_AWS_S3_BUCKET`, `AM_AWS_S3_BUCKET`, `CK_AWS_S3_BUCKET` | `HELPERS_AWS_S3_BUCKET` |
+| `CSFY_AWS_SECRET_ACCESS_KEY`, `AM_AWS_SECRET_ACCESS_KEY`, `CK_AWS_SECRET_ACCESS_KEY` | `HELPERS_AWS_SECRET_ACCESS_KEY` |
+| `CSFY_AWS_SESSION_TOKEN` | `HELPERS_AWS_SESSION_TOKEN` |
+| `CSFY_CI` | `HELPERS_CI` |
+| `AM_CONFIG_CODE` | `HELPERS_CONFIG_CODE` |
+| `AM_CONTAINER_VERSION`, `CK_CONTAINER_VERSION` | `HELPERS_CONTAINER_VERSION` |
+| `CSFY_DOCKER_ENGINE` | `HELPERS_DOCKER_ENGINE` |
+| `CSFY_DOCKER_FORCE_REBUILD` | `HELPERS_DOCKER_FORCE_REBUILD` |
+| `CSFY_ECR_BASE_PATH`, `AM_ECR_BASE_PATH`, `CK_ECR_BASE_PATH` | Removed by `PR_A2` (`D32`) |
+| `AM_EMAIL_ADDRESS` | `HELPERS_EMAIL_ADDRESS` |
+| `AM_EMAIL_PASSWORD` | `HELPERS_EMAIL_PASSWORD` |
+| `CSFY_ENABLE_DIND`, `AM_ENABLE_DIND` | `HELPERS_ENABLE_DIND` |
+| `CSFY_FORCE_TEST_FAIL`, `AM_FORCE_TEST_FAIL` | `HELPERS_FORCE_TEST_FAIL` |
+| `CSFY_GIT_ROOT_PATH` | `HELPERS_GIT_ROOT_PATH` |
+| `CSFY_HOST_GIT_ROOT_PATH` | `HELPERS_HOST_GIT_ROOT_PATH` |
+| `CSFY_HOST_NAME`, `AM_HOST_NAME` | `HELPERS_HOST_NAME` |
+| `CSFY_HOST_OS_NAME`, `AM_HOST_OS_NAME` | `HELPERS_HOST_OS_NAME` |
+| `CSFY_HOST_OS_VERSION` | `HELPERS_HOST_OS_VERSION` |
+| `CSFY_HOST_USER_NAME`, `AM_HOST_USER_NAME` | `HELPERS_HOST_USER_NAME` |
+| `CSFY_HOST_VERSION`, `AM_HOST_VERSION` | `HELPERS_HOST_VERSION` |
+| `AM_INST_ID` | `HELPERS_INST_ID` |
+| `CK_IN_PROD_CMAMP_CONTAINER` | `HELPERS_IN_PROD_CONTAINER` |
+| `CSFY_REPO_CONFIG_CHECK`, `AM_REPO_CONFIG_CHECK` | `HELPERS_REPO_CONFIG_CHECK` |
+| `CSFY_REPO_CONFIG_PATH`, `AM_REPO_CONFIG_PATH` | `HELPERS_REPO_CONFIG_PATH` |
+| `CSFY_HELPERS_ROOT_PATH` | `HELPERS_ROOT_PATH` |
+| `AM_SRC_DIR` | `HELPERS_SRC_DIR` |
+| `CSFY_TELEGRAM_TOKEN`, `AM_TELEGRAM_TOKEN`, `CK_TELEGRAM_TOKEN` | `HELPERS_TELEGRAM_TOKEN` |
+| `CK_TEST_SETUP` | `HELPERS_TEST_SETUP` |
+| `CSFY_USE_HELPERS_AS_NESTED_MODULE` | `HELPERS_USE_HELPERS_AS_NESTED_MODULE` |
+| `AM_ACTION_CLONE_PAT` | `HELPERS_ACTION_CLONE_PAT` |
+| `AM_BRANCH` | `HELPERS_BRANCH` |
+| `AM_CRYPTOMTC_CLONE_PAT` | `HELPERS_CLONE_PAT` |
+| `CSFY_COVERAGE_PROCESS_START` | `HELPERS_COVERAGE_PROCESS_START` |
+| `CSFY_CR_BASE_PATH` | `HELPERS_CR_BASE_PATH` |
+| `AM_DEFAULT_REGION` | `HELPERS_DEFAULT_REGION` |
+| `AM_GDRIVE_PATH` | `HELPERS_GDRIVE_PATH` |
+| `CSFY_IS_SUPER_REPO` | `HELPERS_IS_SUPER_REPO` |
+| `AM_PORT` | `HELPERS_PORT` |
+| `AM_PUBLISH_NOTEBOOK_LOCAL_PATH` | `HELPERS_PUBLISH_NOTEBOOK_LOCAL_PATH` |
+| `AM_S3_BUCKET` | `HELPERS_S3_BUCKET` |
+| `CK_SKIP_VERSION_CHECK` | `HELPERS_SKIP_VERSION_CHECK` |
+| `AM_TG_BUILDBOT_CHATID` | `HELPERS_TG_BUILDBOT_CHATID` |
+| `AM_TG_BUILDBOT_TOKEN` | `HELPERS_TG_BUILDBOT_TOKEN` |
 
 ## Declarative OS Package Installation
 
@@ -278,7 +334,7 @@
 - When `invoke docker_bash` is called, it generates a Docker compose command
   line like:
   ```
-  > IMAGE=623860924167.dkr.ecr.eu-north-1.amazonaws.com/sports_analytics:dev \
+  > IMAGE=ghcr.io/gpsaggese/sports_analytics:dev \
       docker compose \
         --file /Users/saggese/src/sports_analytics1/devops/compose/docker-compose.yml \
         --env-file devops/env/default.env \
@@ -300,20 +356,20 @@
       cap_add:
         - SYS_ADMIN
       environment:
-        - AM_AWS_ACCESS_KEY_ID=$AM_AWS_ACCESS_KEY_ID
+        - HELPERS_AWS_ACCESS_KEY_ID=$HELPERS_AWS_ACCESS_KEY_ID
         ...
-        - AM_ENABLE_DIND=0
-        - AM_FORCE_TEST_FAIL=$AM_FORCE_TEST_FAIL
-        - AM_HOST_NAME=gpmac.local
-        - AM_HOST_OS_NAME=Darwin
-        - AM_HOST_USER_NAME=saggese
-        - AM_HOST_VERSION=22.3.0
-        - AM_REPO_CONFIG_CHECK=True
+        - HELPERS_ENABLE_DIND=0
+        - HELPERS_FORCE_TEST_FAIL=$HELPERS_FORCE_TEST_FAIL
+        - HELPERS_HOST_NAME=gpmac.local
+        - HELPERS_HOST_OS_NAME=Darwin
+        - HELPERS_HOST_USER_NAME=saggese
+        - HELPERS_HOST_VERSION=22.3.0
+        - HELPERS_REPO_CONFIG_CHECK=True
         # Use inferred path for `repo_config.py`.
-        - AM_REPO_CONFIG_PATH=
-        - AM_TELEGRAM_TOKEN=$AM_TELEGRAM_TOKEN
+        - HELPERS_REPO_CONFIG_PATH=
+        - HELPERS_TELEGRAM_TOKEN=$HELPERS_TELEGRAM_TOKEN
         ...
-        - CK_TELEGRAM_TOKEN=$CK_TELEGRAM_TOKEN
+        - HELPERS_TELEGRAM_TOKEN=$HELPERS_TELEGRAM_TOKEN
         # TODO(Vlad): consider removing, locally we use our personal tokens from files and
         # inside GitHub actions we use the `GH_TOKEN` environment variable.
         - GH_ACTION_ACCESS_TOKEN=$GH_ACTION_ACCESS_TOKEN
@@ -360,7 +416,7 @@
         app
       network_mode: ${NETWORK_MODE:-bridge}
       ports:
-        # TODO(gp): Rename `AM_PORT`.
+        # TODO(gp): Rename `HELPERS_PORT`.
         - "${PORT}:${PORT}"
 
     jupyter_server_test:

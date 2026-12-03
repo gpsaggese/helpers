@@ -259,8 +259,8 @@ class TestSetenvOutput(_SetenvTestCase):
             ("# set_pythonpath()", "Script should set PYTHONPATH"),
             ("Installing git hooks", "Script should install git hooks"),
             (
-                "# set_csfy_env_vars()",
-                "Script should set CSFY environment variables",
+                "# set_helpers_env_vars()",
+                "Script should set the HELPERS environment variables",
             ),
             (
                 "# configure_specific_project()",
@@ -314,12 +314,12 @@ class TestSetenvOutput(_SetenvTestCase):
             "PATH=",
             "PYTHONPATH=",
             "VIRTUAL_ENV=",
-            "CSFY_HOST_NAME=",
-            "CSFY_HOST_OS_NAME=",
-            "CSFY_HOST_USER_NAME=",
-            "CSFY_HOST_OS_VERSION=",
-            "CSFY_AWS_PROFILE=",
-            "CSFY_AWS_S3_BUCKET=",
+            "HELPERS_HOST_NAME=",
+            "HELPERS_HOST_OS_NAME=",
+            "HELPERS_HOST_USER_NAME=",
+            "HELPERS_HOST_OS_VERSION=",
+            "HELPERS_AWS_PROFILE=",
+            "HELPERS_AWS_S3_BUCKET=",
         ]
         # Check for expected environment variables.
         for var in expected_vars:

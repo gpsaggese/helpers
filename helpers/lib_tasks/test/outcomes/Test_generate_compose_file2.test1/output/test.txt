@@ -1,25 +1,25 @@
-stage='prod', use_privileged_mode=True, use_sibling_container=False, shared_data_dirs=None, mount_as_submodule=False, use_network_mode_host=True
+stage='prod', use_privileged_mode=True, use_sibling_container=False, shared_data_dirs=None, use_network_mode_host=True
 version: '3'
 services:
   base_app:
     cap_add:
       - SYS_ADMIN
     environment:
-      - CSFY_ENABLE_DIND=1
-      - CSFY_FORCE_TEST_FAIL=$CSFY_FORCE_TEST_FAIL
-      - CSFY_REPO_CONFIG_CHECK=True
-      - CSFY_REPO_CONFIG_PATH=
-      - CSFY_AWS_ACCESS_KEY_ID=$CSFY_AWS_ACCESS_KEY_ID
-      - CSFY_AWS_DEFAULT_REGION=$CSFY_AWS_DEFAULT_REGION
-      - CSFY_AWS_PROFILE=$CSFY_AWS_PROFILE
-      - CSFY_AWS_S3_BUCKET=$CSFY_AWS_S3_BUCKET
-      - CSFY_AWS_SECRET_ACCESS_KEY=$CSFY_AWS_SECRET_ACCESS_KEY
-      - CSFY_AWS_SESSION_TOKEN=$CSFY_AWS_SESSION_TOKEN
-      - CSFY_GIT_ROOT_PATH=/app
-      - CSFY_HELPERS_ROOT_PATH=/app/helpers_root
-      - CSFY_USE_HELPERS_AS_NESTED_MODULE=1
-      - CSFY_TELEGRAM_TOKEN=$CSFY_TELEGRAM_TOKEN
-      - CSFY_CI=$CSFY_CI
+      - HELPERS_ENABLE_DIND=1
+      - HELPERS_FORCE_TEST_FAIL=$HELPERS_FORCE_TEST_FAIL
+      - HELPERS_REPO_CONFIG_CHECK=True
+      - HELPERS_REPO_CONFIG_PATH=
+      - HELPERS_AWS_ACCESS_KEY_ID=$HELPERS_AWS_ACCESS_KEY_ID
+      - HELPERS_AWS_DEFAULT_REGION=$HELPERS_AWS_DEFAULT_REGION
+      - HELPERS_AWS_PROFILE=$HELPERS_AWS_PROFILE
+      - HELPERS_AWS_S3_BUCKET=$HELPERS_AWS_S3_BUCKET
+      - HELPERS_AWS_SECRET_ACCESS_KEY=$HELPERS_AWS_SECRET_ACCESS_KEY
+      - HELPERS_AWS_SESSION_TOKEN=$HELPERS_AWS_SESSION_TOKEN
+      - HELPERS_GIT_ROOT_PATH=/app
+      - HELPERS_ROOT_PATH=/app/helpers_root
+      - HELPERS_USE_HELPERS_AS_NESTED_MODULE=1
+      - HELPERS_TELEGRAM_TOKEN=$HELPERS_TELEGRAM_TOKEN
+      - HELPERS_CI=$HELPERS_CI
       - GH_ACTION_ACCESS_TOKEN=$GH_ACTION_ACCESS_TOKEN
       - GH_TOKEN=$GH_ACTION_ACCESS_TOKEN
     image: ${IMAGE}
@@ -43,7 +43,7 @@ services:
     working_dir: /src
     environment:
       - MYPYPATH
-      - CSFY_REPO_CONFIG_PATH=/app/repo_config.py
+      - HELPERS_REPO_CONFIG_PATH=/app/repo_config.py
   jupyter_server:
     command: devops/docker_run/run_jupyter_server.sh
     environment:

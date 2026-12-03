@@ -1,6 +1,6 @@
 <!-- toc -->
 
-- [Prepare for development in KaizenFlow](#prepare-for-development-in-kaizenflow)
+- [Prepare for development in helpers](#prepare-for-development-in-helpers)
   * [Introduction](#introduction)
   * [Technologies used](#technologies-used)
   * [Set up the dev environment](#set-up-the-dev-environment)
@@ -11,12 +11,12 @@
 
 <!-- tocstop -->
 
-# Prepare for development in KaizenFlow
+# Prepare for development in helpers
 
 ## Introduction
 
 This document outlines the steps to take in order to start contributing to
-KaizenFlow. Documenting this set up, we aim to streamline the information flow
+`helpers`. Documenting this set up, we aim to streamline the information flow
 and make the contribution process seamless by creating a collaborative and
 efficient coding environment for all contributors.
 
@@ -28,7 +28,7 @@ Happy coding!
   contains
   [lectures](https://github.com/gpsaggese/umd_classes/tree/main/lectures) and
   [tutorials](https://github.com/gpsaggese/umd_classes/tree/main/tutorials)
-  about most of the technologies we use in KaizenFlow, e.g., Dask, Docker,
+  about most of the technologies we use in `helpers`, e.g., Dask, Docker,
   Docker Compose, Git, github, Jupyter, MongoDB, Pandas, Postgres, Apache Spark
 - You can go through the lectures and tutorials on a per-need basis, depending
   on what it's useful for you to develop
@@ -69,8 +69,8 @@ Happy coding!
   what you want to implement and assign it to yourself and your team
 - Create a branch of your assigned issues/bugs
   - E.g., for a GitHub issue with the name: "Expose Linter container to
-    KaizenFlow contributors #63", The GitHub issue and the branch name should be
-    called `SorrTask63_Expose_linter_container_to_Kaizenflow_contributors`
+    contributors #63", The GitHub issue and the branch name should be called
+    `HelpersTask63_Expose_linter_container_to_contributors`
 - Implement the code based on the requirements in the assigned issue
 - Run Linter on your code before pushing
 - Do `git commit` and `git push` together so the latest changes are readily

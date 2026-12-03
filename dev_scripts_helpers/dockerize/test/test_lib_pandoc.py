@@ -140,7 +140,10 @@ class Test_parse_pandoc_arguments1(hunitest.TestCase):
 
 
 @pytest.mark.superslow
-@pytest.mark.skipif(not hserver.is_host_mac(), reason="See CsfyTask8868")
+@pytest.mark.skipif(
+    not hserver.is_host_mac(),
+    reason="Run only on a Mac: Docker issues of the dockerized tools elsewhere",
+)
 class Test_run_dockerized_pandoc1(hunitest.TestCase):
     """
     Test running the `pandoc` command inside a Docker container.
@@ -215,7 +218,10 @@ class Test_run_dockerized_pandoc1(hunitest.TestCase):
 
 
 @pytest.mark.superslow
-@pytest.mark.skipif(not hserver.is_host_mac(), reason="See CsfyTask8868")
+@pytest.mark.skipif(
+    not hserver.is_host_mac(),
+    reason="Run only on a Mac: Docker issues of the dockerized tools elsewhere",
+)
 class Test_build_pandoc_container1(hunitest.TestCase):
     """
     Test building the `pandoc` container.
@@ -341,7 +347,10 @@ class Test_convert_pandoc_cmd_to_arguments1(hunitest.TestCase):
 
 
 @pytest.mark.superslow
-@pytest.mark.skipif(not hserver.is_host_mac(), reason="See CsfyTask8868")
+@pytest.mark.skipif(
+    not hserver.is_host_mac(),
+    reason="Run only on a Mac: Docker issues of the dockerized tools elsewhere",
+)
 class Test_run_dockerized_pandoc2(hunitest.TestCase):
     @pytest.mark.timeout(0)
     def test1(self) -> None:

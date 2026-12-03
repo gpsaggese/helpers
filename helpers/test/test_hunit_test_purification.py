@@ -238,28 +238,28 @@ class Test_purify_txt_from_client(hunitest.TestCase):
         # Prepare inputs.
         txt = (
             "docker run --rm --user $(id -u):$(id -g)"
-            " -e AM_CONTAINER_VERSION"
+            " -e HELPERS_CONTAINER_VERSION"
             " -e ARTIFICIAL_ANALYSIS_API_KEY"
-            " -e CSFY_AWS_ACCESS_KEY_ID"
-            " -e CSFY_AWS_DEFAULT_REGION"
-            " -e CSFY_AWS_PROFILE"
-            " -e CSFY_AWS_S3_BUCKET"
-            " -e CSFY_AWS_SECRET_ACCESS_KEY"
-            " -e CSFY_AWS_SESSION_TOKEN"
-            " -e CSFY_CI -e CSFY_ECR_BASE_PATH"
-            " -e CSFY_ENABLE_DIND"
-            " -e CSFY_FORCE_TEST_FAIL"
-            " -e CSFY_GIT_ROOT_PATH"
-            " -e CSFY_HELPERS_ROOT_PATH"
-            " -e CSFY_HOST_GIT_ROOT_PATH"
-            " -e CSFY_HOST_NAME"
-            " -e CSFY_HOST_OS_NAME"
-            " -e CSFY_HOST_OS_VERSION"
-            " -e CSFY_HOST_USER_NAME"
-            " -e CSFY_REPO_CONFIG_CHECK"
-            " -e CSFY_REPO_CONFIG_PATH"
-            " -e CSFY_TELEGRAM_TOKEN"
-            " -e CSFY_USE_HELPERS_AS_NESTED_MODULE"
+            " -e HELPERS_AWS_ACCESS_KEY_ID"
+            " -e HELPERS_AWS_DEFAULT_REGION"
+            " -e HELPERS_AWS_PROFILE"
+            " -e HELPERS_AWS_S3_BUCKET"
+            " -e HELPERS_AWS_SECRET_ACCESS_KEY"
+            " -e HELPERS_AWS_SESSION_TOKEN"
+            " -e HELPERS_CI"
+            " -e HELPERS_ENABLE_DIND"
+            " -e HELPERS_FORCE_TEST_FAIL"
+            " -e HELPERS_GIT_ROOT_PATH"
+            " -e HELPERS_ROOT_PATH"
+            " -e HELPERS_HOST_GIT_ROOT_PATH"
+            " -e HELPERS_HOST_NAME"
+            " -e HELPERS_HOST_OS_NAME"
+            " -e HELPERS_HOST_OS_VERSION"
+            " -e HELPERS_HOST_USER_NAME"
+            " -e HELPERS_REPO_CONFIG_CHECK"
+            " -e HELPERS_REPO_CONFIG_PATH"
+            " -e HELPERS_TELEGRAM_TOKEN"
+            " -e HELPERS_USE_HELPERS_AS_NESTED_MODULE"
             " -e OPENAI_API_KEY"
             " -e OPENROUTER_API_KEY"
             " -e QUANDL_API_KEY"
@@ -351,27 +351,27 @@ class Test_purify_directory_paths(hunitest.TestCase):
         ):
             self.helper(input_, expected)
 
-    def _get_git_root_and_fake_csfy_env_vars(
+    def _get_git_root_and_fake_env_vars(
         self,
     ) -> Tuple[str, str, Dict[str, str]]:
         """
         Return the real git root together with a fake
-        `CSFY_HOST_GIT_ROOT_PATH` and the corresponding `env_vars` dict.
+        `HELPERS_HOST_GIT_ROOT_PATH` and the corresponding `env_vars` dict.
 
-        :return: real git root, fake `CSFY_HOST_GIT_ROOT_PATH`, and
-            `env_vars` dict patching `CSFY_HOST_GIT_ROOT_PATH` to the fake
+        :return: real git root, fake `HELPERS_HOST_GIT_ROOT_PATH`, and
+            `env_vars` dict patching `HELPERS_HOST_GIT_ROOT_PATH` to the fake
             value
         """
         git_root = hgit.get_client_root(super_module=False)
-        csfy_host_git_root = "/tmp/csfy_host_git_root"
-        env_vars = {"CSFY_HOST_GIT_ROOT_PATH": csfy_host_git_root}
-        return git_root, csfy_host_git_root, env_vars
+        host_git_root = "/tmp/host_git_root"
+        env_vars = {"HELPERS_HOST_GIT_ROOT_PATH": host_git_root}
+        return git_root, host_git_root, env_vars
 
     def test1(self) -> None:
         """
         Test the replacement of `GIT_ROOT` using real git root.
         """
-        git_root, _, env_vars = self._get_git_root_and_fake_csfy_env_vars()
+        git_root, _, env_vars = self._get_git_root_and_fake_env_vars()
         input_ = os.path.join(git_root, "src/subdir/file.py")
         expected = "$GIT_ROOT/src/subdir/file.py"
         self.helper_with_env_and_pwd_mocking(
@@ -380,13 +380,13 @@ class Test_purify_directory_paths(hunitest.TestCase):
 
     def test2(self) -> None:
         """
-        Test the replacement of `CSFY_HOST_GIT_ROOT_PATH` using real git root.
+        Test the replacement of `HELPERS_HOST_GIT_ROOT_PATH` using real git root.
         """
-        git_root, csfy_host_git_root, env_vars = (
-            self._get_git_root_and_fake_csfy_env_vars()
+        git_root, host_git_root, env_vars = (
+            self._get_git_root_and_fake_env_vars()
         )
-        input_ = f"{csfy_host_git_root}/other/file.py"
-        expected = "$CSFY_HOST_GIT_ROOT_PATH/other/file.py"
+        input_ = f"{host_git_root}/other/file.py"
+        expected = "$HELPERS_HOST_GIT_ROOT_PATH/other/file.py"
         self.helper_with_env_and_pwd_mocking(
             input_, expected, env_vars, git_root
         )
@@ -395,7 +395,7 @@ class Test_purify_directory_paths(hunitest.TestCase):
         """
         Test the replacement of `PWD` using real git root and pwd.
         """
-        git_root, _, env_vars = self._get_git_root_and_fake_csfy_env_vars()
+        git_root, _, env_vars = self._get_git_root_and_fake_env_vars()
         git_root = git_root.rstrip("/")
         pwd = os.path.dirname(git_root)
         # TODO(gp): Skip test if pwd is "/": the purification function
@@ -413,12 +413,12 @@ class Test_purify_directory_paths(hunitest.TestCase):
 
     def test4(self) -> None:
         """
-        Test when `GIT_ROOT`, `CSFY_HOST_GIT_ROOT_PATH` and pwd are the same.
+        Test when `GIT_ROOT`, `HELPERS_HOST_GIT_ROOT_PATH` and pwd are the same.
         """
         git_root = hgit.get_client_root(super_module=False)
         input_ = os.path.join(git_root, "file.py")
         expected = "$GIT_ROOT/file.py"
-        env_vars = {"CSFY_HOST_GIT_ROOT_PATH": git_root}
+        env_vars = {"HELPERS_HOST_GIT_ROOT_PATH": git_root}
         self.helper_with_env_and_pwd_mocking(
             input_, expected, env_vars, git_root
         )
@@ -469,8 +469,8 @@ class Test_purify_from_environment(hunitest.TestCase):
             hsystem.set_user_name("")
 
     def test1(self) -> None:
-        input_ = "IMAGE=$CSFY_ECR_BASE_PATH/amp_test:local-root-1.0.0"
-        expected = "IMAGE=$CSFY_ECR_BASE_PATH/amp_test:local-$USER_NAME-1.0.0"
+        input_ = "IMAGE=ghcr.io/gpsaggese/amp_test:local-root-1.0.0"
+        expected = "IMAGE=ghcr.io/gpsaggese/amp_test:local-$USER_NAME-1.0.0"
         self.helper(input_, expected)
 
     def test2(self) -> None:
@@ -817,12 +817,12 @@ class Test_purify_super_module_references(hunitest.TestCase):
     def test1(self) -> None:
         """
         Test stripping an arbitrary super-module checkout dir name (e.g.,
-        `csfy1`, as opposed to the hardcoded `amp`/`app` names) from a plain
+        `umd_classes1`, as opposed to the hardcoded `amp`/`app` names) from a plain
         dotted qualname.
         """
         # Prepare inputs.
-        super_module_root = "/Users/user/src/csfy1"
-        txt = "csfy1.helpers_root.helpers.test.test_hobject._Object1"
+        super_module_root = "/Users/user/src/umd_classes1"
+        txt = "umd_classes1.helpers_root.helpers.test.test_hobject._Object1"
         # Prepare outputs.
         expected = "helpers_root.helpers.test.test_hobject._Object1"
         # Run test.
@@ -834,10 +834,8 @@ class Test_purify_super_module_references(hunitest.TestCase):
         at 0x...>`-style repr.
         """
         # Prepare inputs.
-        super_module_root = "/Users/user/src/csfy1"
-        txt = (
-            "<csfy1.helpers_root.helpers.test.test_hobject._Object1 at 0x123456>"
-        )
+        super_module_root = "/Users/user/src/umd_classes1"
+        txt = "<umd_classes1.helpers_root.helpers.test.test_hobject._Object1 at 0x123456>"
         # Prepare outputs.
         expected = (
             "<helpers_root.helpers.test.test_hobject._Object1 at 0x123456>"
@@ -851,8 +849,8 @@ class Test_purify_super_module_references(hunitest.TestCase):
         reference.
         """
         # Prepare inputs.
-        super_module_root = "/Users/user/src/csfy1"
-        txt = "class 'csfy1.helpers_root.helpers.test.test_hdbg._Man'"
+        super_module_root = "/Users/user/src/umd_classes1"
+        txt = "class 'umd_classes1.helpers_root.helpers.test.test_hdbg._Man'"
         # Prepare outputs.
         expected = "class 'helpers_root.helpers.test.test_hdbg._Man'"
         # Run test.
@@ -860,7 +858,7 @@ class Test_purify_super_module_references(hunitest.TestCase):
 
     def test4(self) -> None:
         """
-        Test that a super-module name other than `csfy1` is also handled,
+        Test that a super-module name other than `umd_classes1` is also handled,
         since the prefix is derived dynamically instead of hardcoded.
         """
         # Prepare inputs.
@@ -889,7 +887,7 @@ class Test_purify_super_module_references(hunitest.TestCase):
         Test that text with no super-module reference is left unchanged.
         """
         # Prepare inputs.
-        super_module_root = "/Users/user/src/csfy1"
+        super_module_root = "/Users/user/src/umd_classes1"
         txt = "helpers.test.test_hobject._Object1"
         # Prepare outputs.
         expected = "helpers.test.test_hobject._Object1"
@@ -902,9 +900,9 @@ class Test_purify_super_module_references(hunitest.TestCase):
         """
         # Prepare inputs.
         super_module_root = "/"
-        txt = "csfy1.helpers_root.helpers.test.test_hobject._Object1"
+        txt = "umd_classes1.helpers_root.helpers.test.test_hobject._Object1"
         # Prepare outputs.
-        expected = "csfy1.helpers_root.helpers.test.test_hobject._Object1"
+        expected = "umd_classes1.helpers_root.helpers.test.test_hobject._Object1"
         # Run test.
         self.helper(super_module_root, txt, expected)
 
@@ -912,7 +910,7 @@ class Test_purify_super_module_references(hunitest.TestCase):
         """
         Test with empty string input.
         """
-        super_module_root = "/Users/user/src/csfy1"
+        super_module_root = "/Users/user/src/umd_classes1"
         txt = ""
         expected = ""
         self.helper(super_module_root, txt, expected)
@@ -921,7 +919,7 @@ class Test_purify_super_module_references(hunitest.TestCase):
         """
         Test with single character input.
         """
-        super_module_root = "/Users/user/src/csfy1"
+        super_module_root = "/Users/user/src/umd_classes1"
         txt = "a"
         expected = "a"
         self.helper(super_module_root, txt, expected)
@@ -933,7 +931,7 @@ class Test_purify_super_module_references(hunitest.TestCase):
 
 
 # TODO(ShaopengZ): numerical issue. (arm vs x86)
-@pytest.mark.requires_ck_infra
+@pytest.mark.requires_aws
 class Test_purify_from_env_vars(hunitest.TestCase):
     """
     Test purification from env vars.
@@ -961,9 +959,9 @@ class Test_purify_from_env_vars(hunitest.TestCase):
     )
     def test1(self) -> None:
         """
-        - $CSFY_AWS_S3_BUCKET
+        - $HELPERS_AWS_S3_BUCKET
         """
-        env_var = "CSFY_AWS_S3_BUCKET"
+        env_var = "HELPERS_AWS_S3_BUCKET"
         self.helper(env_var)
 
 
@@ -1581,8 +1579,8 @@ class Test_purify_docker_cmd(hunitest.TestCase):
         Normalize a `docker` command with many `-e` flags on a single line.
         """
         txt = (
-            "docker run --rm --user $(id -u):$(id -g) -e AM_CONTAINER_VERSION "
-            "-e CSFY_AWS_ACCESS_KEY_ID -e CSFY_AWS_DEFAULT_REGION --workdir "
+            "docker run --rm --user $(id -u):$(id -g) -e HELPERS_CONTAINER_VERSION "
+            "-e HELPERS_AWS_ACCESS_KEY_ID -e HELPERS_AWS_DEFAULT_REGION --workdir "
             "$GIT_ROOT tmp.pandoc_texlive.aarch64.xxxxxxxx foo"
         )
         expected = (
@@ -1598,9 +1596,9 @@ class Test_purify_docker_cmd(hunitest.TestCase):
         """
         txt = (
             "container run --rm --user $(id -u):$(id -g)\n"
-            "-e AM_GDRIVE_PATH\n"
-            "-e AM_TELEGRAM_TOKEN\n"
-            "-e CSFY_AWS_PROFILE -e CSFY_AWS_S3_BUCKET --workdir /app "
+            "-e HELPERS_GDRIVE_PATH\n"
+            "-e HELPERS_TELEGRAM_TOKEN\n"
+            "-e HELPERS_AWS_PROFILE -e HELPERS_AWS_S3_BUCKET --workdir /app "
             "tmp.pandoc_texlive.arm64.9a4bae9a foo"
         )
         expected = (
@@ -1615,13 +1613,13 @@ class Test_purify_docker_cmd(hunitest.TestCase):
         normalize to the identical string.
         """
         txt_docker = (
-            "docker run --rm --user $(id -u):$(id -g) -e AM_CONTAINER_VERSION "
-            "-e CSFY_AWS_ACCESS_KEY_ID -e CSFY_AWS_DEFAULT_REGION -e "
-            "CSFY_AWS_PROFILE --workdir $GIT_ROOT tmp.foo.xxxxxxxx bar"
+            "docker run --rm --user $(id -u):$(id -g) -e HELPERS_CONTAINER_VERSION "
+            "-e HELPERS_AWS_ACCESS_KEY_ID -e HELPERS_AWS_DEFAULT_REGION -e "
+            "HELPERS_AWS_PROFILE --workdir $GIT_ROOT tmp.foo.xxxxxxxx bar"
         )
         txt_container = (
-            "container run --rm --user $(id -u):$(id -g) -e AM_GDRIVE_PATH "
-            "-e AM_TELEGRAM_TOKEN -e CSFY_AWS_PROFILE --workdir $GIT_ROOT "
+            "container run --rm --user $(id -u):$(id -g) -e HELPERS_GDRIVE_PATH "
+            "-e HELPERS_TELEGRAM_TOKEN -e HELPERS_AWS_PROFILE --workdir $GIT_ROOT "
             "tmp.foo.xxxxxxxx bar"
         )
         actual_docker = huntepur.purify_docker_cmd(txt_docker)

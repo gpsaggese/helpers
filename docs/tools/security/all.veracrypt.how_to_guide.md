@@ -332,7 +332,7 @@ TODO(gp): Move somewhere else
 > dev_scripts_lemonade/thin_client/tmux.py --create_global_link
 
 # Export encrypted dir path before creating a tmux session.
-> export AM_SRC_DIR="/data/$USER/src_vc"
+> export HELPERS_SRC_DIR="/data/$USER/src_vc"
 
 # Create the tmux session
 > ~/go_lemonade.py --index 1

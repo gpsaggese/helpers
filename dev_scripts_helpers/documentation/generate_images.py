@@ -337,7 +337,7 @@ def _generate_images_from_file(
 
             Use transparent background.
             """
-        elif style == "causify":
+        elif style == "style3":
             style = """
             Modern, tech-centric vector illustration in a monochromatic
             blue-to-cyan palette, featuring clean geometric shapes with rounded

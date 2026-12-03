@@ -29,32 +29,32 @@ The Google Sheet is read with the service account key in
 
 # Usage Example
 
-- Invite to the repo `causify-ai/tutorials` the users in the passed Google Sheet:
+- Invite to the repo `gpsaggese/tutorials` the users in the passed Google Sheet:
 > invite_gh_contributors.py \
     --drive_url "https://docs.google.com/spreadsheets/d/1Ez5uRvOgvDMkFc9c6mI21kscTKnpiCSh4UkUh_ifLIw
     /edit?gid=0#gid=0" \
-    --org_name causify-ai \
+    --org_name gpsaggese \
     --repo_name tutorials
 
-- Invite to the repo `causify-ai/tutorials` the users in the passed CSV file:
+- Invite to the repo `gpsaggese/tutorials` the users in the passed CSV file:
 > invite_gh_contributors.py \
     --csv_file "/tmp/github_users.csv" \
-    --org_name causify-ai \
+    --org_name gpsaggese \
     --repo_name tutorials
 
-- Invite to the repo `causify-ai/tutorials` one or more users passed on the
+- Invite to the repo `gpsaggese/tutorials` one or more users passed on the
   command line, with read-only access:
 > invite_gh_contributors.py \
     --add_gh_user alice \
     --add_gh_user bob \
-    --org_name causify-ai \
+    --org_name gpsaggese \
     --repo_name tutorials \
     --permission pull
 
 - Show who is already invited and who would be invited, without inviting anyone:
 > invite_gh_contributors.py \
     --csv_file "/tmp/github_users.csv" \
-    --org_name causify-ai \
+    --org_name gpsaggese \
     --repo_name tutorials \
     --dry_run
 

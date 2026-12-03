@@ -19,7 +19,10 @@ import dev_scripts_helpers.dockerize.lib_mermaid as dshdlime
 
 
 @pytest.mark.superslow
-@pytest.mark.skipif(not hserver.is_host_mac(), reason="See CsfyTask8868")
+@pytest.mark.skipif(
+    not hserver.is_host_mac(),
+    reason="Run only on a Mac: Docker issues of the dockerized tools elsewhere",
+)
 class Test_build_mermaid_container1(hunitest.TestCase):
     """
     Test building the `mermaid` container.
@@ -64,7 +67,10 @@ class Test_build_mermaid_container1(hunitest.TestCase):
 
 
 @pytest.mark.superslow
-@pytest.mark.skipif(not hserver.is_host_mac(), reason="See CsfyTask8868")
+@pytest.mark.skipif(
+    not hserver.is_host_mac(),
+    reason="Run only on a Mac: Docker issues of the dockerized tools elsewhere",
+)
 class Test_run_dockerized_mermaid1(hunitest.TestCase):
     """
     Test running mermaid diagrams in a Docker container.
@@ -142,7 +148,10 @@ def _get_png_size(file_path: str) -> Tuple[int, int]:
 
 
 @pytest.mark.superslow
-@pytest.mark.skipif(not hserver.is_host_mac(), reason="See CsfyTask8868")
+@pytest.mark.skipif(
+    not hserver.is_host_mac(),
+    reason="Run only on a Mac: Docker issues of the dockerized tools elsewhere",
+)
 class Test_run_dockerized_mermaid2(hunitest.TestCase):
     """
     Test that the canvas size options change the size of the rendered image.
