@@ -192,60 +192,6 @@ class Test_build_run_command_line1(hunitest.TestCase):
             is_inside_ci_return_value, expected
         )
 
-    @pytest.mark.skip(reason="Fix support for pytest_mark")
-    @pytest.mark.skipif(not hgit.is_amp(), reason="Only run in amp")
-    def test_run_fast_tests4(self) -> None:
-        """
-        Select pytest_mark.
-        """
-        scratch_space = self.get_scratch_space(use_absolute_path=False)
-        dir_name = os.path.join(scratch_space, "test")
-        file_dict = {
-            "test_this.py": hprint.dedent(
-                """
-                    foo
-
-                    class TestHelloWorld(hunitest.TestCase):
-                        bar
-                    """
-            ),
-            "test_that.py": hprint.dedent(
-                """
-                    foo
-                    baz
-
-                    @pytest.mark.no_container
-                    class TestHello_World(hunitest.):
-                        bar
-                    """
-            ),
-        }
-        incremental = True
-        hunitest.create_test_dir(dir_name, incremental, file_dict)
-        test_list_name = "fast_tests"
-        custom_marker = ""
-        pytest_opts = ""
-        skip_submodules = True
-        coverage = False
-        collect_only = False
-        tee_to_file = False
-        n_threads = "1"
-        actual = hltltapy._build_run_command_line(
-            test_list_name,
-            custom_marker,
-            pytest_opts,
-            skip_submodules,
-            coverage,
-            collect_only,
-            tee_to_file,
-            n_threads,
-        )
-        expected = (
-            "pytest Test_build_run_command_line1.test_run_fast_tests4/tmp.scratch/"
-            "test/test_that.py"
-        )
-        self.assert_equal(actual, expected)
-
     def run_fast_tests5_helper(
         self,
         is_inside_ci_return_value: bool,

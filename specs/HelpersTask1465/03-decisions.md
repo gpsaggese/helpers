@@ -519,3 +519,36 @@
     the login should depend on what the task does, not on a setting)
   - Never log in on pull
 - **Status**: accepted (2026-12-02)
+
+### `D37` (Keep the listed Causify matches)
+
+- **Decision**: after `PR_R4`, the Causify grep
+  `git grep -i -E "causify|csfy|cryptokaizen|kaizen|623860924167|ck\.infra"`
+  matches only these paths and lines, which
+  `helpers/test/test_no_company_names.py` lists:
+  - The history of the cleanup: `specs/`, `docs/reorg_plan.txt`, the commit
+    history, and `changelog.txt` (no match today)
+  - `docs_mkdocs/`, until `PR_W3`
+  - `papers/`, `docs/blogging/`, `.claude/skills/blog.rules.md`, per
+    [`D26`](#d26-keep-the-remaining-papers-and-the-blogs-as-they-are)
+  - The S3 buckets and the AWS profiles (`ck`, `csfy`), until `PR_A1` and
+    `PR_A3`:
+    - The files `helpers/hs3.py`, `helpers/haws.py`, `helpers/hcache_simple.py`,
+      `helpers/test/test_hs3.py`, and the buildmeister dashboard notebook
+      `dev_scripts_helpers/update_devops_packages/notebooks/Master_buildmeister_dashboard.*`
+    - The bucket names `cryptokaizen-data`, `cryptokaizen-unit-test`, and
+      `cryptokaizen-html` in any file, e.g., `s3_bucket_info` of
+      `repo_config.yaml`, `thin_client_utils.sh`, and the docs
+  - `LICENSE`: the copyright notice
+  - The old -> new tables of the migration notes, and the tests that grep for the
+    old names: `docs/tools/dev_system/all.devops_docker.reference.md`,
+    `helpers/test/test_no_company_env_vars.py`,
+    `helpers/test/test_no_company_names.py`
+- **Why**: the grep is a check only if what stays is listed; the spec named the
+  first groups, and `PR_R4` keeps the others since changing them would rewrite
+  history
+- **Alternatives**:
+  - Keep the outputs of past runs, the Google Drive accounts and local clients of
+    the repo owner, and the content and data that quote the name: rejected
+    (user decision 2026-12-02), they are removed or replaced with neutral names
+- **Status**: accepted (2026-12-02): the user reviewed the list

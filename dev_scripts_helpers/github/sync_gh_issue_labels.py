@@ -11,7 +11,7 @@ issue labels using the provided manifest file.
   with a dry run:
 > sync_gh_issue_labels.py \
     -i ./dev_scripts_helpers/github/labels/gh_issues_labels.yml \
-    --owner causify-ai \
+    --owner gpsaggese \
     --repo tutorials \
     --token_env_var GITHUB_TOKEN \
     --dry_run \

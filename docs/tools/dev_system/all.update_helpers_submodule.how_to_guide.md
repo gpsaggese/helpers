@@ -23,8 +23,6 @@
   - It commits and pushes the new pointer only if the regressions pass
   - If the regressions fail, the pointer stays where it is and the run fails
 - Existing implementations:
-  - `//csfy`: `.github/workflows/update_helpers_submodule.yml`, regressions run
-    in Docker with `invoke run_fast_tests`
   - `//umd_classes`: `.github/workflows/update_helpers_submodule.yml`,
     regressions run without Docker with `pytest_log`
 - The workflow is not in `helpers_root/.github/workflows`

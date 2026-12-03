@@ -47,25 +47,19 @@ Tests that require specific Docker or container configurations:
 ### Continuous Integration
 Tests affected by CI execution context:
 
-| Condition                                                       | Effect                                                                  |
-| :-------------------------------------------------------------- | :---------------------------------------------------------------------- |
-| `hserver.is_inside_ci()`                                        | Skipped in CI; local output differs from CI output                      |
-| `not hserver.is_inside_ci()`                                    | Skipped outside CI; the test requires the CI environment                |
-| `hserver.is_inside_ci() or not hgit.is_in_amp_as_supermodule()` | Skipped in CI, or whenever the repo isn't set up as the AMP supermodule |
+| Condition                    | Effect                                                   |
+| :--------------------------- | :------------------------------------------------------- |
+| `hserver.is_inside_ci()`     | Skipped in CI; local output differs from CI output       |
+| `not hserver.is_inside_ci()` | Skipped outside CI; the test requires the CI environment |
 
 ### Repository Structure and Configuration
 Tests tied to specific repository configurations:
 
-| Condition                                 | Effect                                                                    |
-| :---------------------------------------- | :------------------------------------------------------------------------ |
-| `not hgit.is_amp()`                       | Skipped outside the AMP repository                                        |
-| `hgit.is_amp()`                           | Skipped inside the AMP repository                                         |
-| `not hgit.is_in_amp_as_supermodule()`     | Skipped unless AMP is set up as the supermodule                           |
-| `hgit.is_in_amp_as_submodule()`           | Skipped when AMP is set up as a submodule; the test needs to run directly |
-| `not hgit.is_in_amp_as_submodule()`       | Skipped unless AMP is set up as a submodule                               |
-| `not hgit.is_in_helpers_as_supermodule()` | Skipped unless Helpers is set up as the supermodule                       |
-| `hgit.is_git_worktree()`                  | Skipped when running from inside a Git worktree                           |
-| `not hgit.is_git_worktree()`              | Skipped unless running from inside a Git worktree                         |
+| Condition                                 | Effect                                              |
+| :---------------------------------------- | :-------------------------------------------------- |
+| `not hgit.is_in_helpers_as_supermodule()` | Skipped unless Helpers is set up as the supermodule |
+| `hgit.is_git_worktree()`                  | Skipped when running from inside a Git worktree     |
+| `not hgit.is_git_worktree()`              | Skipped unless running from inside a Git worktree   |
 
 ### Dependencies and Tools
 Tests requiring specific external tools or libraries:
@@ -92,9 +86,10 @@ Tests requiring cloud service availability:
 ## Known Issues and References
 Tests reference specific issues and tasks related to skip conditions:
 
-- **CsfyTask8868**: macOS-specific Docker issues affecting tool rendering
-  (pandoc, typst, prettier, markdown tools)
-- **CsfyIssue8889**: macOS lint test failures requiring conditional skipping
+- macOS-specific Docker issues affecting tool rendering (pandoc, typst,
+  prettier, markdown tools): the tests run only on a Mac
+- macOS lint test failures requiring conditional skipping: the tests are
+  skipped on a Mac
 - **Version incompatibilities**: Jupytext versions and markdown tool versions
   affect test availability
 

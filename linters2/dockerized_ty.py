@@ -42,7 +42,7 @@ def _run_dockerized_ty(
     _LOG.debug(hprint.func_signature_to_str())
     container_image = "tmp.ty"
     dockerfile = r"""
-    FROM causify/helpers:dev
+    FROM ghcr.io/gpsaggese/helpers:dev
 
     RUN sudo bash -c "(source /venv/bin/activate; pip install ty)"
     """

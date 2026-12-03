@@ -332,11 +332,11 @@ def is_host_mac(*, version: Optional[str] = None) -> bool:
     _LOG.debug("version=%s", version)
     host_os_name = os.uname()[0]
     _LOG.debug("os.uname()=%s", str(os.uname()))
-    csfy_host_os_name = os.environ.get("HELPERS_HOST_OS_NAME", None)
+    env_host_os_name = os.environ.get("HELPERS_HOST_OS_NAME", None)
     _LOG.debug(
-        "host_os_name=%s csfy_host_os_name=%s", host_os_name, csfy_host_os_name
+        "host_os_name=%s env_host_os_name=%s", host_os_name, env_host_os_name
     )
-    is_mac_ = host_os_name == "Darwin" or csfy_host_os_name == "Darwin"
+    is_mac_ = host_os_name == "Darwin" or env_host_os_name == "Darwin"
     if version is None:
         # The user didn't request a specific version, so we return whether we
         # are running on a Mac or not.
@@ -356,15 +356,15 @@ def is_host_mac(*, version: Optional[str] = None) -> bool:
     host_os_version = os.uname()[2]
     # 'Darwin Kernel Version 19.6.0: Mon Aug 31 22:12:52 PDT 2020;
     #   root:xnu-6153.141.2~1/RELEASE_X86_64'
-    csfy_host_os_version = os.environ.get("HELPERS_HOST_VERSION", "")
+    env_host_os_version = os.environ.get("HELPERS_HOST_VERSION", "")
     _LOG.debug(
-        "host_os_version=%s csfy_host_os_version=%s",
+        "host_os_version=%s env_host_os_version=%s",
         host_os_version,
-        csfy_host_os_version,
+        env_host_os_version,
     )
     is_mac_ = host_os_version.startswith(
         macos_tag
-    ) or csfy_host_os_version.startswith(macos_tag)
+    ) or env_host_os_version.startswith(macos_tag)
     _LOG.debug("is_mac_=%s", is_mac_)
     return is_mac_
 
@@ -678,11 +678,11 @@ def has_dind_support() -> bool:
     #        _raise_invalid_host(only_warning)
     #        return False
     # else:
-    #    csfy_repo_config = os.environ.get("HELPERS_REPO_CONFIG_CHECK", "True")
+    #    repo_config_check = os.environ.get("HELPERS_REPO_CONFIG_CHECK", "True")
     #    print(
     #        _WARNING
     #        + ": Skip checking since HELPERS_REPO_CONFIG_CHECK="
-    #        + f"'{csfy_repo_config}'"
+    #        + f"'{repo_config_check}'"
     #    )
     return has_dind
 
@@ -845,40 +845,30 @@ def enable_privileged_mode() -> bool:
     """
     Return whether a host supports privileged mode for its containers.
     """
-    import helpers.repo_config_utils as hrecouti
-
-    repo_name = hrecouti.get_repo_config().get_name()
-    # TODO(gp): Remove this dependency from a repo.
-    if repo_name in ("//dev_tools",):
-        ret = False
-    else:
-        # Keep this in alphabetical order.
-        if is_inside_ci() or is_external_linux():
+    # Keep this in alphabetical order.
+    if is_inside_ci() or is_external_linux():
+        ret = True
+    elif is_host_mac():
+        darwin_version = get_host_mac_darwin_version()
+        if darwin_version == _MAC_OS_VERSION_MAPPING["Catalina"]:
+            # Docker for macOS Catalina supports dind.
             ret = True
-        elif is_host_mac():
-            darwin_version = get_host_mac_darwin_version()
-            if darwin_version == _MAC_OS_VERSION_MAPPING["Catalina"]:
-                # Docker for macOS Catalina supports dind.
-                ret = True
-            elif (
-                darwin_version
-                >= _FIRST_MAC_DARWIN_VERSION_WITH_SIBLING_CONTAINERS
-            ):
-                # Docker doesn't seem to support dind for macOS Monterey and
-                # later.
-                ret = False
-            else:
-                raise ValueError(
-                    f"Unsupported macOS with Darwin version {darwin_version}"
-                )
-            # Docker doesn't seem to support dind for these versions of macOS.
-            ret = False
-        elif is_inside_prod_container():
+        elif darwin_version >= _FIRST_MAC_DARWIN_VERSION_WITH_SIBLING_CONTAINERS:
+            # Docker doesn't seem to support dind for macOS Monterey and
+            # later.
             ret = False
         else:
-            ret = False
-            only_warning = True
-            _raise_invalid_host(only_warning)
+            raise ValueError(
+                f"Unsupported macOS with Darwin version {darwin_version}"
+            )
+        # Docker doesn't seem to support dind for these versions of macOS.
+        ret = False
+    elif is_inside_prod_container():
+        ret = False
+    else:
+        ret = False
+        only_warning = True
+        _raise_invalid_host(only_warning)
     return ret
 
 
@@ -983,23 +973,6 @@ def run_docker_as_root() -> bool:
     return ret
 
 
-# TODO(gp): -> repo_config.yaml
-def skip_submodules_test() -> bool:
-    """
-    Return whether the tests in the submodules should be skipped.
-
-    E.g. while running `i run_fast_tests`.
-    """
-    import helpers.repo_config_utils as hrecouti
-
-    repo_name = hrecouti.get_repo_config().get_name()
-    # TODO(gp): Why do we want to skip running tests?
-    # TODO(gp): Remove this dependency from a repo.
-    # Skip running `amp` tests from `dev_tools`.
-    ret = repo_name in ("//dev_tools",)
-    return ret
-
-
 # #############################################################################
 # AWS.
 # #############################################################################
@@ -1066,7 +1039,6 @@ def config_func_to_str() -> str:
         "is_inside_prod_container",
         "is_inside_unit_test",
         "run_docker_as_root",
-        "skip_submodules_test",
         "use_docker_db_container_name_to_connect",
         "use_docker_network_mode_host",
         "use_docker_sibling_containers",

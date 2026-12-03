@@ -1,4 +1,4 @@
-stage='prod', use_privileged_mode=True, use_sibling_container=False, shared_data_dirs=None, mount_as_submodule=False, use_network_mode_host=True
+stage='prod', use_privileged_mode=True, use_sibling_container=False, shared_data_dirs=None, use_network_mode_host=True
 version: '3'
 services:
   base_app:
@@ -35,11 +35,11 @@ services:
     extends: base_app
     volumes:
       - /data/dummy/src/cmamp1:/app
-    working_dir: /app/ck.infra
+    working_dir: /app/infra
   linter:
     extends: base_app
     volumes:
-      - /data/dummy/src/cmamp1/ck.infra:/src
+      - /data/dummy/src/cmamp1/infra:/src
     working_dir: /src
     environment:
       - MYPYPATH

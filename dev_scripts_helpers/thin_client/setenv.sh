@@ -123,7 +123,7 @@ fi
 # Project configuration.
 # #############################################################################
 
-# Set CSFY environment variables.
+# Set the HELPERS environment variables.
 set_helpers_env_vars
 
 # Set specific configuration of the project.

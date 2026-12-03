@@ -18,14 +18,12 @@ from invoke import task
 # We want to minimize the dependencies from non-standard Python packages since
 # this code needs to run with minimal dependencies and without Docker.
 import helpers.hdbg as hdbg
-import helpers.hdict as hdict
 import helpers.hdocker as hdocker
 import helpers.henv as henv
 import helpers.hgit as hgit
 import helpers.hio as hio
 import helpers.hprint as hprint
 import helpers.hs3 as hs3
-import helpers.hsecrets as hsecret
 import helpers.hserver as hserver
 import helpers.hsystem as hsystem
 import helpers.hversion as hversio
@@ -89,47 +87,6 @@ def get_registry_base_path(registry: str = "") -> str:
     return base_path
 
 
-def _check_docker_login(repo_name: str) -> bool:
-    """
-    Check if we are already logged in to the Docker registry `repo_name`.
-    """
-    file_name = os.path.join(os.environ["HOME"], ".docker/config.json")
-    json_data = hio.from_json(file_name)
-    # > more ~/.docker/config.json
-    # ```
-    # {
-    #         "auths": {
-    #                 "623860924167.dkr.ecr.eu-north-1.amazonaws.com": {},
-    #                 "665840871993.dkr.ecr.us-east-1.amazonaws.com": {},
-    #                 "https://index.docker.io/v1/": {}
-    #         },
-    # ```
-    _LOG.debug("json_data=%s", json_data)
-    is_logged = any(repo_name in val for val in json_data["auths"])
-    return is_logged
-
-
-def _docker_login_dockerhub() -> None:
-    """
-    Log into the Docker Hub which is a public Docker image registry.
-    """
-    # Check if we are already logged in to the target registry.
-    # TODO(gp): Enable caching https://github.com/causify-ai/helpers/issues/20
-    use_cache = False
-    if use_cache:
-        is_logged = _check_docker_login("623860924167.dkr.ecr")
-        if is_logged:
-            _LOG.warning("Already logged in to the target registry: skipping")
-            return
-    _LOG.info("Logging in to the target registry")
-    secret_id = "causify_dockerhub"
-    secret = hsecret.get_secret(secret_id)
-    username = hdict.typed_get(secret, "username", expected_type=str)
-    password = hdict.typed_get(secret, "password", expected_type=str)
-    cmd = f"docker login -u {username} -p {password}"
-    hsystem.system(cmd, suppress_output=False)
-
-
 def _docker_login_ecr() -> None:
     """
     Log in the AM Docker repo_short_name on AWS.
@@ -138,14 +95,6 @@ def _docker_login_ecr() -> None:
     if hserver.is_inside_ci():
         _LOG.warning("Running inside GitHub Action: skipping `docker_login`")
         return
-    # TODO(gp): Enable caching https://github.com/causify-ai/helpers/issues/20
-    use_cache = False
-    if use_cache:
-        # Check if we are already logged in to the target registry.
-        is_logged = _check_docker_login("623860924167.dkr.ecr")
-        if is_logged:
-            _LOG.warning("Already logged in to the target registry: skipping")
-            return
     _LOG.info("Logging in to the target registry")
     # Log in the target registry.
     major_version = _get_aws_cli_version()
@@ -207,26 +156,17 @@ def _docker_login_ghcr() -> None:
 @task
 def docker_login(ctx, target_registry=""):  # type: ignore
     """
-    Log in the target registry and skip if we are in kaizenflow.
+    Log in the target registry.
 
     :param ctx: invoke context
     :param target_registry: name of a registry of `container_registry_info` in
         `repo_config.yaml`, whose kind is the name
         - "ecr": AWS ECR
         - "ghcr": GitHub Container Registry
-        - "dockerhub": Docker Hub
         - "": the first registry of `container_registry_info`
     """
     _ = ctx
     hltltaut.report_task()
-    # No login required as the `helpers` and `tutorials` images are accessible
-    # on the public DockerHub registry.
-    if hrecouti.get_repo_config().get_name() in [
-        "//helpers",
-        "//tutorials",
-    ]:
-        _LOG.warning("Skipping Docker login process for Helpers or Tutorials")
-        return
     # We run everything using `hsystem.system(...)` but `ctx` is needed
     # to make the function work as an invoke target.
     if not target_registry:
@@ -236,7 +176,6 @@ def docker_login(ctx, target_registry=""):  # type: ignore
     login_funcs = {
         "ecr": _docker_login_ecr,
         "ghcr": _docker_login_ghcr,
-        "dockerhub": _docker_login_dockerhub,
     }
     hdbg.dassert_in(
         target_registry,
@@ -287,8 +226,8 @@ def _dassert_is_version_valid(version: str) -> None:
 # This pattern aims to match the full image name including
 # both registry and image path.
 # Examples of valid matches include:
-# - '623860924167.dkr.ecr.eu-north-1.amazonaws.com/cmamp'
-# - 'ghcr.io/cryptokaizen/cmamp'
+# - '*****.dkr.ecr.eu-north-1.amazonaws.com/cmamp'
+# - 'ghcr.io/myorg/myrepo'
 # This change is introduced to match the GHCR registry path,
 # since it already includes `/` in the registry name itself.
 _FULL_IMAGE_NAME_RE = r"([a-z0-9]+(-[a-z0-9]+)*\.)*[a-z]{2,}(\/[a-z0-9_-]+){1,2}"
@@ -321,12 +260,12 @@ def dassert_is_image_name_valid(image: str) -> None:
     *****.dkr.ecr.us-east-1.amazonaws.com/amp:dev
     *****.dkr.ecr.us-east-1.amazonaws.com/amp:local-saggese-1.0.0
     *****.dkr.ecr.us-east-1.amazonaws.com/amp:dev-1.0.0
-    ghcr.io/cryptokaizen/cmamp:dev
+    ghcr.io/myorg/myrepo:dev
     """
     regex = "".join(
         [
             # E.g., `*****.dkr.ecr.us-east-1.amazonaws.com/cmamp`
-            # or `sorrentum/cmamp` or ghcr.io/cryptokaizen/cmamp.
+            # or `sorrentum/cmamp` or ghcr.io/myorg/myrepo.
             rf"^{_FULL_IMAGE_NAME_RE}",
             # E.g., `:local-saggese`.
             rf"(:{_IMAGE_STAGE_RE})?",
@@ -343,7 +282,7 @@ def _dassert_is_base_image_name_valid(base_image: str) -> None:
     """
     Check that the base image is valid, i.e. looks like below.
 
-    *****.dkr.ecr.us-east-1.amazonaws.com/amp ghcr.io/cryptokaizen/cmamp
+    *****.dkr.ecr.us-east-1.amazonaws.com/amp ghcr.io/myorg/myrepo
     """
     regex = rf"^{_FULL_IMAGE_NAME_RE}$"
     _LOG.debug("regex=%s", regex)
@@ -625,14 +564,30 @@ def _docker_pull(
     ctx: Any, base_image: str, stage: str, version: Optional[str]
 ) -> None:
     """
-    Pull images from the registry.
+    Pull an image from the registry, logging in only if the pull fails.
+
+    A public image needs no credentials, so the pull runs first. If it fails
+    (e.g., a private image and no login), log in the registry and retry once.
+
+    :param ctx: invoke context
+    :param base_image: e.g., `ghcr.io/myorg/myrepo`; empty for the image of
+        `repo_config.yaml`
+    :param stage: e.g., `dev`, `prod`
+    :param version: version of the image; None for the latest one
     """
-    docker_login(ctx)
     image = get_image(base_image, stage, version)
     _LOG.info("image='%s'", image)
     dassert_is_image_name_valid(image)
     cmd = f"docker pull {image}"
-    hltltaut.run(ctx, cmd, pty=True)
+    # Do not raise on a failed pull, so that we can log in and retry.
+    rc = hltltaut.run(ctx, cmd, pty=True, warn=True)
+    if rc != 0:
+        _LOG.warning(
+            "Pulling '%s' failed with rc=%s: logging in and retrying", image, rc
+        )
+        docker_login(ctx)
+        rc = hltltaut.run(ctx, cmd, pty=True, warn=True)
+        hdbg.dassert_eq(rc, 0, "Pulling '%s' failed after logging in", image)
 
 
 @task
@@ -729,13 +684,11 @@ def _get_linter_service(stage: str) -> DockerComposeServiceSpec:
     return linter_service_spec
 
 
-# TODO(gp): Remove mount_as_submodule
 def _generate_docker_compose_file(
     stage: str,
     use_privileged_mode: bool,
     use_sibling_container: bool,
     shared_data_dirs: Optional[Dict[str, str]],
-    mount_as_submodule: bool,
     use_network_mode_host: bool,
     use_main_network: bool,
     file_name: Optional[str],
@@ -752,7 +705,6 @@ def _generate_docker_compose_file(
             "use_privileged_mode "
             "use_sibling_container "
             "shared_data_dirs "
-            "mount_as_submodule "
             "use_network_mode_host "
             "use_main_network "
             "file_name "
@@ -774,10 +726,10 @@ def _generate_docker_compose_file(
     # version='#1 SMP Fri Jan 14 13:59:45 UTC 2022'
     # machine='x86_64'
     # ```
-    csfy_host_os_name = os.uname()[0]
-    csfy_host_name = os.uname()[1]
-    csfy_host_os_version = os.uname()[2]
-    csfy_host_user_name = getpass.getuser()
+    host_os_name = os.uname()[0]
+    host_name = os.uname()[1]
+    host_os_version = os.uname()[2]
+    host_user_name = getpass.getuser()
     # We assume that we don't use this code inside a container, since otherwise
     # we would need to distinguish the container style (see
     # docs/work_tools/docker/all.dockerized_flow.explanation.md) to find the
@@ -815,10 +767,10 @@ def _generate_docker_compose_file(
     environment = [
         f"HELPERS_ENABLE_DIND={HELPERS_ENABLE_DIND}",
         "HELPERS_FORCE_TEST_FAIL=$HELPERS_FORCE_TEST_FAIL",
-        f"HELPERS_HOST_NAME={csfy_host_name}",
-        f"HELPERS_HOST_OS_NAME={csfy_host_os_name}",
-        f"HELPERS_HOST_OS_VERSION={csfy_host_os_version}",
-        f"HELPERS_HOST_USER_NAME={csfy_host_user_name}",
+        f"HELPERS_HOST_NAME={host_name}",
+        f"HELPERS_HOST_OS_NAME={host_os_name}",
+        f"HELPERS_HOST_OS_VERSION={host_os_version}",
+        f"HELPERS_HOST_USER_NAME={host_user_name}",
         "HELPERS_REPO_CONFIG_CHECK=True",
         # Use inferred path for `repo_config.py`.
         "HELPERS_REPO_CONFIG_PATH=",
@@ -1032,17 +984,6 @@ def _get_docker_compose_files(
     :return: list of the Docker compose paths
     """
     docker_compose_files = []
-    # Get the repo short name (e.g., `amp`).
-    repo_short_name = hrecouti.get_repo_config().get_repo_short_name()
-    _LOG.debug("repo_short_name=%s", repo_short_name)
-    # Check submodule status, if needed.
-    mount_as_submodule = False
-    if repo_short_name in ("amp", "cmamp"):
-        # Check if `amp` is a submodule.
-        path, _ = hgit.get_path_from_supermodule()
-        if path != "":
-            _LOG.warning("amp is a submodule")
-            mount_as_submodule = True
     # Write Docker compose file.
     file_name = get_base_docker_compose_path()
     if service_name == "linter":
@@ -1067,7 +1008,6 @@ def _get_docker_compose_files(
             enable_privileged_mode,
             use_docker_sibling_containers,
             get_shared_data_dirs,
-            mount_as_submodule,
             use_docker_network_mode_host,
             use_main_network,
             file_name,

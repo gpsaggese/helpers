@@ -1,7 +1,7 @@
 [
   {
     "args": [
-      "gh pr list --state 'open' --json id --repo causify-ai/helpers"
+      "gh pr list --state 'open' --json id --repo gpsaggese/helpers"
     ],
     "kwargs": {},
     "result": [
@@ -99,7 +99,7 @@
   },
   {
     "args": [
-      "gh workflow list --json name --repo causify-ai/helpers"
+      "gh workflow list --json name --repo gpsaggese/helpers"
     ],
     "kwargs": {},
     "result": [
@@ -152,7 +152,7 @@
   },
   {
     "args": [
-      "gh workflow list --json id,name --repo causify-ai/helpers"
+      "gh workflow list --json id,name --repo gpsaggese/helpers"
     ],
     "kwargs": {},
     "result": [
@@ -220,7 +220,7 @@
   },
   {
     "args": [
-      "\n    gh run list         --json conclusion,status,url,workflowName         --repo causify-ai/helpers         --branch master         --limit 1         --workflow \"204808849\"\n    "
+      "\n    gh run list         --json conclusion,status,url,workflowName         --repo gpsaggese/helpers         --branch master         --limit 1         --workflow \"204808849\"\n    "
     ],
     "kwargs": {},
     "result": []

@@ -236,7 +236,7 @@ def get_latest_changelog_entry(
     in_entry = False
     for line in lines:
         line = line.rstrip()
-        # Check for version header (e.g., "# csfy-2.2.0").
+        # Check for version header (e.g., "# helpers-1.7.0").
         version_match = re.match(r"^#\s+(.+)$", line)
         if version_match:
             if version is None:

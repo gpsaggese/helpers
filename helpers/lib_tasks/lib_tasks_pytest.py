@@ -174,10 +174,6 @@ def _build_run_command_line(
     pytest_opts_tmp.append(
         f'--reruns {num_reruns} --only-rerun "Failed: Timeout"'
     )
-    if hserver.skip_submodules_test():
-        # For some repos submodules should be skipped
-        # regardless of the passed value.
-        skip_submodules = True
     if skip_submodules:
         submodule_paths = hgit.get_submodule_paths()
         _LOG.warning(
@@ -700,28 +696,6 @@ def run_fast_slow_superslow_tests(  # type: ignore
     return rc
 
 
-@task
-def run_qa_tests(  # type: ignore
-    ctx,
-    stage="dev",
-    version="",
-):
-    """
-    Run QA tests independently.
-
-    :param version: version to tag the image and code with
-    :param stage: select a specific stage for the Docker image
-    """
-    hltltaut.report_task()
-    qa_test_fn = hltltaut.get_default_param("QA_TEST_FUNCTION")
-    # Run the call back function.
-    rc = qa_test_fn(ctx, stage, version)
-    if not rc:
-        msg = "QA tests failed"
-        _LOG.error(msg)
-        raise RuntimeError(msg)
-
-
 # #############################################################################
 # Coverage report
 # #############################################################################
@@ -857,12 +831,6 @@ def run_coverage_report(  # type: ignore
     if target_dir == ".":
         # Include all dirs.
         include_in_report = "*"
-        if hserver.skip_submodules_test():
-            # Exclude submodules.
-            submodule_paths = hgit.get_submodule_paths()
-            exclude_from_report = ",".join(
-                path + "/*" for path in submodule_paths
-            )
     else:
         # Include only the target dir.
         include_in_report = f"*/{target_dir}/*"
@@ -898,7 +866,7 @@ def _get_inclusion_settings(target_dir: str) -> Tuple[str, Optional[str]]:
     :return: glob pattern to include and a comma-separated glob pattern to omit
 
     Examples:
-    1. Cover everything (no submodules to omit):
+    1. Cover everything:
        `_get_inclusion_settings(".")` -> `("*", "")`
 
     2. Only cover code under a specific directory:
@@ -909,7 +877,7 @@ def _get_inclusion_settings(target_dir: str) -> Tuple[str, Optional[str]]:
       `_get_inclusion_settings(".")` corresponds to
       ```
       > coverage report --include=* --sort=Cover
-      > coverage html --include=* [--omit=submodule1/*,submodule2/*]
+      > coverage html --include=*
       ```
 
     - To cover a single-directory:
@@ -922,11 +890,6 @@ def _get_inclusion_settings(target_dir: str) -> Tuple[str, Optional[str]]:
     if target_dir == ".":
         include_in_report = "*"
         exclude_from_report = ""
-        if hserver.skip_submodules_test():
-            submodule_paths: List[str] = hgit.get_submodule_paths()
-            exclude_from_report = ",".join(
-                f"{path}/*" for path in submodule_paths
-            )
     else:
         include_in_report = f"*/{target_dir}/*"
         exclude_from_report = None
@@ -1376,12 +1339,13 @@ def pytest_find_unused_goldens(  # type: ignore
         cmd = f"rm {out_file_name}"
         hltltaut.run(ctx, cmd)
     # Prepare the command line.
-    amp_abs_path = hgit.get_amp_abs_path()
-    amp_path = amp_abs_path.replace(
-        os.path.commonpath([os.getcwd(), amp_abs_path]), ""
+    helpers_root = hgit.find_helpers_root()
+    helpers_path = helpers_root.replace(
+        os.path.commonpath([os.getcwd(), helpers_root]), ""
     )
     script_path = os.path.join(
-        amp_path, "dev_scripts/find_unused_golden_files.py"
+        helpers_path,
+        "dev_scripts_helpers/coding_tools/find_unused_golden_files.py",
     ).lstrip("/")
     docker_cmd_opts = [f"--dir_name {dir_name}"]
     docker_cmd_ = f"{script_path} " + hltltaut._to_single_line_cmd(
