@@ -16,10 +16,6 @@ For each repo, the desired builds are:
   - What: run the slow tests for the repo
   - When: once a day
   - Status: implemented, but not deployed on GH
-- **qa**
-  - What: run the QA tests
-  - When: once a day
-  - Status: ?
 - **build_docker_images**
   - When: once a week and / or on demand
   - Status: implemented, but not deployed on GH
@@ -189,8 +185,8 @@ The needed tokens are listed below. The secret values are stored in 1Password.
 
 ### HELPERS_FORCE_TEST_FAIL
 
-- Use: force failing a task to verify that a unit test failure is detected as part of
-  QA tests
+- Use: force failing a task to verify that a unit test failure is detected by the test
+  runs
 
 ### HELPERS_AWS_S3_BUCKET
 
@@ -343,11 +339,6 @@ on:
         options:
           - "slow test"
           - "superslow test"
-      qa_tests:
-        description: Run end-to-end linter tests, unless all tests skipped
-        required: true
-        type: string
-        default: "qa test"
 ```
 
 To find the workflow above, go into the `Actions` section in the desired repo and

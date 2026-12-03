@@ -213,7 +213,6 @@ The invoke tasks are organized into the following categories:
       - Slow tests (integration tests)
       - Superslow tests (end-to-end tests)
       - Test coverage reporting
-      - QA tests
 
 ## Common Workflows
 

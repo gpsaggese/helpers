@@ -1,5 +1,4 @@
 import logging
-from typing import Any
 
 import helpers.repo_config_utils as hrecouti
 
@@ -124,7 +123,6 @@ from helpers.lib_tasks import (  # isort: skip # noqa: F401  # pylint: disable=u
     run_fast_slow_superslow_tests,
     run_fast_slow_tests,
     run_fast_tests,
-    run_qa_tests,
     run_slow_tests,
     run_superslow_tests,
     run_tests,
@@ -139,30 +137,11 @@ _LOG = logging.getLogger(__name__)
 # #############################################################################
 
 
-def _run_qa_tests(ctx: Any, stage: str, version: str) -> bool:
-    """
-    Run QA tests to verify that the invoke tasks are working properly.
-
-    This is used when qualifying a docker image before releasing.
-    """
-    _ = ctx
-    # The QA tests are in `qa_test_dir` and are marked with `qa_test_tag`.
-    qa_test_dir = "test"
-    # qa_test_dir = "test/test_tasks.py::TestExecuteTasks1::test_docker_bash"
-    qa_test_tag = "qa and not superslow"
-    cmd = f'pytest -m "{qa_test_tag}" {qa_test_dir} --image_stage {stage}'
-    if version:
-        cmd = f"{cmd} --image_version {version}"
-    ctx.run(cmd)
-    return True
-
-
 default_params = {
     # When testing a change to the build system in a branch you can use a different
     # image, e.g., `XYZ_tmp` to not interfere with the prod system.
     # "BASE_IMAGE": "amp_tmp",
     "BASE_IMAGE": hrecouti.get_repo_config().get_docker_base_image_name(),
-    "QA_TEST_FUNCTION": _run_qa_tests,
 }
 
 

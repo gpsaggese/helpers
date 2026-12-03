@@ -702,7 +702,6 @@ class Test_docker_release_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
             fast_tests=False,
             slow_tests=False,
             superslow_tests=False,
-            qa_tests=False,
             push_to_repo=True,
         )
         expected = r"""
@@ -776,7 +775,6 @@ class Test_docker_release_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
             fast_tests=False,
             slow_tests=False,
             superslow_tests=False,
-            qa_tests=False,
             push_to_repo=True,
         )
         expected = r"""
@@ -844,7 +842,6 @@ class Test_docker_release_multi_build_dev_image(
             fast_tests=False,
             slow_tests=False,
             superslow_tests=False,
-            qa_tests=False,
             target_registries="ecr",
         )
         expected = r"""
@@ -896,7 +893,6 @@ class Test_docker_release_multi_build_dev_image(
             fast_tests=False,
             slow_tests=False,
             superslow_tests=False,
-            qa_tests=False,
             target_registries="ecr,ghcr",
         )
         expected = r"""
@@ -1116,7 +1112,6 @@ class Test_docker_release_multi_arch_prod_image(
             fast_tests=False,
             slow_tests=False,
             superslow_tests=False,
-            qa_tests=False,
             docker_registry=["ecr", "ghcr"],
         )
         expected = r"""

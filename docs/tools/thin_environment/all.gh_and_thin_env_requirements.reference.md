@@ -32,10 +32,6 @@ File location:
   - Manage dependencies in the dev image:
   - docker_build_local_image
 
-- `pytest`
-  - To run `Docker image QA tests`:
-  - \_run_qa_tests
-
 - `tqdm`
   - Widely used for showing the progress of the process for example:
   - \_fix_invalid_owner

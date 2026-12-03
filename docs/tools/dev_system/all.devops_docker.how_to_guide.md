@@ -161,14 +161,12 @@
   - Build a local image
     - Run specific tests (e.g., make sure that the new packages are installed)
     - Run unit tests
-    - Run QA tests
   - Tag local image as dev image
   - Push dev image to ECR, GHCR
 
 - If there is also an associated prod image
   - Build prod image from dev image
     - Run unit tests
-    - Run QA tests
   - Push prod image to ECR, GHCR
 
 - The release flow is implemented in the `invoke` tasks:
@@ -440,9 +438,6 @@
   # Force an update to poetry to pick up new packages
   > i docker_release_dev_image --version 1.0.0 --update-poetry
 
-  # Skip running the QA tests
-  > i docker_release_dev_image --version 1.0.0 --no-qa-tests
-
   # Skip running the tests
   > i docker_release_dev_image --version 1.0.0 --skip-tests
 
@@ -497,7 +492,6 @@
 - Update the `changelog.txt` file with a description of the new version
 - Build "local" image remotely in the CK AWS ECR registry and pull once it is built
 - Run the `cmamp` regressions using a local image
-- Run QA tests using a local image
 - Tag the image as dev image and push it to the target Docker registries
 - Tag the new `dev` image to GHCR namespace and push it to GHCR registry
 
@@ -516,7 +510,6 @@ Check-list:
     - [ ] Fast tests
     - [ ] Slow tests
     - [ ] Super-slow test
-    - [ ] QA tests
 
 - Running regressions in the `orange` repository is not a part of the official image
   release flow so run them separately
@@ -620,7 +613,6 @@ Check-list:
    > i run_fast_tests --version 1.0.0 --stage prod
    > i run_slow_tests --version 1.0.0 --stage prod
    > i run_superslow_tests --version 1.0.0 --stage prod
-   > i run_qa_tests --version 1.0.0 --stage prod
    ```
 3. Push `prod` image to the docker registry
    ```bash

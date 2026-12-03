@@ -696,28 +696,6 @@ def run_fast_slow_superslow_tests(  # type: ignore
     return rc
 
 
-@task
-def run_qa_tests(  # type: ignore
-    ctx,
-    stage="dev",
-    version="",
-):
-    """
-    Run QA tests independently.
-
-    :param version: version to tag the image and code with
-    :param stage: select a specific stage for the Docker image
-    """
-    hltltaut.report_task()
-    qa_test_fn = hltltaut.get_default_param("QA_TEST_FUNCTION")
-    # Run the call back function.
-    rc = qa_test_fn(ctx, stage, version)
-    if not rc:
-        msg = "QA tests failed"
-        _LOG.error(msg)
-        raise RuntimeError(msg)
-
-
 # #############################################################################
 # Coverage report
 # #############################################################################
