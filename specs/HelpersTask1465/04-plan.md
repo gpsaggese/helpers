@@ -85,9 +85,11 @@
 - `v0.4` Optional cloud services: `repo_config.yaml` of `helpers` has no S3 bucket
   and no ECR registry, no company cloud value is hardcoded, and the including repo
   picks the services
+  - The stack order is `PR_A1`, `PR_A5`, `PR_A3`, `PR_A6`, per
+    [`D49`](/specs/HelpersTask1465/03-decisions.md#d49-order-the-v04-stack-as-a1-a5-a3-a6)
   - [ ] `PR_A1`
-  - [ ] `PR_A3`
   - [ ] `PR_A5`
+  - [ ] `PR_A3`
   - [ ] `PR_A6`
 - `v0.5` Lean dev image: `invoke lint` runs `pyright` in the container, the
   container works for any host user, and the build is reproducible
@@ -681,6 +683,27 @@
   [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-required-cloud-account)
 - **Depends on**: `PR_R4`
 - **Complexity**: medium
+- **Spec**: [`06-spec.PR_A1.md`](/specs/HelpersTask1465/06-spec.PR_A1.md)
+
+### `PR_A5`: [ ] Use the standard AWS env vars in the AWS library
+
+- **Changes**:
+  - Replace `HELPERS_AWS_*` with the standard AWS env vars in `haws`, `hs3`,
+    `hsecrets`, and the docs, per
+    [`D9`](/specs/HelpersTask1465/03-decisions.md#d9-the-kept-aws-library-reads-the-standard-aws-env-vars)
+  - Replace `HELPERS_AWS_S3_BUCKET`, which has no standard AWS name, with the
+    documented env var `HELPERS_S3_BUCKET`, per
+    [`D47`](/specs/HelpersTask1465/03-decisions.md#d47-replace-helpers_aws_s3_bucket-with-helpers_s3_bucket) (`I3`)
+  - Ask the maintainer to delete the AWS secrets and variables of the repo, e.g.,
+    `HELPERS_AWS_*`, `CSFY_AWS_*`, `CK_AWS_*`, `GH_ACTION_AWS_*`
+- **Unit tests**: `test_haws.py` and `test_hs3.py` with `moto` and the standard env
+  vars
+- **Result**: the AWS helpers work with the AWS config of the user
+- **Requirements**: [`R9`](/specs/HelpersTask1465/01-prd.md#r9-optional-aws-library)
+- **Depends on**: `PR_A1`, per
+  [`D49`](/specs/HelpersTask1465/03-decisions.md#d49-order-the-v04-stack-as-a1-a5-a3-a6)
+- **Complexity**: medium
+- **Spec**: [`06-spec.PR_A5.md`](/specs/HelpersTask1465/06-spec.PR_A5.md)
 
 ### `PR_A3`: [ ] Remove the company values from the ECS and Airflow tasks
 
@@ -693,30 +716,20 @@
   - Do the same for the AWS profile `ck` of `haws.py` and `hsecrets.py` and for the
     bucket names of `hs3.py`, see finding 16 of
     [`07-progress.md`](/specs/HelpersTask1465/07-progress.md) (`I4`)
+    - The library uses the default AWS profile, and the tasks read
+      `aws_info.profile_by_environment`, per
+      [`D46`](/specs/HelpersTask1465/03-decisions.md#d46-use-the-default-aws-profile-and-read-the-profiles-of-an-environment-from-repo_configyaml)
+    - `hs3` reads the unit test bucket and `s3_bucket_info.data_bucket_name`, per
+      [`D48`](/specs/HelpersTask1465/03-decisions.md#d48-read-the-stage-buckets-of-hs3-from-repo_configyaml)
   - A missing key fails only the task that needs it, with a message that names the key
 - **Unit tests**: each task reads its values from a test `repo_config.yaml`
 - **Result**: an including repo uses the tasks with its own AWS account
 - **Requirements**:
   [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-required-cloud-account)
-- **Depends on**: `PR_A1`
+- **Depends on**: `PR_A5`, per
+  [`D49`](/specs/HelpersTask1465/03-decisions.md#d49-order-the-v04-stack-as-a1-a5-a3-a6)
 - **Complexity**: medium
-
-### `PR_A5`: [ ] Use the standard AWS env vars in the AWS library
-
-- **Changes**:
-  - Replace `HELPERS_AWS_*` with the standard AWS env vars in `haws`, `hs3`,
-    `hsecrets`, and the docs, per
-    [`D9`](/specs/HelpersTask1465/03-decisions.md#d9-the-kept-aws-library-reads-the-standard-aws-env-vars)
-  - Decide what replaces `HELPERS_AWS_S3_BUCKET`, which has no standard AWS name: a
-    `repo_config.yaml` key or a documented env var (`I3`)
-  - Ask the maintainer to delete the AWS secrets and variables of the repo, e.g.,
-    `HELPERS_AWS_*`, `CSFY_AWS_*`, `CK_AWS_*`, `GH_ACTION_AWS_*`
-- **Unit tests**: `test_haws.py` and `test_hs3.py` with `moto` and the standard env
-  vars
-- **Result**: the AWS helpers work with the AWS config of the user
-- **Requirements**: [`R9`](/specs/HelpersTask1465/01-prd.md#r9-optional-aws-library)
-- **Depends on**: `PR_A2`
-- **Complexity**: medium
+- **Spec**: [`06-spec.PR_A3.md`](/specs/HelpersTask1465/06-spec.PR_A3.md)
 
 ### `PR_A6`: [ ] Remove the AWS CLI from the image
 
@@ -730,6 +743,7 @@
   - Delete `install_os_aws_cli.sh` and its line in `os_packages.txt`
   - Keep the code that calls `aws`, and make it fail with a clear message when the
     command is missing
+  - `thin_client/build.py` no longer fails on a host with no AWS CLI
   - Write a migration note: the including repo installs the AWS CLI itself (`I8`)
 - **Unit tests**:
   - The image builds and the fast tests pass
@@ -738,7 +752,8 @@
 - **Requirements**:
   [`R4`](/specs/HelpersTask1465/01-prd.md#r4-reproducible-image-build),
   [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-required-cloud-account)
-- **Depends on**: none
+- **Depends on**: `PR_A3`, only for the stack order of
+  [`D49`](/specs/HelpersTask1465/03-decisions.md#d49-order-the-v04-stack-as-a1-a5-a3-a6): it is the only PR that changes the image
 - **Complexity**: medium
 
 ## v0.5: Lean Dev Image

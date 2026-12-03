@@ -299,3 +299,6 @@
 |            | Accepted `D42`: the thin environment installs the pinned `uv` in its venv   |
 |            | Accepted `D14`: the image and the thin env keep their own projects          |
 |            | Accepted `D45`: the `v0.3` stack is `PR_U2`, `PR_U1`, `PR_U3`               |
+|            | Wrote the task plan and the specs of `v0.4` (`PR_A1`, `PR_A5`, `PR_A3`);    |
+|            | accepted `D9`, `D46`-`D49`: default AWS profile, `HELPERS_S3_BUCKET`,       |
+|            | stage buckets in `repo_config.yaml`, stack `A1`, `A5`, `A3`, `A6`           |
