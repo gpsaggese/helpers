@@ -10,6 +10,7 @@ import helpers.hmoto as hmoto
 import helpers.hs3 as hs3
 import helpers.hserver as hserver
 import helpers.hunit_test as hunitest
+import helpers.repo_config_utils as hrecouti
 
 _LOG = logging.getLogger(__name__)
 
@@ -414,6 +415,25 @@ class TestGenerateAwsFiles(hunitest.TestCase):
 
 
 class Test_get_s3_bucket_from_stage(hunitest.TestCase):
+    """
+    Test `get_s3_bucket_from_stage()` with the buckets of `repo_config.yaml`.
+    """
+
+    def _get_repo_config(self) -> hrecouti.RepoConfig:
+        """
+        Return a repo config with the data bucket of each stage.
+        """
+        data = {
+            "s3_bucket_info": {
+                "data_bucket_name": {
+                    "test": "myorg-data-test",
+                    "preprod": "myorg-data.preprod",
+                    "prod": "myorg-data",
+                },
+            },
+        }
+        return hrecouti.RepoConfig(data)
+
     def test1(self) -> None:
         """
         Check for a valid stage.
@@ -421,8 +441,12 @@ class Test_get_s3_bucket_from_stage(hunitest.TestCase):
         # Define arguments.
         stage = "test"
         # Run.
-        actual = hs3.get_s3_bucket_from_stage(stage)
-        expected = "cryptokaizen-data-test"
+        with umock.patch(
+            "helpers.repo_config_utils.get_repo_config",
+            new=self._get_repo_config,
+        ):
+            actual = hs3.get_s3_bucket_from_stage(stage)
+        expected = "myorg-data-test"
         self.assert_equal(actual, expected)
 
     def test2(self) -> None:
@@ -433,28 +457,34 @@ class Test_get_s3_bucket_from_stage(hunitest.TestCase):
         stage = "preprod"
         suffix = "suffix_test"
         # Run.
-        actual = hs3.get_s3_bucket_from_stage(stage, add_suffix=suffix)
-        expected = "cryptokaizen-data.preprod/suffix_test"
+        with umock.patch(
+            "helpers.repo_config_utils.get_repo_config",
+            new=self._get_repo_config,
+        ):
+            actual = hs3.get_s3_bucket_from_stage(stage, add_suffix=suffix)
+        expected = "myorg-data.preprod/suffix_test"
         self.assert_equal(actual, expected)
 
     def test3(self) -> None:
         """
-        Check Invalid stage.
+        Check that an invalid stage asserts with the name of the key.
         """
         # Define arguments.
         stage = "Invalid"
         # Run.
-        with self.assertRaises(AssertionError) as cm:
+        with umock.patch(
+            "helpers.repo_config_utils.get_repo_config",
+            new=self._get_repo_config,
+        ), self.assertRaises(AssertionError) as cm:
             hs3.get_s3_bucket_from_stage(stage)
         actual = str(cm.exception)
-        expected = r"""
-            * Failed assertion *
-            'Invalid' in '{'test': 'cryptokaizen-data-test', 'preprod': 'cryptokaizen-data.preprod', 'prod': 'cryptokaizen-data'}'
-             """
-        self.assert_equal(actual, expected, fuzzy_match=True)
+        self.assertIn(
+            "Can't find 's3_bucket_info.data_bucket_name.Invalid'", actual
+        )
 
 
-_AWS_PROFILE = "ck"
+# `None` is the default AWS profile of the user.
+_AWS_PROFILE = None
 # Why the tests reading the unit test bucket are disabled.
 _S3_DENIED_REASON = (
     "An AWS IAM policy explicitly denies access to the unit test S3 bucket."
@@ -480,12 +510,19 @@ class Test_s3_get_credentials1(hunitest.TestCase):
 
 class Test_s3_functions1(hunitest.TestCase):
     def test_extract_bucket_from_path1(self) -> None:
-        path = os.path.join(
-            hs3.get_s3_bucket_path_unit_test(_AWS_PROFILE),
-            "tmp/TestCachingOnS3.test_with_caching1/joblib",
+        repo_config = hrecouti.RepoConfig(
+            {"s3_bucket_info": {"unit_test_bucket_name": "s3://myorg-unit-test"}}
         )
+        with umock.patch(
+            "helpers.repo_config_utils.get_repo_config",
+            new=lambda: repo_config,
+        ):
+            path = os.path.join(
+                hs3.get_s3_bucket_path_unit_test(_AWS_PROFILE),
+                "tmp/TestCachingOnS3.test_with_caching1/joblib",
+            )
         bucket, path = hs3.split_path(path)
-        self.assert_equal(bucket, "cryptokaizen-unit-test")
+        self.assert_equal(bucket, "myorg-unit-test")
         self.assert_equal(path, "/tmp/TestCachingOnS3.test_with_caching1/joblib")
 
 
@@ -574,6 +611,43 @@ class Test_s3_1(hunitest.TestCase):
         actual = s3fs.exists(file_path)
         expected = True
         self.assertEqual(actual, expected)
+
+
+# #############################################################################
+# Test_dassert_aws_cli1
+# #############################################################################
+
+
+class Test_dassert_aws_cli1(hunitest.TestCase):
+    def test1(self) -> None:
+        """
+        Check that a missing AWS CLI asserts with a message that says what to
+        install.
+        """
+        # Run.
+        with umock.patch("helpers.hsystem.check_exec", return_value=False):
+            with self.assertRaises(AssertionError) as cm:
+                hs3.dassert_is_aws_cli_installed()
+        # Check.
+        self.assertIn("The AWS CLI is not installed", str(cm.exception))
+
+    def test2(self) -> None:
+        """
+        Check that an installed AWS CLI passes the check.
+        """
+        # Run.
+        with umock.patch("helpers.hsystem.check_exec", return_value=True):
+            hs3.dassert_is_aws_cli_installed()
+
+    def test3(self) -> None:
+        """
+        Check that `None` is the default profile for an S3 path and that a
+        local path must have no profile.
+        """
+        # Run and check.
+        hs3.dassert_is_valid_aws_profile("s3://bucket/key", None)
+        with self.assertRaises(AssertionError):
+            hs3.dassert_is_valid_aws_profile("/local/key", "ck")
 
 
 # #############################################################################

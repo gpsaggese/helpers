@@ -32,6 +32,24 @@ docker_info:
 #     prod:
 #     preprod:
 #     test:
+#   # Data bucket of each stage, without the `s3://` prefix.
+#   data_bucket_name:
+#     test: <bucket>
+#     preprod: <bucket>
+#     prod: <bucket>
+
+# Optional: the AWS profiles and the Airflow dirs of the repo. An empty profile is
+# the default profile of the user, i.e., `AWS_PROFILE`, the AWS env vars, or the role.
+# aws_info:
+#   profile_by_environment:
+#     test: <profile>
+#     preprod: <profile>
+#     prod: <profile>
+# airflow_info:
+#   dags_dir:
+#     test: <dir>
+#     EC2: <dir>
+#     K8: <dir>
 
 container_registry_info:
   ghcr: ghcr.io/gpsaggese
