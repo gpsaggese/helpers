@@ -650,6 +650,7 @@ class Test_dassert_aws_cli1(hunitest.TestCase):
             hs3.dassert_is_valid_aws_profile("/local/key", "ck")
 
 
+# #############################################################################
 # TestGenerateAwsFilesNoEnv
 # #############################################################################
 
