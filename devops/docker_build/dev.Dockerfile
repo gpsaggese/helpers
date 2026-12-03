@@ -5,7 +5,6 @@ FROM ubuntu:24.04 AS builder
 
 # Interface for the build arguments.
 # NOTE: The values are encoded as the strings "True" and "False".
-# TODO(gp): HELPERS_CONTAINER_VERSION -> HELPERS_CONTAINER_VERSION
 ARG HELPERS_CONTAINER_VERSION
 ARG CLEAN_UP_INSTALLATION
 ARG INSTALL_DIND
