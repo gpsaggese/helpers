@@ -80,12 +80,9 @@
 
 ## Code Tutorial
 
-1. Go to the notebook:
-   [Selenium tutorial](https://github.com/cryptokaizen/cmamp/blob/master/docs/work_tools/selenium.tutorial.ipynb)
+1. High-Level Overview
 
-2. High-Level Overview
-
-   The uploaded notebook uses `Selenium WebDriver` to automate browser actions
+   The notebook uses `Selenium WebDriver` to automate browser actions
    for web scraping and testing two websites:
    - Website 1: [Test site](https://the-internet.herokuapp.com/login) -
      Automates the process of logging in and out, ensuring the login
@@ -95,7 +92,7 @@
      Focuses on extracting show data from multiple pages within a specific
      section of the site (Basketball)
 
-3. Key functionalities include:
+2. Key functionalities include:
    - Setting up `ChromeDriver` with custom options for compatibility in
      restricted environments
    - Interacting with web elements like `buttons`, `input fields`, and
@@ -104,7 +101,7 @@
    - Employing explicit waits (`WebDriverWait`) to handle dynamic content
      loading effectively
 
-4. How to Find Elements Using `Selenium`
+3. How to Find Elements Using `Selenium`
 
    `Selenium` provides several ways to locate elements on a webpage. Below is an
    explanation of each method, an example, and placeholders for images you can
@@ -188,7 +185,7 @@
        show_block = driver.find_element(By.XPATH, "/html/body/div[1]/div[2]/main/section[3]/article[2]/div")
        ```
 
-5. The above tutorial describes how to set up `Selenium`, find elements on a
+4. The above tutorial describes how to set up `Selenium`, find elements on a
    webpage, and automate tasks like clicking, sending data and scraping data.
    With different locator methods like `ID`, `Name`, and `XPath`, you can handle
    most web pages. Just tweak the code to fit your target site, and you’re good

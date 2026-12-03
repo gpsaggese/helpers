@@ -1029,11 +1029,10 @@ class TestToPartitionedDataset(hunitest.TestCase):
 # #############################################################################
 
 
-@pytest.mark.requires_ck_infra
 @pytest.mark.requires_aws
 @pytest.mark.skipif(
-    not hserver.is_CK_S3_available(),
-    reason="Run only if CK S3 is available",
+    not hserver.has_aws_access(),
+    reason="Run only with AWS access",
 )
 class TestListAndMergePqFiles(hmoto.S3Mock_TestCase):
     def generate_test_data(self) -> hs3.AwsProfile:

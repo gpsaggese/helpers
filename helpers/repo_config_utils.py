@@ -270,7 +270,7 @@ class RepoConfig:
 
     def get_github_repo_account(self) -> str:
         """
-        Return the account name of the repo on GitHub, e.g., `causify-ai`,
+        Return the account name of the repo on GitHub, e.g., `myorg`,
         `gpsaggese`.
         """
         value = self._data["repo_info"]["github_repo_account"]
@@ -285,7 +285,7 @@ class RepoConfig:
 
     def get_repo_full_name(self) -> str:
         """
-        Return the full name of the repo, e.g., `causify-ai/amp`,
+        Return the full name of the repo, e.g., `myorg/amp`,
         `gpsaggese/notes`.
         """
         github_repo_account = self._data["repo_info"]["github_repo_account"]
@@ -295,7 +295,7 @@ class RepoConfig:
 
     def get_repo_full_name_with_hostname(self) -> str:
         """
-        Return the full name of the repo, e.g., `github.com/causify-ai/amp`.
+        Return the full name of the repo, e.g., `github.com/myorg/amp`.
         """
         repo_full_name = self.get_repo_full_name()
         host_name = self.get_host_name()
@@ -310,24 +310,14 @@ class RepoConfig:
 
         E.g.,
         ```
-        {"amp": "causify-ai/amp"}
-        {"helpers": "causify-ai/helpers"}
+        {"amp": "myorg/amp"}
+        {"helpers": "gpsaggese/helpers"}
         ```
         """
         repo_name = self._data["repo_info"]["repo_name"]
         github_repo_account = self._data["repo_info"]["github_repo_account"]
         repo_map = {repo_name: f"{github_repo_account}/{repo_name}"}
         return repo_map
-
-    # TODO(gp): Is this needed?
-    def get_extra_amp_repo_sym_name(self) -> str:
-        github_repo_account = self._data["repo_info"]["github_repo_account"]
-        repo_name = self._data["repo_info"]["repo_name"]
-        if repo_name in ["orange", "lemonade"]:
-            # TODO(Grisha): it should return cmamp name, not the current
-            return f"{github_repo_account}/cmamp"
-        else:
-            return f"{github_repo_account}/{repo_name}"
 
     # TODO(gp): -> get_github_host_name
     def get_host_name(self) -> str:
@@ -525,7 +515,7 @@ class RepoConfig:
         The `repo_config.yml` is determined based on an overriding env var or
         based on the root of the Git path.
         """
-        env_var = "CSFY_REPO_CONFIG_PATH"
+        env_var = "HELPERS_REPO_CONFIG_PATH"
         file_path = _get_env_var(env_var, abort_on_missing=False)
         if file_path:
             _LOG.warning(
@@ -535,7 +525,7 @@ class RepoConfig:
             # client_root = _find_git_root()
             # We cannot use git root here because the config file doesn't always
             # reside in the root of the repo (e.g., it can be in subdir such as
-            # //cmamp/ck.infra for runnable dir).
+            # //cmamp/infra for runnable dir).
             file_path = _find_config_file("repo_config.yaml")
             file_path = os.path.abspath(file_path)
             _LOG.debug("Reading file_name='%s'", file_path)

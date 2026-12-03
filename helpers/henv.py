@@ -77,19 +77,16 @@ def get_env_var(
     return value
 
 
-def get_csfy_env_vars() -> List[str]:
+def get_helpers_env_vars() -> List[str]:
     """
-    Get all the environment variables that start with `AM_`, `CK_`, `CSFY_`.
+    Get all the environment variables that start with `HELPERS_`.
     """
-    # TODO(gp): We should only pass the `CSFY_` vars.
-    env_var_names = [
-        v for v in os.environ if v.startswith(("AM_", "CK_", "CSFY_"))
-    ]
+    env_var_names = [v for v in os.environ if v.startswith("HELPERS_")]
     return env_var_names
 
 
-# TODO(gp): Extract all the env vars that start with AM_, CK_, CSFY_ and make
-# sure they have a description here.
+# TODO(gp): Extract all the env vars that start with HELPERS_ and make sure
+# they have a description here.
 def get_env_vars() -> List[str]:
     """
     Return all the env vars that are expected to be set in Docker.
@@ -97,35 +94,35 @@ def get_env_vars() -> List[str]:
     # Keep in sync with `lib_tasks.py:_generate_compose_file()`.
     env_var_names = [
         # Force enabling Docker-in-Docker.
-        "CSFY_ENABLE_DIND",
+        "HELPERS_ENABLE_DIND",
         # Enable forcing certain unit tests to fail to check that unit test
         # failures are caught.
-        "CSFY_FORCE_TEST_FAIL",
+        "HELPERS_FORCE_TEST_FAIL",
         # The name of the host running Docker.
-        "CSFY_HOST_NAME",
+        "HELPERS_HOST_NAME",
         # The OS of the host running Docker.
-        "CSFY_HOST_OS_NAME",
+        "HELPERS_HOST_OS_NAME",
         # The version of the host running Docker.
-        "CSFY_HOST_OS_VERSION",
+        "HELPERS_HOST_OS_VERSION",
         # The name of the user running the host.
-        "CSFY_HOST_USER_NAME",
+        "HELPERS_HOST_USER_NAME",
         # Whether to check if certain property of the repo are as expected or not.
-        "CSFY_REPO_CONFIG_CHECK",
+        "HELPERS_REPO_CONFIG_CHECK",
         # Path to use for `repo_config.py`. E.g., used when running `helpers`
         # container to avoid using the `repo_config.py` corresponding to the
         # container launching the linter.
-        "CSFY_REPO_CONFIG_PATH",
+        "HELPERS_REPO_CONFIG_PATH",
         "GH_ACTION_ACCESS_TOKEN",
         # Whether we are running inside GH Actions.
-        "CSFY_CI",
+        "HELPERS_CI",
         # TODO(gp): Difference between amp and cmamp.
         # CK AWS credentials.
-        "CSFY_AWS_ACCESS_KEY_ID",
-        "CSFY_AWS_DEFAULT_REGION",
-        "CSFY_AWS_SECRET_ACCESS_KEY",
-        "CSFY_AWS_SESSION_TOKEN",
+        "HELPERS_AWS_ACCESS_KEY_ID",
+        "HELPERS_AWS_DEFAULT_REGION",
+        "HELPERS_AWS_SECRET_ACCESS_KEY",
+        "HELPERS_AWS_SESSION_TOKEN",
         # S3 bucket to use for CK.
-        "CSFY_AWS_S3_BUCKET",
+        "HELPERS_AWS_S3_BUCKET",
     ]
     # No duplicates.
     # TODO(gp): GFI. Use `hdbg.dassert_no_duplicates()` instead.
@@ -146,8 +143,8 @@ def get_secret_env_vars() -> List[str]:
     """
     secret_env_var_names = [
         # TODO(gp): Difference between amp and cmamp.
-        "CSFY_AWS_ACCESS_KEY_ID",
-        "CSFY_AWS_SECRET_ACCESS_KEY",
+        "HELPERS_AWS_ACCESS_KEY_ID",
+        "HELPERS_AWS_SECRET_ACCESS_KEY",
         "GH_ACTION_ACCESS_TOKEN",
     ]
     # No duplicates.

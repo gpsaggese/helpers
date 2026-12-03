@@ -535,7 +535,7 @@ def code_fix_unit_test() -> _PROMPT_OUT:
 
 def code_fix_code() -> _PROMPT_OUT:
     """
-    Apply all the transformations required for the Causify code conventions.
+    Apply all the transformations required for the code conventions.
     """
     # > grep "def code_fix" ./dev_scripts_helpers/llms/llm_prompts.py | awk '{print $2 }'
     function_names = [
@@ -589,7 +589,7 @@ def code_transform_remove_redundancy() -> _PROMPT_OUT:
     return system, pre_transforms, post_transforms, post_container_transforms
 
 
-def code_transform_apply_csfy_style() -> _PROMPT_OUT:
+def code_transform_apply_style() -> _PROMPT_OUT:
     """
     Apply the style to the code using template code in
     `.claude/templates/coding.template.py`.
@@ -2072,7 +2072,7 @@ def figure_create_blog_figure() -> _PROMPT_OUT:
 
 def figure_create_blog_figure2() -> _PROMPT_OUT:
     """
-    Generate visual concepts and DALL-E prompts for blog post using Causify style.
+    Generate visual concepts and DALL-E prompts for blog post using the house style.
     """
     system = ""
     system += r"""

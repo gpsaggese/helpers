@@ -311,19 +311,13 @@ def create_tmux_session(
     if hserver.is_external_dev():
         _LOG.info("Inferred external setup")
         home_dir = get_home_dir()
-    elif hserver.is_dev_csfy():
-        _LOG.info("Inferred server setup")
-        server_name = hsystem.get_server_name()
-        hdbg.dassert_in(server_name, ["dev1", "dev2", "dev3"])
-        user_name = hsystem.get_user_name()
-        home_dir = f"/data/{user_name}"
     else:
         hdbg.dfatal("Unsupported server type")
     hdbg.dassert_ne(home_dir, "")  # type: ignore[possibly-unbound]
     _LOG.info("home_dir=%s", home_dir)  # type: ignore[possibly-unbound]
     # For encrypted dirs, such as `src_vc`, we use env vars to get path to keep things
     # compatible with the existing flow in `lemonade`.
-    src_vc_dir = os.environ.get("AM_SRC_DIR", None)
+    src_vc_dir = os.environ.get("HELPERS_SRC_DIR", None)
     # Use encrypted dir path if specified, otherwise use the conventional `src`.
     src_dir = (
         src_vc_dir if src_vc_dir is not None else os.path.join(home_dir, "src")  # type: ignore[possibly-unbound]

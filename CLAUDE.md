@@ -46,7 +46,7 @@ The repository uses `pyinvoke` for task automation with a modular task system:
 ## Testing Architecture
 
 - Uses pytest with custom markers: `slow`, `superslow`, `requires_docker_in_docker`,
-  `requires_ck_infra`, `requires_ck_aws`, `no_container`
+  `requires_aws`, `no_container`
 - **Note**: "fast" tests are those without `slow` or `superslow` markers
 - **helpers/hunit_test.py**: Base test class with
   helpers for golden file testing and test utilities
@@ -121,8 +121,8 @@ The repository uses `pyinvoke` for task automation with a modular task system:
 ## Test Configuration
 
 - **`pytest.ini`** - Test configuration with custom markers (`slow`,
-  `superslow`, `requires_docker_in_docker`, `requires_ck_infra`, `requires_ck_aws`,
-  `no_container`) and options
+  `superslow`, `requires_docker_in_docker`, `requires_aws`, `no_container`) and
+  options
 
 ## Code Quality Configuration
 
@@ -156,8 +156,8 @@ import config_root.config.config_ as crococon
   - Unmarked tests are considered "fast" (~5s timeout)
 - Use `@pytest.mark.requires_docker_in_docker` for tests requiring Docker
   children/sibling containers
-- Use `@pytest.mark.requires_ck_infra` for tests requiring CK infrastructure
-- Use `@pytest.mark.requires_ck_aws` for tests requiring CK AWS connection
+- Use `@pytest.mark.requires_aws` for tests requiring AWS credentials and a test
+  bucket; `invoke run_*_tests` skips them when `hserver.has_aws_access()` is false
 - Use `@pytest.mark.no_container` for invoke target tests that run outside
   containers
 - Test outcomes stored in `test/outcomes/` directories following module

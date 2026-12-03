@@ -115,7 +115,7 @@ class Test_run_build(hunitest.TestCase):
         Test the command of a build that runs outside the container.
         """
         expected = """
-        export CSFY_DOCKER_ENGINE='docker'; pytest_log helpers/test/ -> tmp.pytest_multi_build/docker.txt
+        export HELPERS_DOCKER_ENGINE='docker'; pytest_log helpers/test/ -> tmp.pytest_multi_build/docker.txt
         """
         self.helper(["docker"], expected)
 
@@ -124,7 +124,7 @@ class Test_run_build(hunitest.TestCase):
         Test the command of a build that runs with the `docker_cmd` wrapper.
         """
         expected = """
-        export CSFY_DOCKER_ENGINE="docker"; invoke docker_cmd --stage=local -v 1.6.0 --cmd "pytest_log helpers/test/" -> tmp.pytest_multi_build/dev_container.txt
+        export HELPERS_DOCKER_ENGINE="docker"; invoke docker_cmd --stage=local -v 1.6.0 --cmd "pytest_log helpers/test/" -> tmp.pytest_multi_build/dev_container.txt
         """
         self.helper(["dev_container"], expected)
 
@@ -133,9 +133,9 @@ class Test_run_build(hunitest.TestCase):
         Test the commands of all the build configurations.
         """
         expected = """
-        export CSFY_DOCKER_ENGINE='docker'; pytest_log helpers/test/ -> tmp.pytest_multi_build/docker.txt
-        export CSFY_DOCKER_ENGINE='apple'; pytest_log helpers/test/ -> tmp.pytest_multi_build/apple.txt
-        export CSFY_DOCKER_ENGINE="docker"; invoke docker_cmd --stage=local -v 1.6.0 --cmd "pytest_log helpers/test/" -> tmp.pytest_multi_build/dev_container.txt
+        export HELPERS_DOCKER_ENGINE='docker'; pytest_log helpers/test/ -> tmp.pytest_multi_build/docker.txt
+        export HELPERS_DOCKER_ENGINE='apple'; pytest_log helpers/test/ -> tmp.pytest_multi_build/apple.txt
+        export HELPERS_DOCKER_ENGINE="docker"; invoke docker_cmd --stage=local -v 1.6.0 --cmd "pytest_log helpers/test/" -> tmp.pytest_multi_build/dev_container.txt
         """
         self.helper(["docker", "apple", "dev_container"], expected)
 

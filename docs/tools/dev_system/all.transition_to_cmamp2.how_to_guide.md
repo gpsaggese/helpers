@@ -160,11 +160,11 @@
           --user $(id -u):$(id -g) \
           app \
           bash
-  WARN[0000] The "CSFY_FORCE_TEST_FAIL" variable is not set. Defaulting to a blank string.
-  WARN[0000] The "CSFY_AWS_ACCESS_KEY_ID" variable is not set. Defaulting to a blank string.
-  WARN[0000] The "CSFY_AWS_DEFAULT_REGION" variable is not set. Defaulting to a blank string.
-  WARN[0000] The "CSFY_AWS_SECRET_ACCESS_KEY" variable is not set. Defaulting to a blank string.
-  WARN[0000] The "CSFY_TELEGRAM_TOKEN" variable is not set. Defaulting to a blank string.
+  WARN[0000] The "HELPERS_FORCE_TEST_FAIL" variable is not set. Defaulting to a blank string.
+  WARN[0000] The "HELPERS_AWS_ACCESS_KEY_ID" variable is not set. Defaulting to a blank string.
+  WARN[0000] The "HELPERS_AWS_DEFAULT_REGION" variable is not set. Defaulting to a blank string.
+  WARN[0000] The "HELPERS_AWS_SECRET_ACCESS_KEY" variable is not set. Defaulting to a blank string.
+  WARN[0000] The "HELPERS_TELEGRAM_TOKEN" variable is not set. Defaulting to a blank string.
   WARN[0000] /data/saggese/src/cmamp1/devops/compose/docker-compose.yml: `version` is obsolete
   WARN[0000] Found orphan containers ([compose-im_postgres3923-1 compose-im_postgres5173-1]) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up.
   USE_HELPERS_AS_NESTED_MODULE=1
@@ -173,7 +173,7 @@
   GID=20
   GIT_ROOT_DIR=/app
   > source /app/helpers_root/dev_scripts_helpers/thin_client/thin_client_utils.sh ...
-  AM_CONTAINER_VERSION='2.0.0'
+  HELPERS_CONTAINER_VERSION='2.0.0'
   USE_HELPERS_AS_NESTED_MODULE=1
   ##> devops/docker_run/docker_setenv.sh
   GIT_ROOT_DIR=/app
@@ -181,13 +181,13 @@
   # Activate environment ...
   # Activate environment ... done
   # Set PATH
-  PATH=.:./dataflow:./reconciliation:./oms:./ck_web_apps:./dataflow_amp:./devops:./core:./test:./.pytest_cache:./optimizer:./papers:./market_data:./research_amp:./ck.infra:./project_template:./ck.marketing:./docs:./ck.alembic:./helpers_root:./dev_scripts:./dev_scripts_cmamp:./.github:./datapull:./sorrentum_sandbox:./im:./mkdocs:./.git:./pnl_web_app:./ck_marketing:./defi:./data_schema:./.idea:/app:/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PATH=.:./dataflow:./reconciliation:./oms:./ck_web_apps:./dataflow_amp:./devops:./core:./test:./.pytest_cache:./optimizer:./papers:./market_data:./research_amp:./project_template:./ck.marketing:./docs:./ck.alembic:./helpers_root:./dev_scripts:./dev_scripts_cmamp:./.github:./datapull:./sorrentum_sandbox:./im:./mkdocs:./.git:./pnl_web_app:./ck_marketing:./defi:./data_schema:./.idea:/app:/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
   # Set PYTHONPATH
   PYTHONPATH=/app:
   # Configure env
   git --version: git version 2.43.0
   /app
-  PATH=.:./dataflow:./reconciliation:./oms:./ck_web_apps:./dataflow_amp:./devops:./core:./test:./.pytest_cache:./optimizer:./papers:./market_data:./research_amp:./ck.infra:./project_template:./ck.marketing:./docs:./ck.alembic:./helpers_root:./dev_scripts:./dev_scripts_cmamp:./.github:./datapull:./sorrentum_sandbox:./im:./mkdocs:./.git:./pnl_web_app:./ck_marketing:./defi:./data_schema:./.idea:/app:/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PATH=.:./dataflow:./reconciliation:./oms:./ck_web_apps:./dataflow_amp:./devops:./core:./test:./.pytest_cache:./optimizer:./papers:./market_data:./research_amp:./project_template:./ck.marketing:./docs:./ck.alembic:./helpers_root:./dev_scripts:./dev_scripts_cmamp:./.github:./datapull:./sorrentum_sandbox:./im:./mkdocs:./.git:./pnl_web_app:./ck_marketing:./defi:./data_schema:./.idea:/app:/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
   PYTHONPATH=/app/helpers_root:/app:
   entrypoint.sh: 'bash'
   ```

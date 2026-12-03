@@ -33,7 +33,9 @@ integration.
 - `henv.py`
   - Environment variable checks and module installation management
 - `hserver.py`
-  - Identify which server the code is running on
+  - Identify the setup the code is running on: Mac, Linux, CI, or a prod
+    container, inside or outside Docker
+  - `has_aws_access()` tells whether the tests marked `requires_aws` can run
 - `hversion.py`
   - Code version control and Docker container compatibility checking
 - `hlogging.py`
@@ -268,8 +270,6 @@ integration.
   - Invoke tasks for GitHub pull requests and issues
 - `lib_tasks_git.py`
   - Invoke tasks for git branch, merge, and commit operations
-- `lib_tasks_integrate.py`
-  - Invoke tasks for integrating changes between repositories
 - `lib_tasks_lint.py`
   - Invoke tasks for linting and code quality checks
 - `lib_tasks_perms.py`

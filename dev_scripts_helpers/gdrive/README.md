@@ -85,7 +85,7 @@ This directory has no subdirectories.
 
 - Use explicit account specification:
   ```bash
-  > to_local_dir.py --url "https://docs.google.com/document/d/1DK-ZWp4EhY-EpdfH66SOsdZcWkM1VE9o/edit" --account causify
+  > to_local_dir.py --url "https://docs.google.com/document/d/1DK-ZWp4EhY-EpdfH66SOsdZcWkM1VE9o/edit" --account umd
   ```
 
 - Find file by name in specific account:

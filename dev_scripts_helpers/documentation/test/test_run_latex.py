@@ -108,12 +108,9 @@ class Test__copy_to_google_drive(hunitest.TestCase):
         internal_dir = os.path.join(self.get_scratch_space(), "internal")
         hio.create_dir(papers_dir, incremental=True)
         hio.create_dir(internal_dir, incremental=True)
+        gdrive_dirs = [papers_dir, internal_dir]
         # Run test.
-        with (
-            mock.patch.object(dshdrula, "_GDRIVE_PAPERS_DIR", papers_dir),
-            mock.patch.object(dshdrula, "_GDRIVE_INTERNAL_DIR", internal_dir),
-        ):
-            dshdrula._copy_to_google_drive(out_file_path)
+        dshdrula._copy_to_google_drive(out_file_path, gdrive_dirs)
         # Check outputs.
         self.assertTrue(os.path.exists(os.path.join(papers_dir, "book.pdf")))
         self.assertTrue(os.path.exists(os.path.join(internal_dir, "book.pdf")))
@@ -128,12 +125,9 @@ class Test__copy_to_google_drive(hunitest.TestCase):
         papers_dir = os.path.join(self.get_scratch_space(), "papers")
         hio.create_dir(papers_dir, incremental=True)
         missing_dir = os.path.join(self.get_scratch_space(), "does_not_exist")
+        gdrive_dirs = [papers_dir, missing_dir]
         # Run test.
-        with (
-            mock.patch.object(dshdrula, "_GDRIVE_PAPERS_DIR", papers_dir),
-            mock.patch.object(dshdrula, "_GDRIVE_INTERNAL_DIR", missing_dir),
-        ):
-            dshdrula._copy_to_google_drive(out_file_path)
+        dshdrula._copy_to_google_drive(out_file_path, gdrive_dirs)
         # Check outputs.
         self.assertTrue(os.path.exists(os.path.join(papers_dir, "book.pdf")))
         self.assertFalse(os.path.exists(missing_dir))
@@ -547,7 +541,10 @@ class Test_run_latex_py(hunitest.TestCase):
             "--clear_actions",
             "--action",
             "copy_to_gdrive",
+            "--gdrive_dir",
+            "/gdrive/papers",
         ]
+        out_file_path = os.path.join(self.get_scratch_space(), "book.pdf")
         # Run test.
         with (
             mock.patch.object(dshdrula.dshdlila, "run_basic_latex"),
@@ -555,7 +552,7 @@ class Test_run_latex_py(hunitest.TestCase):
         ):
             self._run_main(argv)
         # Check outputs.
-        self.assertEqual(mock_copy.call_count, 1)
+        mock_copy.assert_called_once_with(out_file_path, ["/gdrive/papers"])
 
     def test5(self) -> None:
         """

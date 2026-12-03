@@ -435,10 +435,10 @@ class Test_create_consolidated_repro(hunitest.TestCase):
         BUILD_TAG=pytest_multi_build
 
         # Build: docker
-        export CSFY_DOCKER_ENGINE='docker'; pytest_log test/test_docker.py::TestClass::test_method $* 2>&1 | tee tmp.$BUILD_TAG.docker.txt
+        export HELPERS_DOCKER_ENGINE='docker'; pytest_log test/test_docker.py::TestClass::test_method $* 2>&1 | tee tmp.$BUILD_TAG.docker.txt
 
         # Build: apple
-        export CSFY_DOCKER_ENGINE='apple'; pytest_log test/test_apple.py::TestClass::test_method $* 2>&1 | tee tmp.$BUILD_TAG.apple.txt
+        export HELPERS_DOCKER_ENGINE='apple'; pytest_log test/test_apple.py::TestClass::test_method $* 2>&1 | tee tmp.$BUILD_TAG.apple.txt
 
         """
         # Run test.
@@ -460,7 +460,7 @@ class Test_create_consolidated_repro(hunitest.TestCase):
         BUILD_TAG=pytest_multi_build
 
         # Build: dev_container
-        export CSFY_DOCKER_ENGINE='docker'; invoke docker_cmd --stage=local -v 1.6.0 --cmd "pytest_log test/test_dev_container.py::TestClass::test_method $*" 2>&1 | tee tmp.$BUILD_TAG.dev_container.txt
+        export HELPERS_DOCKER_ENGINE='docker'; invoke docker_cmd --stage=local -v 1.6.0 --cmd "pytest_log test/test_dev_container.py::TestClass::test_method $*" 2>&1 | tee tmp.$BUILD_TAG.dev_container.txt
 
         """
         # Run test.
@@ -1228,7 +1228,7 @@ class Test_create_consolidated_repro_with_missing_files(hunitest.TestCase):
         BUILD_TAG=pytest_multi_build
 
         # Build: docker
-        export CSFY_DOCKER_ENGINE='docker'; pytest_log test_docker.py $* 2>&1 | tee tmp.$BUILD_TAG.docker.txt
+        export HELPERS_DOCKER_ENGINE='docker'; pytest_log test_docker.py $* 2>&1 | tee tmp.$BUILD_TAG.docker.txt
 
         """
         # Run test.
@@ -1249,10 +1249,10 @@ class Test_create_consolidated_repro_with_missing_files(hunitest.TestCase):
         BUILD_TAG=pytest_multi_build
 
         # Build: docker
-        export CSFY_DOCKER_ENGINE='docker'; pytest_log test_docker.py $* 2>&1 | tee tmp.$BUILD_TAG.docker.txt
+        export HELPERS_DOCKER_ENGINE='docker'; pytest_log test_docker.py $* 2>&1 | tee tmp.$BUILD_TAG.docker.txt
 
         # Build: apple
-        export CSFY_DOCKER_ENGINE='apple'; pytest_log test_apple.py $* 2>&1 | tee tmp.$BUILD_TAG.apple.txt
+        export HELPERS_DOCKER_ENGINE='apple'; pytest_log test_apple.py $* 2>&1 | tee tmp.$BUILD_TAG.apple.txt
 
         """
         # Run test.

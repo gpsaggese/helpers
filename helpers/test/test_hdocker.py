@@ -608,14 +608,14 @@ class Test_convert_all_paths_from_caller_to_callee_docker_path1(
 class Test_get_docker_mount_info1(hunitest.TestCase):
     def test1(self) -> None:
         """
-        With CSFY_ENABLE_DIND, sibling-style docker.sock must still bind the
-        repo root inside this container, not CSFY_HOST_GIT_ROOT_PATH.
+        With HELPERS_ENABLE_DIND, sibling-style docker.sock must still bind the
+        repo root inside this container, not HELPERS_HOST_GIT_ROOT_PATH.
         """
         # - Prepare inputs.
         git_root = hgit.find_git_root()
         env = {
-            "CSFY_ENABLE_DIND": "1",
-            "CSFY_HOST_GIT_ROOT_PATH": "/path/only/on/outer/host",
+            "HELPERS_ENABLE_DIND": "1",
+            "HELPERS_HOST_GIT_ROOT_PATH": "/path/only/on/outer/host",
         }
         # - Prepare outputs.
         exp_target = "/app"
@@ -633,15 +633,15 @@ class Test_get_docker_mount_info1(hunitest.TestCase):
 
     def test2(self) -> None:
         """
-        Without DinD, sibling mode uses CSFY_HOST_GIT_ROOT_PATH for bind
+        Without DinD, sibling mode uses HELPERS_HOST_GIT_ROOT_PATH for bind
         source.
         """
         # - Prepare inputs.
         host_root = "/tmp/explicit_host_git_root_for_test"
         env = {
-            "CSFY_CI": "",
-            "CSFY_ENABLE_DIND": "0",
-            "CSFY_HOST_GIT_ROOT_PATH": host_root,
+            "HELPERS_CI": "",
+            "HELPERS_ENABLE_DIND": "0",
+            "HELPERS_HOST_GIT_ROOT_PATH": host_root,
         }
         # - Prepare outputs.
         exp_target = "/app"
@@ -709,10 +709,10 @@ class Test_get_docker_command1(hunitest.TestCase):
 
     def test2(self) -> None:
         """
-        Test CSFY_DOCKER_ENGINE='docker' returns 'docker'.
+        Test HELPERS_DOCKER_ENGINE='docker' returns 'docker'.
         """
         # Prepare inputs.
-        env = {"CSFY_DOCKER_ENGINE": "docker"}
+        env = {"HELPERS_DOCKER_ENGINE": "docker"}
         # Run test.
         with umock.patch.dict(os.environ, env, clear=False):
             actual = hdocker.get_docker_command()
@@ -722,10 +722,10 @@ class Test_get_docker_command1(hunitest.TestCase):
 
     def test3(self) -> None:
         """
-        Test CSFY_DOCKER_ENGINE='apple' returns 'container'.
+        Test HELPERS_DOCKER_ENGINE='apple' returns 'container'.
         """
         # Prepare inputs.
-        env = {"CSFY_DOCKER_ENGINE": "apple"}
+        env = {"HELPERS_DOCKER_ENGINE": "apple"}
         # Run test.
         with umock.patch.dict(os.environ, env, clear=False):
             actual = hdocker.get_docker_command()
@@ -735,10 +735,10 @@ class Test_get_docker_command1(hunitest.TestCase):
 
     def test4(self) -> None:
         """
-        Test invalid CSFY_DOCKER_ENGINE raises AssertionError.
+        Test invalid HELPERS_DOCKER_ENGINE raises AssertionError.
         """
         # Prepare inputs.
-        env = {"CSFY_DOCKER_ENGINE": "invalid_engine"}
+        env = {"HELPERS_DOCKER_ENGINE": "invalid_engine"}
         # Run test and check output.
         with umock.patch.dict(os.environ, env, clear=False):
             with self.assertRaises(AssertionError):
@@ -750,7 +750,7 @@ class Test_get_docker_command1(hunitest.TestCase):
         """
         # Prepare inputs.
         override_engine = "apple"
-        env = {"CSFY_DOCKER_ENGINE": "docker"}
+        env = {"HELPERS_DOCKER_ENGINE": "docker"}
         # Run test.
         hdocker.set_docker_engine(override_engine)
         with umock.patch.dict(os.environ, env, clear=False):
@@ -814,7 +814,7 @@ class Test_is_docker_running1(hunitest.TestCase):
         Test docker engine running: returns True on rc=0 without 'failed to connect'.
         """
         # Prepare inputs.
-        env = {"CSFY_DOCKER_ENGINE": "docker"}
+        env = {"HELPERS_DOCKER_ENGINE": "docker"}
         mocked_output = "Client:\n Version:           29.2.0\n"
         # Run test.
         with (
@@ -832,7 +832,7 @@ class Test_is_docker_running1(hunitest.TestCase):
         Test docker engine not running: returns False on connection error.
         """
         # Prepare inputs.
-        env = {"CSFY_DOCKER_ENGINE": "docker"}
+        env = {"HELPERS_DOCKER_ENGINE": "docker"}
         mocked_output = (
             "failed to connect to the docker API at unix:///.../docker.sock"
         )
@@ -852,7 +852,7 @@ class Test_is_docker_running1(hunitest.TestCase):
         Test apple engine running: returns True on rc=0 without errors.
         """
         # Prepare inputs.
-        env = {"CSFY_DOCKER_ENGINE": "apple"}
+        env = {"HELPERS_DOCKER_ENGINE": "apple"}
         mocked_output = "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS\n"
         # Run test.
         with (
@@ -870,7 +870,7 @@ class Test_is_docker_running1(hunitest.TestCase):
         Test apple engine not running: returns False on XPC error.
         """
         # Prepare inputs.
-        env = {"CSFY_DOCKER_ENGINE": "apple"}
+        env = {"HELPERS_DOCKER_ENGINE": "apple"}
         mocked_output = (
             'Error: internalError: "failed to list containers" '
             "(cause: \"interrupted: 'XPC connection error: Connection invalid'\")"

@@ -24,7 +24,6 @@ with active review tracking and executable documentation validation.
 
 - Software components
   - `build`
-  - `kaizenflow`
   - `datapull`
   - `dataflow`
   - `trade_execution`
@@ -129,10 +128,10 @@ with active review tracking and executable documentation validation.
       management, and repo orchestration.
   - `docs/tools/docker/`
     - Docker usage guides for development workflows, including sibling
-      containers, DockerHub, helper containers, and testing a project in Docker.
+      containers, helper containers, and testing a project in Docker.
   - `docs/tools/git/`
-    - Git and GitHub usage and automation, including hooks, Gitleaks, repo
-      integration, and the manual PR flow.
+    - Git and GitHub usage and automation, including hooks, Gitleaks, and the
+      manual PR flow.
   - `docs/tools/helpers/`
     - Small helper modules and utilities, like caching, playback, dataframes, and
       interactive grids. Also holds the design invariants of `helpers`.
@@ -157,4 +156,4 @@ with active review tracking and executable documentation validation.
       pipelines.
 - `docs/work_organization/`
   - Team process documentation: roles, workflows, feedback, issue tracking, and
-    collaboration practices like Scrum and Kaizen.
+    collaboration practices like Scrum and continuous improvement.
