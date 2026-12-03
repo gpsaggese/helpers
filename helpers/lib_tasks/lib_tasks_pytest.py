@@ -853,8 +853,14 @@ def run_coverage_report(  # type: ignore
     docker_cmd_ = f"invoke docker_cmd --use-bash --cmd '{full_report_cmd}'"
     hltltaut.run(ctx, docker_cmd_)
     if publish_html_on_s3:
-        # Publish HTML report on S3.
-        _publish_html_coverage_report_on_s3(aws_profile)
+        if hrecouti.get_repo_config().has_html_bucket():
+            # Publish HTML report on S3.
+            _publish_html_coverage_report_on_s3(aws_profile)
+        else:
+            _LOG.warning(
+                "Skipping the publishing of the HTML coverage report: "
+                "'s3_bucket_info.html_bucket_name' is not set in repo_config.yaml"
+            )
 
 
 def _get_inclusion_settings(target_dir: str) -> Tuple[str, Optional[str]]:

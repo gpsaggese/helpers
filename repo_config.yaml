@@ -18,14 +18,20 @@ docker_info:
   use_sibling_container_in_unit_tests: True
   release_team: dev_system
 
-s3_bucket_info:
-  unit_test_bucket_name: s3://cryptokaizen-unit-test
-  html_bucket_name: s3://cryptokaizen-html
-  html_ip: http://172.30.2.44
-  shared_configs_bucket_name:
-    prod:
-    preprod:
-    test:
+# Optional: the S3 buckets of the repo. A task that needs a bucket fails with the
+# name of the missing key, so set only the keys that the repo uses.
+# s3_bucket_info:
+#   # S3 bucket of the unit test data, e.g., `s3://myorg-unit-test`.
+#   unit_test_bucket_name: s3://myorg-unit-test
+#   # S3 bucket where the HTML coverage reports and the notebooks are published.
+#   html_bucket_name: s3://myorg-html
+#   # HTTP address of the HTML bucket, e.g., `http://<IP>`.
+#   html_ip: http://<IP>
+#   # Shared configs bucket for each environment.
+#   shared_configs_bucket_name:
+#     prod:
+#     preprod:
+#     test:
 
 container_registry_info:
   ghcr: ghcr.io/gpsaggese
