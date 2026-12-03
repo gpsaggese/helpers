@@ -379,10 +379,10 @@ def _git_diff_with_branch_wrapper(
     Wrapper for `_git_diff_with_branch()` that handles submodules.
 
     Delegates to `_git_diff_with_branch()`. If include_submodules is True,
-    also runs the diff for the amp submodule if present.
+    also runs the diff for every submodule of the repo.
 
     Parameters are the same as `_git_diff_with_branch` with the addition of:
-    :param include_submodules: if True, also diff the amp submodule
+    :param include_submodules: if True, also diff every submodule
     """
     hdbg.dassert_eq(dir_name, ".")
     # Diff files in the main repository.
@@ -399,10 +399,10 @@ def _git_diff_with_branch_wrapper(
         only_print_files,
         dry_run,
     )
-    # Also diff the amp submodule if it exists and was requested.
+    # Also diff every submodule, if requested.
     if include_submodules:
-        if hgit.is_amp_present():
-            with hsystem.cd("amp"):
+        for submodule_path in hgit.get_submodule_paths():
+            with hsystem.cd(submodule_path):
                 _git_diff_with_branch(
                     hash_,
                     tag,

@@ -204,7 +204,6 @@
   - TODO(Shayan): Update this
 
 - [ ] **IT**: Add team member to all GitHub repos:
-  - [ ] kaizenflow (`https://github.com/<org>/kaizenflow`)
   - [ ] helpers (`https://github.com/<org>/helpers`)
   - [ ] tutorials (`https://github.com/<org>/tutorials`)
   - [ ] cmamp (`https://github.com/<org>/cmamp`)

@@ -2,7 +2,7 @@ import logging
 import os
 import tempfile
 import unittest.mock as umock
-from typing import Generator, List, Optional, Tuple
+from typing import List, Optional, Tuple
 
 import pytest
 
@@ -83,13 +83,6 @@ class Test_git_submodule1(hunitest.TestCase):
 
     def test_is_inside_submodule1(self) -> None:
         actual = hgit.is_inside_submodule()
-        _LOG.debug("actual=%s", actual)
-
-    # Outside CK infra, the following call hangs, so we skip it.
-    # TODO(gp): I don't see why it requires our infra.
-    @pytest.mark.requires_ck_infra
-    def test_is_amp(self) -> None:
-        actual = hgit.is_amp()
         _LOG.debug("actual=%s", actual)
 
     def test_get_path_from_supermodule1(self) -> None:
@@ -242,32 +235,7 @@ class Test_git_repo_name1(hunitest.TestCase):
 
 
 # Outside CK infra, the following class hangs, so we skip it.
-@pytest.mark.requires_ck_infra
 class Test_git_path1(hunitest.TestCase):
-    @pytest.mark.skipif(
-        not hgit.is_in_amp_as_supermodule(),
-        reason="Run only in amp as super-module",
-    )
-    def test_get_path_from_git_root1(self) -> None:
-        file_name = "/app/helpers/test/test_hgit.py"
-        actual = hgit.get_path_from_git_root(file_name, super_module=True)
-        _LOG.debug("get_path_from_git_root()=%s", actual)
-        # Check.
-        expected = "helpers/test/test_hgit.py"
-        self.assert_equal(actual, expected)
-
-    @pytest.mark.skipif(
-        not hgit.is_in_amp_as_submodule(),
-        reason="Run only in amp as sub-module",
-    )
-    def test_get_path_from_git_root2(self) -> None:
-        file_name = "/app/amp/helpers/test/test_hgit.py"
-        actual = hgit.get_path_from_git_root(file_name, super_module=True)
-        _LOG.debug("get_path_from_git_root()=%s", actual)
-        # Check.
-        expected = "amp/helpers/test/test_hgit.py"
-        self.assert_equal(actual, expected)
-
     def test_get_path_from_git_root3(self) -> None:
         file_name = "/app/amp/helpers/test/test_hgit.py"
         git_root = "/app"
@@ -298,56 +266,29 @@ class Test_git_path1(hunitest.TestCase):
 
 
 # #############################################################################
-# Test_git_modified_files1
+# Test_find_helpers_root
 # #############################################################################
 
 
-# Outside CK infra, the following class hangs, so we skip it.
-@pytest.mark.requires_ck_infra
-@pytest.mark.slow(reason="Around 7s")
-@pytest.mark.skipif(
-    not hgit.is_in_amp_as_supermodule(),
-    reason="Run only in amp as super-module",
-)
-class Test_git_modified_files1(hunitest.TestCase):
-    # This will be run before and after each test.
-    @pytest.fixture(autouse=True)
-    def setup_teardown_test(self) -> Generator:
-        # Run before each test.
-        self.set_up_test()
-        yield
+class Test_find_helpers_root(hunitest.TestCase):
+    """
+    Test `find_helpers_root()`.
+    """
 
-    def set_up_test(self) -> None:
+    @pytest.mark.skipif(
+        not hgit.is_in_helpers_as_supermodule(),
+        reason="Run only in helpers as super-module",
+    )
+    def test1(self) -> None:
         """
-        All these tests need a reference to Git master branch.
+        Test that in `helpers` the path is the root of the Git client.
         """
-        hgit.fetch_origin_master_if_needed()
-
-    def test_get_modified_files1(self) -> None:
-        actual = hgit.get_modified_files()
-        _LOG.debug("actual=%s", actual)
-
-    def test_get_previous_committed_files1(self) -> None:
-        actual = hgit.get_previous_committed_files()
-        _LOG.debug("actual=%s", actual)
-
-    def test_get_modified_files_in_branch1(self) -> None:
-        actual = hgit.get_modified_files_in_branch("master")
-        _LOG.debug("actual=%s", actual)
-
-    def test_get_modified_files_in_branch2(self) -> None:
-        actual = hgit.get_modified_files_in_branch(
-            "master", use_branch_point=True
-        )
-        _LOG.debug("actual=%s", actual)
-
-    def test_get_summary_files_in_branch1(self) -> None:
-        actual = hgit.get_summary_files_in_branch("master")
-        _LOG.debug("actual=%s", actual)
-
-    def test_git_log1(self) -> None:
-        actual = hgit.git_log()
-        _LOG.debug("actual=%s", actual)
+        # Prepare outputs.
+        expected = hgit.get_client_root(super_module=False)
+        # Run test.
+        actual = hgit.find_helpers_root()
+        # Check outputs.
+        self.assert_equal(actual, expected)
 
 
 # #############################################################################
@@ -357,20 +298,19 @@ class Test_git_modified_files1(hunitest.TestCase):
 
 # TODO(ai_gp): Factor out common code.
 # Outside CK infra, the following class hangs, so we skip it.
-@pytest.mark.requires_ck_infra
 class Test_find_docker_file1(hunitest.TestCase):
     def test1(self) -> None:
         """
         Test for a file `amp/helpers/test/test_hgit.py` that is not from Docker
         (i.e., it doesn't start with `/app`) and exists in the repo.
         """
-        amp_dir = hgit.get_amp_abs_path()
+        helpers_root = hgit.find_helpers_root()
         # Use this file since `find_docker_file()` needs to do a `find` in the
         # repo, and we need to have a fixed file structure.
         file_name = hgit.find_file_in_git_tree("test_hgit.py")
         actual = hgit.find_docker_file(
             file_name,
-            root_dir=amp_dir,
+            root_dir=helpers_root,
         )
         expected = ["helpers/test/test_hgit.py"]
         self.assert_equal(str(actual), str(expected), purify_text=True)
@@ -380,14 +320,14 @@ class Test_find_docker_file1(hunitest.TestCase):
         Test for a file `/app/amp/helpers/test/test_hgit.py` that is from
         Docker (i.e., it starts with `/app`) and exists in the repo.
         """
-        amp_dir = hgit.get_amp_abs_path()
+        helpers_root = hgit.find_helpers_root()
         # Use this file since `find_docker_file()` needs to do a `find` in the
         # repo, and we need to have a fixed file structure.
         file_name = hgit.find_file_in_git_tree("test_hgit.py")
         expected = ["helpers/test/test_hgit.py"]
         actual = hgit.find_docker_file(
             file_name,
-            root_dir=amp_dir,
+            root_dir=helpers_root,
         )
         self.assert_equal(str(actual), str(expected), purify_text=True)
 
@@ -407,7 +347,7 @@ class Test_find_docker_file1(hunitest.TestCase):
         Test for a file `./core/dataflow/utils.py` that is from Docker (i.e.,
         it starts with `/app`), but has multiple copies in the repo.
         """
-        amp_dir = hgit.get_amp_abs_path()
+        helpers_root = hgit.find_helpers_root()
         file_name = "/app/amp/core/dataflow/utils.py"
         dir_depth = 1
         candidate_files = [
@@ -415,10 +355,10 @@ class Test_find_docker_file1(hunitest.TestCase):
             "core/foo/utils.py",
             "core/bar/utils.py",
         ]
-        candidate_files = [os.path.join(amp_dir, f) for f in candidate_files]
+        candidate_files = [os.path.join(helpers_root, f) for f in candidate_files]
         actual = hgit.find_docker_file(
             file_name,
-            root_dir=amp_dir,
+            root_dir=helpers_root,
             dir_depth=dir_depth,
             candidate_files=candidate_files,
         )
@@ -427,7 +367,7 @@ class Test_find_docker_file1(hunitest.TestCase):
         self.assert_equal(str(actual), str(expected), purify_text=True)
 
     def test5(self) -> None:
-        amp_dir = hgit.get_amp_abs_path()
+        helpers_root = hgit.find_helpers_root()
         file_name = "/app/amp/core/dataflow/utils.py"
         dir_depth = -1
         candidate_files = [
@@ -435,10 +375,10 @@ class Test_find_docker_file1(hunitest.TestCase):
             "bar/dataflow/utils.py",
             "core/foo/utils.py",
         ]
-        candidate_files = [os.path.join(amp_dir, f) for f in candidate_files]
+        candidate_files = [os.path.join(helpers_root, f) for f in candidate_files]
         actual = hgit.find_docker_file(
             file_name,
-            root_dir=amp_dir,
+            root_dir=helpers_root,
             dir_depth=dir_depth,
             candidate_files=candidate_files,
         )
@@ -789,7 +729,7 @@ class Test_find_git_root1(hunitest.TestCase):
     |-- .git/
     `-- amp/
         |-- .git (points to ../.git/modules/amp)
-        |-- ck.infra/
+        |-- infra/
         `-- helpers_root/
             `-- .git (points to ../../.git/modules/amp/modules/helpers_root)
     """
@@ -826,8 +766,8 @@ class Test_find_git_root1(hunitest.TestCase):
             self.repo_dir, ".git", "modules", "amp", "modules", "helpers_root"
         )
         hio.create_dir(subsubmodule_git_file_dir, incremental=False)
-        # Create `ck.infra` runnable dir under `amp`.
-        self.runnable_dir = os.path.join(self.submodule_dir, "ck.infra")
+        # Create `infra` runnable dir under `amp`.
+        self.runnable_dir = os.path.join(self.submodule_dir, "infra")
         hio.create_dir(self.runnable_dir, incremental=False)
 
     def test1(self) -> None:
@@ -854,7 +794,7 @@ class Test_find_git_root1(hunitest.TestCase):
     def test4(self) -> None:
         """
         Check that the function returns the correct git root if
-        - the caller is in a runnable dir (e.g. ck.infra) under the
+        - the caller is in a runnable dir (e.g. infra) under the
             first level submodule (e.g. //amp)
         """
         self._helper_find_git_root("runnable_dir")
@@ -874,7 +814,7 @@ class Test_find_git_root2(hunitest.TestCase):
     Directory structure:
     cmamp/
     |-- .git/
-    |-- ck.infra/
+    |-- infra/
     `-- helpers_root/
         `-- .git (points to ../.git/modules/helpers_root)
     """
@@ -901,8 +841,8 @@ class Test_find_git_root2(hunitest.TestCase):
             self.repo_dir, ".git", "modules", "helpers_root"
         )
         hio.create_dir(submodule_git_file_dir, incremental=False)
-        # Create `ck.infra` runnable dir under `cmamp`.
-        self.runnable_dir = os.path.join(self.repo_dir, "ck.infra")
+        # Create `infra` runnable dir under `cmamp`.
+        self.runnable_dir = os.path.join(self.repo_dir, "infra")
         hio.create_dir(self.runnable_dir, incremental=False)
 
     def test1(self) -> None:
@@ -922,7 +862,7 @@ class Test_find_git_root2(hunitest.TestCase):
     def test3(self) -> None:
         """
         Check that the function returns the correct git root if
-        - the caller is in a runnable dir (e.g. ck.infra)
+        - the caller is in a runnable dir (e.g. infra)
         """
         self._helper_find_git_root("runnable_dir")
 
@@ -1390,11 +1330,11 @@ class Test_find_git_root6(hunitest.TestCase):
     `-- .git/
         |-- config
         `-- worktrees/
-            `-- csfy2/
+            `-- repo2/
                 |-- HEAD
                 `-- config
-    csfy2/ (worktree)
-    `-- .git (points to /main_repo/.git/worktrees/csfy2)
+    repo2/ (worktree)
+    `-- .git (points to /main_repo/.git/worktrees/repo2)
     """
 
     def set_up_test(self) -> None:
@@ -1405,10 +1345,10 @@ class Test_find_git_root6(hunitest.TestCase):
         self.git_dir = os.path.join(self.main_repo_dir, ".git")
         hio.create_dir(self.git_dir, incremental=False)
         # Create worktree git metadata directory.
-        self.worktree_git_dir = os.path.join(self.git_dir, "worktrees", "csfy2")
+        self.worktree_git_dir = os.path.join(self.git_dir, "worktrees", "repo2")
         hio.create_dir(self.worktree_git_dir, incremental=False)
         # Create worktree directory.
-        self.worktree_dir = os.path.join(temp_dir, "csfy2")
+        self.worktree_dir = os.path.join(temp_dir, "repo2")
         hio.create_dir(self.worktree_dir, incremental=False)
         # Create pointer from worktree to the git directory.
         worktree_git_file = os.path.join(self.worktree_dir, ".git")
@@ -1441,13 +1381,13 @@ class Test_find_git_root7(hunitest.TestCase):
     main_repo/
     `-- .git/
         `-- worktrees/
-            `-- csfy2/
+            `-- repo2/
                 `-- modules/
                     `-- helpers_root/
-    csfy2/ (worktree)
-    |-- .git (points to /main_repo/.git/worktrees/csfy2)
+    repo2/ (worktree)
+    |-- .git (points to /main_repo/.git/worktrees/repo2)
     `-- helpers_root/ (submodule)
-        `-- .git (points to /main_repo/.git/worktrees/csfy2/modules/helpers_root)
+        `-- .git (points to /main_repo/.git/worktrees/repo2/modules/helpers_root)
     """
 
     def set_up_test(self) -> None:
@@ -1456,14 +1396,14 @@ class Test_find_git_root7(hunitest.TestCase):
         # submodule.
         self.main_repo_dir = os.path.join(temp_dir, "main_repo")
         self.worktree_git_dir = os.path.join(
-            self.main_repo_dir, ".git", "worktrees", "csfy2"
+            self.main_repo_dir, ".git", "worktrees", "repo2"
         )
         self.submodule_git_dir = os.path.join(
             self.worktree_git_dir, "modules", "helpers_root"
         )
         hio.create_dir(self.submodule_git_dir, incremental=False)
         # Create worktree directory.
-        self.worktree_dir = os.path.join(temp_dir, "csfy2")
+        self.worktree_dir = os.path.join(temp_dir, "repo2")
         hio.create_dir(self.worktree_dir, incremental=False)
         hio.to_file(
             os.path.join(self.worktree_dir, ".git"),

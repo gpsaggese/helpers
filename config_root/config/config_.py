@@ -38,7 +38,6 @@ _LOG.setLevel(logging.INFO)
 
 
 # Set config version.
-# See `docs/kaizenflow/ck.system_config.explanation.md` for detailed info.
 CONFIG_VERSION = "v3"
 
 

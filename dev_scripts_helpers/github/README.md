@@ -6,8 +6,6 @@ with Dockerized execution for dependency isolation.
 
 ## Structure of the Dir
 
-- `gh_migration/`
-  - Tools and guides for GitHub issue migration between repositories
 - `labels/`
   - GitHub issue label manifest files and configuration backups
 - `settings/`

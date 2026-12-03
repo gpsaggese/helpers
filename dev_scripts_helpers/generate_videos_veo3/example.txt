@@ -37,7 +37,7 @@ image_file=/Users/saggese/Desktop/Style.png
 # Scene 4: The Bayesian Approach
 
 visuals=
-A decision-maker using Causify updates forecasts as new data arrives (market trends, customer feedback), and the probability distribution shifts in real-time.
+A decision-maker using Acme updates forecasts as new data arrives (market trends, customer feedback), and the probability distribution shifts in real-time.
 
 narration=
 Bayesian reasoning takes this further. As new evidence arrives, it updates our beliefs—refining predictions, quantifying confidence, and ensuring we never fly blind.
@@ -53,7 +53,7 @@ A trader evaluating market moves with confidence intervals.
 An energy company adjusting forecasts with incoming sensor data.
 
 narration=
-From finance to energy to operations, Causify Bayesian thinking helps leaders make informed choices—balancing risk, reward, and uncertainty.
+From finance to energy to operations, Acme Bayesian thinking helps leaders make informed choices—balancing risk, reward, and uncertainty.
 
 duration_in_secs=4
 
@@ -74,7 +74,7 @@ image_file=/Users/saggese/Desktop/Style.png
 # Scene 7: Closing
 
 visuals=
-Causify logo and tagline appears over a calm horizon.
+Acme logo and tagline appears over a calm horizon.
 
 narration=
 In a world of uncertainty, probability is power. Bayesian thinking makes it actionable.

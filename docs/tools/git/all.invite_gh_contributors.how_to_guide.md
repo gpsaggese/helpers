@@ -31,21 +31,21 @@
 # Preview who is already invited and who would be invited.
 dev_scripts_helpers/github/invite_gh_contributors.py \
     --csv_file  </path/to/users.csv> \
-    --org_name  causify-ai \
+    --org_name  gpsaggese \
     --repo_name tutorials \
     --dry_run
 
 # Send the invitations.
 dev_scripts_helpers/github/invite_gh_contributors.py \
     --drive_url "https://docs.google.com/spreadsheets/d/..." \
-    --org_name  causify-ai \
+    --org_name  gpsaggese \
     --repo_name tutorials
 
 # Invite a few users passed on the command line, with read-only access.
 dev_scripts_helpers/github/invite_gh_contributors.py \
     --add_gh_user alice \
     --add_gh_user bob \
-    --org_name  causify-ai \
+    --org_name  gpsaggese \
     --repo_name tutorials \
     --permission pull
 ```

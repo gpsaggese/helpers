@@ -17,7 +17,10 @@ import dev_scripts_helpers.dockerize.lib_png as dshdlipn
 
 
 @pytest.mark.superslow
-@pytest.mark.skipif(not hserver.is_host_mac(), reason="See CsfyTask8868")
+@pytest.mark.skipif(
+    not hserver.is_host_mac(),
+    reason="Run only on a Mac: Docker issues of the dockerized tools elsewhere",
+)
 class Test_build_png_container1(hunitest.TestCase):
     """
     Test building the `png` container for tikz to bitmap conversion.
@@ -73,7 +76,10 @@ class Test_build_png_container1(hunitest.TestCase):
 
 
 @pytest.mark.superslow
-@pytest.mark.skipif(not hserver.is_host_mac(), reason="See CsfyTask8868")
+@pytest.mark.skipif(
+    not hserver.is_host_mac(),
+    reason="Run only on a Mac: Docker issues of the dockerized tools elsewhere",
+)
 class Test_run_dockerized_tikz_to_bitmap1(hunitest.TestCase):
     @pytest.mark.timeout(0)
     def test1(self) -> None:
@@ -130,7 +136,10 @@ class Test_run_dockerized_tikz_to_bitmap1(hunitest.TestCase):
 
 
 @pytest.mark.superslow
-@pytest.mark.skipif(not hserver.is_host_mac(), reason="See CsfyTask8868")
+@pytest.mark.skipif(
+    not hserver.is_host_mac(),
+    reason="Run only on a Mac: Docker issues of the dockerized tools elsewhere",
+)
 class Test_run_dockerized_imagemagick1(hunitest.TestCase):
     def test1(self) -> None:
         """

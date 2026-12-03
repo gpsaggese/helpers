@@ -81,7 +81,6 @@ class TestCompareDataframeRows(hunitest.TestCase):
 # #############################################################################
 
 
-@pytest.mark.requires_ck_infra
 @pytest.mark.requires_aws
 class Test_compare_dfs(hunitest.TestCase):
     """

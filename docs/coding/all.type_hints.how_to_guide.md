@@ -60,7 +60,7 @@
 - Example:
   ```python
   @task
-  def run_qa_tests( # type: ignore
+  def run_fast_tests( # type: ignore
     ctx,
     stage="dev",
     version="",

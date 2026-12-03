@@ -437,7 +437,8 @@
   - If a repo needs the behavior, it sets a documented key of `repo_config.yaml`
 - **Why**: `I1` and `I3`, and the Causify grep does not match these names
 - **Alternatives**: keep the branches until the including repos are ported
-- **Status**: proposed
+- **Status**: accepted (2026-12-02): `PR_R5` removes the branches with no
+  new key, per [`D36`](#d36-remove-the-branches-on-repo-names-with-no-new-key)
 
 ### `D32` (Move PR_A2 to v0.1 and list only GHCR)
 
@@ -452,3 +453,102 @@
 - **Alternatives**: keep `PR_A2` in `v0.4`, and set `CSFY_ECR_BASE_PATH` to
   `ghcr.io/gpsaggese` in the thin environment until then
 - **Status**: accepted (2026-12-02)
+
+### `D33` (Rename the env vars in one PR with one commit per area)
+
+- **Decision**: `PR_R2` stays one PR, with one commit per area:
+  - Python code, tests, and golden outcomes
+  - Shell, `devops/`, and the compose and env files
+  - GitHub workflows
+  - Docs, comments, and notebooks
+- **Why**: [`D21`](#d21-rename-every-csfy-am-and-ck-name-in-one-pr) asks for one
+  step; a split by layer leaves a state where the code reads `HELPERS_*` while the
+  container sets `CSFY_*`; the commits keep the review small
+- **Alternatives**:
+  - Two stacked PRs, code then docs
+  - Three stacked PRs by layer
+- **Status**: accepted (2026-12-02)
+
+### `D34` (Replace the CK test markers with requires_aws)
+
+- **Decision**:
+  - Rename the marker `requires_ck_infra` to `requires_aws`, for the tests that need
+    AWS credentials or an S3 bucket
+  - Remove `requires_ck_aws`, which no test uses
+  - Replace `is_CK_S3_available()` and `is_AM_S3_available()` with one check of AWS
+    access, which needs no repo name
+  - The tests that run only inside `amp` are deleted by `PR_R5`
+- **Why**: the marker says what a test needs, not which company runs it
+  ([`D6`](#d6-make-the-code-general-or-remove-it))
+- **Alternatives**:
+  - Remove the markers and use a `skipif` in each test
+  - A generic `requires_infra` marker that the including repo defines
+- **Status**: accepted (2026-12-02)
+
+### `D35` (Remove the Causify host setups and keep the GP Mac checks)
+
+- **Decision**:
+  - Remove the Causify servers from `hserver.py`: `is_dev_csfy()`, `is_dev4()`,
+    `is_ig_prod()`, `is_host_csfy_server()`, `get_dev_csfy_host_names()`, and the
+    "Causify server" setups
+  - The setups become: Mac, Linux, CI, and prod container
+  - Make `is_prod_csfy()` general as `is_inside_prod_container()`
+  - Keep `is_host_gp_mac()` and the tests that use it, since GP owns the repo
+- **Why**: [`D6`](#d6-make-the-code-general-or-remove-it); the servers are gone
+- **Alternatives**: read the server host names from a `repo_config.yaml` key
+- **Status**: accepted (2026-12-02)
+
+### `D36` (Remove the branches on repo names with no new key)
+
+- **Decision**: `PR_R5` removes every branch on `amp`, `cmamp`, `sorr`, `lem`,
+  `lime`, `dev_tools`, `orange`, `lemonade`, `helpers`, and `tutorials`
+  - No new key of `repo_config.yaml`
+  - The `//helpers` and `//tutorials` login skip goes: `invoke docker_pull` pulls
+    with no login and logs in only when the pull fails, so a public image needs no
+    credentials; the push tasks always log in
+  - The `//dev_tools` branches are deleted: the repo no longer exists
+  - The S3 check goes to `PR_R3`
+    ([`D34`](#d34-replace-the-ck-test-markers-with-requires_aws)), and the Airflow
+    DAG dir to `PR_A3`
+  - The rename of `hgit.get_amp_abs_path()` goes to `PR_R4`
+- **Why**: [`D31`](#d31-replace-the-branches-on-repo-names-with-settings); an
+  including repo gets the behavior from its settings, not from its name
+- **Alternatives**:
+  - A key for every branch
+  - A key `docker_info.skip_docker_login` for a public image (rejected 2026-12-02:
+    the login should depend on what the task does, not on a setting)
+  - Never log in on pull
+- **Status**: accepted (2026-12-02)
+
+### `D37` (Keep the listed Causify matches)
+
+- **Decision**: after `PR_R4`, the Causify grep
+  `git grep -i -E "causify|csfy|cryptokaizen|kaizen|623860924167|ck\.infra"`
+  matches only these paths and lines, which
+  `helpers/test/test_no_company_names.py` lists:
+  - The history of the cleanup: `specs/`, `docs/reorg_plan.txt`, the commit
+    history, and `changelog.txt` (no match today)
+  - `docs_mkdocs/`, until `PR_W3`
+  - `papers/`, `docs/blogging/`, `.claude/skills/blog.rules.md`, per
+    [`D26`](#d26-keep-the-remaining-papers-and-the-blogs-as-they-are)
+  - The S3 buckets and the AWS profiles (`ck`, `csfy`), until `PR_A1` and
+    `PR_A3`:
+    - The files `helpers/hs3.py`, `helpers/haws.py`, `helpers/hcache_simple.py`,
+      `helpers/test/test_hs3.py`, and the buildmeister dashboard notebook
+      `dev_scripts_helpers/update_devops_packages/notebooks/Master_buildmeister_dashboard.*`
+    - The bucket names `cryptokaizen-data`, `cryptokaizen-unit-test`, and
+      `cryptokaizen-html` in any file, e.g., `s3_bucket_info` of
+      `repo_config.yaml`, `thin_client_utils.sh`, and the docs
+  - `LICENSE`: the copyright notice
+  - The old -> new tables of the migration notes, and the tests that grep for the
+    old names: `docs/tools/dev_system/all.devops_docker.reference.md`,
+    `helpers/test/test_no_company_env_vars.py`,
+    `helpers/test/test_no_company_names.py`
+- **Why**: the grep is a check only if what stays is listed; the spec named the
+  first groups, and `PR_R4` keeps the others since changing them would rewrite
+  history
+- **Alternatives**:
+  - Keep the outputs of past runs, the Google Drive accounts and local clients of
+    the repo owner, and the content and data that quote the name: rejected
+    (user decision 2026-12-02), they are removed or replaced with neutral names
+- **Status**: accepted (2026-12-02): the user reviewed the list

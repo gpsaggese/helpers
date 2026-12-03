@@ -432,7 +432,8 @@
 - **Changes**:
   - The registry part moved to `PR_A2`, per
     [`D32`](/specs/HelpersTask1465/03-decisions.md#d32-move-pr_a2-to-v01-and-list-only-ghcr):
-    check that no other env var is read at import time
+    `invoke --list` already succeeds with an empty environment (tested on
+    2026-12-02), so no other env var is read at import time
   - Remove the `oms.lib_tasks_binance` import block
 - **Unit tests**: `invoke --list` succeeds in a subprocess with an empty environment,
   except `PATH` and `HOME` (`I4`)
@@ -467,18 +468,18 @@
   - Add no fallback to the old names
   - Rebuild the containers and push a new dev image, which sets `HELPERS_CONTAINER_VERSION`, the name
     that `hversion.check_version()` reads after the rename
-  - Before the merge, the maintainer creates the `HELPERS_*` secrets and variables on
-    GitHub, only for the values that the repo uses: `helpers` needs no AWS value
-    (`I5`)
+  - The maintainer creates no `HELPERS_*` secret or variable: `helpers` needs no AWS
+    value (`I5`), and the repo sets none of the `CSFY_*` names that the workflows
+    read today (checked on 2026-12-02)
   - Write the old -> new table in the PR description, per
     [`R19`](/specs/HelpersTask1465/01-prd.md#r19-migration-notes-for-downstream-repos)
 - **Unit tests**:
   - The code reads the new names
   - A test fails if a `CSFY_`, `AM_`, or `CK_` name is left
 - **Result**: the env vars of the dev system have no company prefix
-- **Spec**:
-  [`06-spec.PR_R2.md`](/specs/HelpersTask1465/06-spec.PR_R2.md); the split by area
-  is still to write
+- **Spec**: [`06-spec.PR_R2.md`](/specs/HelpersTask1465/06-spec.PR_R2.md): one PR
+  with one commit per area, per
+  [`D33`](/specs/HelpersTask1465/03-decisions.md#d33-rename-the-env-vars-in-one-pr-with-one-commit-per-area)
 - **Depends on**: `PR_R1`
 - **Complexity**: high
 
@@ -490,13 +491,18 @@
     and [`CLAUDE.md`](/CLAUDE.md) documents them
     - No test file uses `requires_ck_aws`
 - **Changes**:
-  - Make the host checks general or remove them, per
-    [`D6`](/specs/HelpersTask1465/03-decisions.md#d6-make-the-code-general-or-remove-it)
-  - A host check that stays reads its hosts from a documented setting (`I2`, `I3`)
-  - Remove `requires_ck_aws`, and replace or remove `requires_ck_infra` and its tests
+  - Remove the Causify servers (`is_dev_csfy()`, `is_dev4()`, `is_ig_prod()`, ...),
+    keep `is_host_gp_mac()`, and rename `is_prod_csfy()` to
+    `is_inside_prod_container()`, per
+    [`D35`](/specs/HelpersTask1465/03-decisions.md#d35-remove-the-causify-host-setups-and-keep-the-gp-mac-checks)
+  - Rename `requires_ck_infra` to `requires_aws`, remove `requires_ck_aws`, and
+    replace `is_CK_S3_available()` with `has_aws_access()`, per
+    [`D34`](/specs/HelpersTask1465/03-decisions.md#d34-replace-the-ck-test-markers-with-requires_aws)
   - Update `CLAUDE.md` and the docs of the markers
-- **Unit tests**: the host checks in `helpers/test/test_hserver.py`
+- **Unit tests**: the host checks and `has_aws_access()` in
+  `helpers/test/test_hserver.py`, and the marker selection of `lib_tasks_pytest.py`
 - **Result**: the tests and the host checks have no company names
+- **Spec**: [`06-spec.PR_R3.md`](/specs/HelpersTask1465/06-spec.PR_R3.md)
 - **Depends on**: `PR_R2`
 - **Complexity**: medium
 
@@ -510,15 +516,20 @@
     `is_amp_present()`, which probes for the dir `amp/`
 - **Changes**: per
   [`D31`](/specs/HelpersTask1465/03-decisions.md#d31-replace-the-branches-on-repo-names-with-settings)
-  - Remove the branches, or read a documented key of `repo_config.yaml`
-  - Remove the repo checks of `hgit.py` and update their callers
+  - Remove the branches with no new key: `invoke docker_pull` logs in only when the
+    pull fails, instead of skipping the login for `//helpers`, per
+    [`D36`](/specs/HelpersTask1465/03-decisions.md#d36-remove-the-branches-on-repo-names-with-no-new-key)
+  - Remove the repo checks of `hgit.py`, the tests that run only inside `amp`, and
+    update their callers
   - List the removed functions and the new keys in the migration note
 - **Unit tests**:
   - Each new key, set and not set
   - A test parses the imports and fails on a module of an including repo
+  - A temp repo with its own `repo_config.yaml` gets its own image path
 - **Result**: `helpers` does not know the repos that include it
 - **Requirements**:
   [`R21`](/specs/HelpersTask1465/01-prd.md#r21-no-dependency-on-an-including-repo)
+- **Spec**: [`06-spec.PR_R5.md`](/specs/HelpersTask1465/06-spec.PR_R5.md)
 - **Depends on**: `PR_R3`
 - **Complexity**: medium
 
@@ -529,6 +540,9 @@
 - **Changes**:
   - Links and names: `causify-ai`, `dockerhub.causify`, `cryptokaizen`
   - Drop the `ck.infra` lines in `devops/docker_build/dockerignore.prod`
+  - The ECR account and the `causify_dockerhub` secret that `PR_A2` left in
+    `lib_tasks_docker.py`
+  - Rename `hgit.get_amp_abs_path()`
   - Add a decision that lists the matches that stay, e.g., `docs_mkdocs/` until
     `PR_W3`, and `papers/` and the blog files per
     [`D26`](/specs/HelpersTask1465/03-decisions.md#d26-keep-the-remaining-papers-and-the-blogs-as-they-are)
@@ -536,6 +550,7 @@
 - **Result**: the Causify grep returns only the matches listed as kept
 - **Requirements**:
   [`R6`](/specs/HelpersTask1465/01-prd.md#r6-no-causify-or-ck-names)
+- **Spec**: [`06-spec.PR_R4.md`](/specs/HelpersTask1465/06-spec.PR_R4.md)
 - **Depends on**: `PR_R5`
 - **Complexity**: medium
 
@@ -1014,6 +1029,13 @@
 - **Testing rules**: `.claude/skills/testing.rules.md`
 - **Architecture rules**: `.claude/skills/architecture.rules.md`
 - **Design invariants**: [`all.design_invariants.explanation.md`](/docs/tools/helpers/all.design_invariants.explanation.md)
+- **Docs**: a PR updates, in the same PR, the docs of what a user sets or calls:
+  `repo_config.yaml` keys, env vars, test markers, invoke task options, and public
+  functions that are removed or renamed
+  - Internal edits need no doc change
+  - A new `repo_config.yaml` key is described in a comment of
+    [`repo_config.yaml`](/repo_config.yaml) and in the example of
+    [`all.create_a_super_repo_with_helpers.how_to_guide.md`](/docs/tools/dev_system/all.create_a_super_repo_with_helpers.how_to_guide.md)
 - **Commit gates**: run `pre-commit.py` before each commit, per
   [`CLAUDE.md`](/CLAUDE.md)
 - **PR description**: `.claude/templates/github_PR_description.template.md`, with

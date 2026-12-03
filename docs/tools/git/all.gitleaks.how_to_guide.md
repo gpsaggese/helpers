@@ -64,7 +64,7 @@ The easiest way to run Gitleaks locally is with Docker
 
 ```bash
 > cat .gitleaksignore
-> ck.infra/infra/terraform/environments/preprod/ap-northeast-1/terraform.tfvars:rule3:429
+> infra/terraform/environments/preprod/ap-northeast-1/terraform.tfvars:rule3:429
 > 93f292c3dfa2649ef91f8925b623e79546fa992e:README.md:aws-access-token:121
 ```
 

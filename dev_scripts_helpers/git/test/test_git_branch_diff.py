@@ -431,28 +431,37 @@ class Test__git_diff_with_branch_wrapper(hunitest.TestCase):
 
     def test3(self) -> None:
         """
-        Test that `include_submodules=True` also diffs an existing `amp`.
+        Test that `include_submodules=True` also diffs every submodule.
         """
+        # Prepare inputs.
+        submodule_paths = ["helpers_root", "other_submodule"]
         # Run test.
         with (
             umock.patch.object(dsggibrd, "_git_diff_with_branch") as mock_diff,
-            umock.patch.object(hgit, "is_amp_present", return_value=True),
+            umock.patch.object(
+                hgit, "get_submodule_paths", return_value=submodule_paths
+            ),
             umock.patch.object(hsystem, "cd") as mock_cd,
         ):
             mock_cd.return_value.__enter__ = umock.Mock(return_value=None)
             mock_cd.return_value.__exit__ = umock.Mock(return_value=False)
             self.call(include_submodules=True)
         # Check outputs.
-        self.assertEqual(mock_diff.call_count, 2)
+        self.assertEqual(mock_diff.call_count, 3)
+        self.assertEqual(
+            mock_cd.call_args_list,
+            [umock.call("helpers_root"), umock.call("other_submodule")],
+        )
 
     def test4(self) -> None:
         """
-        Test that `include_submodules=True` skips a missing `amp`.
+        Test that `include_submodules=True` with no submodule diffs only the
+        repo.
         """
         # Run test.
         with (
             umock.patch.object(dsggibrd, "_git_diff_with_branch") as mock_diff,
-            umock.patch.object(hgit, "is_amp_present", return_value=False),
+            umock.patch.object(hgit, "get_submodule_paths", return_value=[]),
         ):
             self.call(include_submodules=True)
         # Check outputs.

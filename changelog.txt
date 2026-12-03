@@ -1,3 +1,12 @@
+# helpers-2.0.0
+- 2026-12-03
+- Rename the company env vars -> `HELPERS_*` (e.g.,
+  `HELPERS_CONTAINER_VERSION`, `HELPERS_DOCKER_ENGINE`); see the old -> new table
+  in `docs/tools/dev_system/all.devops_docker.reference.md` (HelpersTask1490)
+- Remove the company-specific code: host checks, repo-name branches, the Docker
+  Hub registry, `release_sorrentum`, the `integrate_*` and `run_qa_tests` tasks
+- Same Python packages as `helpers-1.7.0`
+
 # helpers-1.7.0
 - 2026-12-02
 - First dev image on `ghcr.io/gpsaggese/helpers` (`linux/amd64`, `linux/arm64`),
