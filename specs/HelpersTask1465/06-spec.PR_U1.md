@@ -198,6 +198,12 @@
 - `install_python_packages.sh` runs `uv sync --frozen --no-install-project
   --inexact`: `--inexact` keeps the `pip` of the venv, as the Poetry flow did;
   the venv is activated before the custom package hook, as before
+- `install_python_packages.sh` reads `required-version` of the image
+  `pyproject.toml` with `tomllib` and installs that `uv` before `uv sync`, so the
+  image writes the `uv` version only in `pyproject.toml` (user choice on
+  2026-12-03, instead of a build arg); `install_os_packages.sh` no longer
+  installs `uv`; tested: the rebuilt image has `uv 0.13.12` in
+  `/usr/local/bin` and the same 170 packages
 - `check_file_size` exempts files named `uv.lock` (644 KB > 512 KB), as it
   exempts notebooks, so the commit gates need no `--no-verify`
 - Tested on 2026-12-03:

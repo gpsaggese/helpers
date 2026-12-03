@@ -26,11 +26,6 @@ apt-get $APT_GET_OPTS install python3 python3-pip python3-venv
 echo "PYTHON VERSION="$(python3 --version)
 echo "PIP VERSION="$(pip3 --version)
 
-# - Install uv.
-# Keep the version in sync with `required-version` of `pyproject.toml`.
-pip3 install uv==0.13.12 --break-system-packages
-echo "UV VERSION="$(uv --version)
-
 # - Install gcc and build tools.
 if [[ 0 == 1 ]]; then
   apt-get install $APT_GET_OPTS build-essential
