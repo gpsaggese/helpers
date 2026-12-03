@@ -774,12 +774,14 @@ def _generate_docker_compose_file(
         "HELPERS_REPO_CONFIG_CHECK=True",
         # Use inferred path for `repo_config.py`.
         "HELPERS_REPO_CONFIG_PATH=",
-        "HELPERS_AWS_ACCESS_KEY_ID=$HELPERS_AWS_ACCESS_KEY_ID",
-        "HELPERS_AWS_DEFAULT_REGION=$HELPERS_AWS_DEFAULT_REGION",
-        "HELPERS_AWS_PROFILE=$HELPERS_AWS_PROFILE",
-        "HELPERS_AWS_S3_BUCKET=$HELPERS_AWS_S3_BUCKET",
-        "HELPERS_AWS_SECRET_ACCESS_KEY=$HELPERS_AWS_SECRET_ACCESS_KEY",
-        "HELPERS_AWS_SESSION_TOKEN=$HELPERS_AWS_SESSION_TOKEN",
+        # The AWS vars are listed by bare name: Docker Compose passes them only
+        # when they are set on the host, so a repo with no AWS account gets none.
+        "AWS_ACCESS_KEY_ID",
+        "AWS_DEFAULT_REGION",
+        "AWS_PROFILE",
+        "AWS_SECRET_ACCESS_KEY",
+        "AWS_SESSION_TOKEN",
+        "HELPERS_S3_BUCKET",
         # The path of the outermost Git root on the host.
         f"HELPERS_HOST_GIT_ROOT_PATH={git_host_root_path}",
         # The path of the outermost Git root in the Docker container.

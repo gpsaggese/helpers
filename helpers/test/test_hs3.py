@@ -1,5 +1,6 @@
 import logging
 import os
+import unittest.mock as umock
 from typing import Generator, Tuple
 
 import pytest
@@ -345,42 +346,23 @@ class TestGenerateAwsFiles(hunitest.TestCase):
     # This will be run before and after each test.
     @pytest.fixture(autouse=True)
     def setup_teardown_test(self) -> Generator:
-        # Run before each test.
-        self.set_up_test()
-        yield
-        # Run after each test.
-        self.tear_down_test()
-
-    def set_up_test(self) -> None:
-        self.setUp()
-        os.environ["MOCK_AWS_ACCESS_KEY_ID"] = "mock_access_key"
-        os.environ["MOCK_AWS_SECRET_ACCESS_KEY"] = "mock_secret_access_key"
-        os.environ["MOCK_AWS_SESSION_TOKEN"] = "mock_session_token"
-        os.environ["MOCK_AWS_S3_BUCKET"] = "mock_s3_bucket"
-        os.environ["MOCK_AWS_DEFAULT_REGION"] = "mock_default_region"
-        os.environ["TEST_AWS_ACCESS_KEY_ID"] = "test_access_key"
-        os.environ["TEST_AWS_SECRET_ACCESS_KEY"] = "test_secret_access_key"
-        os.environ["TEST_AWS_SESSION_TOKEN"] = "test_session_token"
-        os.environ["TEST_AWS_S3_BUCKET"] = "test_s3_bucket"
-        os.environ["TEST_AWS_DEFAULT_REGION"] = "test_default_region"
-        # Generate AWS files with mock AWS profiles.
-        self._scratch_test_dir = self.get_scratch_space()
-        aws_profiles = ["mock", "test"]
-        hs3.generate_aws_files(
-            home_dir=self._scratch_test_dir, aws_profiles=aws_profiles
-        )
-
-    def tear_down_test(self) -> None:
-        del os.environ["MOCK_AWS_ACCESS_KEY_ID"]
-        del os.environ["MOCK_AWS_SECRET_ACCESS_KEY"]
-        del os.environ["MOCK_AWS_SESSION_TOKEN"]
-        del os.environ["MOCK_AWS_S3_BUCKET"]
-        del os.environ["MOCK_AWS_DEFAULT_REGION"]
-        del os.environ["TEST_AWS_ACCESS_KEY_ID"]
-        del os.environ["TEST_AWS_SECRET_ACCESS_KEY"]
-        del os.environ["TEST_AWS_SESSION_TOKEN"]
-        del os.environ["TEST_AWS_S3_BUCKET"]
-        del os.environ["TEST_AWS_DEFAULT_REGION"]
+        # Set the standard AWS env vars only while the test runs.
+        aws_env = {
+            "AWS_ACCESS_KEY_ID": "mock_access_key",
+            "AWS_SECRET_ACCESS_KEY": "mock_secret_access_key",
+            "AWS_SESSION_TOKEN": "mock_session_token",
+            "AWS_DEFAULT_REGION": "mock_default_region",
+            "HELPERS_S3_BUCKET": "mock_s3_bucket",
+        }
+        with umock.patch.dict(os.environ, aws_env):
+            self.setUp()
+            # Generate AWS files with the same env vars for two profiles.
+            self._scratch_test_dir = self.get_scratch_space()
+            aws_profiles = ["mock", "test"]
+            hs3.generate_aws_files(
+                home_dir=self._scratch_test_dir, aws_profiles=aws_profiles
+            )
+            yield
 
     def helper(self, file_name: str, expected: str) -> None:
         # Check.
@@ -401,10 +383,10 @@ class TestGenerateAwsFiles(hunitest.TestCase):
         aws_s3_bucket=mock_s3_bucket
 
         [test]
-        aws_access_key_id=test_access_key
-        aws_secret_access_key=test_secret_access_key
-        aws_session_token=test_session_token
-        aws_s3_bucket=test_s3_bucket
+        aws_access_key_id=mock_access_key
+        aws_secret_access_key=mock_secret_access_key
+        aws_session_token=mock_session_token
+        aws_s3_bucket=mock_s3_bucket
         """
         self.helper(file_name, expected)
 
@@ -418,7 +400,7 @@ class TestGenerateAwsFiles(hunitest.TestCase):
         region=mock_default_region
 
         [profile test]
-        region=test_default_region
+        region=mock_default_region
         """
         self.helper(file_name, expected)
 

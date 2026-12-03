@@ -64,7 +64,6 @@ set_up_docker_git
 
 # Check set-up.
 if [[ $HELPERS_TEST_SETUP ]]; then
-    set_up_docker_aws
     ./devops/docker_run/test_setup.sh
 
     # Test the installed packages.

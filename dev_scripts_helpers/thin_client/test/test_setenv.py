@@ -318,8 +318,6 @@ class TestSetenvOutput(_SetenvTestCase):
             "HELPERS_HOST_OS_NAME=",
             "HELPERS_HOST_USER_NAME=",
             "HELPERS_HOST_OS_VERSION=",
-            "HELPERS_AWS_PROFILE=",
-            "HELPERS_AWS_S3_BUCKET=",
         ]
         # Check for expected environment variables.
         for var in expected_vars:

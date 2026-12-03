@@ -249,7 +249,7 @@ def _set_task_definition_config(
     task_definition_config["containerDefinitions"][0]["environment"][0][
         "value"
     ] = registry_url
-    # Set environment variable `HELPERS_AWS_DEFAULT_REGION`.
+    # Set the region of the AWS env var `AWS_DEFAULT_REGION`.
     task_definition_config["containerDefinitions"][0]["environment"][1][
         "value"
     ] = region

@@ -540,12 +540,18 @@ def _get_aws_config(file_name: str) -> configparser.RawConfigParser:
 #   - the credentials (e.g., `aws_access_key_id`, `aws_secret_access_key`,
 #     `aws_region`)
 #   - other variables (e.g., `aws_s3_bucket`)
-# - The variables that are extracted from the files are passed through env vars
-#   directly for GitHub Actions CI
-#   - One can specify env vars conditioned to different profiles using the AWS
-#     profile
-#   - E.g., `ck` profile for `AWS_ACCESS_KEY_ID` corresponds to
-#     `HELPERS_AWS_ACCESS_KEY_ID`
+# - The credentials are passed through the standard AWS env vars (e.g.,
+#   `AWS_ACCESS_KEY_ID`, `AWS_DEFAULT_REGION`), the same for every profile: a
+#   second AWS account uses a profile in `~/.aws`
+# - The data bucket is passed through `HELPERS_S3_BUCKET`
+
+
+# Map from the keys of the credentials to the standard AWS env vars.
+_AWS_ENV_VARS = {
+    "aws_access_key_id": "AWS_ACCESS_KEY_ID",  # gitleaks:allow
+    "aws_secret_access_key": "AWS_SECRET_ACCESS_KEY",  # gitleaks:allow
+    "aws_region": "AWS_DEFAULT_REGION",
+}
 
 
 @functools.lru_cache
@@ -563,31 +569,10 @@ def get_aws_credentials(
     if aws_profile == "__mock__":
         # `mock` profile is artificial construct used only in tests.
         aws_profile = aws_profile.strip("__")
-    # TODO(Juraj): needed because ENV_VARS are now prefixed with
-    # `HELPERS_` for the profiles `am` and `ck`. Proper fix to come in
-    # CmTask11095.
-    # profile_prefix = aws_profile.upper()
-    profile_prefix = (
-        "HELPERS" if aws_profile.upper() in ["AM", "CK"] else aws_profile.upper()
-    )
     result: Dict[str, Optional[str]] = {}
-    if f"{profile_prefix}_AWS_SESSION_TOKEN" in os.environ:
-        key_to_env_var: Dict[str, str] = {
-            "aws_access_key_id": f"{profile_prefix}_AWS_ACCESS_KEY_ID",  # gitleaks:allow
-            "aws_secret_access_key": f"{profile_prefix}_AWS_SECRET_ACCESS_KEY",  # gitleaks:allow
-            "aws_session_token": f"{profile_prefix}_AWS_SESSION_TOKEN",
-            # TODO(gp): AWS_DEFAULT_REGION -> AWS_REGION so we can use the invariant
-            #  that the var is simply the capitalized version of the key.
-            "aws_region": f"{profile_prefix}_AWS_DEFAULT_REGION",
-        }
-    else:
-        key_to_env_var: Dict[str, str] = {
-            "aws_access_key_id": f"{profile_prefix}_AWS_ACCESS_KEY_ID",  # gitleaks:allow
-            "aws_secret_access_key": f"{profile_prefix}_AWS_SECRET_ACCESS_KEY",  # gitleaks:allow
-            # TODO(gp): AWS_DEFAULT_REGION -> AWS_REGION so we can use the invariant
-            #  that the var is simply the capitalized version of the key.
-            "aws_region": f"{profile_prefix}_AWS_DEFAULT_REGION",
-        }
+    key_to_env_var: Dict[str, str] = dict(_AWS_ENV_VARS)
+    if "AWS_SESSION_TOKEN" in os.environ:
+        key_to_env_var["aws_session_token"] = "AWS_SESSION_TOKEN"
     # If all the AWS credentials are passed through env vars, they override the
     # config file.
     env_var_override = False
@@ -613,11 +598,7 @@ def get_aws_credentials(
             )
             hdbg.dassert_in(env_var, os.environ)
             result[key] = os.environ[env_var]
-        if f"{profile_prefix}_AWS_SESSION_TOKEN" in os.environ:
-            result["aws_session_token"] = os.environ[
-                f"{profile_prefix}_AWS_SESSION_TOKEN"
-            ]
-        else:
+        if "AWS_SESSION_TOKEN" not in os.environ:
             result["aws_session_token"] = None
     else:
         _LOG.debug("Using AWS credentials from files")
@@ -662,23 +643,14 @@ def get_aws_credentials(
 # TODO(Nikola): CmTask #1810 "Increase test coverage in helpers/hs3.py"
 def get_s3_bucket_path(aws_profile: str, add_s3_prefix: bool = True) -> str:
     """
-    Return the S3 bucket from environment variable corresponding to a given
-    `aws_profile`.
+    Return the S3 bucket from the `HELPERS_S3_BUCKET` env var, or from the
+    profile in `~/.aws`.
 
-    E.g., `aws_profile="am"` uses the value in `HELPERS_AWS_S3_BUCKET` which
-    is usually set to `s3://alphamatic-data`.
+    E.g., `HELPERS_S3_BUCKET=alphamatic-data` gives `s3://alphamatic-data`.
     """
     hdbg.dassert_type_is(aws_profile, str)
-    # TODO(Juraj): needed because ENV_VARS are now prefixed with
-    # `HELPERS_` for the profiles `am` and `ck`. Proper fix to come in
-    # CmTask11095.
-    prefix = aws_profile.upper()
-    prefix = (
-        "HELPERS" if aws_profile.upper() in ["AM", "CK"] else aws_profile.upper()
-    )
-    env_var = f"{prefix}_AWS_S3_BUCKET"
-    if env_var in os.environ:
-        _LOG.debug("No env var '%s'", env_var)
+    env_var = "HELPERS_S3_BUCKET"
+    if os.environ.get(env_var, "") != "":
         s3_bucket = os.environ[env_var]
     else:
         # Fall-back to local credentials.
@@ -799,16 +771,7 @@ def _get_aws_config_text(aws_profile: str) -> str:
     """
     Generate text for the AWS config file, i.e. ".aws/config".
     """
-    # Set which env vars we need to get.
-    # TODO(Juraj): needed because ENV_VARS are now prefixed with
-    # `HELPERS_` for the profiles `am` and `ck`. Proper fix to come in
-    # CmTask11095.
-    # profile_prefix = aws_profile.upper()
-    profile_prefix = (
-        "HELPERS" if aws_profile.upper() in ["AM", "CK"] else aws_profile.upper()
-    )
-    region_env_var = f"{profile_prefix}_AWS_DEFAULT_REGION"
-    key_to_env_var = {"region": region_env_var}
+    key_to_env_var = {"region": _AWS_ENV_VARS["aws_region"]}
     # Check that env vars are set.
     _dassert_all_env_vars_set(key_to_env_var)
     text = _get_aws_file_text(key_to_env_var)
@@ -820,33 +783,18 @@ def _get_aws_config_text(aws_profile: str) -> str:
 def _get_aws_credentials_text(aws_profile: str) -> str:
     """
     Generate text for the AWS credentials file, i.e. ".aws/credentials".
+
+    The bucket is written only when `HELPERS_S3_BUCKET` is set.
     """
-    # Set which env vars we need to get.
-    # TODO(Juraj): needed because ENV_VARS are now prefixed with
-    # `HELPERS_` for the profiles `am` and `ck`. Proper fix to come in
-    # CmTask11095.
-    # profile_prefix = aws_profile.upper()
-    profile_prefix = (
-        "HELPERS" if aws_profile.upper() in ["AM", "CK"] else aws_profile.upper()
-    )
+    key_to_env_var = dict(_AWS_ENV_VARS)
+    key_to_env_var.pop("aws_region")
     # Check if AWS session token is set in environment variable.
-    if f"{profile_prefix}_AWS_SESSION_TOKEN" in os.environ:
-        key_to_env_var = {
-            "aws_access_key_id": f"{profile_prefix}_AWS_ACCESS_KEY_ID",  # gitleaks:allow
-            "aws_secret_access_key": f"{profile_prefix}_AWS_SECRET_ACCESS_KEY",  # gitleaks:allow
-            "aws_session_token": f"{profile_prefix}_AWS_SESSION_TOKEN",
-            # TODO(heanh): Is this needed?
-            "aws_s3_bucket": f"{profile_prefix}_AWS_S3_BUCKET",
-        }
-    else:
-        key_to_env_var = {
-            "aws_access_key_id": f"{profile_prefix}_AWS_ACCESS_KEY_ID",  # gitleaks:allow
-            "aws_secret_access_key": f"{profile_prefix}_AWS_SECRET_ACCESS_KEY",  # gitleaks:allow
-            # TODO(heanh): Is this needed?
-            "aws_s3_bucket": f"{profile_prefix}_AWS_S3_BUCKET",
-        }
+    if "AWS_SESSION_TOKEN" in os.environ:
+        key_to_env_var["aws_session_token"] = "AWS_SESSION_TOKEN"
     # Check that env vars are set.
     _dassert_all_env_vars_set(key_to_env_var)
+    if os.environ.get("HELPERS_S3_BUCKET", "") != "":
+        key_to_env_var["aws_s3_bucket"] = "HELPERS_S3_BUCKET"
     text = _get_aws_file_text(key_to_env_var)
     text.insert(0, f"[{aws_profile}]")
     text = "\n".join(text)
@@ -1101,7 +1049,7 @@ def get_s3_bucket_from_stage(
     }
     # TODO(Juraj): hack applied until a solution for #CmTask6620 is found.
     # Retrieve the region from the environment variable or use the default region 'eu-north-1'.
-    region = os.environ.get("HELPERS_AWS_DEFAULT_REGION", "eu-north-1")
+    region = os.environ.get("AWS_DEFAULT_REGION", "eu-north-1")
     # TODO(Juraj): hack applied until a solution for #CmTask6620 is found.
     if region == "ap-northeast-1":
         _S3_BUCKET_BY_STAGE["preprod"] = "cryptokaizen-data-tokyo.preprod"

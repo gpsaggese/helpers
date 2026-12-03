@@ -725,45 +725,12 @@ def _publish_html_coverage_report_on_s3(aws_profile: str) -> None:
     # version. See CmTask #2400.
     use_aws_copy = True
     if use_aws_copy:
-        sudo_prefix = ""
-        if hserver.is_inside_ci():
-            # There is no AWS config in GH action, thus create default one from
-            # chosen profile. To bypass permission errors, `sudo` is used.
-            sudo_prefix = "sudo "
-            aws_set_param_cmd = "sudo aws configure set"
-            aws_set_profile_cmd = f"--profile {aws_profile}"
-            # TODO(Juraj): needed because ENV_VARS are now prefixed with
-            # `HELPERS_` for the profiles `am` and `ck`. Proper fix to come in
-            # CmTask11095.
-            # profile_prefix = aws_profile.upper()
-            profile_prefix = (
-                "HELPERS"
-                if aws_profile.upper() in ["AM", "CK"]
-                else aws_profile.upper()
-            )
-            # Check if AWS session token is set in environment variable.
-            if f"{profile_prefix}_AWS_SESSION_TOKEN" in os.environ:
-                aws_set_value_pairs = [
-                    f"aws_access_key_id ${profile_prefix}_AWS_ACCESS_KEY_ID",  # gitleaks:allow
-                    f"aws_secret_access_key ${profile_prefix}_AWS_SECRET_ACCESS_KEY",  # gitleaks:allow
-                    f"aws_session_token ${profile_prefix}_AWS_SESSION_TOKEN",
-                    f"region ${profile_prefix}_AWS_DEFAULT_REGION",
-                ]
-            else:
-                aws_set_value_pairs = [
-                    f"aws_access_key_id ${profile_prefix}_AWS_ACCESS_KEY_ID",  # gitleaks:allow
-                    f"aws_secret_access_key ${profile_prefix}_AWS_SECRET_ACCESS_KEY",  # gitleaks:allow
-                    f"region ${profile_prefix}_AWS_DEFAULT_REGION",
-                ]
-            aws_config_cmds = [
-                f"{aws_set_param_cmd} {aws_set_value_pair} {aws_set_profile_cmd}"
-                for aws_set_value_pair in aws_set_value_pairs
-            ]
-            aws_config_pipe_cmd = " && ".join(aws_config_cmds)
-            hsystem.system(aws_config_pipe_cmd)
+        # In CI the AWS CLI reads the standard AWS env vars, so no profile is
+        # passed.
+        profile_arg = "" if hserver.is_inside_ci() else f" --profile {aws_profile}"
         cp_cmd = (
-            f"{sudo_prefix}aws s3 cp {local_coverage_path} {s3_html_coverage_path} "
-            f"--recursive --profile {aws_profile}"
+            f"aws s3 cp {local_coverage_path} {s3_html_coverage_path} "
+            f"--recursive{profile_arg}"
         )
         hsystem.system(cp_cmd)
     else:

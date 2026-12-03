@@ -184,7 +184,7 @@
   aws_secret_access_key=**
 
   > printenv | grep HELPERS_
-  HELPERS_AWS_PROFILE=ck
+  AWS_PROFILE=<profile>
   ```
 
 - If you don't have them, you need to re-run `source dev_scripts/setenv.sh` in
