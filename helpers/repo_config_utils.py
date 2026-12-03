@@ -465,6 +465,69 @@ class RepoConfig:
         value: str = s3_bucket_info[key]
         return value
 
+    # aws_info, airflow_info, and the data bucket of s3_bucket_info.
+
+    def get_aws_profile(self, environment: str) -> Optional[str]:
+        """
+        Return the AWS profile of an environment.
+
+        :param environment: the environment (e.g., `test`, `preprod`, `prod`)
+        :return: the profile, or `None` for the default profile of the user
+        """
+        profile_by_environment = self._get_optional_map(
+            "aws_info", "profile_by_environment"
+        )
+        assert environment in profile_by_environment, (
+            f"Can't find 'aws_info.profile_by_environment.{environment}' in "
+            "repo_config.yaml"
+        )
+        profile: Optional[str] = profile_by_environment[environment]
+        return profile
+
+    def get_airflow_dags_dir(self, name: str) -> str:
+        """
+        Return the Airflow DAGs dir of a platform or of a test release.
+
+        :param name: the platform (`EC2`, `K8`) or `test`
+        :return: the dir of the DAGs on the Airflow host
+        """
+        dags_dir = self._get_optional_map("airflow_info", "dags_dir")
+        assert name in dags_dir, (
+            f"Can't find 'airflow_info.dags_dir.{name}' in repo_config.yaml"
+        )
+        value: str = dags_dir[name]
+        return value
+
+    def get_data_bucket_name(self, stage: str) -> str:
+        """
+        Return the name of the data bucket of a stage.
+
+        :param stage: the stage (e.g., `test`, `preprod`, `prod`)
+        :return: the bucket name, without the `s3://` prefix
+        """
+        data_bucket_name = self._get_optional_map(
+            "s3_bucket_info", "data_bucket_name"
+        )
+        assert stage in data_bucket_name, (
+            f"Can't find 's3_bucket_info.data_bucket_name.{stage}' in "
+            "repo_config.yaml"
+        )
+        value: str = data_bucket_name[stage]
+        return value
+
+    def _get_optional_map(self, section: str, key: str) -> Dict[str, Any]:
+        """
+        Return a map of an optional section of `repo_config.yaml`.
+
+        :param section: the section (e.g., `aws_info`)
+        :param key: the key of the map in the section
+        :return: the map
+        """
+        value = (self._data.get(section) or {}).get(key)
+        # We can't use `hdbg` since it creates a circular import.
+        assert value, f"Can't find '{section}.{key}' in repo_config.yaml"
+        return value
+
     def get_dir_suffix(self) -> str:
         """
         Return the suffix of the dev_scripts_{dir_suffix} dir for the repo.

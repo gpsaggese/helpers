@@ -23,7 +23,6 @@ import helpers.henv as henv
 import helpers.hgit as hgit
 import helpers.hio as hio
 import helpers.hprint as hprint
-import helpers.hs3 as hs3
 import helpers.hserver as hserver
 import helpers.hsystem as hsystem
 import helpers.hversion as hversio
@@ -57,6 +56,11 @@ def _get_aws_cli_version() -> int:
     # > aws --version
     # aws-cli/1.19.49 Python/3.7.6 Darwin/19.6.0 botocore/1.20.49
     # aws-cli/1.20.1 Python/3.9.5 Darwin/19.6.0 botocore/1.20.106
+    hdbg.dassert(
+        hsystem.check_exec("aws"),
+        "The AWS CLI is not installed: the `aws` command is needed for ECR "
+        "login",
+    )
     cmd = "aws --version"
     res = hsystem.system_to_one_line(cmd)[1]
     # Parse the output.
@@ -103,20 +107,23 @@ def _docker_login_ecr() -> None:
     #   -p eyJ... \
     #   -e none \
     #   https://*****.dkr.ecr.us-east-1.amazonaws.com
-    # TODO(gp): Move this to var in repo_config.py.
-    # TODO(gp): Hack
-    profile = "ck"
-    region = hs3.AWS_EUROPE_REGION_1
+    # The ECR region is the one in the URL, e.g., `eu-north-1` in
+    # `<account>.dkr.ecr.eu-north-1.amazonaws.com`.
+    ecr_base_path = get_registry_base_path(registry="ecr")
+    m = re.search(r"\.ecr\.([a-z0-9-]+)\.amazonaws\.com", ecr_base_path)
+    hdbg.dassert_is_not(m, None, "Can't find the region of '%s'", ecr_base_path)
+    assert m is not None
+    region = m.group(1)
+    # No profile is passed: the AWS CLI uses the default profile.
     cmd = ""
     if major_version == 1:
-        cmd = f"eval $(aws ecr get-login --profile {profile} --no-include-email --region {region})"
+        cmd = f"eval $(aws ecr get-login --no-include-email --region {region})"
     elif major_version == 2:
-        ecr_base_path = get_registry_base_path(registry="ecr")
         # TODO(Nikola): Remove `_get_aws_cli_version()` and use only `aws ecr get-login-password`
         #  as it is present in both versions of `awscli`.
         cmd = (
             "docker login -u AWS -p "
-            f"$(aws ecr get-login-password --profile {profile}) "
+            "$(aws ecr get-login-password) "
             f"https://{ecr_base_path}"
         )
     else:
@@ -774,12 +781,14 @@ def _generate_docker_compose_file(
         "HELPERS_REPO_CONFIG_CHECK=True",
         # Use inferred path for `repo_config.py`.
         "HELPERS_REPO_CONFIG_PATH=",
-        "HELPERS_AWS_ACCESS_KEY_ID=$HELPERS_AWS_ACCESS_KEY_ID",
-        "HELPERS_AWS_DEFAULT_REGION=$HELPERS_AWS_DEFAULT_REGION",
-        "HELPERS_AWS_PROFILE=$HELPERS_AWS_PROFILE",
-        "HELPERS_AWS_S3_BUCKET=$HELPERS_AWS_S3_BUCKET",
-        "HELPERS_AWS_SECRET_ACCESS_KEY=$HELPERS_AWS_SECRET_ACCESS_KEY",
-        "HELPERS_AWS_SESSION_TOKEN=$HELPERS_AWS_SESSION_TOKEN",
+        # The AWS vars are listed by bare name: Docker Compose passes them only
+        # when they are set on the host, so a repo with no AWS account gets none.
+        "AWS_ACCESS_KEY_ID",
+        "AWS_DEFAULT_REGION",
+        "AWS_PROFILE",
+        "AWS_SECRET_ACCESS_KEY",
+        "AWS_SESSION_TOKEN",
+        "HELPERS_S3_BUCKET",
         # The path of the outermost Git root on the host.
         f"HELPERS_HOST_GIT_ROOT_PATH={git_host_root_path}",
         # The path of the outermost Git root in the Docker container.

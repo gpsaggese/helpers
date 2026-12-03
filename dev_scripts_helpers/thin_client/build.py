@@ -16,7 +16,6 @@ import argparse
 import logging
 import os
 import shutil
-import subprocess
 import tomllib
 
 import thin_client_utils as tcu
@@ -88,13 +87,12 @@ def _main(parser: argparse.ArgumentParser) -> None:
     hdbg.init_logger(verbosity=args.log_level, use_exec_path=True)
     _, python_version = hsystem.system_to_string("python3 --version")
     _LOG.info("# python=%s", python_version)
-    try:
+    # The AWS CLI is optional: only the steps that copy to or from S3 need it.
+    if hsystem.check_exec("aws"):
         _, aws_version = hsystem.system_to_string("aws --version")
         _LOG.info("# aws=%s", aws_version)
-    except subprocess.CalledProcessError:
-        raise RuntimeError(
-            "AWS CLI is not installed. Please install it and try again."
-        )
+    else:
+        _LOG.warning("# aws is not installed: the S3 steps will fail")
     dir_suffix = hrecouti.get_repo_config().get_dir_suffix()
     # Create the virtual environment.
     venv_dir = tcu.get_venv_dir(dir_suffix)

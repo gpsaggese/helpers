@@ -157,12 +157,17 @@
 
 | Old names | New name |
 | :-- | :-- |
-| `CSFY_AWS_ACCESS_KEY_ID`, `AM_AWS_ACCESS_KEY_ID`, `CK_AWS_ACCESS_KEY_ID` | `HELPERS_AWS_ACCESS_KEY_ID` |
-| `CSFY_AWS_DEFAULT_REGION`, `AM_AWS_DEFAULT_REGION`, `CK_AWS_DEFAULT_REGION` | `HELPERS_AWS_DEFAULT_REGION` |
-| `CSFY_AWS_PROFILE`, `AM_AWS_PROFILE` | `HELPERS_AWS_PROFILE` |
-| `CSFY_AWS_S3_BUCKET`, `AM_AWS_S3_BUCKET`, `CK_AWS_S3_BUCKET` | `HELPERS_AWS_S3_BUCKET` |
-| `CSFY_AWS_SECRET_ACCESS_KEY`, `AM_AWS_SECRET_ACCESS_KEY`, `CK_AWS_SECRET_ACCESS_KEY` | `HELPERS_AWS_SECRET_ACCESS_KEY` |
-| `CSFY_AWS_SESSION_TOKEN` | `HELPERS_AWS_SESSION_TOKEN` |
+| `CSFY_AWS_ACCESS_KEY_ID`, `AM_AWS_ACCESS_KEY_ID`, `CK_AWS_ACCESS_KEY_ID` | `AWS_ACCESS_KEY_ID` |
+| `CSFY_AWS_DEFAULT_REGION`, `AM_AWS_DEFAULT_REGION`, `CK_AWS_DEFAULT_REGION` | `AWS_DEFAULT_REGION` |
+| `CSFY_AWS_PROFILE`, `AM_AWS_PROFILE` | `AWS_PROFILE` |
+| `HELPERS_AWS_ACCESS_KEY_ID` | `AWS_ACCESS_KEY_ID` |
+| `HELPERS_AWS_DEFAULT_REGION` | `AWS_DEFAULT_REGION` |
+| `HELPERS_AWS_SECRET_ACCESS_KEY` | `AWS_SECRET_ACCESS_KEY` |
+| `HELPERS_AWS_SESSION_TOKEN` | `AWS_SESSION_TOKEN` |
+| `HELPERS_AWS_S3_BUCKET` | `HELPERS_S3_BUCKET` |
+| `CSFY_AWS_S3_BUCKET`, `AM_AWS_S3_BUCKET`, `CK_AWS_S3_BUCKET` | `HELPERS_S3_BUCKET` |
+| `CSFY_AWS_SECRET_ACCESS_KEY`, `AM_AWS_SECRET_ACCESS_KEY`, `CK_AWS_SECRET_ACCESS_KEY` | `AWS_SECRET_ACCESS_KEY` |
+| `CSFY_AWS_SESSION_TOKEN` | `AWS_SESSION_TOKEN` |
 | `CSFY_CI` | `HELPERS_CI` |
 | `AM_CONFIG_CODE` | `HELPERS_CONFIG_CODE` |
 | `AM_CONTAINER_VERSION`, `CK_CONTAINER_VERSION` | `HELPERS_CONTAINER_VERSION` |
@@ -229,6 +234,7 @@
     - Empty lines are ignored
   - Available install scripts:
     - `install_os_aws_cli.sh`: install AWS CLI V2 for multiple architectures
+      (disabled by default)
     - `install_os_github_cli.sh`: install GitHub CLI and configure repository
     - `install_os_graphviz.sh`: install GraphViz and related packages for
       diagram generation
@@ -247,6 +253,12 @@
   install_os_graphviz.sh
   ```
 
+- **Migration note**: the image does not install the AWS CLI by default:
+  `install_os_aws_cli.sh` is commented out in `os_packages.txt`. A repo that
+  needs the `aws` command enables that line in its own `os_packages.txt`, or
+  installs the CLI in its Dockerfile. The code that calls `aws` asserts with a
+  message when the command is missing
+
 - **Important**: While it is technically possible to build the Docker image
   without any OS packages listed in `os_packages.txt` (by commenting out all
   entries), be aware that certain `helpers` modules depend on specific OS
@@ -255,8 +267,9 @@
   example:
   - `hs3.py` functions like `copy_file_to_s3()` and
     `copy_data_from_s3_to_local_dir()` use AWS CLI commands (`aws s3 cp`,
-    `aws s3 sync`) which require the `awscli` package (installed via
-    `install_os_aws_cli.sh`)
+    `aws s3 sync`), which the image does not install unless
+    `install_os_aws_cli.sh` is enabled: they assert with a clear message when
+    the `aws` command is missing
   - `lib_tasks_gh.py` functions like `gh_create_pr()`, `gh_workflow_list()`, and
     `gh_issue_title()` use GitHub CLI commands (`gh pr create`,
     `gh workflow list`, `gh issue view`) which require the `gh` package
@@ -279,7 +292,6 @@
   - Add a new line with the script name:
     ```
     install_os_publishing_tools.sh
-    install_os_aws_cli.sh
     install_os_github_cli.sh
     install_os_graphviz.sh
     install_os_<package_name>.sh
@@ -347,7 +359,7 @@
       cap_add:
         - SYS_ADMIN
       environment:
-        - HELPERS_AWS_ACCESS_KEY_ID=$HELPERS_AWS_ACCESS_KEY_ID
+        - AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID
         ...
         - HELPERS_ENABLE_DIND=0
         - HELPERS_FORCE_TEST_FAIL=$HELPERS_FORCE_TEST_FAIL

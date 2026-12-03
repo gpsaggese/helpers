@@ -185,10 +185,10 @@ The needed tokens are listed below. The secret values are stored in 1Password.
 - Use: force failing a task to verify that a unit test failure is detected by the test
   runs
 
-### HELPERS_AWS_S3_BUCKET
+### HELPERS_S3_BUCKET
 
 - Use: reference the AM S3 bucket
-- Value: `<HELPERS_AWS_S3_BUCKET>`
+- Value: `<HELPERS_S3_BUCKET>`
 
 ### HELPERS_TELEGRAM_TOKEN
 
@@ -233,36 +233,36 @@ The needed tokens are listed below. The secret values are stored in 1Password.
   HELPERS_TG_BUILDBOT_TOKEN=<DEV_TOOLS_AM_TG_BUILDBOT_TOKEN>
   ```
 
-### HELPERS_AWS_ACCESS_KEY_ID
+### AWS_ACCESS_KEY_ID
 
 - Aka `AWS_ACCESS_KEY_ID` in v1.x
 - Value: generate on AWS IAM
   - It's generated to the user `gihub_actions`
-  - `<HELPERS_AWS_ACCESS_KEY_ID>`
+  - `<AWS_ACCESS_KEY_ID>`
 
-### HELPERS_AWS_SECRET_ACCESS_KEY
+### AWS_SECRET_ACCESS_KEY
 
 - Aka `AWS_ACCESS_KEY_ID` in v1.x
 - Value: generate on AWS IAM
-  - `<HELPERS_AWS_SECRET_ACCESS_KEY>`
+  - `<AWS_SECRET_ACCESS_KEY>`
 
-### HELPERS_AWS_DEFAULT_REGION
+### AWS_DEFAULT_REGION
 
 - Aka `HELPERS_DEFAULT_REGION` in v1.x
 - Value: `us-east-1`
 
-### HELPERS_AWS_ACCESS_KEY_ID
+### AWS_ACCESS_KEY_ID
 
-- Value: `<HELPERS_AWS_ACCESS_KEY_ID>`
+- Value: `<AWS_ACCESS_KEY_ID>`
 
-### HELPERS_AWS_SECRET_ACCESS_KEY
+### AWS_SECRET_ACCESS_KEY
 
-- Value: `<HELPERS_AWS_SECRET_ACCESS_KEY>`
+- Value: `<AWS_SECRET_ACCESS_KEY>`
 
-### HELPERS_AWS_S3_BUCKET
+### HELPERS_S3_BUCKET
 
 - Use: to reference the CK S3 bucket
-- Value: `<HELPERS_AWS_S3_BUCKET>`
+- Value: `<HELPERS_S3_BUCKET>`
 
 ### GH_ACTION_ACCESS_TOKEN
 
@@ -514,9 +514,9 @@ will be used to run the action.
 - name: Configure AWS credentials
   uses: aws-actions/configure-aws-credentials@v1
   with:
-    aws-access-key-id: ${{ secrets.HELPERS_AWS_ACCESS_KEY_ID }}
-    aws-secret-access-key: ${{ secrets.HELPERS_AWS_SECRET_ACCESS_KEY }}
-    aws-region: ${{ secrets.HELPERS_AWS_DEFAULT_REGION }}
+    aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+    aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+    aws-region: ${{ secrets.AWS_DEFAULT_REGION }}
 ```
 
 ### Login to Amazon ECR
@@ -652,15 +652,15 @@ E.g.,
 - name: Run superslow tests
   env:
     GH_ACTION_ACCESS_TOKEN: ${{ secrets.GH_ACTION_ACCESS_TOKEN }}
-    HELPERS_AWS_ACCESS_KEY_ID: ${{ secrets.HELPERS_AWS_ACCESS_KEY_ID }}
-    HELPERS_AWS_SECRET_ACCESS_KEY: ${{ secrets.HELPERS_AWS_SECRET_ACCESS_KEY }}
-    HELPERS_AWS_DEFAULT_REGION: ${{ secrets.HELPERS_AWS_DEFAULT_REGION }}
-    HELPERS_AWS_S3_BUCKET: ${{ secrets.HELPERS_AWS_S3_BUCKET }}
+    AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+    AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+    AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
+    HELPERS_S3_BUCKET: ${{ secrets.HELPERS_S3_BUCKET }}
     HELPERS_TELEGRAM_TOKEN: ${{ secrets.HELPERS_TELEGRAM_TOKEN }}
-    HELPERS_AWS_ACCESS_KEY_ID: ${{ secrets.HELPERS_AWS_ACCESS_KEY_ID }}
-    HELPERS_AWS_SECRET_ACCESS_KEY: ${{ secrets.HELPERS_AWS_SECRET_ACCESS_KEY }}
-    HELPERS_AWS_DEFAULT_REGION: ${{ secrets.HELPERS_AWS_DEFAULT_REGION }}
-    HELPERS_AWS_S3_BUCKET: ${{ secrets.HELPERS_AWS_S3_BUCKET }}
+    AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+    AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+    AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
+    HELPERS_S3_BUCKET: ${{ secrets.HELPERS_S3_BUCKET }}
     HELPERS_TELEGRAM_TOKEN: ${{ secrets.HELPERS_TELEGRAM_TOKEN }}
   run: invoke run_superslow_tests
 ```
@@ -918,9 +918,9 @@ We'll use `run_fast_test` as an example:
 - The content of the `pull-request.json` file can be copied from the previous section
 - Don't forget to set all the required GH secrets in the `.secrets` file. The minimum
   required env variables for this job are:
-  - `HELPERS_AWS_ACCESS_KEY_ID`
-  - `HELPERS_AWS_SECRET_ACCESS_KEY`
-  - `HELPERS_AWS_DEFAULT_REGION`
+  - `AWS_ACCESS_KEY_ID`
+  - `AWS_SECRET_ACCESS_KEY`
+  - `AWS_DEFAULT_REGION`
     - `HELPERS_S3_BUCKET`
   - `HELPERS_TELEGRAM_TOKEN`
 - There are 3 fast tests that keep failing, all of them connected to `gh` login: "You

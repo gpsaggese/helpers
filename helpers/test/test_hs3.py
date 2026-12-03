@@ -1,5 +1,6 @@
 import logging
 import os
+import unittest.mock as umock
 from typing import Generator, Tuple
 
 import pytest
@@ -9,6 +10,7 @@ import helpers.hmoto as hmoto
 import helpers.hs3 as hs3
 import helpers.hserver as hserver
 import helpers.hunit_test as hunitest
+import helpers.repo_config_utils as hrecouti
 
 _LOG = logging.getLogger(__name__)
 
@@ -345,42 +347,23 @@ class TestGenerateAwsFiles(hunitest.TestCase):
     # This will be run before and after each test.
     @pytest.fixture(autouse=True)
     def setup_teardown_test(self) -> Generator:
-        # Run before each test.
-        self.set_up_test()
-        yield
-        # Run after each test.
-        self.tear_down_test()
-
-    def set_up_test(self) -> None:
-        self.setUp()
-        os.environ["MOCK_AWS_ACCESS_KEY_ID"] = "mock_access_key"
-        os.environ["MOCK_AWS_SECRET_ACCESS_KEY"] = "mock_secret_access_key"
-        os.environ["MOCK_AWS_SESSION_TOKEN"] = "mock_session_token"
-        os.environ["MOCK_AWS_S3_BUCKET"] = "mock_s3_bucket"
-        os.environ["MOCK_AWS_DEFAULT_REGION"] = "mock_default_region"
-        os.environ["TEST_AWS_ACCESS_KEY_ID"] = "test_access_key"
-        os.environ["TEST_AWS_SECRET_ACCESS_KEY"] = "test_secret_access_key"
-        os.environ["TEST_AWS_SESSION_TOKEN"] = "test_session_token"
-        os.environ["TEST_AWS_S3_BUCKET"] = "test_s3_bucket"
-        os.environ["TEST_AWS_DEFAULT_REGION"] = "test_default_region"
-        # Generate AWS files with mock AWS profiles.
-        self._scratch_test_dir = self.get_scratch_space()
-        aws_profiles = ["mock", "test"]
-        hs3.generate_aws_files(
-            home_dir=self._scratch_test_dir, aws_profiles=aws_profiles
-        )
-
-    def tear_down_test(self) -> None:
-        del os.environ["MOCK_AWS_ACCESS_KEY_ID"]
-        del os.environ["MOCK_AWS_SECRET_ACCESS_KEY"]
-        del os.environ["MOCK_AWS_SESSION_TOKEN"]
-        del os.environ["MOCK_AWS_S3_BUCKET"]
-        del os.environ["MOCK_AWS_DEFAULT_REGION"]
-        del os.environ["TEST_AWS_ACCESS_KEY_ID"]
-        del os.environ["TEST_AWS_SECRET_ACCESS_KEY"]
-        del os.environ["TEST_AWS_SESSION_TOKEN"]
-        del os.environ["TEST_AWS_S3_BUCKET"]
-        del os.environ["TEST_AWS_DEFAULT_REGION"]
+        # Set the standard AWS env vars only while the test runs.
+        aws_env = {
+            "AWS_ACCESS_KEY_ID": "mock_access_key",
+            "AWS_SECRET_ACCESS_KEY": "mock_secret_access_key",
+            "AWS_SESSION_TOKEN": "mock_session_token",
+            "AWS_DEFAULT_REGION": "mock_default_region",
+            "HELPERS_S3_BUCKET": "mock_s3_bucket",
+        }
+        with umock.patch.dict(os.environ, aws_env):
+            self.setUp()
+            # Generate AWS files with the same env vars for two profiles.
+            self._scratch_test_dir = self.get_scratch_space()
+            aws_profiles = ["mock", "test"]
+            hs3.generate_aws_files(
+                home_dir=self._scratch_test_dir, aws_profiles=aws_profiles
+            )
+            yield
 
     def helper(self, file_name: str, expected: str) -> None:
         # Check.
@@ -401,10 +384,10 @@ class TestGenerateAwsFiles(hunitest.TestCase):
         aws_s3_bucket=mock_s3_bucket
 
         [test]
-        aws_access_key_id=test_access_key
-        aws_secret_access_key=test_secret_access_key
-        aws_session_token=test_session_token
-        aws_s3_bucket=test_s3_bucket
+        aws_access_key_id=mock_access_key
+        aws_secret_access_key=mock_secret_access_key
+        aws_session_token=mock_session_token
+        aws_s3_bucket=mock_s3_bucket
         """
         self.helper(file_name, expected)
 
@@ -418,7 +401,7 @@ class TestGenerateAwsFiles(hunitest.TestCase):
         region=mock_default_region
 
         [profile test]
-        region=test_default_region
+        region=mock_default_region
         """
         self.helper(file_name, expected)
 
@@ -432,6 +415,25 @@ class TestGenerateAwsFiles(hunitest.TestCase):
 
 
 class Test_get_s3_bucket_from_stage(hunitest.TestCase):
+    """
+    Test `get_s3_bucket_from_stage()` with the buckets of `repo_config.yaml`.
+    """
+
+    def _get_repo_config(self) -> hrecouti.RepoConfig:
+        """
+        Return a repo config with the data bucket of each stage.
+        """
+        data = {
+            "s3_bucket_info": {
+                "data_bucket_name": {
+                    "test": "myorg-data-test",
+                    "preprod": "myorg-data.preprod",
+                    "prod": "myorg-data",
+                },
+            },
+        }
+        return hrecouti.RepoConfig(data)
+
     def test1(self) -> None:
         """
         Check for a valid stage.
@@ -439,8 +441,12 @@ class Test_get_s3_bucket_from_stage(hunitest.TestCase):
         # Define arguments.
         stage = "test"
         # Run.
-        actual = hs3.get_s3_bucket_from_stage(stage)
-        expected = "cryptokaizen-data-test"
+        with umock.patch(
+            "helpers.repo_config_utils.get_repo_config",
+            new=self._get_repo_config,
+        ):
+            actual = hs3.get_s3_bucket_from_stage(stage)
+        expected = "myorg-data-test"
         self.assert_equal(actual, expected)
 
     def test2(self) -> None:
@@ -451,28 +457,34 @@ class Test_get_s3_bucket_from_stage(hunitest.TestCase):
         stage = "preprod"
         suffix = "suffix_test"
         # Run.
-        actual = hs3.get_s3_bucket_from_stage(stage, add_suffix=suffix)
-        expected = "cryptokaizen-data.preprod/suffix_test"
+        with umock.patch(
+            "helpers.repo_config_utils.get_repo_config",
+            new=self._get_repo_config,
+        ):
+            actual = hs3.get_s3_bucket_from_stage(stage, add_suffix=suffix)
+        expected = "myorg-data.preprod/suffix_test"
         self.assert_equal(actual, expected)
 
     def test3(self) -> None:
         """
-        Check Invalid stage.
+        Check that an invalid stage asserts with the name of the key.
         """
         # Define arguments.
         stage = "Invalid"
         # Run.
-        with self.assertRaises(AssertionError) as cm:
+        with umock.patch(
+            "helpers.repo_config_utils.get_repo_config",
+            new=self._get_repo_config,
+        ), self.assertRaises(AssertionError) as cm:
             hs3.get_s3_bucket_from_stage(stage)
         actual = str(cm.exception)
-        expected = r"""
-            * Failed assertion *
-            'Invalid' in '{'test': 'cryptokaizen-data-test', 'preprod': 'cryptokaizen-data.preprod', 'prod': 'cryptokaizen-data'}'
-             """
-        self.assert_equal(actual, expected, fuzzy_match=True)
+        self.assertIn(
+            "Can't find 's3_bucket_info.data_bucket_name.Invalid'", actual
+        )
 
 
-_AWS_PROFILE = "ck"
+# `None` is the default AWS profile of the user.
+_AWS_PROFILE = None
 # Why the tests reading the unit test bucket are disabled.
 _S3_DENIED_REASON = (
     "An AWS IAM policy explicitly denies access to the unit test S3 bucket."
@@ -498,12 +510,19 @@ class Test_s3_get_credentials1(hunitest.TestCase):
 
 class Test_s3_functions1(hunitest.TestCase):
     def test_extract_bucket_from_path1(self) -> None:
-        path = os.path.join(
-            hs3.get_s3_bucket_path_unit_test(_AWS_PROFILE),
-            "tmp/TestCachingOnS3.test_with_caching1/joblib",
+        repo_config = hrecouti.RepoConfig(
+            {"s3_bucket_info": {"unit_test_bucket_name": "s3://myorg-unit-test"}}
         )
+        with umock.patch(
+            "helpers.repo_config_utils.get_repo_config",
+            new=lambda: repo_config,
+        ):
+            path = os.path.join(
+                hs3.get_s3_bucket_path_unit_test(_AWS_PROFILE),
+                "tmp/TestCachingOnS3.test_with_caching1/joblib",
+            )
         bucket, path = hs3.split_path(path)
-        self.assert_equal(bucket, "cryptokaizen-unit-test")
+        self.assert_equal(bucket, "myorg-unit-test")
         self.assert_equal(path, "/tmp/TestCachingOnS3.test_with_caching1/joblib")
 
 
@@ -592,3 +611,65 @@ class Test_s3_1(hunitest.TestCase):
         actual = s3fs.exists(file_path)
         expected = True
         self.assertEqual(actual, expected)
+
+
+# #############################################################################
+# Test_dassert_aws_cli1
+# #############################################################################
+
+
+class Test_dassert_aws_cli1(hunitest.TestCase):
+    def test1(self) -> None:
+        """
+        Check that a missing AWS CLI asserts with a message that says what to
+        install.
+        """
+        # Run.
+        with umock.patch("helpers.hsystem.check_exec", return_value=False):
+            with self.assertRaises(AssertionError) as cm:
+                hs3.dassert_is_aws_cli_installed()
+        # Check.
+        self.assertIn("The AWS CLI is not installed", str(cm.exception))
+
+    def test2(self) -> None:
+        """
+        Check that an installed AWS CLI passes the check.
+        """
+        # Run.
+        with umock.patch("helpers.hsystem.check_exec", return_value=True):
+            hs3.dassert_is_aws_cli_installed()
+
+    def test3(self) -> None:
+        """
+        Check that `None` is the default profile for an S3 path and that a
+        local path must have no profile.
+        """
+        # Run and check.
+        hs3.dassert_is_valid_aws_profile("s3://bucket/key", None)
+        with self.assertRaises(AssertionError):
+            hs3.dassert_is_valid_aws_profile("/local/key", "ck")
+
+
+# #############################################################################
+# TestGenerateAwsFilesNoEnv
+# #############################################################################
+
+
+class TestGenerateAwsFilesNoEnv(hunitest.TestCase):
+    def test1(self) -> None:
+        """
+        Check that no AWS file is written when the AWS env vars are not set,
+        e.g., in CI with no AWS account.
+        """
+        # Prepare inputs.
+        home_dir = self.get_scratch_space()
+        env = {
+            "AWS_ACCESS_KEY_ID": "",
+            "AWS_SECRET_ACCESS_KEY": "",
+            "AWS_DEFAULT_REGION": "",
+        }
+        # Run.
+        with umock.patch.dict(os.environ, env):
+            hs3.generate_aws_files(home_dir=home_dir)
+        # Check.
+        self.assertFalse(os.path.exists(os.path.join(home_dir, ".aws")))

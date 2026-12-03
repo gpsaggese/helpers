@@ -14,13 +14,13 @@ The JSON file looks like:
 {
     "secrets": {
         "GH_ACTION_ACCESS_TOKEN": "***",
-        "HELPERS_AWS_ACCESS_KEY_ID": "***",
-        "HELPERS_AWS_SECRET_ACCESS_KEY": "***",
+        "AWS_ACCESS_KEY_ID": "***",
+        "AWS_SECRET_ACCESS_KEY": "***",
         "HELPERS_TELEGRAM_TOKEN": "***",
     }
     "variables": {
-        "HELPERS_AWS_DEFAULT_REGION": "eu-north-1",
-        "HELPERS_AWS_S3_BUCKET": "ck-data",
+        "AWS_DEFAULT_REGION": "<region>",
+        "HELPERS_S3_BUCKET": "<bucket>",
     }
 }
 ```

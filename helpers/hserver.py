@@ -983,8 +983,8 @@ def has_aws_access() -> bool:
     Return whether AWS credentials and a test bucket are configured.
 
     It checks the configuration, not a live call to AWS:
-    - the env var `HELPERS_AWS_S3_BUCKET` is not empty, and
-    - credentials exist: `HELPERS_AWS_ACCESS_KEY_ID`, `AWS_PROFILE`,
+    - the env var `HELPERS_S3_BUCKET` is not empty, and
+    - credentials exist: `AWS_ACCESS_KEY_ID`, `AWS_PROFILE`,
       `~/.aws/credentials`, or an ECS task role
 
     The CI of a repo with no AWS account passes an empty bucket env var, so
@@ -992,12 +992,12 @@ def has_aws_access() -> bool:
 
     :return: whether the tests that need AWS can run
     """
-    bucket = os.environ.get("HELPERS_AWS_S3_BUCKET", "")
+    bucket = os.environ.get("HELPERS_S3_BUCKET", "")
     if bucket == "":
         # No test bucket.
         ret = False
     else:
-        has_access_key = os.environ.get("HELPERS_AWS_ACCESS_KEY_ID", "") != ""
+        has_access_key = os.environ.get("AWS_ACCESS_KEY_ID", "") != ""
         has_profile = os.environ.get("AWS_PROFILE", "") != ""
         credentials_path = os.path.expanduser("~/.aws/credentials")
         has_credentials_file = os.path.exists(credentials_path)
