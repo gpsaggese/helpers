@@ -260,7 +260,7 @@ class TestSetenvOutput(_SetenvTestCase):
             ("Installing git hooks", "Script should install git hooks"),
             (
                 "# set_helpers_env_vars()",
-                "Script should set CSFY environment variables",
+                "Script should set the HELPERS environment variables",
             ),
             (
                 "# configure_specific_project()",

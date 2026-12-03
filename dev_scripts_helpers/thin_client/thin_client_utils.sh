@@ -435,32 +435,6 @@ set_pythonpath() {
 }
 
 
-is_dev_csfy() {
-    # """
-    # Check if the current host is one of the development servers.
-    #
-    # Matches against known host names (dev1, dev2, dev3) both from `uname -n`
-    # and the `HELPERS_HOST_NAME` environment variable.
-    #
-    # :return: 0 (true) if on a dev server, 1 (false) otherwise
-    # """
-    # Check if we are running on the dev servers.
-    # Get the host name.
-    host_name=$(uname -n)
-    host_names=("dev1" "dev2" "dev3")
-    # Get the host name from the environment variable.
-    csfy_host_name="${HELPERS_HOST_NAME:-}"
-    echo "host_name=$host_name csfy_host_name=$csfy_host_name"
-    if [[ " ${host_names[@]} " =~ " $host_name " ]] || [[ " ${host_names[@]} " =~ " $csfy_host_name " ]]; then
-        # Returns true, running the setup from dev servers.
-        return 0
-    else
-        # Running the setup from local machine.
-        return 1
-    fi
-}
-
-
 configure_specific_project() {
     # """
     # Configure environment variables specific to the project (AWS, ECR, etc.).
@@ -666,11 +640,11 @@ function parse_yaml {
     #   Given YAML file with content:
     #   repo_info:
     #       repo_name: cmamp
-    #       github_repo_account: causify-ai
+    #       github_repo_account: myorg
     #
     #   Calling: parse_yaml config.yaml "REPO_CONFIG_"
     #   Outputs: REPO_CONFIG_repo_info_repo_name="cmamp"
-    #            REPO_CONFIG_repo_info_github_repo_account="causify-ai"
+    #            REPO_CONFIG_repo_info_github_repo_account="myorg"
     #
     # See https://stackoverflow.com/questions/5014632/how-can-i-parse-a-yaml-file-from-a-linux-shell-script
     # """

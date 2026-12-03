@@ -60,8 +60,7 @@ import helpers.htimer as htimer  # noqa: E402 module level import not at top of 
 _LOG = logging.getLogger(__name__)
 
 # AWS Region global constants
-# Moved to hs3.py from haws.py due to cyclic imports detected in
-# build https://github.com/cryptokaizen/cmamp/actions/runs/10729983412/job/29757600889
+# Moved to hs3.py from haws.py due to cyclic imports.
 AWS_EUROPE_REGION_1 = "eu-north-1"
 AWS_TOKYO_REGION_1 = "ap-northeast-1"
 AWS_US_REGION_1 = "us-east-1"
@@ -138,46 +137,40 @@ def get_s3fs(aws_profile: AwsProfile) -> S3FileSystem:
 
     :param aws_profile: the name of an AWS profile or a s3fs filesystem
     """
-    if hserver.is_ig_prod():
-        # On IG prod machines we let the Docker container infer the right AWS
-        # account.
-        _LOG.warning("Not using AWS profile='%s'", aws_profile)
-        s3fs_ = S3FileSystem()
-    else:
-        if isinstance(aws_profile, str):
-            # When deploying jobs via ECS the container obtains credentials
-            # based on passed task role specified in the ECS task-definition,
-            # refer to:
-            # https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
-            if (
-                # TODO(heanh): Centralize the list of supported profiles.
-                aws_profile in ["ck", "csfy"]
-                and hserver.is_inside_ecs_container()
-            ):
-                _LOG.info("Fetching credentials from task IAM role")
-                s3fs_ = S3FileSystem()
-            else:
-                # TODO(heanh): Make this manual extraction of credentials
-                # code obsoleted.
-                # From https://stackoverflow.com/questions/62562945
-                # aws_credentials = get_aws_credentials(aws_profile)
-                # _LOG.debug("%s", pprint.pformat(aws_credentials))
-                # s3fs_ = S3FileSystem(
-                #     anon=False,
-                #     key=aws_credentials["aws_access_key_id"],
-                #     secret=aws_credentials["aws_secret_access_key"],
-                #     token=aws_credentials["aws_session_token"],
-                #     client_kwargs={"region_name": aws_credentials["aws_region"]},
-                # )
-                #
-                # We do not need to extract the credential from the file because
-                # the config (`~/.aws/config`) and credential
-                # (`~/.aws/credentials`) are already set.
-                s3fs_ = S3FileSystem(anon=False, profile=aws_profile)
-        elif isinstance(aws_profile, S3FileSystem):
-            s3fs_ = aws_profile
+    if isinstance(aws_profile, str):
+        # When deploying jobs via ECS the container obtains credentials
+        # based on passed task role specified in the ECS task-definition,
+        # refer to:
+        # https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
+        if (
+            # TODO(heanh): Centralize the list of supported profiles.
+            aws_profile in ["ck", "csfy"]
+            and hserver.is_inside_ecs_container()
+        ):
+            _LOG.info("Fetching credentials from task IAM role")
+            s3fs_ = S3FileSystem()
         else:
-            raise ValueError(f"Invalid aws_profile='{aws_profile}'")
+            # TODO(heanh): Make this manual extraction of credentials
+            # code obsoleted.
+            # From https://stackoverflow.com/questions/62562945
+            # aws_credentials = get_aws_credentials(aws_profile)
+            # _LOG.debug("%s", pprint.pformat(aws_credentials))
+            # s3fs_ = S3FileSystem(
+            #     anon=False,
+            #     key=aws_credentials["aws_access_key_id"],
+            #     secret=aws_credentials["aws_secret_access_key"],
+            #     token=aws_credentials["aws_session_token"],
+            #     client_kwargs={"region_name": aws_credentials["aws_region"]},
+            # )
+            #
+            # We do not need to extract the credential from the file because
+            # the config (`~/.aws/config`) and credential
+            # (`~/.aws/credentials`) are already set.
+            s3fs_ = S3FileSystem(anon=False, profile=aws_profile)
+    elif isinstance(aws_profile, S3FileSystem):
+        s3fs_ = aws_profile
+    else:
+        raise ValueError(f"Invalid aws_profile='{aws_profile}'")
     return s3fs_
 
 
@@ -706,7 +699,7 @@ def get_s3_bucket_path(aws_profile: str, add_s3_prefix: bool = True) -> str:
 
 
 # TODO(sonaal): Do we really need aws profile as argument or
-# we can use default? Ref. https://github.com/cryptokaizen/cmamp/pull/6045#discussion_r1380392748
+# we can use default?
 def get_s3_bucket_path_unit_test(
     aws_profile: str, *, add_s3_prefix: bool = True
 ) -> str:

@@ -4,12 +4,12 @@ import helpers.hunit_test as hunitest
 
 class Test_no_company_env_vars1(hunitest.TestCase):
     """
-    Check that no Causify-era env var name is left in the code and docs.
+    Check that no company env var name is left in the code and docs.
     """
 
     def test1(self) -> None:
         """
-        Check that `git grep` finds no Causify-era env var name outside `specs/`,
+        Check that `git grep` finds no company env var name outside `specs/`,
         except the old -> new table of the migration note.
         """
         # Prepare inputs.

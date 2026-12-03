@@ -1,7 +1,6 @@
 import logging
 import os
 
-import pytest
 
 import helpers.hgit as hgit
 import helpers.hprint as hprint
@@ -195,18 +194,6 @@ class TestLibTasksRunTests1(hunitest.TestCase):
             "helpers/lib_tasks/test/outcomes/TestLibTasksRunTests1.test6/"
             "tmp.scratch/test/test_that.py"
         ]
-        self.assert_equal(str(actual), str(expected), purify_text=True)
-
-    # TODO(gp): This test can run in amp.
-    @pytest.mark.skipif(not hgit.is_amp(), reason="Only run in amp")
-    def test7(self) -> None:
-        """
-        Find test functions in the "no_container" test list.
-        """
-        file_name = hgit.find_file_in_git_tree("hunit_test.py")
-        file_names = [file_name]
-        actual = hltltafi._find_test_decorator("qa", file_names)
-        expected = ["$GIT_ROOT/helpers/hunit_test.py"]
         self.assert_equal(str(actual), str(expected), purify_text=True)
 
 

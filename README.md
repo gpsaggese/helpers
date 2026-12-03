@@ -1,6 +1,6 @@
-# helpers — Causify’s Python Toolkit for High-Leverage Engineering
+# helpers — A Python Toolkit for High-Leverage Engineering
 
-`helpers` is a public collection of Python utilities, configuration patterns, and developer tooling extracted from real production work at Causify.
+`helpers` is a public collection of Python utilities, configuration patterns, and developer tooling extracted from real production work.
 
 It exists for one reason:
 
@@ -241,7 +241,7 @@ This repo also ships "how we keep repos healthy" primitives:
 ### Use as a git submodule (common in larger repos)
 
 ```bash
-git submodule add https://github.com/causify-ai/helpers.git helpers_root
+git submodule add https://github.com/gpsaggese/helpers.git helpers_root
 git submodule update --init --recursive
 ```
 

@@ -166,9 +166,7 @@ _THIS IS OBSOLETE AFTER DOCKER DEV CONTAINER_
 ### Configure user credentials
 
 - For now this topic is obsolete. All development with AWS is running on a
-  server side (or locally) in a docker container. Here you can find the
-  documentation
-  [the link](https://github.com/cryptokaizen/cmamp/blob/master/docs/work_tools/all.docker.how_to_guide.md)
+  server side (or locally) in a docker container
 
 - Update the user credential files in `amp/helpers/user_credentials.py`
   - Commit this so all your clients are configured

@@ -332,10 +332,9 @@ and Drive-URL-to-local-path conversion.
 ### What It Does
 
 - Converts a Google Drive URL (Doc, Sheet, file, or folder) to its local
-  CloudStorage path under one of three configured accounts (`causify`,
-  `gmail`, `umd`)
+  CloudStorage path under one of two configured accounts (`gmail`, `umd`)
 - Auto-detects the account by searching each account's local folder tree when
-  `--account` is not given
+  `--account` is not given, and falls back to `gmail`
 - Also accepts a bare `--file_name` to search for instead of a URL
 
 ### Examples
@@ -356,7 +355,7 @@ and Drive-URL-to-local-path conversion.
   ```bash
   > to_local_dir.py \
       --url "https://docs.google.com/document/d/1DK-ZWp4EhY-EpdfH66SOsdZcWkM1VE9o/edit" \
-      --account causify
+      --account umd
   ```
 
 - Look up a local path by file name instead of URL:

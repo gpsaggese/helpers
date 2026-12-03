@@ -580,7 +580,6 @@ def from_parquet(
             # Currently, it's challenging to resolve this issue since Parquet
             # data is mixed with data from CSV files, which convert the time
             # unit to `ns` by default. Refer to CmampTask7331 for details.
-            # https://github.com/cryptokaizen/cmamp/issues/7331
             df = table.to_pandas(coerce_temporal_nanoseconds=True)
             if isinstance(df.index, pd.DatetimeIndex):
                 df.index = df.index.as_unit("ns")
@@ -673,9 +672,6 @@ def to_parquet(
         #   to timestamp[us] would lose data: 1663595160000000030
         # ```
         # No need to cast to `us` since pyarrow >= 15.0.0.
-        # See
-        # https://github.com/cryptokaizen/cmamp/blob/master/docs/infra/all.parquet.explanation.md#time-unit-conversion-when-writing-to-parquet
-        # for details.
         # parquet_args = {
         #     "coerce_timestamps": "us",
         #     "allow_truncated_timestamps": True,
@@ -1250,7 +1246,6 @@ def list_and_merge_pq_files(
         # Read all files in target folder.
         # `partitioning=None` is required to read the dataset without
         # partitioning columns. See CmTask7324 for details.
-        # https://github.com/cryptokaizen/cmamp/issues/7324
         data = pq.ParquetDataset(
             folder_files, filesystem=filesystem, partitioning=None
         ).read()

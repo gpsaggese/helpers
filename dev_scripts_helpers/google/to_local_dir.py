@@ -7,8 +7,7 @@ This script takes a Google Drive URL (for Docs, Sheets, Drive files, or folders)
 and converts it to the corresponding local directory path under one of the
 configured Google Drive accounts.
 
-The script supports three Google Drive accounts:
-- causify: /Users/saggese/Library/CloudStorage/GoogleDrive-gp@causify.ai
+The script supports two Google Drive accounts:
 - gmail: /Users/saggese/Library/CloudStorage/GoogleDrive-saggese@gmail.com
 - umd: /Users/saggese/Library/CloudStorage/GoogleDrive-gsaggese@umd.edu
 
@@ -21,7 +20,7 @@ The script supports three Google Drive accounts:
 > to_local_dir.py --url "https://drive.google.com/drive/u/0/folders/15eHDd9GUCJp8Y5YSpxJXZGqP0xiGvjfP"
 
 - Specify account explicitly:
-> to_local_dir.py --url "https://docs.google.com/document/d/1DK-ZWp4EhY-EpdfH66SOsdZcWkM1VE9o/edit" --account causify
+> to_local_dir.py --url "https://docs.google.com/document/d/1DK-ZWp4EhY-EpdfH66SOsdZcWkM1VE9o/edit" --account umd
 
 - Use file name instead of URL:
 > to_local_dir.py --file_name "My Document" --account gmail
@@ -49,7 +48,6 @@ _LOG = logging.getLogger(__name__)
 
 # TODO(ai_gp): Pass them through env vars (e.g., `GDRIVE_PATH_<tag>`).
 GOOGLE_DRIVE_ACCOUNTS: Dict[str, str] = {
-    "causify": "/Users/saggese/Library/CloudStorage/GoogleDrive-gp@causify.ai",
     "gmail": "/Users/saggese/Library/CloudStorage/GoogleDrive-saggese@gmail.com",
     "umd": "/Users/saggese/Library/CloudStorage/GoogleDrive-gsaggese@umd.edu",
 }
@@ -127,7 +125,7 @@ def _get_local_gdrive_path(account: str) -> str:
     """
     Get the local Google Drive path for a specific account.
 
-    :param account: Account name (causify, gmail, umd)
+    :param account: Account name (gmail, umd)
     :return: Local file system path to the Google Drive directory
     """
     hdbg.dassert_in(
@@ -156,7 +154,7 @@ def _find_file_in_account(
     Find a file or folder by name in a specific Google Drive account.
 
     :param file_name: Name of the file or folder to search for
-    :param account: Account name (causify, gmail, umd)
+    :param account: Account name (gmail, umd)
     :return: Full path to the file/folder if found, None otherwise
     """
     base_path = _get_local_gdrive_path(account)
@@ -211,7 +209,7 @@ def _convert_google_path_to_local_path(
 
     :param google_path_list: List of folder names from Google Drive
     :param file_name: Name of the file
-    :param account: Account name (causify, gmail, umd)
+    :param account: Account name (gmail, umd)
     :return: Local file system path
     """
     base_path = _get_local_gdrive_path(account)
@@ -241,7 +239,7 @@ def convert_url_to_local_path(
     Convert a Google Drive URL to a local file system path.
 
     :param url: Google Drive URL (Docs, Sheets, Drive files, or folders)
-    :param account: Account name (causify, gmail, umd), or None for auto-detection
+    :param account: Account name (gmail, umd), or None for auto-detection
     :param credentials: Google credentials object (optional)
     :return: Local file system path
     """
@@ -282,9 +280,9 @@ def convert_url_to_local_path(
         account = _auto_detect_account(folder_name)
         if account is None:
             _LOG.warning(
-                "Could not auto-detect account. Using 'causify' as default."
+                "Could not auto-detect account. Using 'gmail' as default."
             )
-            account = "causify"
+            account = "gmail"
     # Convert to local path.
     local_path = _convert_google_path_to_local_path(
         google_path_list, folder_name, account
@@ -301,7 +299,7 @@ def convert_file_name_to_local_path(
     Convert a file or folder name to a local file system path by searching in Google Drive accounts.
 
     :param file_name: Name of the file or folder to search for
-    :param account: Account name (causify, gmail, umd), or None for auto-detection
+    :param account: Account name (gmail, umd), or None for auto-detection
     :return: Local file system path
     """
     # Auto-detect account if not specified.
@@ -340,7 +338,7 @@ def _parse() -> argparse.ArgumentParser:
     parser.add_argument(
         "--account",
         action="store",
-        choices=["auto", "causify", "gmail", "umd"],
+        choices=["auto", "gmail", "umd"],
         default="auto",
         help="Google Drive account to use (default: auto-detect)",
     )

@@ -135,7 +135,7 @@
   INFO: > cmd='/data/sameepp/src/venv/amp.client_venv/bin/invoke git_branch_copy'
   git clean -fd
   invoke git_merge_master --ff-only
-  From github.com:cryptokaizen/cmamp
+  From github.com:myorg/cmamp
   e59affd79..d6e6ed8e4  master     -> master
   INFO: > cmd='/data/sameepp/src/venv/amp.client_venv/bin/invoke git_merge_master --ff-only'
   ## git_merge_master:
@@ -156,7 +156,7 @@
   Switched to a new branch 'CmTask5874_Document_PR_flow_2'
   remote:
   remote: Create a pull request for 'CmTask5874_Document_PR_flow_2' on GitHub by visiting:
-  remote:      https://github.com/cryptokaizen/cmamp/pull/new/CmTask5874_Document_PR_flow_2
+  remote:      https://github.com/myorg/cmamp/pull/new/CmTask5874_Document_PR_flow_2
   remote:
   To github.com:<org>/cmamp.git
   [new branch] CmTask5874_Document_PR_flow_2 ->

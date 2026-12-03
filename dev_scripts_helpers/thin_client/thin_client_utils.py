@@ -311,12 +311,6 @@ def create_tmux_session(
     if hserver.is_external_dev():
         _LOG.info("Inferred external setup")
         home_dir = get_home_dir()
-    elif hserver.is_dev_csfy():
-        _LOG.info("Inferred server setup")
-        server_name = hsystem.get_server_name()
-        hdbg.dassert_in(server_name, ["dev1", "dev2", "dev3"])
-        user_name = hsystem.get_user_name()
-        home_dir = f"/data/{user_name}"
     else:
         hdbg.dfatal("Unsupported server type")
     hdbg.dassert_ne(home_dir, "")  # type: ignore[possibly-unbound]

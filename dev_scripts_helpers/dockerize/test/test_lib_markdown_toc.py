@@ -17,7 +17,10 @@ import dev_scripts_helpers.dockerize.lib_markdown_toc as dshdlmato
 
 
 @pytest.mark.superslow
-@pytest.mark.skipif(not hserver.is_host_mac(), reason="See CsfyTask8868")
+@pytest.mark.skipif(
+    not hserver.is_host_mac(),
+    reason="Run only on a Mac: Docker issues of the dockerized tools elsewhere",
+)
 class Test_build_markdown_toc_container1(hunitest.TestCase):
     """
     Test building the `markdown-toc` container.
@@ -69,7 +72,10 @@ class Test_build_markdown_toc_container1(hunitest.TestCase):
 
 
 @pytest.mark.superslow
-@pytest.mark.skipif(not hserver.is_host_mac(), reason="See CsfyTask8868")
+@pytest.mark.skipif(
+    not hserver.is_host_mac(),
+    reason="Run only on a Mac: Docker issues of the dockerized tools elsewhere",
+)
 class Test_run_dockerized_markdown_toc1(hunitest.TestCase):
     def helper(self, txt: str, expected: str) -> None:
         """

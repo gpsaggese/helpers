@@ -26,8 +26,8 @@ class Test_convert_ssh_to_https(hunitest.TestCase):
         Test converting SSH URL to HTTPS.
         """
         # Prepare inputs.
-        ssh_url = "git@github.com:causify-ai/helpers.git"
-        expected = "https://github.com/causify-ai/helpers"
+        ssh_url = "git@github.com:gpsaggese/helpers.git"
+        expected = "https://github.com/gpsaggese/helpers"
         # Run test.
         actual = dshdopmd._convert_ssh_to_https(ssh_url)
         # Check outputs.
@@ -38,8 +38,8 @@ class Test_convert_ssh_to_https(hunitest.TestCase):
         Test converting SSH URL without .git suffix.
         """
         # Prepare inputs.
-        ssh_url = "git@github.com:causify-ai/helpers"
-        expected = "https://github.com/causify-ai/helpers"
+        ssh_url = "git@github.com:gpsaggese/helpers"
+        expected = "https://github.com/gpsaggese/helpers"
         # Run test.
         actual = dshdopmd._convert_ssh_to_https(ssh_url)
         # Check outputs.
@@ -50,8 +50,8 @@ class Test_convert_ssh_to_https(hunitest.TestCase):
         Test that HTTPS URLs are passed through.
         """
         # Prepare inputs.
-        https_url = "https://github.com/causify-ai/helpers.git"
-        expected = "https://github.com/causify-ai/helpers"
+        https_url = "https://github.com/gpsaggese/helpers.git"
+        expected = "https://github.com/gpsaggese/helpers"
         # Run test.
         actual = dshdopmd._convert_ssh_to_https(https_url)
         # Check outputs.
@@ -62,8 +62,8 @@ class Test_convert_ssh_to_https(hunitest.TestCase):
         Test HTTPS URL without .git suffix.
         """
         # Prepare inputs.
-        https_url = "https://github.com/causify-ai/helpers"
-        expected = "https://github.com/causify-ai/helpers"
+        https_url = "https://github.com/gpsaggese/helpers"
+        expected = "https://github.com/gpsaggese/helpers"
         # Run test.
         actual = dshdopmd._convert_ssh_to_https(https_url)
         # Check outputs.
@@ -353,13 +353,13 @@ class Test_open_on_github(hunitest.TestCase):
             hio.to_file(file_path, "# Doc")
             # Prepare outputs.
             expected_url = (
-                "https://github.com/causify-ai/helpers/blob/main/docs/readme.md"
+                "https://github.com/gpsaggese/helpers/blob/main/docs/readme.md"
             )
             # Run test.
             with (
                 mock.patch(
                     "helpers.hsystem.system_to_one_line",
-                    return_value=(0, "git@github.com:causify-ai/helpers.git"),
+                    return_value=(0, "git@github.com:gpsaggese/helpers.git"),
                 ),
                 mock.patch("helpers.hgit.get_branch_name", return_value="main"),
                 mock.patch.object(dshdopmd, "_open_file") as mock_open_file,

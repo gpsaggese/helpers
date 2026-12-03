@@ -300,8 +300,6 @@ TODO(gp): Implement this
 
 ## Call a Dockerized executable from a container
 
-- From
-  [https://github.com/cryptokaizen/cmamp/issues/1357](https://github.com/cryptokaizen/cmamp/issues/1357)
 - We need to call something from `amp` to `opt` Docker
 
 - **Solution 1**
