@@ -7,6 +7,7 @@ import helpers.test.test_unit_test as ttutes
 import logging
 import os
 import tempfile
+import unittest.mock as umock
 from typing import Optional, Tuple
 
 import pandas as pd
@@ -200,12 +201,21 @@ class Test_get_s3_scratch_dir(hunitest.TestCase):
     Test hunitest.get_s3_scratch_dir().
     """
 
-    def test1(self) -> None:
+    # `repo_config.yaml` of `helpers` has no unit test bucket.
+    @umock.patch(
+        "helpers.repo_config_utils.RepoConfig.get_unit_test_bucket_path",
+        return_value="s3://test-unit-test",
+    )
+    def test1(self, _: umock.Mock) -> None:
         actual = self.get_s3_scratch_dir()
         _LOG.debug("actual=%s", actual)
         # It is difficult to test, so we just execute.
 
-    def test2(self) -> None:
+    @umock.patch(
+        "helpers.repo_config_utils.RepoConfig.get_unit_test_bucket_path",
+        return_value="s3://test-unit-test",
+    )
+    def test2(self, _: umock.Mock) -> None:
         test_class_name = "test_class"
         test_method_name = "test_method"
         actual = self.get_s3_scratch_dir(
