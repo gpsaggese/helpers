@@ -581,6 +581,9 @@ Check-list:
   - An including repo with its own `devops/docker_build/` keeps its Poetry files
     until it moves; it breaks only if it copies the new
     `install_python_packages.sh`
+  - `helpers-2.2.0` removes the Python packages `pydocstyle` and `SQLAlchemy`,
+    which no code of `helpers` uses: an including repo that needs one adds it to
+    the `pyproject.toml` of its own image
 
 ### Post-release Check-list
 - [ ] Tag the new `dev` image to GHCR namespace and push it to GHCR registry
