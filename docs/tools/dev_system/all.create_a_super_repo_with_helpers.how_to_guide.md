@@ -204,7 +204,7 @@
   > DST_SUFFIX="xyz"
   > DST_DIR="dev_scripts_${DST_SUFFIX}/thin_client"; echo $DST_DIR
   > mkdir -p $DST_DIR
-  > cp -r $SRC_DIR/{build.py,requirements.txt,setenv.sh,tmux.py} $DST_DIR
+  > cp -r $SRC_DIR/{build.py,pyproject.toml,uv.lock,setenv.sh,tmux.py} $DST_DIR
   ```
 
 - The resulting `dev_scripts_{dir_name}` should look like:
@@ -212,13 +212,19 @@
   ```bash
   > ls -1 $DST_DIR
   build.py
-  requirements.txt
+  pyproject.toml
   setenv.sh
   tmux.py
+  uv.lock
   ```
 
+- `build.py` installs the group `thin` of `pyproject.toml` from `uv.lock`, so
+  copy the three files together
+  - To add a package, add it to the group `thin` and run
+    `uv lock --project $DST_DIR`
+
 - If we don't need to create a new thin env, then you can delete the files
-  `dev_scripts_{dir_name}/thin_client/build.py` and `requirements.txt`
+  `dev_scripts_{dir_name}/thin_client/build.py`, `pyproject.toml`, and `uv.lock`
 
 ## Build and Test the Thin Environment
 

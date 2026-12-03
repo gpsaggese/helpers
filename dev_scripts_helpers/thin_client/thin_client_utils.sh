@@ -259,22 +259,6 @@ print_env_signature() {
 # #############################################################################
 
 
-print_pip_package_ver() {
-    # """
-    # Print the version of key Python and Docker tools (invoke, poetry,
-    # docker-compose, docker).
-    # """
-    INVOKE_VER=$(invoke --version)
-    echo "# invoke=${INVOKE_VER}"
-    POETRY_VER=$(poetry --version)
-    echo "# poetry=${POETRY_VER}"
-    DOCKER_COMPOSE_VER=$(docker-compose --version)
-    echo "# docker-compose=${DOCKER_COMPOSE_VER}"
-    DOCKER_VER=$(docker --version)
-    echo "# docker=${DOCKER_VER}"
-}
-
-
 activate_venv() {
     # """
     # Activate the Python virtual environment for the client.

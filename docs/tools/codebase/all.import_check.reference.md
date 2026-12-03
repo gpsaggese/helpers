@@ -287,7 +287,7 @@ to be located directly inside a non-module directory (like
 - Activate `helpers` environment:
   - From the `helpers` root:
     ```bash
-    poetry shell; export PYTHONPATH=$PYTHONPATH:$(pwd)
+    source dev_scripts_helpers/thin_client/setenv.sh
     ```
 - Run the tool on the target repo. E.g., analyze for cyclic dependencies
   ```bash

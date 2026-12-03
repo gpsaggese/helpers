@@ -15,7 +15,9 @@
 
 File location:
 
-- requirements.txt
+- The group `thin` of
+  [`/dev_scripts_helpers/thin_client/pyproject.toml`](/dev_scripts_helpers/thin_client/pyproject.toml),
+  pinned by its `uv.lock`
 
 ### Packages
 
@@ -28,9 +30,9 @@ File location:
   - Need for running the invoke targets:
   - \_run_tests
 
-- `poetry`
-  - Manage dependencies in the dev image:
-  - docker_build_local_image
+- `uv`
+  - The pinned version of `required-version` in `pyproject.toml`
+  - Runs `uv sync` in `build.py`, and `uv lock` to update `uv.lock`
 
 - `tqdm`
   - Widely used for showing the progress of the process for example:
@@ -41,24 +43,24 @@ File location:
   - docker_update_prod_task_definition
 
 - `requests`
-  - Dependency for the `docker`, for now pinned to the version `2.31.0` since
-    the versions >=`2.32.1` is causing the issue with the `docker-compose`:
+  - Dependency for the `docker`, for now pinned to `<=2.31.0`, see
     https://github.com/psf/requests/issues/6707
 
 ### Candidate Packages to remove
 
-- `docker` and `docker-compose` should be moved to OS installation
+- `docker` should be moved to OS installation
 
 ## GH Actions
 
 File location:
 
-- gh_requirements.txt
+- The group `gh` of
+  [`/dev_scripts_helpers/thin_client/pyproject.toml`](/dev_scripts_helpers/thin_client/pyproject.toml),
+  pinned by the same `uv.lock`
 
 ### Packages
 
 - `invoke`
-- `poetry`
 - `pytest`
 - `tqdm`
 - `s3fs`
@@ -69,5 +71,4 @@ For above packages, see descriptions in the
 
 ### Candidate Packages to remove
 
-- `docker` and `docker-compose` see in the
-  [Thin environment](#candidate-packages-to-remove) section
+- `docker` see in the [Thin environment](#candidate-packages-to-remove) section

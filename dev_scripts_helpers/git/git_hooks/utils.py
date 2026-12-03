@@ -644,12 +644,31 @@ def _sizeof_fmt(num: float) -> str:
 # The maximum file-size in KB for a file (not notebook) to be committed.
 _MAX_FILE_SIZE_IN_KB = 512
 
+# The generated files that can be larger than `_MAX_FILE_SIZE_IN_KB`, e.g., the
+# `uv.lock` of the dev image.
+_SIZE_EXEMPT_FILE_NAMES = ("uv.lock",)
+
+
+def _is_exempt_from_size_check(file_name: str) -> bool:
+    """
+    Return whether a file can be larger than `_MAX_FILE_SIZE_IN_KB`.
+
+    :param file_name: path to the file
+    :return: True for notebooks and generated lock files
+    """
+    is_exempt = file_name.endswith(".ipynb") or (
+        os.path.basename(file_name) in _SIZE_EXEMPT_FILE_NAMES
+    )
+    return is_exempt
+
 
 def check_file_size(
     abort_on_error: bool = True, file_list: Optional[List[str]] = None
 ) -> None:
     """
-    Ensure that (not notebook) files are not larger than a certain size.
+    Ensure that files are not larger than a certain size.
+
+    Notebooks and generated lock files (e.g., `uv.lock`) are exempt.
 
     The goal is to avoid to check in a 100MB file.
     """
@@ -670,7 +689,7 @@ def check_file_size(
         size_as_str = _sizeof_fmt(stat.st_size)
         _LOG.debug("%s: %s", file_name, size_as_str)
         if (
-            not file_name.endswith(".ipynb")
+            not _is_exempt_from_size_check(file_name)
             and size > _MAX_FILE_SIZE_IN_KB * 1024
         ):
             # File is to big, abort the commit.

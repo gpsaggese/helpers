@@ -49,7 +49,7 @@
 - Ensure alignment between development environment, deployment, and CI/CD
   systems (e.g., GitHub Actions)
 - Carefully manage and control dependencies using Python managers (such as
-  `poetry`) and virtual environments
+  `uv`) and virtual environments
 - Run end-to-end tests using `pytest` by automatically discover tests based on
   dependencies and test lists, supporting the dependencies needed by different
   directories
@@ -313,7 +313,8 @@ graph TD
   - E.g., dependencies to run the unit tests are not needed in a prod container
 - The toolchain to build containers is managed through `invoke` targets
   - It supports versioning
-- The Python dependencies are managed through `poetry`
+- The Python dependencies are managed through `uv`, from
+  `devops/docker_build/pyproject.toml` and its `uv.lock`
 
 ### Building `dev` container
 

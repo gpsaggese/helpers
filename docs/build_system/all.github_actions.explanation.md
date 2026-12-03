@@ -99,7 +99,6 @@ The code is under `.github`
 
 ```bash
 > find .github -type f | sort
-.github/gh_requirements.txt
 .github/workflows/build_image.yml
 .github/workflows/fast_tests.yml
 .github/workflows/ib_connector.build_image.yml.DISABLED
@@ -109,13 +108,11 @@ The code is under `.github`
 .github/workflows/superslow_tests.yml.DISABLED
 ```
 
-- `.github/gh_requirements.txt` contains the minimum amount of deps to run `invoke`
-  ```text
-  # Keep this in sync with `dev_scripts/client_setup/requirements.txt`.
-  invoke
-  python-dateutil
-  tqdm
-  ```
+- The group `gh` of
+  [`/dev_scripts_helpers/thin_client/pyproject.toml`](/dev_scripts_helpers/thin_client/pyproject.toml)
+  contains the minimum amount of deps to run `invoke` in the workflows
+  - Its `uv.lock` pins them, together with the group `thin` of the thin
+    environment
 
 ## Conventions
 
@@ -612,13 +609,25 @@ need this in `orange` also?
 
 ### Install Dependencies
 
-Install packages that are required to run the job via GH, e.g., `invoke`, `tqdm`
+Install packages that are required to run the job via GH, e.g., `invoke`, `tqdm`,
+from the group `gh` of the thin environment lock
+
+- `astral-sh/setup-uv` installs the `uv` of `required-version` in
+  `dev_scripts_helpers/thin_client/pyproject.toml`, so changing the version
+  there updates every workflow
+- Pin the action to a commit, with the version as a comment
 
 ```yaml
+- name: Install uv
+  uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e  # v10.4.1
+  with:
+    version-file: dev_scripts_helpers/thin_client/pyproject.toml
+
 - name: Install dependencies
   run: |
-    python -m pip install --upgrade pip
-    pip install -r .github/gh_requirements.txt
+    UV_PROJECT_ENVIRONMENT=$HOME/gh_venv uv sync --frozen --only-group gh \
+      --project dev_scripts_helpers/thin_client
+    echo "$HOME/gh_venv/bin" >> $GITHUB_PATH
 ```
 
 ### Pull Docker Image

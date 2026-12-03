@@ -8,7 +8,6 @@ print_vars() {
   echo "ENV_NAME=$ENV_NAME"
   echo "HOME=$HOME"
   echo "INSTALL_DIND=$INSTALL_DIND"
-  echo "POETRY_MODE=$POETRY_MODE"
 }
 
 

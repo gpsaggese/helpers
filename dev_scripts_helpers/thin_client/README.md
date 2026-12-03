@@ -60,18 +60,16 @@ This directory has no subdirectories.
 - Installs required dependencies for thin environment setup
 - Configures Python packages and system requirements
 - Prepares development environment for thin client workflows
-- Builds the virtual environment with `pip` (default) or with `uv`
+- Creates the virtual environment with `python3 -m venv`, installs the `uv`
+  pinned in `pyproject.toml` with the `pip` of the venv, and installs the group
+  `thin` from `uv.lock` with `uv sync --frozen`
+  - The host needs only `python3`: no global `uv`
 
 ### Examples
 
-- Build thin environment with `pip`:
+- Build thin environment:
   ```bash
   > build.py
-  ```
-
-- Build thin environment with `uv` (needs `uv` installed, e.g., via `brew`):
-  ```bash
-  > build.py --installer uv
   ```
 
 ## `setenv.sh`

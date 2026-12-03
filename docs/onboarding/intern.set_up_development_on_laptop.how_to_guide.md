@@ -104,6 +104,9 @@
     > ./dev_scripts_helpers/thin_client/build.py
     ```
 
+- The build needs only `python3` (3.11 or newer) on the host: it installs the
+  pinned `uv` inside the thin environment, so you do not install `uv` yourself
+
 - While building the thin environment, the
   [GitHub CLI](https://github.com/cli/cli/) will also be installed system-wide
 

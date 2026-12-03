@@ -55,13 +55,14 @@ Each repo relies on several concept:
   > ls -l -1 dev_scripts_helpers/thin_client/
   __init__.py
   build.py
-  requirements.txt
+  pyproject.toml
   setenv.sh
   sync_repo_thin_client.sh
   test_thin_client.sh
   thin_client_utils.py
   thin_client_utils.sh
   tmux.py
+  uv.lock
   ```
 
 ## General utils
@@ -72,7 +73,25 @@ Each repo relies on several concept:
 ## Building the thin environment
 
 - `build.py`: build the thin environment
-- `requirements.txt`: list of Python packages needed in the thin environment
+  - It creates the venv with `python3 -m venv`, installs the `uv` pinned in
+    `required-version` of `pyproject.toml` with the `pip` of the venv, and runs
+    `uv sync --frozen --only-group thin`
+  - The host needs only `python3`: no global `uv`
+- `pyproject.toml`: Python packages of the thin environment (group `thin`) and of
+  the GitHub workflows (group `gh`)
+- `uv.lock`: pinned versions of both groups
+  - After changing a group, run
+    `uv lock --project dev_scripts_helpers/thin_client`
+
+- Migration note (HelpersTask1499):
+  - `requirements.txt` and `.github/gh_requirements.txt` are replaced by the
+    groups `thin` and `gh` of `pyproject.toml`, pinned by `uv.lock`
+  - `build.py --installer` is gone: `build.py` always installs from the lock
+  - The thin environment no longer has `poetry`, nor `docker-compose`
+    (Compose v1): the invoke tasks run `docker compose`
+  - An including repo that copies `build.py` must also copy `pyproject.toml` and
+    `uv.lock`, or keep its old `build.py`
+  - Rebuild the thin environment once with `build.py`
 
 ## Configuring a shell
 
@@ -91,10 +110,6 @@ Each repo relies on several concept:
 - Build thin environment
   ```bash
   > dev_scripts_helpers/thin_client/build.py
-  ```
-- Build thin environment with `uv` instead of `pip`
-  ```bash
-  > dev_scripts_helpers/thin_client/build.py --installer uv
   ```
 - Source setenv
   ```bash
