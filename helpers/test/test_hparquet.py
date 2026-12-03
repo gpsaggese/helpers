@@ -286,7 +286,7 @@ class TestParquet1(hunitest.TestCase):
         # scratch dir.
         s3_path = self.get_s3_input_dir()
         local_path = self.get_scratch_space()
-        aws_profile = "ck"
+        aws_profile = None
         hs3.copy_data_from_s3_to_local_dir(s3_path, local_path, aws_profile)
         # Read sample data from the scratch dir.
         sample_data = hparque.from_parquet(local_path)

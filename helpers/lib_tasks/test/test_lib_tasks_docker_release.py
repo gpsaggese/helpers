@@ -14,10 +14,23 @@ import helpers.hunit_test_utils as hunteuti
 import helpers.lib_tasks.lib_tasks_docker as hltltado
 import helpers.lib_tasks.lib_tasks_docker_release as hltltdore
 import helpers.lib_tasks.test.test_lib_tasks as httestlib
+import helpers.repo_config_utils as hrecouti
 
 moto = pytest.importorskip("moto")
 
 _LOG = logging.getLogger(__name__)
+
+# Repo config with the AWS profiles of the environments.
+_REPO_CONFIG_WITH_PROFILES = hrecouti.RepoConfig(
+    {
+        "aws_info": {
+            "profile_by_environment": {
+                "preprod": "preprod-profile",
+                "prod": "prod-profile",
+            }
+        }
+    }
+)
 
 
 def _extract_commands_from_call(calls: List[umock._Call]) -> List[str]:
@@ -1377,6 +1390,10 @@ class Test_docker_update_prod_task_definition(
         self.tear_down_test2()
 
     @moto.mock_aws
+    @umock.patch(
+        "helpers.repo_config_utils.get_repo_config",
+        new=lambda: _REPO_CONFIG_WITH_PROFILES,
+    )
     @umock.patch("helpers.haws.update_task_definition")
     @umock.patch("helpers.haws.get_ecs_client")
     def test_promotion_to_prod(
@@ -1439,10 +1456,14 @@ class Test_docker_update_prod_task_definition(
         # Check whether `update_task_definition` was called with the expected arguments.
         expected_image_url = "test.ecr.path/test-image:prod-1.0.0"
         mock_update_task_definition.assert_called_once_with(
-            "test_task", expected_image_url, environment="prod"
+            "test_task", expected_image_url, aws_profile="prod-profile"
         )
 
     @moto.mock_aws
+    @umock.patch(
+        "helpers.repo_config_utils.get_repo_config",
+        new=lambda: _REPO_CONFIG_WITH_PROFILES,
+    )
     @umock.patch("helpers.haws.get_ecs_client")
     def test_promotion_to_prod_exception_handling(
         self, mock_get_ecs_client: umock.Mock
@@ -1506,7 +1527,7 @@ class Test_docker_update_prod_task_definition(
             self, expected, self.mock_ctx.run.call_args_list
         )
         # Check whether task definition was rolled back.
-        self.mock_aws.assert_called_with("test_task")
+        self.mock_aws.assert_called_with("test_task", aws_profile="prod-profile")
 
 
 # #############################################################################

@@ -16,7 +16,7 @@ from botocore.exceptions import ClientError
 import helpers.hdbg as hdbg
 
 
-def get_secrets_client(aws_profile: str) -> BaseClient:
+def get_secrets_client(aws_profile: Optional[str]) -> BaseClient:
     """
     Return client to work with AWS Secrets Manager in the specified region.
     """
@@ -62,7 +62,7 @@ def update_usedby(
     :return secret_value: SecretString with updated `usedBy` script.
     """
     hdbg.dassert_isinstance(secret_name, str)
-    aws_profile = "ck"
+    aws_profile = None
     client = get_secrets_client(aws_profile)
     # Modify value of used by in secret value.
     if not remove:
@@ -137,7 +137,7 @@ def get_secret(secret_name: str) -> Optional[Dict[str, Any]]:
     # dassert_valid_secret(secret_name)
     hdbg.dassert_isinstance(secret_name, str)
     # Create a AWS Secrets Manager client.
-    aws_profile = "ck"
+    aws_profile = None
     client = get_secrets_client(aws_profile)
     # See https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_GetSecretValue.html
     # for the full list of exceptions.
@@ -174,7 +174,7 @@ def store_secret(
     """
     hdbg.dassert_isinstance(secret_name, str)
     # Create a AWS Secrets Manager client.
-    aws_profile = "ck"
+    aws_profile = None
     client = get_secrets_client(aws_profile)
     # See
     # https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_CreateSecret.html

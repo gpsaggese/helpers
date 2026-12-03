@@ -240,12 +240,12 @@ class Test_purify_txt_from_client(hunitest.TestCase):
             "docker run --rm --user $(id -u):$(id -g)"
             " -e HELPERS_CONTAINER_VERSION"
             " -e ARTIFICIAL_ANALYSIS_API_KEY"
-            " -e HELPERS_AWS_ACCESS_KEY_ID"
-            " -e HELPERS_AWS_DEFAULT_REGION"
-            " -e HELPERS_AWS_PROFILE"
-            " -e HELPERS_AWS_S3_BUCKET"
-            " -e HELPERS_AWS_SECRET_ACCESS_KEY"
-            " -e HELPERS_AWS_SESSION_TOKEN"
+            " -e AWS_ACCESS_KEY_ID"
+            " -e AWS_DEFAULT_REGION"
+            " -e AWS_PROFILE"
+            " -e HELPERS_S3_BUCKET"
+            " -e AWS_SECRET_ACCESS_KEY"
+            " -e AWS_SESSION_TOKEN"
             " -e HELPERS_CI"
             " -e HELPERS_ENABLE_DIND"
             " -e HELPERS_FORCE_TEST_FAIL"
@@ -959,9 +959,9 @@ class Test_purify_from_env_vars(hunitest.TestCase):
     )
     def test1(self) -> None:
         """
-        - $HELPERS_AWS_S3_BUCKET
+        - $HELPERS_S3_BUCKET
         """
-        env_var = "HELPERS_AWS_S3_BUCKET"
+        env_var = "HELPERS_S3_BUCKET"
         self.helper(env_var)
 
 
@@ -1580,7 +1580,7 @@ class Test_purify_docker_cmd(hunitest.TestCase):
         """
         txt = (
             "docker run --rm --user $(id -u):$(id -g) -e HELPERS_CONTAINER_VERSION "
-            "-e HELPERS_AWS_ACCESS_KEY_ID -e HELPERS_AWS_DEFAULT_REGION --workdir "
+            "-e AWS_ACCESS_KEY_ID -e AWS_DEFAULT_REGION --workdir "
             "$GIT_ROOT tmp.pandoc_texlive.aarch64.xxxxxxxx foo"
         )
         expected = (
@@ -1598,7 +1598,7 @@ class Test_purify_docker_cmd(hunitest.TestCase):
             "container run --rm --user $(id -u):$(id -g)\n"
             "-e HELPERS_GDRIVE_PATH\n"
             "-e HELPERS_TELEGRAM_TOKEN\n"
-            "-e HELPERS_AWS_PROFILE -e HELPERS_AWS_S3_BUCKET --workdir /app "
+            "-e AWS_PROFILE -e HELPERS_S3_BUCKET --workdir /app "
             "tmp.pandoc_texlive.arm64.9a4bae9a foo"
         )
         expected = (
@@ -1614,12 +1614,12 @@ class Test_purify_docker_cmd(hunitest.TestCase):
         """
         txt_docker = (
             "docker run --rm --user $(id -u):$(id -g) -e HELPERS_CONTAINER_VERSION "
-            "-e HELPERS_AWS_ACCESS_KEY_ID -e HELPERS_AWS_DEFAULT_REGION -e "
-            "HELPERS_AWS_PROFILE --workdir $GIT_ROOT tmp.foo.xxxxxxxx bar"
+            "-e AWS_ACCESS_KEY_ID -e AWS_DEFAULT_REGION -e "
+            "AWS_PROFILE --workdir $GIT_ROOT tmp.foo.xxxxxxxx bar"
         )
         txt_container = (
             "container run --rm --user $(id -u):$(id -g) -e HELPERS_GDRIVE_PATH "
-            "-e HELPERS_TELEGRAM_TOKEN -e HELPERS_AWS_PROFILE --workdir $GIT_ROOT "
+            "-e HELPERS_TELEGRAM_TOKEN -e AWS_PROFILE --workdir $GIT_ROOT "
             "tmp.foo.xxxxxxxx bar"
         )
         actual_docker = huntepur.purify_docker_cmd(txt_docker)

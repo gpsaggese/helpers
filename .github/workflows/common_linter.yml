@@ -30,7 +30,7 @@ jobs:
       #   with:
       #     role-to-assume: ${{ vars.GH_ACTION_AWS_ROLE_ARN }}
       #     role-session-name: ${{ vars.GH_ACTION_AWS_SESSION_NAME }}
-      #     aws-region: ${{ vars.HELPERS_AWS_DEFAULT_REGION }}
+      #     aws-region: ${{ vars.AWS_DEFAULT_REGION }}
 
       # # # This is needed to pull the Docker image.
       # - name: Login to AWS ECR

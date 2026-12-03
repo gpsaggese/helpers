@@ -30,15 +30,15 @@ jobs:
 
     steps:
       # Pass AWS credentials via GH secrets, only when the repo sets
-      # `HELPERS_AWS_DEFAULT_REGION`: a repo with no AWS account skips this step.
+      # `AWS_DEFAULT_REGION`: a repo with no AWS account skips this step.
       # AWS is needed in case the tests need to access AWS resources.
       - name: Configure AWS credentials
-        if: ${{ vars.HELPERS_AWS_DEFAULT_REGION != '' }}
+        if: ${{ vars.AWS_DEFAULT_REGION != '' }}
         uses: aws-actions/configure-aws-credentials@v1
         with:
           role-to-assume: ${{ vars.GH_ACTION_AWS_ROLE_ARN }}
           role-session-name: ${{ vars.GH_ACTION_AWS_SESSION_NAME }}
-          aws-region: ${{ vars.HELPERS_AWS_DEFAULT_REGION }}
+          aws-region: ${{ vars.AWS_DEFAULT_REGION }}
 
       - name: Login to GHCR
         run: |
@@ -81,11 +81,7 @@ jobs:
         continue-on-error: true
         env:
           GH_ACTION_ACCESS_TOKEN: ${{ secrets.GH_ACTION_ACCESS_TOKEN }}
-          HELPERS_AWS_ACCESS_KEY_ID: ${{ env.AWS_ACCESS_KEY_ID }}
-          HELPERS_AWS_SECRET_ACCESS_KEY: ${{ env.AWS_SECRET_ACCESS_KEY }}
-          HELPERS_AWS_SESSION_TOKEN: ${{ env.AWS_SESSION_TOKEN }}
-          HELPERS_AWS_DEFAULT_REGION: ${{ env.AWS_DEFAULT_REGION }}
-          HELPERS_AWS_S3_BUCKET: ${{ vars.HELPERS_AWS_S3_BUCKET }}
+          HELPERS_S3_BUCKET: ${{ vars.HELPERS_S3_BUCKET }}
         run: |
           suite="${{ github.event.inputs.suite }}"
           suite="${suite:-fast}"
@@ -112,11 +108,7 @@ jobs:
         continue-on-error: true
         env:
           GH_ACTION_ACCESS_TOKEN: ${{ secrets.GH_ACTION_ACCESS_TOKEN }}
-          HELPERS_AWS_ACCESS_KEY_ID: ${{ env.AWS_ACCESS_KEY_ID }}
-          HELPERS_AWS_SECRET_ACCESS_KEY: ${{ env.AWS_SECRET_ACCESS_KEY }}
-          HELPERS_AWS_SESSION_TOKEN: ${{ env.AWS_SESSION_TOKEN }}
-          HELPERS_AWS_DEFAULT_REGION: ${{ env.AWS_DEFAULT_REGION }}
-          HELPERS_AWS_S3_BUCKET: ${{ vars.HELPERS_AWS_S3_BUCKET }}
+          HELPERS_S3_BUCKET: ${{ vars.HELPERS_S3_BUCKET }}
         run: invoke run_coverage --suite slow
 
       - name: Upload Slow Test Coverage to Codecov
@@ -136,11 +128,7 @@ jobs:
         id: run_superslow
         env:
           GH_ACTION_ACCESS_TOKEN: ${{ secrets.GH_ACTION_ACCESS_TOKEN }}
-          HELPERS_AWS_ACCESS_KEY_ID: ${{ env.AWS_ACCESS_KEY_ID }}
-          HELPERS_AWS_SECRET_ACCESS_KEY: ${{ env.AWS_SECRET_ACCESS_KEY }}
-          HELPERS_AWS_SESSION_TOKEN: ${{ env.AWS_SESSION_TOKEN }}
-          HELPERS_AWS_DEFAULT_REGION: ${{ env.AWS_DEFAULT_REGION }}
-          HELPERS_AWS_S3_BUCKET: ${{ vars.HELPERS_AWS_S3_BUCKET }}
+          HELPERS_S3_BUCKET: ${{ vars.HELPERS_S3_BUCKET }}
         run: |
           day_of_week=$(date +%u)
           if [ "$day_of_week" = "1" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
