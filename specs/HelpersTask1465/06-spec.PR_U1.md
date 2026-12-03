@@ -191,4 +191,32 @@
 
 ## PR_U1: Result (to Fill in Once Implemented)
 
-- To fill in
+- Branch `HelpersTask1499_Cleanup_v0_3_One_Package_Manager_2` (issue #1499)
+- `uv` 0.13.12 (set by `PR_U2`); `uv.lock` is 3695 lines, 174 packages: the 170
+  of `pip_list.txt` with the same versions, the project, and `appnope`,
+  `colorama`, `pywinpty` (macOS / Windows markers)
+- `install_python_packages.sh` runs `uv sync --frozen --no-install-project
+  --inexact`: `--inexact` keeps the `pip` of the venv, as the Poetry flow did;
+  the venv is activated before the custom package hook, as before
+- `install_python_packages.sh` reads `required-version` of the image
+  `pyproject.toml` with `tomllib` and installs that `uv` before `uv sync`, so the
+  image writes the `uv` version only in `pyproject.toml` (user choice on
+  2026-12-03, instead of a build arg); `install_os_packages.sh` no longer
+  installs `uv`; tested: the rebuilt image has `uv 0.13.12` in
+  `/usr/local/bin` and the same 170 packages
+- `check_file_size` exempts files named `uv.lock` (644 KB > 512 KB), as it
+  exempts notebooks, so the commit gates need no `--no-verify`
+- Tested on 2026-12-03:
+  - `helpers-2.1.0` builds on `arm64` (the task) and `amd64` (`buildx --load`);
+    `pip freeze` in both matches `pip_list.txt` of `helpers-2.0.0` (170
+    packages, no difference); the image has `/venv/bin/pip`, no `poetry`, and is
+    4.38 GB (4.5 GB for `2.0.0`)
+  - Fast tests: 4272 passed, 2 failed; slow tests: 51 passed, 1 failed; the 3
+    failures also fail on `helpers-2.0.0` (`Test_get_gh_issue_title::test4`,
+    `Test_notes_to_pdf_pandoc_ast::test3`, `Test_notes_to_pdf_latex_colors::test4`)
+  - `test_lib_tasks_docker_release.py`: 24 passed; 4 prod image tests fail
+    before and after this PR when run with a plain `docker run` (the repo check
+    sees a submodule)
+- `Test_docker_release_multi_build_dev_image` has no `update_lock` case: it calls
+  the same `docker_build_local_image()` as `docker_release_dev_image()`, which
+  has one

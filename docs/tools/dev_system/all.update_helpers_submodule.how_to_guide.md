@@ -61,8 +61,10 @@
     not resolve symbolic links in `.github/workflows`
 - Replace the regressions step with the regressions of the super-repo
   - Docker-based repo: use `invoke run_fast_tests`
-    - Add the steps to configure AWS, log in to GHCR, install
-      `.github/gh_requirements.txt`, and run `invoke docker_pull`, as in
+    - Add the steps to configure AWS, log in to GHCR, install the group `gh`
+      with `uv sync --frozen --only-group gh --project
+      helpers_root/dev_scripts_helpers/thin_client`, and run
+      `invoke docker_pull`, as in
       `helpers_root/.github/workflows/common_run_tests.yml`
   - Repo without Docker: use `pytest_log` on the dirs with tests
     - Keep the command in sync with the one in `fast_tests.no_docker.yml`

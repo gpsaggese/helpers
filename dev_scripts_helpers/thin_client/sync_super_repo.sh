@@ -33,7 +33,8 @@ if [[ 1 == 1 ]]; then
     vimdiff ${SRC_DIR}/setenv.sh ${DST_DIR}/setenv.sh
     vimdiff ${SRC_DIR}/tmux.py ${DST_DIR}/tmux.py
     vimdiff ${SRC_DIR}/build.py ${DST_DIR}/build.py
-    vimdiff ${SRC_DIR}/requirements.txt ${DST_DIR}/requirements.txt
+    vimdiff ${SRC_DIR}/pyproject.toml ${DST_DIR}/pyproject.toml
+    vimdiff ${SRC_DIR}/uv.lock ${DST_DIR}/uv.lock
     chmod +x ${DST_DIR}/*
 fi;
 

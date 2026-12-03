@@ -236,7 +236,6 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
         # Prepare inputs.
         cache = False
         base_image = self.test_base_image
-        poetry_mode = "update"
         # Prepare outputs.
         # The output is a list of strings, each representing a command.
         expected = r"""
@@ -245,13 +244,10 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
         time \
         docker build \
             --no-cache \
-            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test-registry.com/test-image:local-$USER_NAME-1.0.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
-        invoke docker_cmd --stage local --version 1.0.0 --cmd 'cp -f /install/poetry.lock.out /install/pip_list.txt .' --base-image test-registry.com/test-image --skip-pull
-        cp -f poetry.lock.out ./devops/docker_build/poetry.lock
-        cp -f pip_list.txt ./devops/docker_build/pip_list.txt
         docker image ls test-registry.com/test-image:local-$USER_NAME-1.0.0
         """
         # Run test and check outputs.
@@ -260,7 +256,6 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
             self.test_version,
             cache=cache,
             base_image=base_image,
-            poetry_mode=poetry_mode,
         )
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -279,7 +274,6 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
         # Prepare inputs.
         cache = False
         base_image = self.test_base_image
-        poetry_mode = "update"
         multi_arch = self.test_multi_arch
         # Prepare outputs.
         expected = r"""
@@ -296,14 +290,11 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
             --no-cache \
             --push \
             --platform linux/amd64,linux/arm64 \
-            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test-registry.com/test-image:local-$USER_NAME-1.0.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
         docker pull test-registry.com/test-image:local-$USER_NAME-1.0.0
-        invoke docker_cmd --stage local --version 1.0.0 --cmd 'cp -f /install/poetry.lock.out /install/pip_list.txt .' --base-image test-registry.com/test-image --skip-pull
-        cp -f poetry.lock.out ./devops/docker_build/poetry.lock
-        cp -f pip_list.txt ./devops/docker_build/pip_list.txt
         docker image ls test-registry.com/test-image:local-$USER_NAME-1.0.0
         """
         # Run test and check outputs.
@@ -312,8 +303,41 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
             self.test_version,
             cache=cache,
             base_image=base_image,
-            poetry_mode=poetry_mode,
             multi_arch=multi_arch,
+        )
+        _check_docker_command_output(
+            self, expected, self.mock_ctx.run.call_args_list
+        )
+
+    def test3(self) -> None:
+        """
+        Test that `update_lock=True` updates `uv.lock` before the build.
+        """
+        # Prepare inputs.
+        cache = False
+        base_image = self.test_base_image
+        update_lock = True
+        # Prepare outputs.
+        expected = r"""
+        uv lock --upgrade --directory ./devops/docker_build
+        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
+        tar -czh . | DOCKER_BUILDKIT=0 \
+        time \
+        docker build \
+            --no-cache \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=True \
+            --tag test-registry.com/test-image:local-$USER_NAME-1.0.0 \
+            --file devops/docker_build/dev.Dockerfile \
+            -
+        docker image ls test-registry.com/test-image:local-$USER_NAME-1.0.0
+        """
+        # Run test and check outputs.
+        hltltdore.docker_build_local_image(
+            self.mock_ctx,
+            self.test_version,
+            cache=cache,
+            base_image=base_image,
+            update_lock=update_lock,
         )
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -710,18 +734,50 @@ class Test_docker_release_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         time \
         docker build \
             --no-cache \
-            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
-        invoke docker_cmd --stage local --version 1.0.0 --cmd 'cp -f /install/poetry.lock.out /install/pip_list.txt .' --skip-pull
-        cp -f poetry.lock.out ./devops/docker_build/poetry.lock
-        cp -f pip_list.txt ./devops/docker_build/pip_list.txt
         docker image ls test.ecr.path/test-image:local-$USER_NAME-1.0.0
         docker tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 test.ecr.path/test-image:dev-1.0.0
         docker tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 test.ecr.path/test-image:dev
         docker push test.ecr.path/test-image:dev-1.0.0
         docker push test.ecr.path/test-image:dev
+        """
+        _check_docker_command_output(
+            self, expected, self.mock_ctx.run.call_args_list
+        )
+
+    def test_update_lock1(self) -> None:
+        """
+        Test that `update_lock=True` reaches the build of the local image.
+        """
+        # Call tested function.
+        hltltdore.docker_release_dev_image(
+            self.mock_ctx,
+            self.test_version,
+            cache=False,
+            skip_tests=True,
+            fast_tests=False,
+            slow_tests=False,
+            superslow_tests=False,
+            push_to_repo=False,
+            update_lock=True,
+        )
+        expected = r"""
+        uv lock --upgrade --directory ./devops/docker_build
+        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
+        tar -czh . | DOCKER_BUILDKIT=0 \
+        time \
+        docker build \
+            --no-cache \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=True \
+            --tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 \
+            --file devops/docker_build/dev.Dockerfile \
+            -
+        docker image ls test.ecr.path/test-image:local-$USER_NAME-1.0.0
+        docker tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 test.ecr.path/test-image:dev-1.0.0
+        docker tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 test.ecr.path/test-image:dev
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -858,14 +914,11 @@ class Test_docker_release_multi_build_dev_image(
             --no-cache \
             --push \
             --platform linux/amd64,linux/arm64 \
-            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
         docker pull test.ecr.path/test-image:local-$USER_NAME-1.0.0
-        invoke docker_cmd --stage local --version 1.0.0 --cmd 'cp -f /install/poetry.lock.out /install/pip_list.txt .' --skip-pull
-        cp -f poetry.lock.out ./devops/docker_build/poetry.lock
-        cp -f pip_list.txt ./devops/docker_build/pip_list.txt
         docker image ls test.ecr.path/test-image:local-$USER_NAME-1.0.0
         docker buildx imagetools create -t test.ecr.path/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
         docker buildx imagetools create -t test.ecr.path/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
@@ -909,14 +962,11 @@ class Test_docker_release_multi_build_dev_image(
             --no-cache \
             --push \
             --platform linux/amd64,linux/arm64 \
-            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
         docker pull test.ecr.path/test-image:local-$USER_NAME-1.0.0
-        invoke docker_cmd --stage local --version 1.0.0 --cmd 'cp -f /install/poetry.lock.out /install/pip_list.txt .' --skip-pull
-        cp -f poetry.lock.out ./devops/docker_build/poetry.lock
-        cp -f pip_list.txt ./devops/docker_build/pip_list.txt
         docker image ls test.ecr.path/test-image:local-$USER_NAME-1.0.0
         docker buildx imagetools create -t test.ecr.path/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
         docker buildx imagetools create -t test.ecr.path/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
@@ -1704,8 +1754,7 @@ class Test_docker_build_test_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         original_exists = os.path.exists
         # Define which files should exist for staging
         staged_files = {
-            "/test/root/./devops/docker_build/poetry.lock",
-            "/test/root/./devops/docker_build/pip_list.txt",
+            "/test/root/./devops/docker_build/uv.lock",
             "/test/root/./changelog.txt",
         }
 
@@ -1795,24 +1844,21 @@ class Test_docker_build_test_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         # Verify expected Docker and Git commands were executed.
         expected = r"""
         git checkout -b TestTask_Periodic_image_release_20251023
+        uv lock --upgrade --directory ./devops/docker_build
         cp -f devops/docker_build/dockerignore.dev /app/.dockerignore
         tar -czh . | DOCKER_BUILDKIT=0 \
         time \
         docker build \
              \
-            --build-arg HELPERS_CONTAINER_VERSION=2.4.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=2.4.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test.ecr.path/test-image:local-testuser-2.4.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
-        invoke docker_cmd --stage local --version 2.4.0 --cmd 'cp -f /install/poetry.lock.out /install/pip_list.txt .' --skip-pull
-        cp -f poetry.lock.out ./devops/docker_build/poetry.lock
-        cp -f pip_list.txt ./devops/docker_build/pip_list.txt
         docker image ls test.ecr.path/test-image:local-testuser-2.4.0
         sudo chmod -R 777 .git/objects/
-        git add /test/root/./devops/docker_build/poetry.lock
-        git add /test/root/./devops/docker_build/pip_list.txt
+        git add /test/root/./devops/docker_build/uv.lock
         git add /test/root/./changelog.txt
-        git commit -m "Poetry output from the v2.4.0 build" --no-verify
+        git commit -m "uv lock from the v2.4.0 build" --no-verify
         git push origin TestTask_Periodic_image_release_20251023
         docker tag test.ecr.path/test-image:local-testuser-2.4.0 ghcr.io/myorg/test-image:dev-2.4.0
         docker push ghcr.io/myorg/test-image:dev-2.4.0

@@ -68,9 +68,11 @@
   - Fact (tested on 2026-12-02): in a new venv with no `uv` on `PATH`, these steps
     install the group, and `<venv>/bin/uv --version` is the pinned one
 - **CI installs the `gh` group**: in the 5 workflows, replace
-  `pip install -r .github/gh_requirements.txt` with
+  `pip install -r .github/gh_requirements.txt` with a step
+  `astral-sh/setup-uv` (pinned to a commit) with
+  `version-file: dev_scripts_helpers/thin_client/pyproject.toml`, which installs
+  the `uv` of `required-version`, then
   ```bash
-  > pip install uv==<X.Y.Z>
   > UV_PROJECT_ENVIRONMENT=$HOME/gh_venv uv sync --frozen --only-group gh \
       --project dev_scripts_helpers/thin_client
   > echo "$HOME/gh_venv/bin" >> $GITHUB_PATH
@@ -90,8 +92,10 @@
 
 - Keep `requirements.txt` and generate it with `uv export`: two files to keep in sync
   again
-- `astral-sh/setup-uv` in the workflows instead of `pip install uv`: one more
-  third-party action to pin; `pip` is already on the runner
+- `pip install uv==<X.Y.Z>` in the workflows instead of `astral-sh/setup-uv`:
+  no third-party action, but the version is written again in each of the 5
+  workflows; the user chose `setup-uv` on 2026-12-03, so the workflows read the
+  version from `required-version`
 - Keep the `pip` path of `build.py`: no lock, so two installs can differ
 - A global `uv` (`brew install uv`): one more prerequisite for every developer, and
   the versions can differ
@@ -177,4 +181,19 @@
 
 ## PR_U2: Result (to Fill in Once Implemented)
 
-- To fill in
+- Branch `HelpersTask1499_Cleanup_v0_3_One_Package_Manager_1` (issue #1499)
+- The workflows install `uv` with `astral-sh/setup-uv` v10.4.1 (pinned to commit
+  `2a39bcf`) and `version-file` = the thin env `pyproject.toml`, so a bump of
+  `required-version` reaches CI with no workflow edit
+- `uv` is pinned to `0.13.12`, the latest release and the version that the
+  `helpers-2.0.0` image already runs, instead of the `0.11.24` of the tests above
+- The lock resolves 31 packages (no `poetry`, no `docker-compose`)
+- Tested on 2026-12-03 on macOS with no `uv` on `PATH`: `build.py`'s
+  `_install_packages()` builds a 113 MB venv with `uv 0.13.12`, and `invoke`,
+  `yaml`, `boto3`, `s3fs`, `docker`, `ruff` import
+- `s3fs` resolves to `0.4.2`, the same version as the current thin environment
+- New test `dev_scripts_helpers/thin_client/test/test_thin_env_lock.py`: the 3 pins
+  of `uv` agree, and `uv lock --check` passes (skipped when the `uv` on `PATH` is
+  not the pinned one)
+- `test_toml_merge.py` collects 0 tests, before and after this PR: its class is
+  defined under a guard
