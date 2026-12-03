@@ -249,6 +249,9 @@
       and each group installs alone, once `docker-compose` (Compose v1) is dropped;
       with it, PyYAML 5.4.1 does not build on Python 3.13
     - `[tool.uv] required-version` makes `uv` refuse a version that does not match
+    - A new venv with no `uv` on `PATH` bootstraps itself: `pip install uv==0.11.24`
+      in the venv, then `<venv>/bin/uv sync --frozen --only-group thin` installs the
+      group and keeps `uv` when the group lists it
 
 24. Compose and the thin environment (read in the code on 2026-12-02)
     - The invoke tasks run `docker compose`, the plugin
@@ -293,3 +296,4 @@
 |            | Released the dev image `helpers-2.0.0` with the `HELPERS_*` env vars        |
 |            | Wrote the task plan and the specs of `v0.3` (`PR_U1`, `PR_U2`), added       |
 |            | `PR_U3`; accepted `D13`, `D38`-`D41`, `D43`, `D44`; `D42` proposed          |
+|            | Accepted `D42`: the thin environment installs the pinned `uv` in its venv   |

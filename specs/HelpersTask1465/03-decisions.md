@@ -336,7 +336,9 @@
 - **Alternatives**:
   - Run `uv lock` inside the image build and copy `uv.lock` out, as Poetry does today
   - Run `uv lock` in the pinned `ghcr.io/astral-sh/uv` container
-- **Trade-off**: updating the lock needs `uv` on the host; a normal build does not
+- **Trade-off**: updating the lock needs `uv` on the host; it comes from the thin
+  environment, per [`D42`](#d42-pin-uv-in-the-project-files), so nothing is
+  installed by hand; a normal build needs no `uv`
 - **Status**: accepted (2026-12-02)
 
 ### `D39` (Lock the thin environment with dependency groups)
@@ -384,13 +386,31 @@
 
 ### `D42` (Pin uv in the project files)
 
-- **Decision**: both `pyproject.toml` files set `[tool.uv] required-version`, and the
-  image installs that version of `uv`
-- **Why**: `uv lock` on the host and `uv sync` in the image must read the same lock
-  format, per [`R4`](/specs/HelpersTask1465/01-prd.md#r4-reproducible-image-build);
-  tested on 2026-12-02: `uv` refuses to run when its version does not match
-- **Alternatives**: pin `uv` only in the image and document the host version
-- **Status**: proposed
+- **Decision**: one version of `uv` everywhere, installed with no global install
+  - The group `thin` of the thin environment lists `uv==<X.Y.Z>`, so its lock pins
+    `uv`
+  - `build.py` creates the venv with `python3 -m venv`, installs that `uv` with the
+    `pip` of the venv, and runs `<venv>/bin/uv sync --frozen --only-group thin`
+  - Both `pyproject.toml` files set `[tool.uv] required-version = "==<X.Y.Z>"`, the
+    image installs that version, and CI runs `pip install uv==<X.Y.Z>`
+- **Why**:
+  - A developer still needs only `python3`, as today; `uv lock` of
+    [`D38`](#d38-update-the-lock-file-of-the-image-on-the-host) uses the `uv` of the
+    thin environment, which is on `PATH`
+  - `uv lock` on the host and `uv sync` in the image read the same lock format, per
+    [`R4`](/specs/HelpersTask1465/01-prd.md#r4-reproducible-image-build)
+  - Tested on 2026-12-02: in a new venv with no `uv` on `PATH`, `pip install
+    uv==0.11.24` then `<venv>/bin/uv sync --frozen --only-group thin` installs the
+    group, and keeps `uv` when the group lists it; `uv` refuses a project whose
+    `required-version` does not match
+- **Alternatives**:
+  - Install `uv` on the host by hand (`brew install uv`): one more prerequisite, and
+    the versions can differ
+  - Run `uv lock` in the pinned `ghcr.io/astral-sh/uv` container: covers the image
+    lock, not the thin environment
+  - Commit a `requirements.txt` from `uv export` and install with `pip`: a second
+    file to keep in sync
+- **Status**: accepted (2026-12-02)
 
 ### `D43` (Drop docker-compose v1 from the thin environment)
 

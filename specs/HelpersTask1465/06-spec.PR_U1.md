@@ -18,6 +18,10 @@
     ```bash
     > uv lock --upgrade --directory devops/docker_build
     ```
+  - The host `uv` is the one on `PATH`: until `PR_U2`, the implementer's; from
+    `PR_U2` on, the one that the thin environment installs, per
+    [`D42`](/specs/HelpersTask1465/03-decisions.md#d42-pin-uv-in-the-project-files);
+    the task fails with a clear message when `uv` is missing
   - The image always runs `uv sync --frozen`: a lock that does not match
     `pyproject.toml` fails the build instead of resolving again (`R11`)
   - Fact (tested on 2026-12-02): a lock written on macOS installs on Ubuntu 24.04

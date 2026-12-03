@@ -620,8 +620,10 @@
     [`D39`](/specs/HelpersTask1465/03-decisions.md#d39-lock-the-thin-environment-with-dependency-groups)
   - Drop `poetry`, `docker-compose`, and the `pyyaml` pin, per
     [`D43`](/specs/HelpersTask1465/03-decisions.md#d43-drop-docker-compose-v1-from-the-thin-environment)
-  - `build.py` installs with `uv sync --frozen --only-group thin`, and the 5
-    workflows with `uv sync --frozen --only-group gh`
+  - `build.py` installs the pinned `uv` in the venv with `pip`, then runs
+    `uv sync --frozen --only-group thin`, so the host needs no `uv`, per
+    [`D42`](/specs/HelpersTask1465/03-decisions.md#d42-pin-uv-in-the-project-files);
+    the 5 workflows run `uv sync --frozen --only-group gh`
   - Delete `run_poetry_debug.py`, `pyproject.python_data_stack.toml`, and
     `print_pip_package_ver()` of `thin_client_utils.sh`; keep `toml_merge.py`
   - Update the docs under `docs/tools/dev_system/`, `docs/tools/docker/`,

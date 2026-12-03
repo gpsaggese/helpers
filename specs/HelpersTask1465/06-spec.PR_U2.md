@@ -28,7 +28,7 @@
 
   [dependency-groups]
   # Packages of the thin environment (today `requirements.txt`).
-  thin = ["boto3>=1.20.17", "requests<=2.31.0", "docker<7", "invoke>=1.5.0", ...]
+  thin = ["uv==<X.Y.Z>", "boto3>=1.20.17", "requests<=2.31.0", "docker<7", ...]
   # Packages of the CI jobs (today `.github/gh_requirements.txt`).
   gh = ["boto3>=1.20.17", "coverage", "invoke", "pytest-order", ...]
   ```
@@ -46,13 +46,23 @@
   appends on macOS and Linux
   - Fact (tested): with `docker-compose`, `uv sync` fails to build PyYAML 5.4.1 on
     Python 3.13, for both groups, since one lock gives one version per package
-- **`build.py` installs with `uv` only**
-  - `UV_PROJECT_ENVIRONMENT=<venv_dir> uv sync --frozen --only-group thin
-    --project <thin_environ_dir> --python python3`
-  - Remove `--installer` and the `pip` path: the lock is the only source of the
-    versions
-  - `uv` becomes a prerequisite of the thin environment, checked before the old venv
-    is deleted, as the `uv` path does today
+- **`build.py` installs `uv` inside the venv**, per
+  [`D42`](/specs/HelpersTask1465/03-decisions.md#d42-pin-uv-in-the-project-files)
+  ```bash
+  > python3 -m venv <venv_dir>
+  > <venv_dir>/bin/pip install uv==<X.Y.Z>
+  > UV_PROJECT_ENVIRONMENT=<venv_dir> <venv_dir>/bin/uv sync --frozen \
+      --only-group thin --project <thin_environ_dir>
+  ```
+  - `<X.Y.Z>` is read from `required-version` of `pyproject.toml`, so the version is
+    written once
+  - The group `thin` lists `uv==<X.Y.Z>`, so `uv sync` keeps `uv` in the venv
+  - The host needs only `python3`, as today; after `setenv.sh`, the `uv` of the venv
+    is on `PATH`, and `invoke docker_build_local_image --update-lock` uses it
+  - Remove `--installer`, the `pip` install of the packages, and the check for a
+    global `uv`: the lock is the only source of the versions
+  - Fact (tested on 2026-12-02): in a new venv with no `uv` on `PATH`, these steps
+    install the group, and `<venv>/bin/uv --version` is the pinned one
 - **CI installs the `gh` group**: in the 5 workflows, replace
   `pip install -r .github/gh_requirements.txt` with
   ```bash
@@ -80,6 +90,8 @@
 - `astral-sh/setup-uv` in the workflows instead of `pip install uv`: one more
   third-party action to pin; `pip` is already on the runner
 - Keep the `pip` path of `build.py`: no lock, so two installs can differ
+- A global `uv` (`brew install uv`): one more prerequisite for every developer, and
+  the versions can differ
 
 ## PR_U2: Out of Scope
 
@@ -121,7 +133,7 @@
     `all.gh_thin_env_dependencies.how_to_guide.md`,
     `dev_scripts_helpers/thin_client/README.md`
   - Onboarding: `all.development_setup.how_to_guide.md`,
-    `intern.set_up_development_on_laptop.how_to_guide.md` (install `uv` first)
+    `intern.set_up_development_on_laptop.how_to_guide.md` (no `uv` to install)
   - CI: `all.github_actions.explanation.md`, `all.codecov.how_to_guide.md`,
     `all.update_helpers_submodule.how_to_guide.md`
   - Super-repo: `all.create_a_super_repo_with_helpers.how_to_guide.md`
@@ -139,7 +151,7 @@
 
 ## PR_U2: Configuration and Secrets
 
-- New prerequisite on the host: `uv` at the pinned version
+- No new prerequisite on the host: `build.py` installs the pinned `uv` in the venv
 - No env var or secret
 
 ## PR_U2: Unit Test Plan
@@ -156,8 +168,9 @@
 
 ## PR_U2: Risks and Limitations to Call Out
 
-- A developer with no `uv` cannot build the thin environment: the error of `build.py`
-  says how to install it, and the onboarding docs list it first
+- The bootstrap needs `pip` in the venv and access to PyPI, as today
+- To bump `uv`, change `required-version` in both `pyproject.toml` files and the
+  `thin` group, then run `uv lock` for both locks
 - Dropping `pyyaml == 5.3.1` assumes HelpersTask377 had no other cause: the issue
   shows only the Compose v1 build error
 - `requests<=2.31.0` (CmTask8340) stays as it is; check it in `PR_U3` or later

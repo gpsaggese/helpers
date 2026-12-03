@@ -442,7 +442,8 @@
 - `lib_tasks_docker_release.py`: `poetry_mode` -> `update_lock=False` in
   `docker_build_local_image()`, `docker_release_dev_image()`,
   `docker_release_multi_build_dev_image()`; `update_lock` runs `uv lock --upgrade`
-  on the host before the build; `docker_build_test_dev_image()` passes
+  on the host before the build (the `uv` on `PATH`; from `PR_U2` on, the one of the
+  thin environment); `docker_build_test_dev_image()` passes
   `update_lock=True` and stages `uv.lock`
 - `test_lib_tasks_docker_release.py`: update the 6 golden commands; add the
   `update_lock` cases
@@ -462,8 +463,10 @@
 - New `dev_scripts_helpers/thin_client/pyproject.toml` with the groups `thin` and
   `gh`, and its `uv.lock` (`D39`); no `poetry`, no `docker-compose` (`D43`)
 - Delete `requirements.txt` and `.github/gh_requirements.txt`
-- `build.py`: `uv sync --frozen --only-group thin` into the venv; drop
-  `--installer`, the `pip` path, and the `pyyaml == 5.3.1` pin
+- `build.py`: `python3 -m venv`, `pip install uv==<X.Y.Z>` in the venv, then
+  `<venv>/bin/uv sync --frozen --only-group thin`; the group lists `uv`, so the
+  lock pins it (`D42`); drop `--installer`, the global `uv` check, and the
+  `pyyaml == 5.3.1` pin
 - The 5 workflows: install `uv` and run `uv sync --frozen --only-group gh`
 - Delete `dev_scripts_helpers/poetry/`, `pyproject.python_data_stack.toml`, and
   `print_pip_package_ver()`; fix the docstring of `toml_merge.py`
