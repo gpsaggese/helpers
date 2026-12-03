@@ -45,13 +45,11 @@ def _build_tree_lines(
       - install_os_packages.sh
       - install_publishing_tools.sh
       - install_python_packages.sh
-      - pip_list.txt
-      - poetry.lock
-      - poetry.toml
       - prod.Dockerfile
       - pyproject.toml
       - update_os.sh
       - utils.sh
+      - uv.lock
     - docker_run
       - bashrc
       - docker_setenv.sh
