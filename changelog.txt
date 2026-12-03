@@ -1,3 +1,12 @@
+# helpers-2.2.0
+- 2026-12-03
+- Remove the unused Python packages `pydocstyle` and `SQLAlchemy`
+  (HelpersTask1499)
+- Unpin `libcst` (0.3.13 -> 1.9.0), `PyGithub` (1.53 -> 2.10.0),
+  `more_itertools` (8.14.0 -> 11.2.1)
+- Upgrade the other packages with `--update-lock` (`boto3`, `botocore`,
+  `tornado`, `xmltodict`)
+
 # helpers-2.1.0
 - 2026-12-03
 - Install the Python packages with `uv sync --frozen` from

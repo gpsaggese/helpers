@@ -10,7 +10,7 @@ name = "helpers-dev-image"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
-    "PyGithub==1.53",
+    "PyGithub",
     "async_solipsism>=0.3",
     "boto3",
     "graphviz",
@@ -22,9 +22,9 @@ dependencies = [
     "jsonpickle",
     "jupyter",
     "jupytext",
-    "libcst==0.3.13",
+    "libcst",
     "matplotlib",
-    "more_itertools>=8.5.0,<9",
+    "more_itertools",
     "moto",
     "networkx",
     "numpy",
@@ -34,7 +34,6 @@ dependencies = [
     "psycopg2-binary",
     "pyarrow",
     "pydeps>=1.9.9,<2",
-    "pydocstyle",
     "pytest",
     "pytest-cov",
     "pytest-instafail",
@@ -51,8 +50,6 @@ dependencies = [
     "seaborn",
     "setuptools",
     "statsmodels",
-    # This is needed for `pandas.read_sql()`.
-    "SQLAlchemy",
     "tqdm",
 ]
 
