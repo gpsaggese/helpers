@@ -16,6 +16,12 @@ report_disk_usage
 
 echo "PYTHON VERSION="$(python3 --version)
 echo "PIP VERSION="$(pip3 --version)
+
+# Install the `uv` of `[tool.uv] required-version` in `pyproject.toml`, so the
+# version is written only there.
+UV_VERSION=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['tool']['uv']['required-version'].removeprefix('=='))")
+echo "UV_VERSION=$UV_VERSION"
+pip3 install uv==${UV_VERSION} --break-system-packages
 echo "UV VERSION="$(uv --version)
 
 echo "# Installing ${ENV_NAME}"

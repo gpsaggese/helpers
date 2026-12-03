@@ -58,6 +58,6 @@ dependencies = [
 
 [tool.uv]
 package = false
-# Keep in sync with `dev_scripts_helpers/thin_client/pyproject.toml` and with
-# `install_os_packages.sh`.
+# `install_python_packages.sh` installs this version in the image.
+# Keep in sync with `dev_scripts_helpers/thin_client/pyproject.toml`.
 required-version = "==0.13.12"
