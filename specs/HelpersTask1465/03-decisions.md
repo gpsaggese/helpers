@@ -247,9 +247,23 @@
   apart from the root `pyproject.toml`
 - **Why**: a change of the lint config in the root `pyproject.toml` must not
   invalidate the Docker cache of the package install
-- **Alternatives**: one `pyproject.toml` at the root for the tools and the
-  dependencies
-- **Status**: proposed
+  - Each repo, `helpers` or an including repo, keeps the packages of its image in
+    `devops/docker_build/`, and its root `pyproject.toml` holds only tool settings
+  - The thin environment has its own project too, per
+    [`D39`](#d39-lock-the-thin-environment-with-dependency-groups)
+  - Fact (2026-12-02): the root `pyproject.toml` has only `[tool.*]` sections and
+    changed in 8 commits since 2026-06-01, against 2 for the image dependencies
+- **Alternatives**:
+  - One `pyproject.toml` at the root for the tools and the dependencies: a lint
+    edit reinstalls every package, and `uv sync` at the root would install the
+    image packages on the host
+  - The root file plus a dependency file exported for the Dockerfile: a generated
+    file to keep in sync
+  - A uv workspace with the image and the thin environment as members: one lock for
+    both, which fails on the `requests` pin of `D39`
+- **Trade-off**: two `pyproject.toml` files that look alike; a comment at the top of
+  each says what it is for
+- **Status**: accepted (2026-12-02)
 
 ### `D15` (Prefer Docker-in-Docker over sibling containers)
 

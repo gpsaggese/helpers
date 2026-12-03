@@ -16,6 +16,8 @@
   [`D39`](/specs/HelpersTask1465/03-decisions.md#d39-lock-the-thin-environment-with-dependency-groups)
   ```toml
   # dev_scripts_helpers/thin_client/pyproject.toml
+  # Python packages of the thin environment and of the CI jobs; the image has its
+  # own project in `devops/docker_build/`, per `D14`.
   [project]
   name = "helpers-thin-env"
   version = "0.1.0"

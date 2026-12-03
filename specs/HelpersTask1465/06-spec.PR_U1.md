@@ -102,6 +102,8 @@
 - Changes to existing files, 1 new file (`uv.lock`), 3 deleted files
 - `devops/docker_build/pyproject.toml`:
   ```toml
+  # Python packages of the dev image; the tool settings are in the root
+  # `pyproject.toml`, per `D14`.
   [project]
   name = "helpers-dev-image"
   version = "0.1.0"
