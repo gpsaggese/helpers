@@ -221,8 +221,7 @@
 
 ```bash
 > cd $RUNNABLE_DIR
-> git add devops/docker_build/poetry.lock
-> git add devops/docker_build/pip_list.txt
+> git add devops/docker_build/uv.lock
 > git commit -m "Update dependencies"
 ```
 
@@ -319,8 +318,7 @@ dependencies
 
 ```bash
 > cd $RUNNABLE_DIR
-> git add devops/docker_build/poetry.lock
-> git add devops/docker_build/pip_list.txt
+> git add devops/docker_build/uv.lock
 > git commit -m "Update dependencies"
 ```
 

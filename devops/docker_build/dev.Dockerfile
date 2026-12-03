@@ -8,7 +8,6 @@ FROM ubuntu:24.04 AS builder
 ARG HELPERS_CONTAINER_VERSION
 ARG CLEAN_UP_INSTALLATION
 ARG INSTALL_DIND
-ARG POETRY_MODE
 
 # Name of the virtual environment to create.
 ENV APP_DIR=/app
@@ -30,9 +29,8 @@ RUN /bin/bash -c "./update_os.sh && ./install_os_packages.sh"
 # - Install Python packages.
 # Copy the minimum amount of files needed to call `install_python_packages.sh` so
 # we can cache it effectively.
-COPY devops/docker_build/poetry.lock poetry.lock.in
-COPY devops/docker_build/poetry.toml \
-     devops/docker_build/pyproject.toml \
+COPY devops/docker_build/pyproject.toml \
+     devops/docker_build/uv.lock \
      devops/docker_build/install_python_packages.sh ./
 RUN /bin/bash -c "./install_python_packages.sh"
 

@@ -1,60 +1,63 @@
-[tool.poetry]
-name = "helpers"
+# Python packages of the dev image.
+# - The image installs them with `uv sync --frozen` from `uv.lock`
+# - After changing `dependencies`, run `uv lock --directory devops/docker_build`,
+#   or `invoke docker_build_local_image --update-lock`, and commit `uv.lock`
+# - The tool settings (e.g., `ruff`) are in the root `pyproject.toml`, per `D14`
+#   of `specs/HelpersTask1465/03-decisions.md`
+
+[project]
+name = "helpers-dev-image"
 version = "0.1.0"
-description = ""
-authors = ["GP Saggese <saggese@gmail.com>"]
-package-mode = false
+requires-python = ">=3.12"
+dependencies = [
+    "PyGithub==1.53",
+    "async_solipsism>=0.3",
+    "boto3",
+    "graphviz",
+    "hydra-core",
+    # This is needed for `jupyter` extensions.
+    "importlib-resources",
+    "invoke",
+    "joblib",
+    "jsonpickle",
+    "jupyter",
+    "jupytext",
+    "libcst==0.3.13",
+    "matplotlib",
+    "more_itertools>=8.5.0,<9",
+    "moto",
+    "networkx",
+    "numpy",
+    "omegaconf",
+    "pandas>=2.1.1,<3.0.0",
+    "psutil",
+    "psycopg2-binary",
+    "pyarrow",
+    "pydeps>=1.9.9,<2",
+    "pydocstyle",
+    "pytest",
+    "pytest-cov",
+    "pytest-instafail",
+    "pytest-order",
+    "pytest-rerunfailures",
+    "pytest-timeout",
+    "pytest-xdist",
+    "pytz",
+    "python-dateutil",
+    "python-dotenv",
+    "requests",
+    "s3fs",
+    "scikit-learn",
+    "seaborn",
+    "setuptools",
+    "statsmodels",
+    # This is needed for `pandas.read_sql()`.
+    "SQLAlchemy",
+    "tqdm",
+]
 
-[tool.poetry.dependencies]
-PyGithub = "1.53"
-async_solipsism = ">= 0.3"
-boto3 = "*"
-graphviz = "*"
-hydra-core = "*"
-# This is needed for `jupyter` extensions.
-importlib-resources = "*"
-invoke = "*"
-joblib = "*"
-jsonpickle = "*"
-jupyter = "*"
-jupytext = "*"
-libcst = "0.3.13"
-matplotlib = "*"
-more_itertools = "^8.5.0"
-moto = "*"
-networkx = "*"
-numpy = "*"
-omegaconf = "*"
-pandas = ">= 2.1.1, <3.0.0"
-psutil = "*"
-psycopg2-binary = "*"
-pyarrow = "*"
-pydeps = "^1.9.9"
-pydocstyle = "*"
-pygithub = "^1.39"
-pytest = "*"
-pytest-cov = "*"
-pytest-instafail = "*"
-pytest-order = "*"
-pytest-rerunfailures = "*"
-pytest-timeout = "*"
-pytest-xdist = "*"
-pytz = "*"
-python = ">= 3.12,<4.0"
-python-dateutil = "*"
-python-dotenv = "*"
-requests = "*"
-s3fs = "*"
-scikit-learn = "*"
-seaborn = "*"
-setuptools = "*"
-statsmodels = "*"
-# This is needed for `pandas.read_sql()`.
-SQLAlchemy = "*"
-tqdm = "*"
-
-[tool.poetry.dev-dependencies]
-
-[build-system]
-requires = ["poetry>=0.12"]
-build-backend = "poetry.masonry.api"
+[tool.uv]
+package = false
+# Keep in sync with `dev_scripts_helpers/thin_client/pyproject.toml` and with
+# `install_os_packages.sh`.
+required-version = "==0.13.12"

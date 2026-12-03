@@ -103,13 +103,11 @@
     - install_os_packages.sh
     - install_publishing_tools.sh
     - install_python_packages.sh
-    - pip_list.txt
-    - poetry.lock
-    - poetry.toml
     - prod.Dockerfile
     - pyproject.toml
     - update_os.sh
     - utils.sh
+    - uv.lock
   - docker_run
     - bashrc
     - docker_setenv.sh
@@ -149,13 +147,11 @@
     - install_os_packages.sh
     - install_publishing_tools.sh
     - install_python_packages.sh
-    - pip_list.txt
-    - poetry.lock
-    - poetry.toml
     - prod.Dockerfile
     - pyproject.toml
     - update_os.sh
     - utils.sh
+    - uv.lock
   - docker_run # Running Docker image.
     - bashrc
     - docker_setenv.sh
@@ -218,13 +214,11 @@
     - install_publishing_tools.sh
     - install_python_packages.sh
     - install_tools.sh
-    - pip_list.txt
-    - poetry.lock
-    - poetry.toml
     - prod.Dockerfile
     - pyproject.toml
     - update_os.sh
     - utils.sh
+    - uv.lock
   - docker_run # Running Docker image.
     - bashrc
     - docker_setenv.sh

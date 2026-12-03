@@ -10,7 +10,7 @@
 
 - The rationale is that when we put too many dependencies in a single container, we
   start having huge containers that are difficult to deploy and are unstable in terms
-  of building even when using tools like `poetry`
+  of building even when using tools like `uv`
 - Each dir that can be "deployed" and run should have a `devops` dir to build / QA /
   release containers with all the needed dependencies
 
@@ -156,7 +156,7 @@
 ## Overview of How to Release an Image
 - The release flow consists of the following phases
   - Make changes to the image
-    - E.g., add Python package through `poetry`, add an OS package, 
+    - E.g., add Python package to `pyproject.toml`, add an OS package, 
   - Update the changelog
   - Build a local image
     - Run specific tests (e.g., make sure that the new packages are installed)
@@ -177,35 +177,48 @@
   - Once the release process is more stable, we plan to run them directly
 
 ## How to Add a Python Package to Dev Image
-- To add a new Python package to a Docker image you need to update `poetry` files and
-  release a new image:
-  - Add a new package to
-    [`/devops/docker_build/pyproject.toml`](/devops/docker_build/pyproject.toml) file
-    to the `[tool.poetry.dependencies]` section
-  - E.g., to add `pytest-timeout` do: `text     [tool.poetry.dependencies]
-    ...
-    pytest-timeout = "*"
-    ...     `
-  - In general we use the latest version of a package `*` whenever possible
+- To add a new Python package to a Docker image you need to update
+  `pyproject.toml` and `uv.lock`, and release a new image:
+  - Add a new package to the `dependencies` of `[project]` in
+    [`/devops/docker_build/pyproject.toml`](/devops/docker_build/pyproject.toml)
+  - E.g., to add `pytest-timeout`:
+    ```text
+    [project]
+    dependencies = [
+        ...
+        "pytest-timeout",
+        ...
+    ]
+    ```
+  - Update the lock with the `uv` of the thin environment, which adds the new
+    package and keeps the versions of the other packages:
+    ```bash
+    > uv lock --directory devops/docker_build
+    ```
+  - The image build runs `uv sync --frozen`, so it fails if `uv.lock` does not
+    match `pyproject.toml`
+  - In general we use the latest version of a package (no version bound) whenever
+    possible
     - If the latest package has some problems with our codebase, we freeze the
       version of the problematic packages to a known-good version to get the tests
       back to green until the problem is solved. We switch back to the latest version
       once the problem is fixed
     - If you need to put a constraint on the package version, follow the
-      [official docs](https://python-poetry.org/docs/dependency-specification/), and
+      [official docs](https://packaging.python.org/en/latest/specifications/dependency-specifiers/), and
       explain in a comment why this is needed making reference to GitHub issues
 
 - To verify that package is installed correctly:
   - Build a local image
     - There are two options:
-      - Update `poetry` and upgrade all packages to the latest versions
+      - Install packages from the current `uv.lock` file without upgrading the
+        packages (default)
         ```bash
-        > i docker_build_local_image --version {version} --poetry-mode="update"
+        > i docker_build_local_image --version <VERSION>
         ```
-      - Install packages from the current `poetry.lock` file without upgrading
-        the packages
+      - Upgrade all packages to the latest versions with `uv lock --upgrade` on
+        the host, before the build
         ```bash
-        > i docker_build_local_image --version <VERSION> --poetry-mode="no_update"
+        > i docker_build_local_image --version <VERSION> --update-lock
         ```
   - Run a docker container based on the local image
     ```bash
@@ -229,11 +242,10 @@
     ```
 
 - Update the changelog describing the new version
-- Send a PR with the updated `poetry` files and any other change needed to make the
-  tests pass
+- Send a PR with the updated `pyproject.toml` and `uv.lock` and any other change
+  needed to make the tests pass
 - Release the new image following the
-  [Release a Docker image](#how-to-test-a-package-in-a-docker-container) section, use
-  `--update-poetry` flag to resolve the dependencies
+  [Release a Docker image](#how-to-test-a-package-in-a-docker-container) section
 
 ## How to Find Unused Packages
 - While installing Python packages we need to make sure that we do not install
@@ -302,8 +314,8 @@
   # Build from scratch and not incrementally.
   > i docker_build_local_image --version 1.0.0 --no-cache
 
-  # Update poetry package list.
-  > i docker_build_local_image --version 1.0.0 --poetry-mode="update"
+  # Upgrade the packages of `uv.lock` to the latest versions.
+  > i docker_build_local_image --version 1.0.0 --update-lock
 
   # See more options:
   > i docker_build_local_image -h
@@ -435,8 +447,8 @@
   # Run from scratch and not incrementally:
   > i docker_release_dev_image --version 1.0.0 --no-cache
 
-  # Force an update to poetry to pick up new packages
-  > i docker_release_dev_image --version 1.0.0 --update-poetry
+  # Upgrade the packages of `uv.lock` to the latest versions
+  > i docker_release_dev_image --version 1.0.0 --update-lock
 
   # Skip running the tests
   > i docker_release_dev_image --version 1.0.0 --skip-tests
@@ -557,6 +569,19 @@ Check-list:
   - The build arg `ECR_BASE_PATH` of `prod.Dockerfile` is renamed to
     `REGISTRY_BASE_PATH`
 
+- Migration note (HelpersTask1499):
+  - `--poetry-mode update|no_update` is replaced by `--update-lock` (default
+    off) in `docker_build_local_image`, `docker_release_dev_image`, and
+    `docker_release_multi_build_dev_image`
+    - The default flips: a build installs the committed `uv.lock`; pass
+      `--update-lock` to upgrade the versions
+  - The build arg `POETRY_MODE` is gone
+  - `devops/docker_build/poetry.lock`, `poetry.toml`, and `pip_list.txt` are
+    replaced by `uv.lock`
+  - An including repo with its own `devops/docker_build/` keeps its Poetry files
+    until it moves; it breaks only if it copies the new
+    `install_python_packages.sh`
+
 ### Post-release Check-list
 - [ ] Tag the new `dev` image to GHCR namespace and push it to GHCR registry
 
@@ -672,9 +697,9 @@ Check-list:
 
 - Make sure that the goal of the Issue is achieved
   - E.g., a new package is visible, the package version has been updated
-- Do a PR with the change including the updated `changelog.txt`, the poetry files
-  (e.g., [`/devops/docker_build/poetry.toml`](/devops/docker_build/poetry.toml),
-  [`/devops/docker_build/poetry.lock`](/devops/docker_build/poetry.lock)
+- Do a PR with the change including the updated `changelog.txt`,
+  [`/devops/docker_build/pyproject.toml`](/devops/docker_build/pyproject.toml),
+  and `devops/docker_build/uv.lock`
 - Run the release flow manually (or rely on GH Action build workflow to create the
   new image)
   ```bash

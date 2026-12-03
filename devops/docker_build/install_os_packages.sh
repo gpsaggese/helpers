@@ -26,12 +26,9 @@ apt-get $APT_GET_OPTS install python3 python3-pip python3-venv
 echo "PYTHON VERSION="$(python3 --version)
 echo "PIP VERSION="$(pip3 --version)
 
-# - Install poetry.
-pip3 install poetry --break-system-packages
-echo "POETRY VERSION="$(poetry --version)
-
 # - Install uv.
-pip3 install uv --break-system-packages
+# Keep the version in sync with `required-version` of `pyproject.toml`.
+pip3 install uv==0.13.12 --break-system-packages
 echo "UV VERSION="$(uv --version)
 
 # - Install gcc and build tools.
