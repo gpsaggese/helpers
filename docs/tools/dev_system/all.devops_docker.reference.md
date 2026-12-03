@@ -234,6 +234,7 @@
     - Empty lines are ignored
   - Available install scripts:
     - `install_os_aws_cli.sh`: install AWS CLI V2 for multiple architectures
+      (disabled by default)
     - `install_os_github_cli.sh`: install GitHub CLI and configure repository
     - `install_os_graphviz.sh`: install GraphViz and related packages for
       diagram generation
@@ -252,6 +253,12 @@
   install_os_graphviz.sh
   ```
 
+- **Migration note**: the image does not install the AWS CLI by default:
+  `install_os_aws_cli.sh` is commented out in `os_packages.txt`. A repo that
+  needs the `aws` command enables that line in its own `os_packages.txt`, or
+  installs the CLI in its Dockerfile. The code that calls `aws` asserts with a
+  message when the command is missing
+
 - **Important**: While it is technically possible to build the Docker image
   without any OS packages listed in `os_packages.txt` (by commenting out all
   entries), be aware that certain `helpers` modules depend on specific OS
@@ -260,8 +267,9 @@
   example:
   - `hs3.py` functions like `copy_file_to_s3()` and
     `copy_data_from_s3_to_local_dir()` use AWS CLI commands (`aws s3 cp`,
-    `aws s3 sync`) which require the `awscli` package (installed via
-    `install_os_aws_cli.sh`)
+    `aws s3 sync`), which the image does not install unless
+    `install_os_aws_cli.sh` is enabled: they assert with a clear message when
+    the `aws` command is missing
   - `lib_tasks_gh.py` functions like `gh_create_pr()`, `gh_workflow_list()`, and
     `gh_issue_title()` use GitHub CLI commands (`gh pr create`,
     `gh workflow list`, `gh issue view`) which require the `gh` package
@@ -284,7 +292,6 @@
   - Add a new line with the script name:
     ```
     install_os_publishing_tools.sh
-    install_os_aws_cli.sh
     install_os_github_cli.sh
     install_os_graphviz.sh
     install_os_<package_name>.sh

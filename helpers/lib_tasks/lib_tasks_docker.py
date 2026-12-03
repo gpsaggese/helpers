@@ -56,6 +56,11 @@ def _get_aws_cli_version() -> int:
     # > aws --version
     # aws-cli/1.19.49 Python/3.7.6 Darwin/19.6.0 botocore/1.20.49
     # aws-cli/1.20.1 Python/3.9.5 Darwin/19.6.0 botocore/1.20.106
+    hdbg.dassert(
+        hsystem.check_exec("aws"),
+        "The AWS CLI is not installed: the `aws` command is needed for ECR "
+        "login",
+    )
     cmd = "aws --version"
     res = hsystem.system_to_one_line(cmd)[1]
     # Parse the output.

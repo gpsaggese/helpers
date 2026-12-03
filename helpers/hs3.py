@@ -109,20 +109,30 @@ def dassert_is_not_s3_path(s3_path: str) -> None:
     )
 
 
+def dassert_is_aws_cli_installed() -> None:
+    """
+    Check that the AWS CLI, i.e., the `aws` command, is installed.
+
+    The image does not install the AWS CLI, so a repo that needs it installs it.
+    """
+    hdbg.dassert(
+        hsystem.check_exec("aws"),
+        "The AWS CLI is not installed: the `aws` command is needed for S3. "
+        "Install it, see https://docs.aws.amazon.com/cli/latest/userguide/"
+        "getting-started-install.html",
+    )
+
+
 def dassert_is_valid_aws_profile(path: str, aws_profile: AwsProfile) -> None:
     """
     Check that the value of `aws_profile` is compatible with the S3 or local
     file `path`.
 
     :param path: S3 or local path
-    :param aws_profile: AWS profile to use if and only if using an S3 path,
-        otherwise `None` for local path
+    :param aws_profile: AWS profile to use for an S3 path, where `None` is the
+        default profile of the user; `None` is required for a local path
     """
-    if is_s3_path(path):
-        hdbg.dassert_is_not(
-            aws_profile, None, "path=%s aws_profile=%s", path, aws_profile
-        )
-    else:
+    if not is_s3_path(path):
         hdbg.dassert_is(
             aws_profile, None, "path=%s aws_profile=%s", path, aws_profile
         )
@@ -456,11 +466,12 @@ def copy_file_to_s3(
     hdbg.dassert_file_exists(file_path)
     dassert_is_s3_path(s3_dst_file_path)
     dassert_is_valid_aws_profile(s3_dst_file_path, aws_profile)
+    dassert_is_aws_cli_installed()
     aws_s3_cp_cmd = f"aws s3 cp {file_path} {s3_dst_file_path}"
-    if not hserver.is_inside_ecs_container():
-        # There is no `~/.aws/credentials` file inside an ECS container
-        # but the AWS credentials are received via a task role. So
-        # no need to pass the profile option.
+    # There is no `~/.aws/credentials` file inside an ECS container but the AWS
+    # credentials are received via a task role, so no need to pass the profile.
+    # The default profile (`None`) needs no option either.
+    if not hserver.is_inside_ecs_container() and aws_profile:
         aws_s3_cp_cmd += f" --profile {aws_profile}"
     _LOG.info("Copying from %s to %s", file_path, s3_dst_file_path)
     hsystem.system(aws_s3_cp_cmd, suppress_output=False)
@@ -964,7 +975,9 @@ def copy_data_from_s3_to_local_dir(
         src_s3_dir,
         dst_local_dir,
     )
-    cmd = f"aws s3 sync {src_s3_dir} {dst_local_dir} --profile {aws_profile}"
+    dassert_is_aws_cli_installed()
+    profile_arg = f" --profile {aws_profile}" if aws_profile else ""
+    cmd = f"aws s3 sync {src_s3_dir} {dst_local_dir}{profile_arg}"
     hsystem.system(cmd, suppress_output=False, log_level="PRINT")
 
 

@@ -708,6 +708,7 @@ def _publish_html_coverage_report_on_s3(aws_profile: Optional[str]) -> None:
     Target S3 dir is constructed from linux user and Git branch name, e.g.
     `s3://...-html/html_coverage/grisha_CmTask1047_fix_tests`.
     """
+    hs3.dassert_is_aws_cli_installed()
     # Build the dir name from user and branch name.
     user = hsystem.get_user_name()
     branch_name = hgit.get_branch_name()
