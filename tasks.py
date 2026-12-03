@@ -16,6 +16,13 @@ from helpers.lib_tasks import (  # This is not an invoke target.
 
 from helpers.lib_tasks import (  # isort: skip # noqa: F401  # pylint: disable=unused-import
     aws_create_test_task_definition,
+    copy_ecs_task_definition_image_url,
+    docker_release_multi_arch_prod_image,
+    docker_release_multi_build_dev_image,
+    docker_tag_push_multi_build_local_image_as_dev,
+    gh_publish_buildmeister_dashboard_to_s3,
+    lint_check_if_it_was_run,
+    release_dags_to_airflow,
     aws_create_preprod_task_definition,
     aws_create_prod_task_definition,
     docker_release_test_task_definition,
@@ -123,35 +130,6 @@ from helpers.lib_tasks import (  # isort: skip # noqa: F401  # pylint: disable=u
     run_tests,
     traceback,
 )
-
-# Collect imports that fails due to the `helpers` image is not being updated. See CmTask4892 for details.
-try:
-    from helpers.lib_tasks import (  # isort: skip # noqa: F401  # pylint: disable=unused-import
-        copy_ecs_task_definition_image_url,
-        docker_release_multi_build_dev_image,
-        docker_release_multi_arch_prod_image,
-        docker_tag_push_multi_build_local_image_as_dev,
-        release_dags_to_airflow,
-        lint_check_if_it_was_run,
-    )
-except ImportError:
-    pass
-try:
-    from helpers.lib_tasks.lib_tasks_gh import (  # isort: skip # noqa: F401  # pylint: disable=unused-import
-        gh_publish_buildmeister_dashboard_to_s3,
-    )
-except ImportError:
-    pass
-# # TODO(gp): This is due to the coupling between code in linter container and
-# #  the code being linted.
-# try:
-#     from helpers.lib_tasks import (  # isort: skip # noqa: F401  # pylint: disable=unused-import
-#         docker_update_prod_task_definition,
-#     )
-# except ImportError as e:
-#     #print(e)
-#     pass
-
 
 _LOG = logging.getLogger(__name__)
 
