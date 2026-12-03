@@ -611,3 +611,40 @@ class Test_s3_1(hunitest.TestCase):
         actual = s3fs.exists(file_path)
         expected = True
         self.assertEqual(actual, expected)
+
+
+# #############################################################################
+# Test_dassert_aws_cli1
+# #############################################################################
+
+
+class Test_dassert_aws_cli1(hunitest.TestCase):
+    def test1(self) -> None:
+        """
+        Check that a missing AWS CLI asserts with a message that says what to
+        install.
+        """
+        # Run.
+        with umock.patch("helpers.hsystem.check_exec", return_value=False):
+            with self.assertRaises(AssertionError) as cm:
+                hs3.dassert_is_aws_cli_installed()
+        # Check.
+        self.assertIn("The AWS CLI is not installed", str(cm.exception))
+
+    def test2(self) -> None:
+        """
+        Check that an installed AWS CLI passes the check.
+        """
+        # Run.
+        with umock.patch("helpers.hsystem.check_exec", return_value=True):
+            hs3.dassert_is_aws_cli_installed()
+
+    def test3(self) -> None:
+        """
+        Check that `None` is the default profile for an S3 path and that a
+        local path must have no profile.
+        """
+        # Run and check.
+        hs3.dassert_is_valid_aws_profile("s3://bucket/key", None)
+        with self.assertRaises(AssertionError):
+            hs3.dassert_is_valid_aws_profile("/local/key", "ck")

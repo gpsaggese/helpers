@@ -277,6 +277,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
         if hs3.is_s3_path(src_file_name):
             # We use AWS CLI to minimize the dependencies from Python packages.
             aws_profile = args.aws_profile
+            hs3.dassert_is_aws_cli_installed()
             # The AWS CLI uses the default profile when no profile is passed.
             profile_arg = f"--profile {aws_profile} " if aws_profile else ""
             # Check that the file exists.
