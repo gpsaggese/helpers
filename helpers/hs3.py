@@ -109,20 +109,30 @@ def dassert_is_not_s3_path(s3_path: str) -> None:
     )
 
 
+def dassert_is_aws_cli_installed() -> None:
+    """
+    Check that the AWS CLI, i.e., the `aws` command, is installed.
+
+    The image does not install the AWS CLI, so a repo that needs it installs it.
+    """
+    hdbg.dassert(
+        hsystem.check_exec("aws"),
+        "The AWS CLI is not installed: the `aws` command is needed for S3. "
+        "Install it, see https://docs.aws.amazon.com/cli/latest/userguide/"
+        "getting-started-install.html",
+    )
+
+
 def dassert_is_valid_aws_profile(path: str, aws_profile: AwsProfile) -> None:
     """
     Check that the value of `aws_profile` is compatible with the S3 or local
     file `path`.
 
     :param path: S3 or local path
-    :param aws_profile: AWS profile to use if and only if using an S3 path,
-        otherwise `None` for local path
+    :param aws_profile: AWS profile to use for an S3 path, where `None` is the
+        default profile of the user; `None` is required for a local path
     """
-    if is_s3_path(path):
-        hdbg.dassert_is_not(
-            aws_profile, None, "path=%s aws_profile=%s", path, aws_profile
-        )
-    else:
+    if not is_s3_path(path):
         hdbg.dassert_is(
             aws_profile, None, "path=%s aws_profile=%s", path, aws_profile
         )
@@ -135,18 +145,15 @@ def get_s3fs(aws_profile: AwsProfile) -> S3FileSystem:
     """
     Return a `s3fs` object from a given AWS profile.
 
-    :param aws_profile: the name of an AWS profile or a s3fs filesystem
+    :param aws_profile: the name of an AWS profile, `None` for the default
+        profile, or a s3fs filesystem
     """
-    if isinstance(aws_profile, str):
+    if aws_profile is None or isinstance(aws_profile, str):
         # When deploying jobs via ECS the container obtains credentials
         # based on passed task role specified in the ECS task-definition,
         # refer to:
         # https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
-        if (
-            # TODO(heanh): Centralize the list of supported profiles.
-            aws_profile in ["ck", "csfy"]
-            and hserver.is_inside_ecs_container()
-        ):
+        if hserver.is_inside_ecs_container():
             _LOG.info("Fetching credentials from task IAM role")
             s3fs_ = S3FileSystem()
         else:
@@ -459,11 +466,12 @@ def copy_file_to_s3(
     hdbg.dassert_file_exists(file_path)
     dassert_is_s3_path(s3_dst_file_path)
     dassert_is_valid_aws_profile(s3_dst_file_path, aws_profile)
+    dassert_is_aws_cli_installed()
     aws_s3_cp_cmd = f"aws s3 cp {file_path} {s3_dst_file_path}"
-    if not hserver.is_inside_ecs_container():
-        # There is no `~/.aws/credentials` file inside an ECS container
-        # but the AWS credentials are received via a task role. So
-        # no need to pass the profile option.
+    # There is no `~/.aws/credentials` file inside an ECS container but the AWS
+    # credentials are received via a task role, so no need to pass the profile.
+    # The default profile (`None`) needs no option either.
+    if not hserver.is_inside_ecs_container() and aws_profile:
         aws_s3_cp_cmd += f" --profile {aws_profile}"
     _LOG.info("Copying from %s to %s", file_path, s3_dst_file_path)
     hsystem.system(aws_s3_cp_cmd, suppress_output=False)
@@ -540,17 +548,23 @@ def _get_aws_config(file_name: str) -> configparser.RawConfigParser:
 #   - the credentials (e.g., `aws_access_key_id`, `aws_secret_access_key`,
 #     `aws_region`)
 #   - other variables (e.g., `aws_s3_bucket`)
-# - The variables that are extracted from the files are passed through env vars
-#   directly for GitHub Actions CI
-#   - One can specify env vars conditioned to different profiles using the AWS
-#     profile
-#   - E.g., `ck` profile for `AWS_ACCESS_KEY_ID` corresponds to
-#     `HELPERS_AWS_ACCESS_KEY_ID`
+# - The credentials are passed through the standard AWS env vars (e.g.,
+#   `AWS_ACCESS_KEY_ID`, `AWS_DEFAULT_REGION`), the same for every profile: a
+#   second AWS account uses a profile in `~/.aws`
+# - The data bucket is passed through `HELPERS_S3_BUCKET`
+
+
+# Map from the keys of the credentials to the standard AWS env vars.
+_AWS_ENV_VARS = {
+    "aws_access_key_id": "AWS_ACCESS_KEY_ID",  # gitleaks:allow
+    "aws_secret_access_key": "AWS_SECRET_ACCESS_KEY",  # gitleaks:allow
+    "aws_region": "AWS_DEFAULT_REGION",
+}
 
 
 @functools.lru_cache
 def get_aws_credentials(
-    aws_profile: str,
+    aws_profile: Optional[str],
 ) -> Dict[str, Optional[str]]:
     """
     Read the AWS credentials for a given profile from `~/.aws` or from env
@@ -563,31 +577,13 @@ def get_aws_credentials(
     if aws_profile == "__mock__":
         # `mock` profile is artificial construct used only in tests.
         aws_profile = aws_profile.strip("__")
-    # TODO(Juraj): needed because ENV_VARS are now prefixed with
-    # `HELPERS_` for the profiles `am` and `ck`. Proper fix to come in
-    # CmTask11095.
-    # profile_prefix = aws_profile.upper()
-    profile_prefix = (
-        "HELPERS" if aws_profile.upper() in ["AM", "CK"] else aws_profile.upper()
-    )
+    # `None` is the default profile, whose section is `default` in the files.
+    if aws_profile is None:
+        aws_profile = "default"
     result: Dict[str, Optional[str]] = {}
-    if f"{profile_prefix}_AWS_SESSION_TOKEN" in os.environ:
-        key_to_env_var: Dict[str, str] = {
-            "aws_access_key_id": f"{profile_prefix}_AWS_ACCESS_KEY_ID",  # gitleaks:allow
-            "aws_secret_access_key": f"{profile_prefix}_AWS_SECRET_ACCESS_KEY",  # gitleaks:allow
-            "aws_session_token": f"{profile_prefix}_AWS_SESSION_TOKEN",
-            # TODO(gp): AWS_DEFAULT_REGION -> AWS_REGION so we can use the invariant
-            #  that the var is simply the capitalized version of the key.
-            "aws_region": f"{profile_prefix}_AWS_DEFAULT_REGION",
-        }
-    else:
-        key_to_env_var: Dict[str, str] = {
-            "aws_access_key_id": f"{profile_prefix}_AWS_ACCESS_KEY_ID",  # gitleaks:allow
-            "aws_secret_access_key": f"{profile_prefix}_AWS_SECRET_ACCESS_KEY",  # gitleaks:allow
-            # TODO(gp): AWS_DEFAULT_REGION -> AWS_REGION so we can use the invariant
-            #  that the var is simply the capitalized version of the key.
-            "aws_region": f"{profile_prefix}_AWS_DEFAULT_REGION",
-        }
+    key_to_env_var: Dict[str, str] = dict(_AWS_ENV_VARS)
+    if "AWS_SESSION_TOKEN" in os.environ:
+        key_to_env_var["aws_session_token"] = "AWS_SESSION_TOKEN"
     # If all the AWS credentials are passed through env vars, they override the
     # config file.
     env_var_override = False
@@ -613,11 +609,7 @@ def get_aws_credentials(
             )
             hdbg.dassert_in(env_var, os.environ)
             result[key] = os.environ[env_var]
-        if f"{profile_prefix}_AWS_SESSION_TOKEN" in os.environ:
-            result["aws_session_token"] = os.environ[
-                f"{profile_prefix}_AWS_SESSION_TOKEN"
-            ]
-        else:
+        if "AWS_SESSION_TOKEN" not in os.environ:
             result["aws_session_token"] = None
     else:
         _LOG.debug("Using AWS credentials from files")
@@ -649,7 +641,11 @@ def get_aws_credentials(
         config = _get_aws_config(file_name)
         key = "aws_region"
         # For ~/.aws/config the tag is `profile am` instead of `am`.
-        result[key] = config.get(f"profile {aws_profile}", "region")
+        # The default profile is `[default]` in `~/.aws/config`.
+        section = (
+            "default" if aws_profile == "default" else f"profile {aws_profile}"
+        )
+        result[key] = config.get(section, "region")
     hdbg.dassert_is_subset(key_to_env_var.keys(), result.keys())
     return result
 
@@ -662,23 +658,14 @@ def get_aws_credentials(
 # TODO(Nikola): CmTask #1810 "Increase test coverage in helpers/hs3.py"
 def get_s3_bucket_path(aws_profile: str, add_s3_prefix: bool = True) -> str:
     """
-    Return the S3 bucket from environment variable corresponding to a given
-    `aws_profile`.
+    Return the S3 bucket from the `HELPERS_S3_BUCKET` env var, or from the
+    profile in `~/.aws`.
 
-    E.g., `aws_profile="am"` uses the value in `HELPERS_AWS_S3_BUCKET` which
-    is usually set to `s3://alphamatic-data`.
+    E.g., `HELPERS_S3_BUCKET=alphamatic-data` gives `s3://alphamatic-data`.
     """
     hdbg.dassert_type_is(aws_profile, str)
-    # TODO(Juraj): needed because ENV_VARS are now prefixed with
-    # `HELPERS_` for the profiles `am` and `ck`. Proper fix to come in
-    # CmTask11095.
-    prefix = aws_profile.upper()
-    prefix = (
-        "HELPERS" if aws_profile.upper() in ["AM", "CK"] else aws_profile.upper()
-    )
-    env_var = f"{prefix}_AWS_S3_BUCKET"
-    if env_var in os.environ:
-        _LOG.debug("No env var '%s'", env_var)
+    env_var = "HELPERS_S3_BUCKET"
+    if os.environ.get(env_var, "") != "":
         s3_bucket = os.environ[env_var]
     else:
         # Fall-back to local credentials.
@@ -701,13 +688,18 @@ def get_s3_bucket_path(aws_profile: str, add_s3_prefix: bool = True) -> str:
 # TODO(sonaal): Do we really need aws profile as argument or
 # we can use default?
 def get_s3_bucket_path_unit_test(
-    aws_profile: str, *, add_s3_prefix: bool = True
+    aws_profile: Optional[str], *, add_s3_prefix: bool = True
 ) -> str:
-    s3_bucket: str = ""
-    if aws_profile == "ck":
-        s3_bucket = "cryptokaizen-unit-test"
-    else:
-        hdbg.dfatal(f"Invalid aws_profile={aws_profile}")
+    """
+    Return the S3 bucket of the unit test data of the repo.
+
+    The bucket is read from `repo_config.yaml`; `aws_profile` is not used.
+    """
+    import helpers.repo_config_utils as hrecouti
+
+    # The value of `repo_config.yaml` has the `s3://` prefix.
+    s3_bucket: str = hrecouti.get_repo_config().get_unit_test_bucket_path()
+    s3_bucket = s3_bucket.removeprefix("s3://")
     if add_s3_prefix:
         s3_bucket = "s3://" + s3_bucket
     return s3_bucket
@@ -799,20 +791,13 @@ def _get_aws_config_text(aws_profile: str) -> str:
     """
     Generate text for the AWS config file, i.e. ".aws/config".
     """
-    # Set which env vars we need to get.
-    # TODO(Juraj): needed because ENV_VARS are now prefixed with
-    # `HELPERS_` for the profiles `am` and `ck`. Proper fix to come in
-    # CmTask11095.
-    # profile_prefix = aws_profile.upper()
-    profile_prefix = (
-        "HELPERS" if aws_profile.upper() in ["AM", "CK"] else aws_profile.upper()
-    )
-    region_env_var = f"{profile_prefix}_AWS_DEFAULT_REGION"
-    key_to_env_var = {"region": region_env_var}
+    key_to_env_var = {"region": _AWS_ENV_VARS["aws_region"]}
     # Check that env vars are set.
     _dassert_all_env_vars_set(key_to_env_var)
     text = _get_aws_file_text(key_to_env_var)
-    text.insert(0, f"[profile {aws_profile}]")
+    # The config file names the default profile `[default]`.
+    header = "default" if aws_profile == "default" else f"profile {aws_profile}"
+    text.insert(0, f"[{header}]")
     text = "\n".join(text)
     return text
 
@@ -820,33 +805,18 @@ def _get_aws_config_text(aws_profile: str) -> str:
 def _get_aws_credentials_text(aws_profile: str) -> str:
     """
     Generate text for the AWS credentials file, i.e. ".aws/credentials".
+
+    The bucket is written only when `HELPERS_S3_BUCKET` is set.
     """
-    # Set which env vars we need to get.
-    # TODO(Juraj): needed because ENV_VARS are now prefixed with
-    # `HELPERS_` for the profiles `am` and `ck`. Proper fix to come in
-    # CmTask11095.
-    # profile_prefix = aws_profile.upper()
-    profile_prefix = (
-        "HELPERS" if aws_profile.upper() in ["AM", "CK"] else aws_profile.upper()
-    )
+    key_to_env_var = dict(_AWS_ENV_VARS)
+    key_to_env_var.pop("aws_region")
     # Check if AWS session token is set in environment variable.
-    if f"{profile_prefix}_AWS_SESSION_TOKEN" in os.environ:
-        key_to_env_var = {
-            "aws_access_key_id": f"{profile_prefix}_AWS_ACCESS_KEY_ID",  # gitleaks:allow
-            "aws_secret_access_key": f"{profile_prefix}_AWS_SECRET_ACCESS_KEY",  # gitleaks:allow
-            "aws_session_token": f"{profile_prefix}_AWS_SESSION_TOKEN",
-            # TODO(heanh): Is this needed?
-            "aws_s3_bucket": f"{profile_prefix}_AWS_S3_BUCKET",
-        }
-    else:
-        key_to_env_var = {
-            "aws_access_key_id": f"{profile_prefix}_AWS_ACCESS_KEY_ID",  # gitleaks:allow
-            "aws_secret_access_key": f"{profile_prefix}_AWS_SECRET_ACCESS_KEY",  # gitleaks:allow
-            # TODO(heanh): Is this needed?
-            "aws_s3_bucket": f"{profile_prefix}_AWS_S3_BUCKET",
-        }
+    if "AWS_SESSION_TOKEN" in os.environ:
+        key_to_env_var["aws_session_token"] = "AWS_SESSION_TOKEN"
     # Check that env vars are set.
     _dassert_all_env_vars_set(key_to_env_var)
+    if os.environ.get("HELPERS_S3_BUCKET", "") != "":
+        key_to_env_var["aws_s3_bucket"] = "HELPERS_S3_BUCKET"
     text = _get_aws_file_text(key_to_env_var)
     text.insert(0, f"[{aws_profile}]")
     text = "\n".join(text)
@@ -876,8 +846,21 @@ def generate_aws_files(
             config_file_name,
         )
         return
+    # Without an AWS account, e.g., in CI with no AWS settings, there is nothing
+    # to write.
+    missing_env_vars = [
+        env_var
+        for env_var in sorted(_AWS_ENV_VARS.values())
+        if not os.environ.get(env_var)
+    ]
+    if missing_env_vars:
+        _LOG.warning(
+            "AWS env vars %s are not set: skipping the AWS files",
+            missing_env_vars,
+        )
+        return
     if aws_profiles is None:
-        aws_profiles = ["ck"]
+        aws_profiles = ["default"]
     config_file_text = []
     credentials_file_text = []
     # Get text with settings for both files.
@@ -992,7 +975,9 @@ def copy_data_from_s3_to_local_dir(
         src_s3_dir,
         dst_local_dir,
     )
-    cmd = f"aws s3 sync {src_s3_dir} {dst_local_dir} --profile {aws_profile}"
+    dassert_is_aws_cli_installed()
+    profile_arg = f" --profile {aws_profile}" if aws_profile else ""
+    cmd = f"aws s3 sync {src_s3_dir} {dst_local_dir}{profile_arg}"
     hsystem.system(cmd, suppress_output=False, log_level="PRINT")
 
 
@@ -1093,21 +1078,9 @@ def get_s3_bucket_from_stage(
     :param add_suffix: optional suffix to append to the bucket name.
     :return: return corresponding S3 bucket name.
     """
-    # Mapping of stages to their respective S3 bucket names.
-    _S3_BUCKET_BY_STAGE = {
-        "test": "cryptokaizen-data-test",
-        "preprod": "cryptokaizen-data.preprod",
-        "prod": "cryptokaizen-data",
-    }
-    # TODO(Juraj): hack applied until a solution for #CmTask6620 is found.
-    # Retrieve the region from the environment variable or use the default region 'eu-north-1'.
-    region = os.environ.get("HELPERS_AWS_DEFAULT_REGION", "eu-north-1")
-    # TODO(Juraj): hack applied until a solution for #CmTask6620 is found.
-    if region == "ap-northeast-1":
-        _S3_BUCKET_BY_STAGE["preprod"] = "cryptokaizen-data-tokyo.preprod"
-    # Ensure the provided stage is valid.
-    hdbg.dassert_in(stage, _S3_BUCKET_BY_STAGE)
-    s3_bucket = _S3_BUCKET_BY_STAGE[stage]
+    import helpers.repo_config_utils as hrecouti
+
+    s3_bucket = hrecouti.get_repo_config().get_data_bucket_name(stage)
     # Append the suffix to the bucket name if provided.
     if add_suffix:
         s3_bucket = os.path.join(s3_bucket, add_suffix)

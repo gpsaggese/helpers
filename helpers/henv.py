@@ -115,14 +115,14 @@ def get_env_vars() -> List[str]:
         "GH_ACTION_ACCESS_TOKEN",
         # Whether we are running inside GH Actions.
         "HELPERS_CI",
-        # TODO(gp): Difference between amp and cmamp.
-        # CK AWS credentials.
-        "HELPERS_AWS_ACCESS_KEY_ID",
-        "HELPERS_AWS_DEFAULT_REGION",
-        "HELPERS_AWS_SECRET_ACCESS_KEY",
-        "HELPERS_AWS_SESSION_TOKEN",
-        # S3 bucket to use for CK.
-        "HELPERS_AWS_S3_BUCKET",
+        # AWS credentials, passed through the standard AWS env vars.
+        "AWS_ACCESS_KEY_ID",
+        "AWS_DEFAULT_REGION",
+        "AWS_SECRET_ACCESS_KEY",
+        "AWS_PROFILE",
+        "AWS_SESSION_TOKEN",
+        # S3 bucket of the repo.
+        "HELPERS_S3_BUCKET",
     ]
     # No duplicates.
     # TODO(gp): GFI. Use `hdbg.dassert_no_duplicates()` instead.
@@ -142,9 +142,8 @@ def get_secret_env_vars() -> List[str]:
     Return the list of env vars that are secrets.
     """
     secret_env_var_names = [
-        # TODO(gp): Difference between amp and cmamp.
-        "HELPERS_AWS_ACCESS_KEY_ID",
-        "HELPERS_AWS_SECRET_ACCESS_KEY",
+        "AWS_ACCESS_KEY_ID",
+        "AWS_SECRET_ACCESS_KEY",
         "GH_ACTION_ACCESS_TOKEN",
     ]
     # No duplicates.

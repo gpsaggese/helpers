@@ -701,13 +701,14 @@ def run_fast_slow_superslow_tests(  # type: ignore
 # #############################################################################
 
 
-def _publish_html_coverage_report_on_s3(aws_profile: str) -> None:
+def _publish_html_coverage_report_on_s3(aws_profile: Optional[str]) -> None:
     """
     Publish HTML coverage report on S3 so that it can be accessed via browser.
 
     Target S3 dir is constructed from linux user and Git branch name, e.g.
     `s3://...-html/html_coverage/grisha_CmTask1047_fix_tests`.
     """
+    hs3.dassert_is_aws_cli_installed()
     # Build the dir name from user and branch name.
     user = hsystem.get_user_name()
     branch_name = hgit.get_branch_name()
@@ -725,45 +726,16 @@ def _publish_html_coverage_report_on_s3(aws_profile: str) -> None:
     # version. See CmTask #2400.
     use_aws_copy = True
     if use_aws_copy:
-        sudo_prefix = ""
-        if hserver.is_inside_ci():
-            # There is no AWS config in GH action, thus create default one from
-            # chosen profile. To bypass permission errors, `sudo` is used.
-            sudo_prefix = "sudo "
-            aws_set_param_cmd = "sudo aws configure set"
-            aws_set_profile_cmd = f"--profile {aws_profile}"
-            # TODO(Juraj): needed because ENV_VARS are now prefixed with
-            # `HELPERS_` for the profiles `am` and `ck`. Proper fix to come in
-            # CmTask11095.
-            # profile_prefix = aws_profile.upper()
-            profile_prefix = (
-                "HELPERS"
-                if aws_profile.upper() in ["AM", "CK"]
-                else aws_profile.upper()
-            )
-            # Check if AWS session token is set in environment variable.
-            if f"{profile_prefix}_AWS_SESSION_TOKEN" in os.environ:
-                aws_set_value_pairs = [
-                    f"aws_access_key_id ${profile_prefix}_AWS_ACCESS_KEY_ID",  # gitleaks:allow
-                    f"aws_secret_access_key ${profile_prefix}_AWS_SECRET_ACCESS_KEY",  # gitleaks:allow
-                    f"aws_session_token ${profile_prefix}_AWS_SESSION_TOKEN",
-                    f"region ${profile_prefix}_AWS_DEFAULT_REGION",
-                ]
-            else:
-                aws_set_value_pairs = [
-                    f"aws_access_key_id ${profile_prefix}_AWS_ACCESS_KEY_ID",  # gitleaks:allow
-                    f"aws_secret_access_key ${profile_prefix}_AWS_SECRET_ACCESS_KEY",  # gitleaks:allow
-                    f"region ${profile_prefix}_AWS_DEFAULT_REGION",
-                ]
-            aws_config_cmds = [
-                f"{aws_set_param_cmd} {aws_set_value_pair} {aws_set_profile_cmd}"
-                for aws_set_value_pair in aws_set_value_pairs
-            ]
-            aws_config_pipe_cmd = " && ".join(aws_config_cmds)
-            hsystem.system(aws_config_pipe_cmd)
+        # In CI the AWS CLI reads the standard AWS env vars, so no profile is
+        # passed.
+        profile_arg = (
+            f" --profile {aws_profile}"
+            if aws_profile and not hserver.is_inside_ci()
+            else ""
+        )
         cp_cmd = (
-            f"{sudo_prefix}aws s3 cp {local_coverage_path} {s3_html_coverage_path} "
-            f"--recursive --profile {aws_profile}"
+            f"aws s3 cp {local_coverage_path} {s3_html_coverage_path} "
+            f"--recursive{profile_arg}"
         )
         hsystem.system(cp_cmd)
     else:
@@ -782,7 +754,7 @@ def run_coverage_report(  # type: ignore
     target_dir,
     generate_html_report=False,
     publish_html_on_s3=True,
-    aws_profile="ck",
+    aws_profile="",
 ):
     """
     Compute test coverage stats.
@@ -798,7 +770,8 @@ def run_coverage_report(  # type: ignore
         uses all the dirs in the current working directory
     :param generate_html_report: whether to generate HTML coverage report or not
     :param publish_html_on_s3: whether to publish HTML coverage report or not
-    :param aws_profile: the AWS profile to use for publishing HTML report
+    :param aws_profile: the AWS profile to use for publishing HTML report, or
+        empty for the default profile
     """
     # TODO(Grisha): allow user to specify which tests to run.
     # Run fast tests for the target dir and collect coverage results.
@@ -853,8 +826,14 @@ def run_coverage_report(  # type: ignore
     docker_cmd_ = f"invoke docker_cmd --use-bash --cmd '{full_report_cmd}'"
     hltltaut.run(ctx, docker_cmd_)
     if publish_html_on_s3:
-        # Publish HTML report on S3.
-        _publish_html_coverage_report_on_s3(aws_profile)
+        if hrecouti.get_repo_config().has_html_bucket():
+            # Publish HTML report on S3.
+            _publish_html_coverage_report_on_s3(aws_profile)
+        else:
+            _LOG.warning(
+                "Skipping the publishing of the HTML coverage report: "
+                "'s3_bucket_info.html_bucket_name' is not set in repo_config.yaml"
+            )
 
 
 def _get_inclusion_settings(target_dir: str) -> Tuple[str, Optional[str]]:

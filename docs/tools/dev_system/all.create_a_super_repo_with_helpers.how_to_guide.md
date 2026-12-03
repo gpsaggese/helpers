@@ -153,6 +153,10 @@
     container_registry_info:
       # Registry name -> base path; the first one is the default.
       ghcr: ghcr.io/myorg
+    # Optional: set only the S3 buckets that the repo uses.
+    s3_bucket_info:
+      html_bucket_name: s3://myorg-html
+      html_ip: http://<IP>
     ...
     runnable_dir_info:
       use_helpers_as_nested_module: 1
@@ -161,6 +165,12 @@
     ```
     - `docker_image_name` and the first registry of `container_registry_info`
       give the image of the repo, e.g., `ghcr.io/myorg/cmamp:dev`
+    - `s3_bucket_info` is optional: `helpers` sets no bucket. The task that needs
+      a key fails with its name, e.g., `s3_bucket_info.html_bucket_name`
+      - `html_bucket_name` and `html_ip`: publishing the HTML coverage report and
+        the notebooks
+      - `unit_test_bucket_name`: the unit tests that use S3 data
+      - `shared_configs_bucket_name`: the shared configs per environment
   - `tasks.py`: the `invoke` tasks available in this container
     - This can be modified if needed
 

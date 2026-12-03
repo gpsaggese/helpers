@@ -1,3 +1,14 @@
+# helpers-2.3.0
+- 2026-12-03
+- Do not install the AWS CLI: `install_os_aws_cli.sh` is commented out in
+  `os_packages.txt`; the code that runs `aws` asserts when it is missing
+  (HelpersTask1504)
+- Use the standard AWS env vars (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
+  `AWS_SESSION_TOKEN`, `AWS_DEFAULT_REGION`) and `HELPERS_S3_BUCKET`, passed to
+  the container only when set on the host
+- Make the AWS profiles, S3 buckets, and Airflow DAG dir optional keys of
+  `repo_config.yaml`; the default AWS profile is the boto3 default chain
+
 # helpers-2.2.0
 - 2026-12-03
 - Remove the unused Python packages `pydocstyle` and `SQLAlchemy`

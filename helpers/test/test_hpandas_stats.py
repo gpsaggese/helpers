@@ -10,7 +10,8 @@ import helpers.hunit_test as hunitest
 
 _LOG = logging.getLogger(__name__)
 
-_AWS_PROFILE = "ck"
+# `None` is the default AWS profile of the user.
+_AWS_PROFILE = None
 
 
 # #############################################################################
