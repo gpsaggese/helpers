@@ -1660,6 +1660,11 @@ class Test_gh_publish_buildmeister_dashboard_to_s3(hunitest.TestCase):
             umock.patch.object(hsystem, "system"),
             umock.patch.object(hio, "listdir", return_value=[html_file]),
             umock.patch("helpers.hs3.copy_file_to_s3") as mock_copy,
+            # `repo_config.yaml` of `helpers` has no HTML bucket.
+            umock.patch(
+                "helpers.repo_config_utils.RepoConfig.get_html_bucket_path",
+                return_value="s3://test-html",
+            ),
             # Avoid depending on the `origin` remote of the clone running the
             # test, which can differ from the one in `repo_config.yaml`.
             umock.patch.object(
@@ -1716,6 +1721,11 @@ class Test_gh_publish_buildmeister_dashboard_to_s3(hunitest.TestCase):
             umock.patch.object(hsystem, "system"),
             umock.patch.object(hio, "listdir", return_value=[html_file]),
             umock.patch("helpers.hs3.copy_file_to_s3"),
+            # `repo_config.yaml` of `helpers` has no HTML bucket.
+            umock.patch(
+                "helpers.repo_config_utils.RepoConfig.get_html_bucket_path",
+                return_value="s3://test-html",
+            ),
             umock.patch.object(
                 hltltagh,
                 "_get_repo_full_name_from_cmd",
