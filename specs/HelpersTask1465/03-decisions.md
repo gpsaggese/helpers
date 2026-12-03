@@ -451,6 +451,21 @@
 - **Alternatives**: fix the dependencies in `PR_U1`, or in `v0.5`
 - **Status**: accepted (2026-12-02)
 
+### `D45` (Build the thin environment before the image)
+
+- **Decision**: the `v0.3` stack is `PR_U2`, `PR_U1`, `PR_U3`
+  - `PR_U1` takes the test of the Poetry grep and the docs of the image packages
+    from `PR_U2`
+- **Why**:
+  - `PR_U2` needs nothing of `PR_U1`: no code of the host runs `poetry`
+  - The thin environment of `PR_U2` installs the pinned `uv`, which
+    `--update-lock` of `PR_U1` runs, per
+    [`D42`](#d42-pin-uv-in-the-project-files)
+  - The less complex PR goes first: `PR_U2` is medium, `PR_U1` high
+- **Alternatives**: `PR_U1` first, as planned before, with the implementer's `uv`
+  for the first image lock
+- **Status**: accepted (2026-12-02)
+
 ## Layout and Docs
 
 ### `D17` (Keep only linters2)

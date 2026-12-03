@@ -79,8 +79,8 @@
   - [ ] `PR_R4`
 - `v0.3` One package manager: the dev image builds with `uv sync` from `uv.lock`, and
   nothing installs Poetry
-  - [ ] `PR_U1`
   - [ ] `PR_U2`
+  - [ ] `PR_U1`
   - [ ] `PR_U3`
 - `v0.4` Optional cloud services: `repo_config.yaml` of `helpers` has no S3 bucket
   and no ECR registry, no company cloud value is hardcoded, and the including repo
@@ -557,6 +557,36 @@
 
 ## v0.3: One Package Manager
 
+### `PR_U2`: [ ] Lock the thin environment with uv and remove Poetry
+
+- **Background**:
+  - [`requirements.txt`](/dev_scripts_helpers/thin_client/requirements.txt) of the
+    thin environment installs `poetry` and Compose v1 (`docker-compose`), and
+    `build.py` adds `pyyaml == 5.3.1` for it
+  - The CI workflows install `.github/gh_requirements.txt` with `pip`
+- **Changes**:
+  - Move both lists to `dev_scripts_helpers/thin_client/pyproject.toml`, with the
+    groups `thin` and `gh` and one `uv.lock`, per
+    [`D39`](/specs/HelpersTask1465/03-decisions.md#d39-lock-the-thin-environment-with-dependency-groups)
+  - Drop `poetry`, `docker-compose`, and the `pyyaml` pin, per
+    [`D43`](/specs/HelpersTask1465/03-decisions.md#d43-drop-docker-compose-v1-from-the-thin-environment)
+  - `build.py` installs the pinned `uv` in the venv with `pip`, then runs
+    `uv sync --frozen --only-group thin`, so the host needs no `uv`, per
+    [`D42`](/specs/HelpersTask1465/03-decisions.md#d42-pin-uv-in-the-project-files);
+    the 5 workflows run `uv sync --frozen --only-group gh`
+  - Delete `run_poetry_debug.py`, `pyproject.python_data_stack.toml`, and
+    `print_pip_package_ver()` of `thin_client_utils.sh`; keep `toml_merge.py`
+  - Update the docs of the thin environment, CI, onboarding, and super-repo setup
+- **Unit tests**: the thin environment builds from the lock, and `invoke --list`
+  runs in it
+- **Result**: the thin environment and CI build from a lock file, with no Poetry
+  and a pinned `uv`; the image still builds with Poetry until `PR_U1`
+- **Requirements**:
+  [`R10`](/specs/HelpersTask1465/01-prd.md#r10-uv-is-the-only-package-manager)
+- **Spec**: [`06-spec.PR_U2.md`](/specs/HelpersTask1465/06-spec.PR_U2.md)
+- **Depends on**: `PR_R4` (the `v0.2` code)
+- **Complexity**: medium
+
 ### `PR_U1`: [ ] Build the dev image with uv
 
 - **Background**:
@@ -594,50 +624,23 @@
     `PR_U3`, per
     [`D44`](/specs/HelpersTask1465/03-decisions.md#d44-clean-the-image-dependencies-in-their-own-pr)
   - Rebuild the image and check that it installs the same versions
+  - Update the docs of the build option and the files, and the docs that say that
+    the image packages are managed with Poetry
 - **Unit tests**:
   - The build task passes no `POETRY_MODE`, and `--update-lock` runs `uv lock` before
     the build
   - The packages of the new image match `pip_list.txt` of the old image
-- **Result**: the image builds from a committed lock file with one package manager
+  - A test fails if `git grep -i poetry` matches a path that is not kept
+- **Result**: the image builds from a committed lock file with one package manager,
+  and the Poetry grep returns only the kept matches
 - **Requirements**:
   [`R4`](/specs/HelpersTask1465/01-prd.md#r4-reproducible-image-build),
   [`R10`](/specs/HelpersTask1465/01-prd.md#r10-uv-is-the-only-package-manager),
   [`R11`](/specs/HelpersTask1465/01-prd.md#r11-lock-file-changes-only-on-request)
 - **Spec**: [`06-spec.PR_U1.md`](/specs/HelpersTask1465/06-spec.PR_U1.md)
-- **Depends on**: `PR_R4` (the `v0.2` code)
+- **Depends on**: `PR_U2`, whose thin environment installs the pinned `uv` that
+  `--update-lock` runs
 - **Complexity**: high
-
-### `PR_U2`: [ ] Lock the thin environment with uv and remove Poetry
-
-- **Background**:
-  - [`requirements.txt`](/dev_scripts_helpers/thin_client/requirements.txt) of the
-    thin environment installs `poetry` and Compose v1 (`docker-compose`), and
-    `build.py` adds `pyyaml == 5.3.1` for it
-  - The CI workflows install `.github/gh_requirements.txt` with `pip`
-- **Changes**:
-  - Move both lists to `dev_scripts_helpers/thin_client/pyproject.toml`, with the
-    groups `thin` and `gh` and one `uv.lock`, per
-    [`D39`](/specs/HelpersTask1465/03-decisions.md#d39-lock-the-thin-environment-with-dependency-groups)
-  - Drop `poetry`, `docker-compose`, and the `pyyaml` pin, per
-    [`D43`](/specs/HelpersTask1465/03-decisions.md#d43-drop-docker-compose-v1-from-the-thin-environment)
-  - `build.py` installs the pinned `uv` in the venv with `pip`, then runs
-    `uv sync --frozen --only-group thin`, so the host needs no `uv`, per
-    [`D42`](/specs/HelpersTask1465/03-decisions.md#d42-pin-uv-in-the-project-files);
-    the 5 workflows run `uv sync --frozen --only-group gh`
-  - Delete `run_poetry_debug.py`, `pyproject.python_data_stack.toml`, and
-    `print_pip_package_ver()` of `thin_client_utils.sh`; keep `toml_merge.py`
-  - Update the docs under `docs/tools/dev_system/`, `docs/tools/docker/`,
-    `docs/tools/invoke/`, `docs/tools/thin_environment/`, and `docs/onboarding/`
-- **Unit tests**:
-  - The thin environment builds from the lock, and `invoke --list` runs in it
-  - A test fails if `git grep -i poetry` matches a path that is not kept
-- **Result**: the Poetry grep returns only the kept matches, and the thin
-  environment builds from a lock file
-- **Requirements**:
-  [`R10`](/specs/HelpersTask1465/01-prd.md#r10-uv-is-the-only-package-manager)
-- **Spec**: [`06-spec.PR_U2.md`](/specs/HelpersTask1465/06-spec.PR_U2.md)
-- **Depends on**: `PR_U1`
-- **Complexity**: medium
 
 ### `PR_U3`: [ ] Remove the unused packages and the old pins of the image
 
@@ -655,7 +658,7 @@
 - **Result**: the image installs only the packages that `helpers` uses
 - **Requirements**:
   [`R4`](/specs/HelpersTask1465/01-prd.md#r4-reproducible-image-build)
-- **Depends on**: `PR_U2`
+- **Depends on**: `PR_U1`
 - **Complexity**: medium
 
 ## v0.4: Optional Cloud Services

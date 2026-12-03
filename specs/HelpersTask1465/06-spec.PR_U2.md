@@ -6,8 +6,10 @@
 
 - Details for `PR_U2` of [`04-plan.md`](/specs/HelpersTask1465/04-plan.md)
 - The thin environment and the CI jobs install their packages with `uv` from one
-  lock file, and the last Poetry tools, files, and docs go
-- Depends on `PR_U1`; `PR_U3` depends on it
+  lock file, the thin environment installs the pinned `uv`, and the Poetry tools
+  outside the image go
+- Depends on `PR_R4` (the `v0.2` code); `PR_U1` depends on it, since its
+  `--update-lock` runs the `uv` of the thin environment
 - This is a specification only: no code has changed
 
 ## PR_U2: Design Decisions
@@ -26,7 +28,7 @@
 
   [tool.uv]
   package = false
-  required-version = "==<X.Y.Z>"   # Same as the image, per `D42`.
+  required-version = "==<X.Y.Z>"   # `PR_U1` reuses it for the image, per `D42`.
 
   [dependency-groups]
   # Packages of the thin environment (today `requirements.txt`).
@@ -80,10 +82,9 @@
     "poetry files" and imports `dev_scripts_helpers.toml_merge`, a path that does
     not exist)
   - Delete `print_pip_package_ver()` of `thin_client_utils.sh`: nothing calls it
-- **Kept Poetry matches**, listed in the new `helpers/test/test_no_poetry.py`:
-  `specs/`, `docs_mkdocs/` (until `PR_W3`), `papers/` (per `D26`),
-  `changelog.txt`, and the TOML test data of `test_toml_merge.py`,
-  `test_hprint.py`, and their golden outcomes
+- **The image keeps Poetry until `PR_U1`**: no code of the host runs `poetry`
+  (only the deleted `print_pip_package_ver()`), so dropping it from the thin
+  environment does not break the build; the check of the Poetry grep is in `PR_U1`
 
 ## PR_U2: Trade-off and Alternative Design
 
@@ -98,6 +99,8 @@
 ## PR_U2: Out of Scope
 
 - The standalone `docker-compose` in the image: `PR_D5`
+- The image build, its Poetry files, the docs of the image packages, and the test
+  of the Poetry grep: `PR_U1`
 - Unused packages of the image: `PR_U3`
 - The thin environments of the including repos: each has its own
   `dev_scripts_<suffix>/thin_client/` and moves when it syncs, see the migration note
@@ -117,18 +120,18 @@
   `pyyaml` 5.3.1 on Python 3.13; the invoke tasks run `docker compose`
   (`lib_tasks_docker.py:1187`)
 - `git grep -i -l poetry`, minus `specs/`: 35 files, 34 outside `docs_mkdocs/` and
-  `papers/`; `PR_U1` removes the build ones
+  `papers/`; this PR removes the thin environment and tool ones, `PR_U1` the image
+  ones
 
 ## PR_U2: Implementation
 
-- New: `dev_scripts_helpers/thin_client/pyproject.toml`, `uv.lock`,
-  `helpers/test/test_no_poetry.py`
+- New: `dev_scripts_helpers/thin_client/pyproject.toml`, `uv.lock`
 - Deleted: `requirements.txt`, `.github/gh_requirements.txt`,
   `dev_scripts_helpers/poetry/`, `pyproject.python_data_stack.toml`
 - Changed: `build.py`, the 5 workflows, `thin_client_utils.sh`, `toml_merge.py`,
   `sync_super_repo.sh` (diffs `pyproject.toml` instead of `requirements.txt`),
-  `dev_scripts_helpers/README.md`, `helpers/hfile_tree.py` (example tree),
-  `dev_scripts_helpers/cvxpy_setup/build.sh` (stale TODO)
+  `dev_scripts_helpers/README.md`, `dev_scripts_helpers/cvxpy_setup/build.sh`
+  (stale TODO)
 - Docs:
   - Thin environment: `all.thin_environment.reference.md`,
     `all.gh_and_thin_env_requirements.reference.md`,
@@ -139,9 +142,6 @@
   - CI: `all.github_actions.explanation.md`, `all.codecov.how_to_guide.md`,
     `all.update_helpers_submodule.how_to_guide.md`
   - Super-repo: `all.create_a_super_repo_with_helpers.how_to_guide.md`
-  - The Poetry mentions left by `PR_U1`: `all.runnable_repo.reference.md`,
-    `all.create_a_runnable_dir.how_to_guide.md`, `all.import_check.reference.md`,
-    `all.invoke_bash_print_tree.how_to_guide.md`
 
 ## PR_U2: Interaction with Existing Code
 
@@ -158,8 +158,6 @@
 
 ## PR_U2: Unit Test Plan
 
-- `helpers/test/test_no_poetry.py`: `git grep -i -l poetry` returns only the kept
-  paths
 - `dev_scripts_helpers/thin_client/test/`: `uv lock --check --project
   dev_scripts_helpers/thin_client` passes (the lock matches `pyproject.toml`)
 - `dev_scripts_helpers/coding_tools/test/test_toml_merge.py`: passes unchanged

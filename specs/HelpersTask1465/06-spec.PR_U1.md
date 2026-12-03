@@ -7,7 +7,8 @@
 - Details for `PR_U1` of [`04-plan.md`](/specs/HelpersTask1465/04-plan.md)
 - The image installs its Python packages with `uv sync --frozen` from a committed
   `uv.lock`, and Poetry leaves the image build and the build tasks
-- Depends on `PR_R4` (the `v0.2` code); `PR_U2` depends on it
+- Depends on `PR_U2`, whose thin environment installs the pinned `uv`; `PR_U3`
+  depends on it
 - This is a specification only: no code has changed
 
 ## PR_U1: Design Decisions
@@ -18,8 +19,8 @@
     ```bash
     > uv lock --upgrade --directory devops/docker_build
     ```
-  - The host `uv` is the one on `PATH`: until `PR_U2`, the implementer's; from
-    `PR_U2` on, the one that the thin environment installs, per
+  - The host `uv` is the one that the thin environment of `PR_U2` installs, on
+    `PATH` after `setenv.sh`, per
     [`D42`](/specs/HelpersTask1465/03-decisions.md#d42-pin-uv-in-the-project-files);
     the task fails with a clear message when `uv` is missing
   - The image always runs `uv sync --frozen`: a lock that does not match
@@ -45,8 +46,9 @@
     `appnope`, `colorama`, `pywinpty`, which have a macOS or Windows marker
 - **Pinned uv**, per
   [`D42`](/specs/HelpersTask1465/03-decisions.md#d42-pin-uv-in-the-project-files)
-  - `[tool.uv] required-version = "==<X.Y.Z>"` in `pyproject.toml`, and
-    `pip3 install uv==<X.Y.Z>` in `install_os_packages.sh`
+  - `[tool.uv] required-version = "==<X.Y.Z>"` in `pyproject.toml`, the version
+    that `PR_U2` set for the thin environment, and `pip3 install uv==<X.Y.Z>` in
+    `install_os_packages.sh`
   - Fact (tested): `uv` 0.11.24 refuses a project with `required-version = "==0.11.23"`
 - **Python of the image**: `uv sync` uses `/usr/bin/python3` of Ubuntu and never
   downloads one (`UV_PYTHON_DOWNLOADS=never`), into `/venv`
@@ -66,8 +68,7 @@
 
 ## PR_U1: Out of Scope
 
-- The thin environment, the CI requirements, the Poetry tools, and the docs that
-  only mention Poetry: `PR_U2`
+- The thin environment, the CI requirements, and the Poetry tools: done by `PR_U2`
 - Removing unused packages and old pins: `PR_U3`
 - The standalone `docker-compose` download of `install_dind.sh`: `PR_D5`
 - Pinning the other tools of the image (`pyright`, Node): `v0.5`
@@ -133,6 +134,14 @@
   `all.develop_in_helpers.how_to_guide.md`, `all.docker.tutorial.md`,
   `all.devops_docker_auto_release.explanation.md`,
   `all.invoke_workflows.how_to_guide.md`
+- Docs that say the image packages are managed with Poetry:
+  `all.runnable_repo.reference.md`, `all.create_a_runnable_dir.how_to_guide.md`,
+  `all.import_check.reference.md`, `all.invoke_bash_print_tree.how_to_guide.md`,
+  and the example tree of `helpers/hfile_tree.py`
+- `helpers/test/test_no_poetry.py`: new; `git grep -i -l poetry` returns only the
+  kept paths: `specs/`, `docs_mkdocs/` (until `PR_W3`), `papers/` (per `D26`),
+  `changelog.txt`, and the TOML test data of `test_toml_merge.py`,
+  `test_hprint.py`, and their golden outcomes
 
 ## PR_U1: Interaction with Existing Code
 
@@ -162,6 +171,7 @@
   - `Test_docker_release_dev_image`, `Test_docker_release_multi_build_dev_image`:
     the flag reaches the build
   - `Test_docker_build_test_dev_image`: stages `uv.lock`, not `poetry.lock`
+- `helpers/test/test_no_poetry.py`: no Poetry match outside the kept paths
 - Manual, in the PR description:
   - `uv lock --check --directory devops/docker_build` passes
   - Build the image on `arm64` and `amd64`; `uv pip list` in the container matches

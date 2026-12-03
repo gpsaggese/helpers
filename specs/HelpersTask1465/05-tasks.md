@@ -389,7 +389,7 @@
   [`04-plan.md`](/specs/HelpersTask1465/04-plan.md#v03-one-package-manager)
 - Decisions:
   [`D12`](/specs/HelpersTask1465/03-decisions.md#d12-replace-poetry-with-uv)-[`D14`](/specs/HelpersTask1465/03-decisions.md#d14-keep-the-image-dependencies-apart-from-the-root-pyproject),
-  [`D38`](/specs/HelpersTask1465/03-decisions.md#d38-update-the-lock-file-of-the-image-on-the-host)-[`D44`](/specs/HelpersTask1465/03-decisions.md#d44-clean-the-image-dependencies-in-their-own-pr)
+  [`D38`](/specs/HelpersTask1465/03-decisions.md#d38-update-the-lock-file-of-the-image-on-the-host)-[`D45`](/specs/HelpersTask1465/03-decisions.md#d45-build-the-thin-environment-before-the-image)
 - The PRs merge as one stack, on top of the `v0.2` code
   (`HelpersTask1465_v0.3_specs`, based on `HelpersTask1465_v0.2_specs`)
 
@@ -398,28 +398,54 @@
 - **Type**: refactoring
 - **Reason of the problem**: Poetry was the package manager of the Causify repos, and
   `uv` came later for the `uv run` scripts
-- **Confidence in the fix**: high for `PR_U1`, `PR_U2` (the locks were tested on
+- **Confidence in the fix**: high for `PR_U2`, `PR_U1` (the locks were tested on
   2026-12-02); medium for `PR_U3`
 - **Fix complexity**: medium (`PR_U2`, `PR_U3`) to high (`PR_U1`)
 - **Verification plan**:
+  - After `PR_U2`: `build.py` builds the thin environment from the lock, with the
+    pinned `uv` in the venv, `invoke docker_bash` works in it, and the fast test
+    workflow passes with the `gh` group
   - After `PR_U1`: `uv pip list` in the new image matches `pip_list.txt` of
-    `helpers-2.0.0`, on `arm64` and `amd64`, and the fast and slow tests pass
-  - After `PR_U2`: `build.py` builds the thin environment from the lock,
-    `invoke docker_bash` works in it, the fast test workflow passes with the `gh`
-    group, and `git grep -i -l poetry` returns only the kept paths
+    `helpers-2.0.0`, on `arm64` and `amd64`, the fast and slow tests pass, and
+    `git grep -i -l poetry` returns only the kept paths
   - After `PR_U3`: the fast and slow tests pass on the image without the removed
     packages
 
 ### Solution
 
-- [ ] PR_U1: Build the dev image with `uv sync --frozen` from a `uv.lock` with the
-      current versions, and replace `--poetry-mode` with `--update-lock`
+- [ ] PR_U2: Lock the thin environment and CI with uv groups, with the pinned `uv`
+      in the venv, and remove the Poetry tools and the thin env Poetry
   - Depends on: nothing (`v0.2` stack)
-- [ ] PR_U2: Lock the thin environment and CI with uv groups, and remove the Poetry
-      tools, files, and docs
-  - Depends on: PR_U1
+- [ ] PR_U1: Build the dev image with `uv sync --frozen` from a `uv.lock` with the
+      current versions, replace `--poetry-mode` with `--update-lock`, and remove
+      the last Poetry files and docs
+  - Depends on: PR_U2 (the thin environment provides the pinned `uv`)
 - [ ] PR_U3: Remove the unused packages and the old pins of the image
-  - Depends on: PR_U2
+  - Depends on: PR_U1
+
+## PR_U2: Lock the Thin Environment with uv and Remove Poetry
+
+### PR_U2: Spec
+
+- Design, test plan, and risks:
+  [`06-spec.PR_U2.md`](/specs/HelpersTask1465/06-spec.PR_U2.md)
+
+### PR_U2: Changes
+
+- New `dev_scripts_helpers/thin_client/pyproject.toml` with the groups `thin` and
+  `gh`, and its `uv.lock` (`D39`); no `poetry`, no `docker-compose` (`D43`)
+- Delete `requirements.txt` and `.github/gh_requirements.txt`
+- `build.py`: `python3 -m venv`, `pip install uv==<X.Y.Z>` in the venv, then
+  `<venv>/bin/uv sync --frozen --only-group thin`; the group lists `uv`, so the
+  lock pins it (`D42`); drop `--installer`, the global `uv` check, and the
+  `pyyaml == 5.3.1` pin
+- The 5 workflows: install `uv` and run `uv sync --frozen --only-group gh`
+- Delete `dev_scripts_helpers/poetry/`, `pyproject.python_data_stack.toml`, and
+  `print_pip_package_ver()`; fix the docstring of `toml_merge.py`
+- Migration note: an including repo copies `pyproject.toml` and `uv.lock` with
+  `build.py`
+- Set the `uv` version (`required-version`) that `PR_U1` reuses for the image
+- Docs: the thin environment, onboarding, CI, and super-repo docs of the spec
 
 ## PR_U1: Build the Dev Image with uv
 
@@ -442,38 +468,16 @@
 - `lib_tasks_docker_release.py`: `poetry_mode` -> `update_lock=False` in
   `docker_build_local_image()`, `docker_release_dev_image()`,
   `docker_release_multi_build_dev_image()`; `update_lock` runs `uv lock --upgrade`
-  on the host before the build (the `uv` on `PATH`; from `PR_U2` on, the one of the
-  thin environment); `docker_build_test_dev_image()` passes
+  on the host before the build, with the `uv` of the thin environment;
+  `docker_build_test_dev_image()` passes
   `update_lock=True` and stages `uv.lock`
 - `test_lib_tasks_docker_release.py`: update the 6 golden commands; add the
   `update_lock` cases
 - Rebuild and push `helpers-2.1.0` before the merge
-- Migration note: `--poetry-mode` -> `--update-lock`, and the Poetry files that go
-- Docs: the 6 docs of the build option and files, see the spec
-
-## PR_U2: Lock the Thin Environment with uv and Remove Poetry
-
-### PR_U2: Spec
-
-- Design, test plan, and risks:
-  [`06-spec.PR_U2.md`](/specs/HelpersTask1465/06-spec.PR_U2.md)
-
-### PR_U2: Changes
-
-- New `dev_scripts_helpers/thin_client/pyproject.toml` with the groups `thin` and
-  `gh`, and its `uv.lock` (`D39`); no `poetry`, no `docker-compose` (`D43`)
-- Delete `requirements.txt` and `.github/gh_requirements.txt`
-- `build.py`: `python3 -m venv`, `pip install uv==<X.Y.Z>` in the venv, then
-  `<venv>/bin/uv sync --frozen --only-group thin`; the group lists `uv`, so the
-  lock pins it (`D42`); drop `--installer`, the global `uv` check, and the
-  `pyyaml == 5.3.1` pin
-- The 5 workflows: install `uv` and run `uv sync --frozen --only-group gh`
-- Delete `dev_scripts_helpers/poetry/`, `pyproject.python_data_stack.toml`, and
-  `print_pip_package_ver()`; fix the docstring of `toml_merge.py`
 - Add `helpers/test/test_no_poetry.py` with the kept paths
-- Migration note: an including repo copies `pyproject.toml` and `uv.lock` with
-  `build.py`
-- Docs: the thin environment, onboarding, CI, and super-repo docs of the spec
+- Migration note: `--poetry-mode` -> `--update-lock`, and the Poetry files that go
+- Docs: the 6 docs of the build option and files, and the 4 docs that say the image
+  packages are managed with Poetry, see the spec
 
 ## PR_U3: Remove the Unused Packages and the Old Pins of the Image
 

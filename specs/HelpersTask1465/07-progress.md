@@ -298,3 +298,4 @@
 |            | `PR_U3`; accepted `D13`, `D38`-`D41`, `D43`, `D44`; `D42` proposed          |
 |            | Accepted `D42`: the thin environment installs the pinned `uv` in its venv   |
 |            | Accepted `D14`: the image and the thin env keep their own projects          |
+|            | Accepted `D45`: the `v0.3` stack is `PR_U2`, `PR_U1`, `PR_U3`               |
