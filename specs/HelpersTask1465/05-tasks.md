@@ -193,7 +193,7 @@
 - Tests: `Test_is_inside_ci_without_aws1`, two marker tests; the marker tests that
   mock `is_inside_ci` also mock the new function
 
-# [ ] Cleanup v0.2: No Causify Names
+# [x] Cleanup v0.2: No Causify Names
 
 ## Overview
 
@@ -246,7 +246,7 @@
 - [x] PR_R5: Remove the branches on including repos, and log in only when a pull
       fails
   - Depends on: PR_R3
-- [ ] PR_R4: Remove the remaining Causify names, and list the matches that stay
+- [x] PR_R4: Remove the remaining Causify names, and list the matches that stay
   - Depends on: PR_R5
 
 ## PR_R1: Make tasks.py Work Without Company Env Vars

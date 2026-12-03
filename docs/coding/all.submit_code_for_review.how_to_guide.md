@@ -19,7 +19,6 @@
   * [Report Bugs Correctly](#report-bugs-correctly)
   * [Stick to Smaller Prs](#stick-to-smaller-prs)
 - [Talk Through Code and Not Github](#talk-through-code-and-not-github)
-- [Look at Examples of First Reviews](#look-at-examples-of-first-reviews)
 - [Checklist](#checklist)
 
 <!-- tocstop -->
@@ -156,7 +155,6 @@ some helpful tips and resources to guide you through your first review.
 
 - Make sure to select a Reviewer in a corresponding GitHub field so he/she gets
   notified
-  - <img width="313" alt="" src="https://github.com/kaizen-ai/kaizenflow/assets/31514660/f8534c49-bff6-4d59-9037-d70dc03d5ff9">
   - Junior contributors should assign Team Leaders (e.g., Grisha, DanY, Samarth,
     ...) to review their PR
     - Team Leaders will assign integrators (GP & Paul) themselves after all
@@ -168,15 +166,12 @@ some helpful tips and resources to guide you through your first review.
 ### Mention the Issue
 
 - Mention the corresponding issue in the PR description to ease navigation
-  - E.g., see an
-    [example](https://github.com/kaizen-ai/kaizenflow/pull/288#issue-1729654983)
-    - <img width="505" alt="" src="https://github.com/kaizen-ai/kaizenflow/assets/31514660/69fbabec-300c-4f7c-94fc-45c5da5a6817">
+  - E.g., `#123`
 
 ### Resolve Conversations
 
 - When you've addressed a comment from a Reviewer, press `Resolve conversation`
   button so the Reviewer knows that you actually took care of it
-  - <img width="328" alt="" src="https://github.com/kaizen-ai/kaizenflow/assets/31514660/a4c79d73-62bd-419b-b3cf-e8011621ba3c">
 
 ### Merge Master Into Your Branch
 
@@ -199,11 +194,9 @@ some helpful tips and resources to guide you through your first review.
 
 - When you've addressed all the comments and need another round of review:
   - Press the circling arrows sign next to the Reviewer for the ping
-    - <img width="280" alt="" src="https://github.com/kaizen-ai/kaizenflow/assets/31514660/4f924f4f-abab-40be-975d-a4fa81d9af3b">
   - Remove `PR_for_authors` and add the `PR_for_reviewers` label (see
     [here](/docs/work_organization/all.use_github.how_to_guide.md#pr-labels) for
     the description of available labels)
-    - <img width="271" alt="" src="https://github.com/kaizen-ai/kaizenflow/assets/31514660/3580bf34-dcba-431b-af5c-5ae65f7597c3">
 
 ### Do Not Use Screenshots
 
@@ -215,9 +208,7 @@ some helpful tips and resources to guide you through your first review.
   in the screenshot, which is very inconvenient and error-prone
 - The exceptions are plots and non-code information
 - Examples:
-  - _Bad_
-
-    <img width="677" alt="scree" src="https://github.com/kaizen-ai/kaizenflow/assets/31514660/699cd1c5-53d2-403b-a0d7-96c66d4360ce">
+  - _Bad_: a screenshot of the code and of the error
   - _Good_
 
     Input:
@@ -268,8 +259,6 @@ some helpful tips and resources to guide you through your first review.
     - Maybe the same run using `-v DEBUG` to get more info on the problem
   - What the problem is
   - Why the outcome is different from what you expected
-  - E.g. on how to report any issues
-    - [https://github.com/kaizen-ai/kaizenflow/issues/370#issue-1782574355](https://github.com/kaizen-ai/kaizenflow/issues/370#issue-1782574355)
 
 ### Stick to Smaller Prs
 
@@ -290,18 +279,6 @@ some helpful tips and resources to guide you through your first review.
   - Everything on GitHub is lost once the PR is closed, so all knowledge needs
     to go inside the code or the documentation
 - Of course it's ok to respond to questions on GitHub
-
-## Look at Examples of First Reviews
-
-- It can be helpful to review some examples of previous first reviews to get an
-  idea of what common issues are and how to address them.
-- Here are some links to a few "painful" first reviews:
-  - Adding unit tests:
-    - [https://github.com/kaizen-ai/kaizenflow/pull/166](https://github.com/kaizen-ai/kaizenflow/pull/166)
-    - [https://github.com/kaizen-ai/kaizenflow/pull/186](https://github.com/kaizen-ai/kaizenflow/pull/186)
-  - Writing scripts:
-    - [https://github.com/kaizen-ai/kaizenflow/pull/267](https://github.com/kaizen-ai/kaizenflow/pull/267)
-    - [https://github.com/kaizen-ai/kaizenflow/pull/276](https://github.com/kaizen-ai/kaizenflow/pull/276)
 
 ## Checklist
 

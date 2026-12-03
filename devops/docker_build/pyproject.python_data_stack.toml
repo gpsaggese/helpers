@@ -2,7 +2,7 @@
 name = "amp"
 version = "0.1.0"
 description = ""
-authors = ["GP Saggese <gp@kaizen-tech.io>"]
+authors = ["GP Saggese <saggese@gmail.com>"]
 
 [tool.poetry.dependencies]
 jupyter = "*"

@@ -86,7 +86,8 @@ class TestDbHelper(hunitest.TestCase, abc.ABC):
         else:
             # Start the service.
             cls.docker_compose_file_path = os.path.join(
-                hgit.get_amp_abs_path(), cls._get_compose_file()
+                hgit.get_client_root(super_module=True),
+                cls._get_compose_file(),
             )
             # TODO(Grisha): use invoke task CMTask #547.
             cmd = (
@@ -104,7 +105,6 @@ class TestDbHelper(hunitest.TestCase, abc.ABC):
         # TODO(gp): -> db_connection
         cls.connection = hsql.get_connection(*connection_info, autocommit=True)
 
-    # TODO(Grisha): difference between cmamp and kaizenflow.
     @classmethod
     def tearDownClass(cls) -> None:
         """

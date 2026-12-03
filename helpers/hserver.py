@@ -332,11 +332,11 @@ def is_host_mac(*, version: Optional[str] = None) -> bool:
     _LOG.debug("version=%s", version)
     host_os_name = os.uname()[0]
     _LOG.debug("os.uname()=%s", str(os.uname()))
-    csfy_host_os_name = os.environ.get("HELPERS_HOST_OS_NAME", None)
+    env_host_os_name = os.environ.get("HELPERS_HOST_OS_NAME", None)
     _LOG.debug(
-        "host_os_name=%s csfy_host_os_name=%s", host_os_name, csfy_host_os_name
+        "host_os_name=%s env_host_os_name=%s", host_os_name, env_host_os_name
     )
-    is_mac_ = host_os_name == "Darwin" or csfy_host_os_name == "Darwin"
+    is_mac_ = host_os_name == "Darwin" or env_host_os_name == "Darwin"
     if version is None:
         # The user didn't request a specific version, so we return whether we
         # are running on a Mac or not.
@@ -356,15 +356,15 @@ def is_host_mac(*, version: Optional[str] = None) -> bool:
     host_os_version = os.uname()[2]
     # 'Darwin Kernel Version 19.6.0: Mon Aug 31 22:12:52 PDT 2020;
     #   root:xnu-6153.141.2~1/RELEASE_X86_64'
-    csfy_host_os_version = os.environ.get("HELPERS_HOST_VERSION", "")
+    env_host_os_version = os.environ.get("HELPERS_HOST_VERSION", "")
     _LOG.debug(
-        "host_os_version=%s csfy_host_os_version=%s",
+        "host_os_version=%s env_host_os_version=%s",
         host_os_version,
-        csfy_host_os_version,
+        env_host_os_version,
     )
     is_mac_ = host_os_version.startswith(
         macos_tag
-    ) or csfy_host_os_version.startswith(macos_tag)
+    ) or env_host_os_version.startswith(macos_tag)
     _LOG.debug("is_mac_=%s", is_mac_)
     return is_mac_
 
@@ -678,11 +678,11 @@ def has_dind_support() -> bool:
     #        _raise_invalid_host(only_warning)
     #        return False
     # else:
-    #    csfy_repo_config = os.environ.get("HELPERS_REPO_CONFIG_CHECK", "True")
+    #    repo_config_check = os.environ.get("HELPERS_REPO_CONFIG_CHECK", "True")
     #    print(
     #        _WARNING
     #        + ": Skip checking since HELPERS_REPO_CONFIG_CHECK="
-    #        + f"'{csfy_repo_config}'"
+    #        + f"'{repo_config_check}'"
     #    )
     return has_dind
 

@@ -1286,33 +1286,6 @@ def get_path_from_git_root(
     return str(ret)
 
 
-@functools.lru_cache
-def get_amp_abs_path() -> str:
-    """
-    Return the absolute path of the root of the `helpers` code.
-
-    - In the repo holding the `helpers` code (e.g., `helpers` or a fork), it
-      is the root of the Git client
-    - In a repo including `helpers` as a submodule, it is the `helpers_root`
-      dir of the super-module
-
-    :return: absolute path of the dir containing the `helpers` package
-    """
-    git_root = get_client_root(super_module=False)
-    if os.path.exists(os.path.join(git_root, "helpers", "hgit.py")):
-        # The Git client holds the `helpers` code.
-        code_dir = git_root
-    else:
-        # Look for the `helpers` submodule from the super-module.
-        code_dir = find_file_in_git_tree(
-            "helpers_root", super_module=True, remove_tmp_base=True
-        )
-    code_dir = os.path.abspath(code_dir)
-    # Sanity check.
-    hdbg.dassert_dir_exists(code_dir)
-    return code_dir
-
-
 # TODO(gp): Is this needed?
 def get_repo_dirs() -> List[str]:
     """

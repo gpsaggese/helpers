@@ -60,8 +60,7 @@ import helpers.htimer as htimer  # noqa: E402 module level import not at top of 
 _LOG = logging.getLogger(__name__)
 
 # AWS Region global constants
-# Moved to hs3.py from haws.py due to cyclic imports detected in
-# build https://github.com/cryptokaizen/cmamp/actions/runs/10729983412/job/29757600889
+# Moved to hs3.py from haws.py due to cyclic imports.
 AWS_EUROPE_REGION_1 = "eu-north-1"
 AWS_TOKYO_REGION_1 = "ap-northeast-1"
 AWS_US_REGION_1 = "us-east-1"
@@ -700,7 +699,7 @@ def get_s3_bucket_path(aws_profile: str, add_s3_prefix: bool = True) -> str:
 
 
 # TODO(sonaal): Do we really need aws profile as argument or
-# we can use default? Ref. https://github.com/cryptokaizen/cmamp/pull/6045#discussion_r1380392748
+# we can use default?
 def get_s3_bucket_path_unit_test(
     aws_profile: str, *, add_s3_prefix: bool = True
 ) -> str:

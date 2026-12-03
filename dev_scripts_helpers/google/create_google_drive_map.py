@@ -199,107 +199,18 @@ def _create_directory_table(directories: List[str], out_dir: str) -> None:
     :param out_dir: directory to save the table file
     """
     _LOG.info("Creating directory table")
-    # Directory mapping data.
+    # Directory mapping data: an example, to edit with the dirs of the Drive.
     directory_info = {
-        "All Causify": {"owner": "", "department": "General", "content": ""},
-        "Archives (Vielka)": {
-            "owner": "Vielka",
-            "department": "General",
-            "content": "",
-        },
-        "Causify Customers (Denis)": {
-            "owner": "Denis",
-            "department": "Sales",
-            "content": "",
-        },
-        "Causify Products": {
+        "Engineering": {
             "owner": "",
-            "department": "Product",
-            "content": "",
-        },
-        "Compliance": {
-            "owner": "Denis",
-            "department": "Compliance",
-            "content": "",
-        },
-        "Customer: BWD": {
-            "owner": "Eng",
             "department": "Engineering",
             "content": "",
         },
-        "Customer: Enel": {
-            "owner": "Eng",
-            "department": "Engineering",
-            "content": "",
-        },
-        "Customer: Xerox": {
-            "owner": "Eng",
-            "department": "Engineering",
-            "content": "",
-        },
-        "Employee-Contractor Documents": {
-            "owner": "Brad",
-            "department": "HR",
-            "content": "",
-        },
-        "Eng": {"owner": "GP", "department": "Engineering", "content": ""},
-        "Eng - External": {
-            "owner": "GP",
-            "department": "Engineering",
-            "content": "",
-        },
-        "Eng - TO_REORG": {
-            "owner": "GP",
-            "department": "Engineering",
-            "content": "",
-        },
-        "Eng - Team leaders": {
-            "owner": "GP",
-            "department": "Engineering",
-            "content": "",
-        },
-        "Executive Folder": {
-            "owner": "Joel",
-            "department": "Executive",
-            "content": "",
-        },
-        "Finance": {"owner": "Brad", "department": "Finance", "content": ""},
-        "General": {"owner": "Joel", "department": "General", "content": ""},
-        "Grants": {"owner": "", "department": "Finance", "content": ""},
+        "Finance": {"owner": "", "department": "Finance", "content": ""},
+        "General": {"owner": "", "department": "General", "content": ""},
         "HR": {"owner": "", "department": "HR", "content": ""},
-        "Investment - TO_REORG": {
-            "owner": "Joel",
-            "department": "Finance",
-            "content": "",
-        },
-        "Investor Data Room": {
-            "owner": "Brad",
-            "department": "Finance",
-            "content": "",
-        },
-        "Marketing": {"owner": "Joel", "department": "Marketing", "content": ""},
-        "New Market Planning": {
-            "owner": "Joel",
-            "department": "Strategy",
-            "content": "",
-        },
-        "Phaseshift LTD": {
-            "owner": "GP",
-            "department": "Engineering",
-            "content": "",
-        },
-        "Private": {
-            "owner": "GP, Joel, Paul",
-            "department": "General",
-            "content": "",
-        },
-        "Process": {"owner": "GP", "department": "Operations", "content": ""},
-        "Product: FinTech apps": {
-            "owner": "Eng",
-            "department": "Product",
-            "content": "",
-        },
-        "Sales General": {"owner": "Joel", "department": "Sales", "content": ""},
+        "Marketing": {"owner": "", "department": "Marketing", "content": ""},
+        "Sales": {"owner": "", "department": "Sales", "content": ""},
     }
     # Start building the table.
     table_lines = []
@@ -424,19 +335,19 @@ def _run_llm_on_file(
 
         - Only directories should have a comment
         - Do not comment single files, such as:
-        (outdated) Causify Executive Manual - v2.0.gdoc
+        (outdated) Executive Manual - v2.0.gdoc
 
         The output is a bulleted markdown like:
         ```
         # {DIR_NAME}
         ## Overall
-        - This directory serves as a comprehensive resource for Causify, such as
+        - This directory serves as a comprehensive resource for the company, such as
             - Workplace processes
             - Employee information
             - Operational tools
             - Templates
 
-        ## Causify Process
+        ## Process
         -  Contains draft versions of
             - Company policies and procedures
             - Including HR processes

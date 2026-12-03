@@ -86,9 +86,10 @@ Tests requiring cloud service availability:
 ## Known Issues and References
 Tests reference specific issues and tasks related to skip conditions:
 
-- **CsfyTask8868**: macOS-specific Docker issues affecting tool rendering
-  (pandoc, typst, prettier, markdown tools)
-- **CsfyIssue8889**: macOS lint test failures requiring conditional skipping
+- macOS-specific Docker issues affecting tool rendering (pandoc, typst,
+  prettier, markdown tools): the tests run only on a Mac
+- macOS lint test failures requiring conditional skipping: the tests are
+  skipped on a Mac
 - **Version incompatibilities**: Jupytext versions and markdown tool versions
   affect test availability
 

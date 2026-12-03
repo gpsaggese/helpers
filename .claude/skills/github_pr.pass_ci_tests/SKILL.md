@@ -36,7 +36,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [--only_plan]"
 
   ```bash
   > gh pr view <PR_NUM>
-  gp_5 causify-ai/helpers#1353
+  gp_5 gpsaggese/helpers#1353
   Draft • gpsaggese (GP Saggese) wants to merge 2 commits into master from gp_5 • about 10 minutes ago
   +1499 -240 • ✓ Checks passing
   ```
@@ -62,13 +62,13 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [--only_plan]"
   0 cancelled, 0 failing, 5 successful, 2 skipped, and 0 pending checks
 
      NAME                                                  DESCRIPTION  ELAPSED  URL
-  ✓  CodeQL/Analyze (actions) (dynamic)                                 37s      https://github.com/causify-ai/helpers/actions/runs/34052614245/job/101538799648
-  ✓  CodeQL                                                             3s       https://github.com/causify-ai/helpers/runs/101538870379
-  ✓  Gitleaks Scan/Run gitleaks (pull_request)                          11s      https://github.com/causify-ai/helpers/actions/runs/34052615814/job/101538802083
-  ✓  Claude Code Review/claude-review (pull_request)                    56s      https://github.com/causify-ai/helpers/actions/runs/34052615817/job/101538802077
-  -  Fast tests/run_fast_tests / run_tests (pull_request)                        https://github.com/causify-ai/helpers/actions/runs/34052615896/job/101538803046
-  -  Slow tests/run_slow_tests / run_tests (pull_request)                        https://github.com/causify-ai/helpers/actions/runs/34052615907/job/101538803253
-  ✓  CodeQL/Analyze (python) (dynamic)                                  1m0s     https://github.com/causify-ai/helpers/actions/runs/34052614245/job/101538799529
+  ✓  CodeQL/Analyze (actions) (dynamic)                                 37s      https://github.com/gpsaggese/helpers/actions/runs/34052614245/job/101538799648
+  ✓  CodeQL                                                             3s       https://github.com/gpsaggese/helpers/runs/101538870379
+  ✓  Gitleaks Scan/Run gitleaks (pull_request)                          11s      https://github.com/gpsaggese/helpers/actions/runs/34052615814/job/101538802083
+  ✓  Claude Code Review/claude-review (pull_request)                    56s      https://github.com/gpsaggese/helpers/actions/runs/34052615817/job/101538802077
+  -  Fast tests/run_fast_tests / run_tests (pull_request)                        https://github.com/gpsaggese/helpers/actions/runs/34052615896/job/101538803046
+  -  Slow tests/run_slow_tests / run_tests (pull_request)                        https://github.com/gpsaggese/helpers/actions/runs/34052615907/job/101538803253
+  ✓  CodeQL/Analyze (python) (dynamic)                                  1m0s     https://github.com/gpsaggese/helpers/actions/runs/34052614245/job/101538799529
   ```
 
 - Monitor for any failures, and make sure all checks run and complete successfully

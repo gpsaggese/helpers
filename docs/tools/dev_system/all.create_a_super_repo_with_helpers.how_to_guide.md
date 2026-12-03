@@ -442,7 +442,7 @@
 - Set up the workflow that moves the pointer forward every day, after running the
   regressions
   - Copy `.github/workflows/update_helpers_submodule.yml` from an existing
-    super-repo (e.g., `//csfy`, `//umd_classes`)
+    super-repo (e.g., `//umd_classes`)
   - Copy it as is, since GitHub Actions does not resolve symbolic links in
     `.github/workflows`
   - Replace the regressions step with the ones of your repo

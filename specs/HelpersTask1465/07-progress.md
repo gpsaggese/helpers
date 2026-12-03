@@ -252,3 +252,4 @@
 |            | `PR_T5`, and `D29`-`D31` (proposed)                                         |
 | 2026-12-02 | Wrote the task plan and the specs of `v0.2` (`PR_R2`-`PR_R5`); accepted     |
 |            | `D31`, `D33`-`D36`; added the docs rule to the conventions of `04-plan.md`  |
+|            | Opened the `v0.2` stack: #1491-#1494 and #1495 (`PR_R4`); `D37` proposed    |

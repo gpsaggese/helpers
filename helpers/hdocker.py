@@ -381,7 +381,7 @@ def check_image_compatibility_with_current_arch(
     # Get the architecture that we are running on.
     current_arch = get_current_arch()
     # > docker image inspect \
-    #   623860924167.dkr.ecr.eu-north-1.amazonaws.com/helpers:local-saggese-1.1.0 \
+    #   ghcr.io/gpsaggese/helpers:local-saggese-1.1.0 \
     #   --format '{{.Architecture}}'
     # arm64
     # Check and pull the image if needed.

@@ -51,18 +51,16 @@ def _make_path_module_agnostic(path: str) -> str:
     """
     Make the file path robust to where it is accessed from.
 
-    E.g., when it is accessed from a submodule, it should include the `amp`
-    directory explicitly.
+    E.g., when it is accessed from a submodule, the path is resolved from the
+    root of the outermost repo.
 
     :param path: the original path
     :return: the module-agnostic path
     """
-    # Get the absolute path of the `amp` dir.
-    # TODO(gp): This is not general enough since not all repos have `amp`.
-    # E.g., `//notes``, `//tutorials`.
-    amp_path = hgit.get_amp_abs_path()
+    # Get the absolute path of the outermost repo.
+    git_root = hgit.find_git_root()
     # Compile the module-agnostic path.
-    upd_path = os.path.join(amp_path, path.lstrip("/"))
+    upd_path = os.path.join(git_root, path.lstrip("/"))
     return upd_path
 
 
@@ -129,10 +127,9 @@ def _check_md_link_format(
         # update is impossible.
         return line, warnings
     if link.startswith(("http", "mailto", "ftp", "tel")):
-        if not any(
-            x in link
-            for x in ["://github.com/cryptokaizen", "://github.com/causify-ai"]
-        ):
+        # The GitHub account of the repo, e.g., `gpsaggese`.
+        github_repo_account = hrecouti.get_repo_config().get_github_repo_account()
+        if f"://github.com/{github_repo_account}/" not in link:
             # The link is to an external resource; update is not needed.
             return line, warnings
         if "blob/master" not in link:
@@ -140,7 +137,7 @@ def _check_md_link_format(
             # update is not needed.
             return line, warnings
         link_repo_short_name = link.split("/blob/master")[0].split(
-            "/causify-ai/"
+            f"/{github_repo_account}/"
         )[-1]
         if (
             hrecouti.get_repo_config().get_repo_short_name()

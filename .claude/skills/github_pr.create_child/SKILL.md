@@ -109,7 +109,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [PR<PLAN_NUM>]"
   phase with this one
   ```bash
   # Copy only the listed files from another Git client.
-  > export SRC_DIR=/Users/saggese/src/csfy1/helpers_root
+  > export SRC_DIR=/Users/saggese/src/umd_classes1/helpers_root
   > export DST_DIR=/Users/saggese/src/notes1/helpers_root
   > diff_to_vimdiff.py --dir1 $SRC_DIR --dir2 $DST_DIR
   > copy_across_clients.py --dir1 $SRC_DIR --dir2 $DST_DIR --from_file $SRC_DIR/$PR2.files.txt

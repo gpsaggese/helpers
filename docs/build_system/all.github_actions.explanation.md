@@ -16,10 +16,6 @@ For each repo, the desired builds are:
   - What: run the slow tests for the repo
   - When: once a day
   - Status: implemented, but not deployed on GH
-- **qa**
-  - What: run the QA tests
-  - When: once a day
-  - Status: ?
 - **build_docker_images**
   - When: once a week and / or on demand
   - Status: implemented, but not deployed on GH
@@ -54,7 +50,7 @@ We want to run the builds fast, slow, linter also for non-draft PR
 
 - Run the tests but do not send TG notifications to the main CK channel
 
-| Build                | [cmamp](https://github.com/cryptokaizen/cmamp/actions) | [amp](https://github.com/alphamatic/amp/actions) | [dev_tools](https://github.com/alphamatic/dev_tools/actions) | [orange](https://github.com/cryptokaizen/orange/actions/new) | [lemonade](https://github.com/alphamatic/lemonade/actions) |
+| Build                | cmamp | [amp](https://github.com/alphamatic/amp/actions) | [dev_tools](https://github.com/alphamatic/dev_tools/actions) | orange | [lemonade](https://github.com/alphamatic/lemonade/actions) |
 | :------------------- | :----------------------------------------------------- | :----------------------------------------------- | :----------------------------------------------------------- | :----------------------------------------------------------- | :--------------------------------------------------------- |
 | fast                 | yes                                                    | yes                                              | yes                                                          | yes                                                          | yes                                                        |
 | slow                 | yes                                                    | yes                                              | yes                                                          | yes                                                          | yes                                                        |
@@ -138,7 +134,7 @@ Workflows should have "action_name" style
 
 ## Cmamp Tokens
 
-[cmamp secrets settings](https://github.com/cryptokaizen/cmamp/settings/secrets/actions)
+cmamp secrets settings
 
 ![Secrets of the cmamp repo](all.github_actions.explanation.figs/Design.figs/image7.png)
 
@@ -159,7 +155,7 @@ Workflows should have "action_name" style
 ## Description of the Tokens
 
 v2.0 of the CI system is described in
-[cmamp issue 1292](https://github.com/cryptokaizen/cmamp/issues/1292) and related
+cmamp issue 1292 and related
 issues
 
 There is some structure in the env vars:
@@ -189,8 +185,8 @@ The needed tokens are listed below. The secret values are stored in 1Password.
 
 ### HELPERS_FORCE_TEST_FAIL
 
-- Use: force failing a task to verify that a unit test failure is detected as part of
-  QA tests
+- Use: force failing a task to verify that a unit test failure is detected by the test
+  runs
 
 ### HELPERS_AWS_S3_BUCKET
 
@@ -343,11 +339,6 @@ on:
         options:
           - "slow test"
           - "superslow test"
-      qa_tests:
-        description: Run end-to-end linter tests, unless all tests skipped
-        required: true
-        type: string
-        default: "qa test"
 ```
 
 To find the workflow above, go into the `Actions` section in the desired repo and
@@ -372,14 +363,14 @@ pick `Build dev image`. Options will appear before workflow run:
 - Remove the existing secrets:
   ```bash
   > ./dev_scripts/github/set_secrets.py \
-    --repo "cryptokaizen/cmamp" \
+    --repo "<org>/<repo>" \
     --remove
   ```
 - Set the secrets:
   ```bash
   > ./dev_scripts/github/set_secrets.py \
     --file 'cmamp.json' \
-    --repo 'cryptokaizen/cmamp_test' \
+    --repo '<org>/<repo>' \
     -v DEBUG
   ```
 - Test GH actions
@@ -514,8 +505,6 @@ jobs:
   - `schedule`, e.g., we run `superslow_tests` only once a week vs once a day for
     `fast` and `slow` tests
 - We do not run regressions on draft PRs
-- See an example
-  [here](https://github.com/cryptokaizen/cmamp/blob/master/.github/workflows/fast_tests.yml)
 
 ### AWS Credentials
 
@@ -926,6 +915,4 @@ We'll use `run_fast_test` as an example:
     - `HELPERS_S3_BUCKET`
   - `HELPERS_TELEGRAM_TOKEN`
 - There are 3 fast tests that keep failing, all of them connected to `gh` login: "You
-  are not logged into any GitHub hosts. Run gh auth login to authenticate." (for more
-  details see
-  [this ticket](https://app.zenhub.com/workspaces/cm-615371012ed326001e044788/issues/cryptokaizen/cmamp/625))
+  are not logged into any GitHub hosts. Run gh auth login to authenticate."

@@ -49,12 +49,12 @@ def purify_directory_paths(txt: str) -> str:
             pass
     # 2. HELPERS_HOST_GIT_ROOT_PATH environment variable.
     # Replace the HELPERS_HOST_GIT_ROOT_PATH with `$HELPERS_HOST_GIT_ROOT_PATH`.
-    csfy_git_root = os.environ.get("HELPERS_HOST_GIT_ROOT_PATH")
-    if csfy_git_root:
-        replacements.append((csfy_git_root, "$HELPERS_HOST_GIT_ROOT_PATH"))
+    host_git_root = os.environ.get("HELPERS_HOST_GIT_ROOT_PATH")
+    if host_git_root:
+        replacements.append((host_git_root, "$HELPERS_HOST_GIT_ROOT_PATH"))
         _LOG.debug(
             "Added HELPERS_HOST_GIT_ROOT_PATH '%s' for replacement",
-            csfy_git_root,
+            host_git_root,
         )
     # 3. Current working directory.
     # Replace the path of current working directory with `$PWD`.
@@ -215,7 +215,7 @@ def purify_super_module_references(txt: str) -> str:
     - When `helpers_root` is checked out as a submodule under a super-repo with
       a different name pytest's import machinery bakes that ancestor dir name
       into `__module__`/qualname strings (e.g.,
-      `csfy1.helpers_root.helpers.test...`), which this dynamically strips
+      `umd_classes1.helpers_root.helpers.test...`), which this dynamically strips
       using the actual super-module root name instead of a hardcoded literal
 
     :param txt: input text containing dotted module qualnames

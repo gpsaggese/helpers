@@ -178,10 +178,10 @@ class Test_generate_compose_file2(hunitest.TestCase):
     def test3(self) -> None:
         """
         Check that file is generated correctly when the repo is `//cmamp` and
-        `//cmamp/ck.infra` is a runnable dir.
+        `//cmamp/infra` is a runnable dir.
         """
         self.helper(
-            mock_getcwd="/data/dummy/src/cmamp1/ck.infra",
+            mock_getcwd="/data/dummy/src/cmamp1/infra",
             mock_find_git_root="/data/dummy/src/cmamp1",
             mock_find_helpers_root="/data/dummy/src/cmamp1/helpers_root",
             mock_is_in_helpers_as_supermodule=False,
@@ -265,7 +265,7 @@ class Test_docker_login(hunitest.TestCase):
         repo_config = hrecouti.RepoConfig(data)
         ctx = invoke.MockContext()
         # Prepare outputs.
-        expected = "['ecr', 'ghcr', 'dockerhub']"
+        expected = "['ecr', 'ghcr']"
         # Run test.
         with (
             umock.patch(
@@ -457,7 +457,7 @@ class Test_dassert_is_base_image_name_valid1(hunitest.TestCase):
         valid_base_images = [
             "12345.dkr.ecr.us-east-1.amazonaws.com/amp",
             "sorrentum/cmamp",
-            "ghcr.io/cryptokaizen/cmamp",
+            "ghcr.io/myorg/myrepo",
         ]
         for base_image in valid_base_images:
             hlitadoc._dassert_is_base_image_name_valid(base_image)
@@ -472,7 +472,7 @@ class Test_dassert_is_base_image_name_valid1(hunitest.TestCase):
             # Extra character at the end.
             "abcde.dkr.ecr.us-east-1.amazonaws.com/amp:",
             # Extra part in the name.
-            "ghcr.io/cryptokaizen/cmamp/invalid",
+            "ghcr.io/myorg/myrepo/invalid",
         ]
         for base_image in invalid_base_images:
             with self.assertRaises(AssertionError):

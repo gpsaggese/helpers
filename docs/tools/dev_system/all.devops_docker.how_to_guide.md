@@ -16,7 +16,7 @@
 
 ## Pre-built vs Build-on-the-fly Containers
 1. Certain containers that need to be widely available to the team and deployed go
-   through the release process and are stored in ECR (AWS and DockerHub)
+   through the release process and are stored in the registries (e.g., ECR, GHCR)
 
 2. Other containers that are lightweight and used only by one person can be built on
    the fly using `docker compose` / `docker build`
@@ -75,7 +75,6 @@
 - We use several Docker image registries
   - AWS ECR: images are used on the dev and prod servers
   - GHCR (GitHub Container Repo): images are used by the CI systems
-  - DockerHub: images are used by developers on the public facing repo
 
 - In practice we mirror the Docker images to make sure they are close to where they
   need to be used and they minimize downloading costs
@@ -162,15 +161,13 @@
   - Build a local image
     - Run specific tests (e.g., make sure that the new packages are installed)
     - Run unit tests
-    - Run QA tests
   - Tag local image as dev image
-  - Push dev image to ECR, DockerHub, GHCR
+  - Push dev image to ECR, GHCR
 
 - If there is also an associated prod image
   - Build prod image from dev image
     - Run unit tests
-    - Run QA tests
-  - Push prod image to ECR, DockerHub, GHCR
+  - Push prod image to ECR, GHCR
 
 - The release flow is implemented in the `invoke` tasks:
   - E.g., `docker_release_dev_image`, `docker_release_prod_image`, etc
@@ -441,9 +438,6 @@
   # Force an update to poetry to pick up new packages
   > i docker_release_dev_image --version 1.0.0 --update-poetry
 
-  # Skip running the QA tests
-  > i docker_release_dev_image --version 1.0.0 --no-qa-tests
-
   # Skip running the tests
   > i docker_release_dev_image --version 1.0.0 --skip-tests
 
@@ -468,15 +462,14 @@
   image by default
 - Images are pushed to the remote registry and pulled for testing and usage
 - To tag the local image as dev and push it to a target registry of
-  `container_registry_info` in `repo_config.yaml` (e.g., `ghcr`, `ecr`,
-  `dockerhub`; empty for the first one), use
+  `container_registry_info` in `repo_config.yaml` (e.g., `ghcr`, `ecr`; empty for
+  the first one), use
   ```bash
   > i docker_tag_push_multi_build_local_image_as_dev --version <VERSION> --target-registry <TARGET>
   ```
-- Once the image has been successfully pushed to both ECR and DockerHub
-  registries, the subsequent step involves pushing the `dev` image to GHCR
-  registry. However, this action currently requires manual execution due to
-  restricted access
+- Once the image has been successfully pushed to ECR, the subsequent step
+  involves pushing the `dev` image to GHCR registry. However, this action
+  currently requires manual execution due to restricted access
   - Access to the `<org>` packages is limited. To gain access, kindly reach
     out to the organization administrators
   - To proceed, perform a Docker login using your GitHub username and PAT
@@ -499,7 +492,6 @@
 - Update the `changelog.txt` file with a description of the new version
 - Build "local" image remotely in the CK AWS ECR registry and pull once it is built
 - Run the `cmamp` regressions using a local image
-- Run QA tests using a local image
 - Tag the image as dev image and push it to the target Docker registries
 - Tag the new `dev` image to GHCR namespace and push it to GHCR registry
 
@@ -518,7 +510,6 @@ Check-list:
     - [ ] Fast tests
     - [ ] Slow tests
     - [ ] Super-slow test
-    - [ ] QA tests
 
 - Running regressions in the `orange` repository is not a part of the official image
   release flow so run them separately
@@ -547,7 +538,6 @@ Check-list:
     `container_registry_info` in `repo_config.yaml` (empty for all of them)
     - `ghcr`: GitHub Container Registry
     - `ecr`: AWS ECR
-    - `dockerhub`: Docker Hub
   - All the other options are the same as for the `docker_release_dev_image`
     end-to-end flow
 
@@ -563,14 +553,11 @@ Check-list:
     `all.devops_docker.reference.md`): the images are pulled from, and built on,
     the first registry of `container_registry_info` in `repo_config.yaml`, so list
     the registry of your repo first
-  - The targets `aws_ecr.ck` and `dockerhub.causify` are renamed to `ecr` and
-    `dockerhub`
+  - The target `aws_ecr.ck` is renamed to `ecr`; the Docker Hub target is gone
   - The build arg `ECR_BASE_PATH` of `prod.Dockerfile` is renamed to
     `REGISTRY_BASE_PATH`
 
 ### Post-release Check-list
-- [ ] Make an integration with the `kaizenflow` repository in order to copy all the
-      changes from the `cmamp` repository
 - [ ] Tag the new `dev` image to GHCR namespace and push it to GHCR registry
 
 ## Build Prod Image
@@ -626,7 +613,6 @@ Check-list:
    > i run_fast_tests --version 1.0.0 --stage prod
    > i run_slow_tests --version 1.0.0 --stage prod
    > i run_superslow_tests --version 1.0.0 --stage prod
-   > i run_qa_tests --version 1.0.0 --stage prod
    ```
 3. Push `prod` image to the docker registry
    ```bash

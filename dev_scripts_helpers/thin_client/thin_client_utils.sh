@@ -640,11 +640,11 @@ function parse_yaml {
     #   Given YAML file with content:
     #   repo_info:
     #       repo_name: cmamp
-    #       github_repo_account: causify-ai
+    #       github_repo_account: myorg
     #
     #   Calling: parse_yaml config.yaml "REPO_CONFIG_"
     #   Outputs: REPO_CONFIG_repo_info_repo_name="cmamp"
-    #            REPO_CONFIG_repo_info_github_repo_account="causify-ai"
+    #            REPO_CONFIG_repo_info_github_repo_account="myorg"
     #
     # See https://stackoverflow.com/questions/5014632/how-can-i-parse-a-yaml-file-from-a-linux-shell-script
     # """
