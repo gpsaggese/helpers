@@ -62,7 +62,6 @@
   |   |-- poetry.lock
   |   |-- poetry.toml
   |   |-- prod.Dockerfile
-  |   |-- pyproject.python_data_stack.toml
   |   |-- pyproject.toml
   |   |-- update_os.sh*
   |   `-- utils.sh
@@ -130,10 +129,6 @@
   - This tracks what packages were installed by `poetry`
 - `poetry.toml`: configuration file for `poetry`
 - `prod.Dockerfile`: Dockerfile to build the prod version of the container
-- `pyproject.python_data_stack.toml`: alternative `pyproject.toml` listing
-  only the core Python data-stack packages (e.g., `pandas`, `numpy`,
-  `matplotlib`, `scikit-learn`) for images that don't need the full
-  dependency set
 - `pyproject.toml`: list of package specification for `poetry`
 - `update_os.sh`: update the OS package listing and install security updates
   (`apt-get update && apt-get upgrade`)

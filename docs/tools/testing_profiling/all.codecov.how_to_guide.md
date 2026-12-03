@@ -34,8 +34,9 @@ Files and Directories Added
 
 - [.coveragerc](/.coveragerc): Configures directories and files under coverage
   collection
-- [/.github/gh_requirements.txt](/.github/gh_requirements.txt): Lists
-  dependencies necessary for the coverage workflow
+- The group `gh` of
+  [/dev_scripts_helpers/thin_client/pyproject.toml](/dev_scripts_helpers/thin_client/pyproject.toml):
+  Lists dependencies necessary for the coverage workflow
 - [/.github/workflows/coverage_tests.yml](/.github/workflows/coverage_tests.yml):
   Defines GitHub Actions workflow for automated coverage runs
 

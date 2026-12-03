@@ -20,7 +20,6 @@ Development automation scripts and utilities organized by functionality. Provide
 | **dockerize/** | Scripts for Dockerizing applications               |
 | **infra/**     | Infrastructure setup and management                |
 | **aws/**       | AWS integration and cloud deployment tools         |
-| **poetry/**    | Poetry package manager configuration and utilities |
 
 ### Content & Documentation
 | Directory            | Purpose                                          |

@@ -177,4 +177,16 @@
 
 ## PR_U2: Result (to Fill in Once Implemented)
 
-- To fill in
+- Branch `HelpersTask1499_Cleanup_v0_3_One_Package_Manager_1` (issue #1499)
+- `uv` is pinned to `0.13.12`, the latest release and the version that the
+  `helpers-2.0.0` image already runs, instead of the `0.11.24` of the tests above
+- The lock resolves 31 packages (no `poetry`, no `docker-compose`)
+- Tested on 2026-12-03 on macOS with no `uv` on `PATH`: `build.py`'s
+  `_install_packages()` builds a 113 MB venv with `uv 0.13.12`, and `invoke`,
+  `yaml`, `boto3`, `s3fs`, `docker`, `ruff` import
+- `s3fs` resolves to `0.4.2`, the same version as the current thin environment
+- New test `dev_scripts_helpers/thin_client/test/test_thin_env_lock.py`: the 3 pins
+  of `uv` agree, and `uv lock --check` passes (skipped when the `uv` on `PATH` is
+  not the pinned one)
+- `test_toml_merge.py` collects 0 tests, before and after this PR: its class is
+  defined under a guard

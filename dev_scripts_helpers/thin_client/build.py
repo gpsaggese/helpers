@@ -2,24 +2,22 @@
 """
 Build a thin virtual environment to run workflows on the dev container.
 
-The environment is built with `pip` by default, or with `uv` using
-`--installer uv`.
+The environment is created with `python3 -m venv`, gets the `uv` version pinned
+in `pyproject.toml` with its own `pip`, and installs the group `thin` of
+`pyproject.toml` from `uv.lock` with `uv sync --frozen`.
 
 # Usage Example
 
-- Build the thin environment with `pip`:
+- Build the thin environment:
 > build.py
-
-- Build the thin environment with `uv`:
-> build.py --installer uv
 """
 
 import argparse
 import logging
 import os
-import platform
 import shutil
 import subprocess
+import tomllib
 
 import thin_client_utils as tcu
 
@@ -40,44 +38,48 @@ def _system(cmd: str) -> None:
     hsystem.system(cmd, suppress_output=False)
 
 
-def _create_venv(installer: str, venv_dir: str) -> None:
+def _get_uv_version(pyproject_path: str) -> str:
     """
-    Create the virtual environment with the selected installer.
+    Get the `uv` version pinned in `[tool.uv] required-version`.
 
-    :param installer: tool used to build the env (`pip` or `uv`)
+    :param pyproject_path: path to the `pyproject.toml` of the thin env
+    :return: version of `uv` (e.g., `0.11.24`)
+    """
+    with open(pyproject_path, "rb") as f:
+        pyproject = tomllib.load(f)
+    required_version = pyproject["tool"]["uv"]["required-version"]
+    hdbg.dassert(
+        required_version.startswith("=="),
+        "Invalid required-version='%s' in '%s': it must pin one version",
+        required_version,
+        pyproject_path,
+    )
+    uv_version = required_version[2:]
+    return uv_version
+
+
+def _install_packages(venv_dir: str, thin_environ_dir: str) -> None:
+    """
+    Create the virtual environment and install the group `thin` from the lock.
+
     :param venv_dir: dir of the virtual environment
+    :param thin_environ_dir: dir with `pyproject.toml` and `uv.lock`
     """
-    if installer == "uv":
-        # `--seed` installs `pip` in the venv, so that the `uv` env has the
-        # same tools as the `pip` one.
-        _system(f"uv venv --seed --python python3 {venv_dir}")
-    else:
-        _system(f"python3 -m venv {venv_dir}")
-        # Test activating the environment.
-        _system(f"source {venv_dir}/bin/activate")
-
-
-def _install_requirements(
-    installer: str, venv_dir: str, requirements_path: str
-) -> None:
-    """
-    Install the requirements in the virtual environment and show them.
-
-    :param installer: tool used to build the env (`pip` or `uv`)
-    :param venv_dir: dir of the virtual environment
-    :param requirements_path: file with the packages to install
-    """
-    if installer == "uv":
-        # `uv` targets the venv through its Python, without activating it.
-        python_bin = f"{venv_dir}/bin/python"
-        _system(f"uv pip install --python {python_bin} -r {requirements_path}")
-        _system(f"uv pip list --python {python_bin}")
-    else:
-        activate_cmd = f"source {venv_dir}/bin/activate"
-        _system(f"{activate_cmd} && python3 -m pip install --upgrade pip")
-        _system(f"{activate_cmd} && pip3 install -r {requirements_path}")
-        # Show the package list.
-        _system("pip3 list")
+    pyproject_path = os.path.join(thin_environ_dir, "pyproject.toml")
+    uv_version = _get_uv_version(pyproject_path)
+    _system(f"python3 -m venv {venv_dir}")
+    # Install the pinned `uv` with the `pip` of the venv, so that the host needs
+    # no global `uv`.
+    _system(f"{venv_dir}/bin/python3 -m pip install --upgrade pip")
+    _system(f"{venv_dir}/bin/python3 -m pip install uv=={uv_version}")
+    # Install the group `thin` from the lock. The group lists `uv`, so `uv sync`
+    # keeps it in the venv.
+    _system(
+        f"UV_PROJECT_ENVIRONMENT={venv_dir} {venv_dir}/bin/uv sync --frozen"
+        f" --only-group thin --project {thin_environ_dir}"
+    )
+    # Show the package list.
+    _system(f"{venv_dir}/bin/uv pip list --python {venv_dir}/bin/python3")
 
 
 def _main(parser: argparse.ArgumentParser) -> None:
@@ -93,16 +95,6 @@ def _main(parser: argparse.ArgumentParser) -> None:
         raise RuntimeError(
             "AWS CLI is not installed. Please install it and try again."
         )
-    if args.installer == "uv":
-        # Fail before deleting the old virtual environment.
-        hdbg.dassert_is_not(
-            shutil.which("uv"),
-            None,
-            "uv is not installed: run 'brew install uv' or see "
-            "https://docs.astral.sh/uv/",
-        )
-        _, uv_version = hsystem.system_to_string("uv --version")
-        _LOG.info("# uv=%s", uv_version)
     dir_suffix = hrecouti.get_repo_config().get_dir_suffix()
     # Create the virtual environment.
     venv_dir = tcu.get_venv_dir(dir_suffix)
@@ -121,23 +113,9 @@ def _main(parser: argparse.ArgumentParser) -> None:
         _LOG.warning(msg)
         shutil.rmtree(venv_dir)
         msg = f"Deleting dir '{venv_dir}' ... done"
-    _LOG.info(
-        "Creating virtual environment in %s with %s", venv_dir, args.installer
-    )
-    _create_venv(args.installer, venv_dir)
-    # Install the requirements.
+    _LOG.info("Creating virtual environment in %s", venv_dir)
     thin_environ_dir = tcu.get_thin_environment_dir(dir_suffix)
-    requirements_path = os.path.join(thin_environ_dir, "requirements.txt")
-    tmp_requirements_path = os.path.join(
-        thin_environ_dir, "tmp.requirements.txt"
-    )
-    shutil.copy(requirements_path, tmp_requirements_path)
-    if platform.system() in ("Darwin", "Linux"):
-        # Pinning down the package version for running locally on Mac and Linux,
-        # see HelpersTask377.
-        with open(tmp_requirements_path, "a") as f:
-            f.write("pyyaml == 5.3.1\n")
-    _install_requirements(args.installer, venv_dir, tmp_requirements_path)
+    _install_packages(venv_dir, thin_environ_dir)
     if hserver.is_host_mac():
         # Darwin specific updates.
         _system("brew update")
@@ -185,13 +163,6 @@ def _parse() -> argparse.ArgumentParser:
         formatter_class=hparser.CustomHelpFormatter,
     )
     hparser.add_verbosity_arg(parser)
-    parser.add_argument(
-        "--installer",
-        action="store",
-        choices=["pip", "uv"],
-        default="pip",
-        help="Tool used to create the virtual environment and install packages",
-    )
     parser.add_argument(
         "--do_not_confirm",
         action="store_true",

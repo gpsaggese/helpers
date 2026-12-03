@@ -84,7 +84,12 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r .github/gh_requirements.txt
+          # Install the `uv` pinned in `required-version` of the thin env.
+          python -m pip install uv==0.13.12
+          # Install the group `gh` of the thin env from its lock.
+          UV_PROJECT_ENVIRONMENT=$HOME/gh_venv uv sync --frozen --only-group gh \
+            --project dev_scripts_helpers/thin_client
+          echo "$HOME/gh_venv/bin" >> $GITHUB_PATH
 
       # Pull the latest Docker image from the GHCR registry instead of ECR for
       # cost saving purposes to run the regressions on.

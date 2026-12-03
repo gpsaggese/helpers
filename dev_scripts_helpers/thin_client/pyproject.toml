@@ -1,0 +1,54 @@
+# Python packages of the thin environment and of the CI jobs.
+# - `build.py` installs the group `thin` with `uv sync --frozen --only-group thin`
+# - The GitHub workflows install the group `gh` with
+#   `uv sync --frozen --only-group gh`
+# - The dev image has its own project in `devops/docker_build/`, per `D14` of
+#   `specs/HelpersTask1465/03-decisions.md`
+# - After changing a group, run `uv lock --project dev_scripts_helpers/thin_client`
+#   and commit `uv.lock`
+
+[project]
+name = "helpers-thin-env"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv]
+package = false
+# Keep in sync with the `uv` entry of the group `thin` and with
+# `devops/docker_build/pyproject.toml`.
+required-version = "==0.13.12"
+
+[dependency-groups]
+# Packages of the thin environment.
+thin = [
+    # `build.py` reads the version from `required-version`.
+    "uv==0.13.12",
+    "boto3>=1.20.17",
+    "docker<7",
+    "invoke>=1.5.0",
+    "junitparser",
+    "pytest>=6.0.0",
+    "pyyaml",
+    # Restricted because of CmTask8340.
+    # See https://github.com/psf/requests/issues/6707 for more details.
+    "requests<=2.31.0",
+    # Needed by the pre-commit git hook to format / lint touched Python files.
+    "ruff",
+    # For tools like `publish_notebook.py`.
+    "s3fs",
+    "tqdm",
+]
+# Packages of the CI jobs.
+gh = [
+    "boto3>=1.20.17",
+    "coverage",
+    "invoke",
+    "junitparser",
+    "pytest",
+    "pytest-order",
+    # For helpers that read `repo_config.yaml`.
+    "pyyaml",
+    "s3fs",
+    "tqdm",
+]

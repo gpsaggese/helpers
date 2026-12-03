@@ -107,7 +107,6 @@
     - poetry.lock
     - poetry.toml
     - prod.Dockerfile
-    - pyproject.python_data_stack.toml
     - pyproject.toml
     - update_os.sh
     - utils.sh
@@ -154,7 +153,6 @@
     - poetry.lock
     - poetry.toml
     - prod.Dockerfile
-    - pyproject.python_data_stack.toml
     - pyproject.toml
     - update_os.sh
     - utils.sh
@@ -224,7 +222,6 @@
     - poetry.lock
     - poetry.toml
     - prod.Dockerfile
-    - pyproject.python_data_stack.toml
     - pyproject.toml
     - update_os.sh
     - utils.sh
