@@ -42,6 +42,8 @@
 | `06-spec.PR_R3.md`          | Spec of `PR_R3`: no Causify hosts, `requires_aws` marker            | Specs      |
 | `06-spec.PR_R5.md`          | Spec of `PR_R5`: no branches on repo names, login only when needed  | Specs      |
 | `06-spec.PR_R4.md`          | Spec of `PR_R4`: remaining Causify names and the kept matches       | Specs      |
+| `06-spec.PR_U1.md`          | Spec of `PR_U1`: image built with `uv sync --frozen` from `uv.lock` | Specs      |
+| `06-spec.PR_U2.md`          | Spec of `PR_U2`: thin env and CI locked with uv groups, no Poetry   | Specs      |
 | `07-progress.md`            | Status, findings with evidence, next steps, and history             | Plans      |
 | `08-how_we_work.md`         | Issues, branches, PRs, agents, and records for the cleanup          | Onboarding |
 | `09-onboarding.md`          | Access, setup, tests, checks, and a first PR                        | Onboarding |

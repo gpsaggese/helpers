@@ -368,3 +368,124 @@
 - Add the Causify grep test
 - Docs: the links and names in the docs are fixed by the PR itself; the rename of
   `get_amp_abs_path()` goes in the migration note
+
+# [ ] Cleanup v0.3: One Package Manager
+
+## Overview
+
+### Repo
+
+- [ ] helpers (https://github.com/gpsaggese/helpers)
+
+### Problem
+
+- The image installs its Python packages with Poetry, and a default build resolves
+  every version again; the thin environment and CI install unpinned
+  `requirements.txt` files, with Poetry and Compose v1 in them
+- Goal: the dev image builds with `uv sync --frozen` from `uv.lock`, the thin
+  environment and CI install from their own `uv.lock`, nothing installs Poetry, and
+  the image installs only the packages that `helpers` uses
+- Roadmap: `v0.3` of
+  [`04-plan.md`](/specs/HelpersTask1465/04-plan.md#v03-one-package-manager)
+- Decisions:
+  [`D12`](/specs/HelpersTask1465/03-decisions.md#d12-replace-poetry-with-uv)-[`D14`](/specs/HelpersTask1465/03-decisions.md#d14-keep-the-image-dependencies-apart-from-the-root-pyproject),
+  [`D38`](/specs/HelpersTask1465/03-decisions.md#d38-update-the-lock-file-of-the-image-on-the-host)-[`D44`](/specs/HelpersTask1465/03-decisions.md#d44-clean-the-image-dependencies-in-their-own-pr)
+- The PRs merge as one stack, on top of the `v0.2` code
+  (`HelpersTask1465_v0.3_specs`, based on `HelpersTask1465_v0.2_specs`)
+
+### Info
+
+- **Type**: refactoring
+- **Reason of the problem**: Poetry was the package manager of the Causify repos, and
+  `uv` came later for the `uv run` scripts
+- **Confidence in the fix**: high for `PR_U1`, `PR_U2` (the locks were tested on
+  2026-12-02); medium for `PR_U3`
+- **Fix complexity**: medium (`PR_U2`, `PR_U3`) to high (`PR_U1`)
+- **Verification plan**:
+  - After `PR_U1`: `uv pip list` in the new image matches `pip_list.txt` of
+    `helpers-2.0.0`, on `arm64` and `amd64`, and the fast and slow tests pass
+  - After `PR_U2`: `build.py` builds the thin environment from the lock,
+    `invoke docker_bash` works in it, the fast test workflow passes with the `gh`
+    group, and `git grep -i -l poetry` returns only the kept paths
+  - After `PR_U3`: the fast and slow tests pass on the image without the removed
+    packages
+
+### Solution
+
+- [ ] PR_U1: Build the dev image with `uv sync --frozen` from a `uv.lock` with the
+      current versions, and replace `--poetry-mode` with `--update-lock`
+  - Depends on: nothing (`v0.2` stack)
+- [ ] PR_U2: Lock the thin environment and CI with uv groups, and remove the Poetry
+      tools, files, and docs
+  - Depends on: PR_U1
+- [ ] PR_U3: Remove the unused packages and the old pins of the image
+  - Depends on: PR_U2
+
+## PR_U1: Build the Dev Image with uv
+
+### PR_U1: Spec
+
+- Design, test plan, and risks:
+  [`06-spec.PR_U1.md`](/specs/HelpersTask1465/06-spec.PR_U1.md)
+
+### PR_U1: Changes
+
+- `devops/docker_build/pyproject.toml`: `[tool.poetry]` -> `[project]` and
+  `[tool.uv]` (`package = false`, `required-version`); drop the duplicate
+  `pygithub`
+- Write `uv.lock` once with `pip_list.txt` as `constraint-dependencies`, then drop
+  the constraints (`D40`)
+- Delete `poetry.lock`, `poetry.toml`, `pip_list.txt` (`D41`)
+- `dev.Dockerfile`, `install_python_packages.sh`, `install_os_packages.sh`,
+  `utils.sh`: `uv sync --frozen` into `/venv`, pinned `uv`, no Poetry, no
+  `POETRY_MODE`, no conda branch
+- `lib_tasks_docker_release.py`: `poetry_mode` -> `update_lock=False` in
+  `docker_build_local_image()`, `docker_release_dev_image()`,
+  `docker_release_multi_build_dev_image()`; `update_lock` runs `uv lock --upgrade`
+  on the host before the build; `docker_build_test_dev_image()` passes
+  `update_lock=True` and stages `uv.lock`
+- `test_lib_tasks_docker_release.py`: update the 6 golden commands; add the
+  `update_lock` cases
+- Rebuild and push `helpers-2.1.0` before the merge
+- Migration note: `--poetry-mode` -> `--update-lock`, and the Poetry files that go
+- Docs: the 6 docs of the build option and files, see the spec
+
+## PR_U2: Lock the Thin Environment with uv and Remove Poetry
+
+### PR_U2: Spec
+
+- Design, test plan, and risks:
+  [`06-spec.PR_U2.md`](/specs/HelpersTask1465/06-spec.PR_U2.md)
+
+### PR_U2: Changes
+
+- New `dev_scripts_helpers/thin_client/pyproject.toml` with the groups `thin` and
+  `gh`, and its `uv.lock` (`D39`); no `poetry`, no `docker-compose` (`D43`)
+- Delete `requirements.txt` and `.github/gh_requirements.txt`
+- `build.py`: `uv sync --frozen --only-group thin` into the venv; drop
+  `--installer`, the `pip` path, and the `pyyaml == 5.3.1` pin
+- The 5 workflows: install `uv` and run `uv sync --frozen --only-group gh`
+- Delete `dev_scripts_helpers/poetry/`, `pyproject.python_data_stack.toml`, and
+  `print_pip_package_ver()`; fix the docstring of `toml_merge.py`
+- Add `helpers/test/test_no_poetry.py` with the kept paths
+- Migration note: an including repo copies `pyproject.toml` and `uv.lock` with
+  `build.py`
+- Docs: the thin environment, onboarding, CI, and super-repo docs of the spec
+
+## PR_U3: Remove the Unused Packages and the Old Pins of the Image
+
+### PR_U3: Changes
+
+- No spec: one dependency file and its lock; each removal is checked the same way
+- For each package of `devops/docker_build/pyproject.toml`, check that a `.py` file
+  imports it, a tool runs it, or it is a plugin or extra of one (e.g., `pytest-*`,
+  `importlib-resources` for `jupyter`)
+  - Candidates, imported by no `.py` file (checked on 2026-12-02): `pydeps`,
+    `pydocstyle`, `SQLAlchemy` (its comment says `pandas.read_sql()`, which
+    `hsql_implementation.py` calls: check it first)
+- Unpin the old pins when the tests pass with a newer version: `libcst = "0.3.13"`
+  (used only by `linters/`), `PyGithub = "1.53"`, `more_itertools = "^8.5.0"`
+- `docker_build_local_image --update-lock`, rebuild, and run the fast and slow tests
+- Migration note: the removed packages; an including repo that needs one adds it to
+  its own image
+- Docs: none, unless a doc lists the packages of the image

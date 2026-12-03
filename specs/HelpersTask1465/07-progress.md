@@ -235,6 +235,29 @@
     - The build tasks read `devops/docker_build/*.Dockerfile` relative to the current
       dir, so an including repo builds from its own Dockerfiles
 
+23. uv locks for `v0.3` (tested on 2026-12-02 with `uv` 0.11.24, in a scratch dir)
+    - `devops/docker_build/pyproject.toml` converted to `[project]` resolves with
+      `uv lock` (174 packages)
+    - With the 170 lines of `pip_list.txt` as `constraint-dependencies`, the lock
+      pins the same versions, with no mismatch; the 4 extra entries are the project
+      and `appnope`, `colorama`, `pywinpty` (macOS or Windows only)
+    - The lock written on macOS installs on Ubuntu 24.04 `arm64` (Python 3.12.3) with
+      `uv sync --frozen`: 170 packages; `amd64` not tested
+    - A `thin` group in the image project fails to lock: `requests<=2.31.0` of the
+      thin environment vs `requests==2.34.2` of the image
+    - A separate thin env project with the groups `thin` and `gh` locks 47 packages,
+      and each group installs alone, once `docker-compose` (Compose v1) is dropped;
+      with it, PyYAML 5.4.1 does not build on Python 3.13
+    - `[tool.uv] required-version` makes `uv` refuse a version that does not match
+
+24. Compose and the thin environment (read in the code on 2026-12-02)
+    - The invoke tasks run `docker compose`, the plugin
+      (`lib_tasks_docker.py:1187`); the `docker-compose` in the docstrings is an
+      example
+    - The standalone `docker-compose` runs only inside the image: `hsql_test.py`,
+      `entrypoint.sh`, and the download of `install_dind.sh` (`PR_D5`)
+    - `build.py` pins `pyyaml == 5.3.1` only for Compose v1 (HelpersTask377)
+
 ## Next
 
 1. Review this PR: the PRD, the design, the decisions marked `proposed`, and the
@@ -268,3 +291,5 @@
 | 2026-12-03 | Merged the `v0.2` stack #1491-#1495 into the specs branch; accepted         |
 |            | `D37`; removed the QA test hook of the release tasks; filed #1496           |
 |            | Released the dev image `helpers-2.0.0` with the `HELPERS_*` env vars        |
+|            | Wrote the task plan and the specs of `v0.3` (`PR_U1`, `PR_U2`), added       |
+|            | `PR_U3`; accepted `D13`, `D38`-`D41`, `D43`, `D44`; `D42` proposed          |

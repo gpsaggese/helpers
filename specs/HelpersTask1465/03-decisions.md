@@ -238,7 +238,8 @@
   [`R4`](/specs/HelpersTask1465/01-prd.md#r4-reproducible-image-build)
 - **Alternatives**: keep "update" as the default and commit the new lock file after
   each build
-- **Status**: proposed
+- **Status**: accepted (2026-12-02): the option updates the lock on the host, per
+  [`D38`](#d38-update-the-lock-file-of-the-image-on-the-host)
 
 ### `D14` (Keep the image dependencies apart from the root pyproject)
 
@@ -319,6 +320,102 @@
 - **Trade-off**: some code calls the `aws` command, e.g., `hs3.py`, see finding 14
   of `07-progress.md`
 - **Status**: accepted (2026-11-30)
+
+### `D38` (Update the lock file of the image on the host)
+
+- **Decision**: `docker_build_local_image --update-lock` runs `uv lock --upgrade`
+  on the host, before the build; the image build always runs `uv sync --frozen`
+  - The option replaces `--poetry-mode`, and its default is off, per
+    [`D13`](#d13-build-the-image-from-the-committed-lock-file)
+- **Why**:
+  - `uv.lock` covers every platform, so the host can write it (tested on
+    2026-12-02: a lock written on macOS installs on Ubuntu 24.04 `arm64`)
+  - The build no longer copies the lock file out of the image with
+    `invoke docker_cmd`, and the multi-arch TODO of that copy goes away
+  - `uv lock` only resolves versions: the host installs no package of the image
+- **Alternatives**:
+  - Run `uv lock` inside the image build and copy `uv.lock` out, as Poetry does today
+  - Run `uv lock` in the pinned `ghcr.io/astral-sh/uv` container
+- **Trade-off**: updating the lock needs `uv` on the host; a normal build does not
+- **Status**: accepted (2026-12-02)
+
+### `D39` (Lock the thin environment with dependency groups)
+
+- **Decision**: replace `dev_scripts_helpers/thin_client/requirements.txt` and
+  `.github/gh_requirements.txt` with `dev_scripts_helpers/thin_client/pyproject.toml`
+  and its `uv.lock`
+  - The group `thin` holds the packages of the thin environment, and the group `gh`
+    the packages of the CI jobs
+  - `build.py` runs `uv sync --frozen --only-group thin`, and the workflows run
+    `uv sync --frozen --only-group gh`
+- **Why**:
+  - One lock gives `thin` and `gh` the same version of each shared package, so the
+    "keep in sync" comment of `requirements.txt` goes away
+  - The thin environment gets the same tool and the same reproducible install as
+    the image
+- **Alternatives**:
+  - A group `thin` in `devops/docker_build/pyproject.toml`: rejected, since one lock
+    gives one version per package for all groups, and the thin environment pins
+    `requests<=2.31.0` while the image has `requests==2.34.2` (tested on
+    2026-12-02: `uv lock` fails); it would also break
+    [`D14`](#d14-keep-the-image-dependencies-apart-from-the-root-pyproject)
+  - Keep the two `requirements.txt` files
+- **Status**: accepted (2026-12-02)
+
+### `D40` (The first uv lock keeps the versions of the current image)
+
+- **Decision**: `PR_U1` writes the first `uv.lock` with the versions of
+  `pip_list.txt` as constraints, so the new image installs the same versions as the
+  current one
+  - The next release that runs `--update-lock` upgrades the versions on purpose
+- **Why**: `PR_U1` changes the tool and not the versions, so a test failure points
+  to the tool; tested on 2026-12-02: the constrained lock pins the 170 versions of
+  `pip_list.txt` with no mismatch
+- **Alternatives**: resolve to the latest versions in `PR_U1`
+- **Status**: accepted (2026-12-02)
+
+### `D41` (Drop pip_list.txt)
+
+- **Decision**: delete `devops/docker_build/pip_list.txt`; the release flow stages
+  only `uv.lock` and `changelog.txt`
+- **Why**: `uv.lock` pins every version, so a second list can only drift
+- **Alternatives**: keep it as a `uv pip freeze` snapshot of the image
+- **Status**: accepted (2026-12-02)
+
+### `D42` (Pin uv in the project files)
+
+- **Decision**: both `pyproject.toml` files set `[tool.uv] required-version`, and the
+  image installs that version of `uv`
+- **Why**: `uv lock` on the host and `uv sync` in the image must read the same lock
+  format, per [`R4`](/specs/HelpersTask1465/01-prd.md#r4-reproducible-image-build);
+  tested on 2026-12-02: `uv` refuses to run when its version does not match
+- **Alternatives**: pin `uv` only in the image and document the host version
+- **Status**: proposed
+
+### `D43` (Drop docker-compose v1 from the thin environment)
+
+- **Decision**: the thin environment no longer installs the Python package
+  `docker-compose` (Compose v1), nor the `pyyaml == 5.3.1` pin that `build.py` adds
+  for it; `PR_D5` stays in `v0.5`
+- **Why**:
+  - The invoke tasks already run `docker compose`, the plugin
+    (`lib_tasks_docker.py:1187`), so no code of the host calls Compose v1
+  - Compose v1 needs `PyYAML<6`, which does not build on Python 3.13 (tested on
+    2026-12-02), and it is the only reason for the pin (HelpersTask377)
+  - The standalone `docker-compose` inside the image is `PR_D5`
+- **Alternatives**:
+  - Also move `PR_D5` into `v0.3`
+  - Keep Compose v1 and limit the thin environment to Python 3.12
+- **Status**: accepted (2026-12-02)
+
+### `D44` (Clean the image dependencies in their own PR)
+
+- **Decision**: `PR_U1` moves the dependencies as they are, except the duplicate
+  `pygithub` entry; the new `PR_U3` removes the unused packages and the old pins
+- **Why**: a tool change and package removals in one PR make a failure hard to
+  trace
+- **Alternatives**: fix the dependencies in `PR_U1`, or in `v0.5`
+- **Status**: accepted (2026-12-02)
 
 ## Layout and Docs
 
