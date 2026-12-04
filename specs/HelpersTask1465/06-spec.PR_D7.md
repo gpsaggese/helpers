@@ -36,9 +36,17 @@
   `-e HELPERS_HOST_UID=$(id -u) -e HELPERS_HOST_GID=$(id -g)` instead of `--user`
   - `HELPERS_` prefix, per
     [`D10`](/specs/HelpersTask1465/03-decisions.md#d10-rename-the-company-env-vars-with-the-helpers-prefix),
-    like `HELPERS_HOST_USER_NAME`; `D16` named them `HOST_UID` and `HOST_GID`
+    like `HELPERS_HOST_USER_NAME`
   - `as_user=False` or `run_docker_as_root()` passes nothing: the container stays
     root, as in CI and ECS today
+- **Keep `--user` when the entrypoint is skipped**: with `use_entrypoint=False`
+  (`invoke docker_bash --no-use-entrypoint`, `docker_jupyter`), Docker runs plain
+  `bash` (`lib_tasks_docker.py:1305-1309`) and nothing switches the user
+  - So `_get_docker_compose_cmd()` passes `--user $(id -u):$(id -g)` there, as
+    today; else the shell runs as root and, on a Linux host, the files it writes in
+    `/app` are owned by root
+  - As today, an unknown UID has no passwd entry on this path (`I have no name!`,
+    no `sudo`): it is a debug path that skips the setup on purpose
 - **Two phases in two files**:
   - `entrypoint.sh` (root): source `docker_setenv.sh`, create the user, set up
     Docker (Docker-in-Docker, socket permissions), then
@@ -96,6 +104,9 @@
     (`if False: raise`), and only inside the container
   - Mitigation: release `helpers-2.4.0` with a changelog entry that says to pull it
 - `run_jupyter_server.sh` already passes `--allow-root`; it runs as the user
+- A manual `docker exec -it <container> bash` uses the user that the container
+  started with, now root: the docs say to run
+  `docker exec -u $(id -u):$(id -g) ...` (no task runs `docker exec`)
 
 ## PR_D7: Configuration and Secrets
 
@@ -111,6 +122,7 @@
     no `--user`
   - `as_user=False`: neither
   - `run_docker_as_root()` true: neither
+  - `use_entrypoint=False`: `--user $(id -u):$(id -g)`, and no `HELPERS_HOST_UID`
 - Manual, in the PR description, on the new local image:
   - `HELPERS_HOST_UID=4242`: `id` prints 4242, `sudo -n true` works, a file written
     in `/app` is owned by 4242 on a Linux host

@@ -841,6 +841,8 @@
 - `lib_tasks_docker._get_docker_compose_cmd()`: pass
   `-e HELPERS_HOST_UID=$(id -u) -e HELPERS_HOST_GID=$(id -g)` instead of
   `--user $(id -u):$(id -g)`
+  - Keep `--user` when the entrypoint is skipped (`--no-use-entrypoint`), since
+    nothing switches the user there
 - `entrypoint.sh`: a root phase (create the user, Docker setup), then
   `exec setpriv` to the user phase in the new `entrypoint_user.sh`
 - Delete `create_users.sh`; `etc_sudoers` keeps the Ubuntu defaults with
@@ -849,7 +851,8 @@
 - Tests: `test_lib_tasks_docker.py`, the compose command with and without
   `as_user`; the manual checks of the spec
 - Docs: `HELPERS_HOST_UID` and `HELPERS_HOST_GID` in
-  `all.devops_docker.reference.md`
+  `all.devops_docker.reference.md`; a manual `docker exec` needs
+  `-u $(id -u):$(id -g)`, since the container starts as root
 
 ## PR_D8: Make the Docker-in-Docker Setup Fail Loudly and Use a Volume
 

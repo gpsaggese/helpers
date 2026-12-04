@@ -283,16 +283,23 @@
 
 ### `D16` (Create the container user in the entrypoint)
 
-- **Decision**: start the container as root with `HOST_UID` and `HOST_GID`; the
+- **Decision**: start the container as root with the host user and group IDs; the
   entrypoint creates the user if missing, does the root-only setup, and switches to
   the user with `setpriv`
   - Keep a single sudoers rule: `%sudo ALL=(ALL) NOPASSWD:ALL`
+  - The env vars are `HELPERS_HOST_UID` and `HELPERS_HOST_GID`, per
+    [`D10`](#d10-rename-the-company-env-vars-with-the-helpers-prefix)
+  - A UID or GID that the image already has (e.g., `ubuntu` 1000, `dialout` 20) is
+    reused
+  - The user is created at every start, in that container only: the image has no
+    developer user
+  - Details in [`06-spec.PR_D7.md`](/specs/HelpersTask1465/06-spec.PR_D7.md)
 - **Why**: [`create_users.sh`](/devops/docker_build/create_users.sh) and
   [`etc_sudoers`](/devops/docker_build/etc_sudoers) work only for host IDs 0, 501,
   and 1000-1050, and `useradd -u 1000` fails on `ubuntu:24.04`, which already has the
   user `ubuntu`
 - **Alternatives**: keep creating the users at build time and extend the ID range
-- **Status**: proposed
+- **Status**: accepted (2026-12-04)
 
 ### `D23` (Keep both Docker-in-Docker and sibling containers)
 
