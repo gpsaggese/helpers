@@ -873,9 +873,12 @@
   - Mount a volume on `/var/lib/docker`, so that `overlayfs` works instead of `vfs`
   - Keep the sibling-container path, per
     [`D23`](/specs/HelpersTask1465/03-decisions.md#d23-keep-both-docker-in-docker-and-sibling-containers)
+  - Add an opt-in for Docker-in-Docker on Mac, off by default:
+    `enable_privileged_mode()` returns `False` on Mac unless the user turns it on,
+    so the current behavior stays the same
 - **Unit tests**: the dockerized-tool tests, which today run only on Mac with
-  sibling containers, pass with sibling containers on Mac and with Docker-in-Docker
-  on Mac and Linux
+  sibling containers, pass with sibling containers on Mac (default), with
+  Docker-in-Docker on Mac (opt-in), and with Docker-in-Docker on Linux
 - **Requirements**:
   [`R14`](/specs/HelpersTask1465/01-prd.md#r14-dev-tools-fail-loudly)
 - **Depends on**: `PR_D7`

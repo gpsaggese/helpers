@@ -300,6 +300,8 @@
   sibling containers
   - The default of each host stays as today: Docker-in-Docker on Linux, sibling
     containers on Mac
+  - Mac gets an opt-in for Docker-in-Docker, off by default, so the behavior stays
+    the same until the user turns it on (2026-12-04)
 - **Why**: chosen by the maintainer
 - **Alternatives**: keep only Docker-in-Docker
   ([`D15`](#d15-prefer-docker-in-docker-over-sibling-containers))
