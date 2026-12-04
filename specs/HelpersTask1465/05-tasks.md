@@ -719,7 +719,7 @@
   - Depends on: PR_D2
 - [x] PR_D4: Source `thin_client_utils.sh` once in the container
   - Depends on: PR_D2 (both edit `entrypoint.sh`)
-- [ ] PR_D5: Use the `docker compose` plugin instead of a `docker-compose` download
+- [x] PR_D5: Use the `docker compose` plugin instead of a `docker-compose` download
   - Depends on: PR_D4
 - [ ] PR_D6: Pick the build context in the `tar` command and move off Node 20
   - Depends on: PR_D5

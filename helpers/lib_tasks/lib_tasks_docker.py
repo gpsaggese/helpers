@@ -904,7 +904,7 @@ def _generate_docker_compose_file(
             "${PORT}:${PORT}",
         ],
     }
-    # Specify structure of the docker-compose file.
+    # Specify structure of the docker compose file.
     docker_compose = {
         "version": "3",
         "services": {
@@ -1105,7 +1105,7 @@ def _get_container_name(service_name: str) -> str:
        - Project directory that was used to start a container
        - Container start timestamp
 
-    :param service_name: `docker-compose` service name, e.g., `app`
+    :param service_name: `docker compose` service name, e.g., `app`
     :return: container name
     """
     hdbg.dassert_ne(service_name, "", "You need to specify a service name")
@@ -1138,7 +1138,7 @@ def _get_docker_base_cmd(
     skip_docker_image_compatibility_check: bool,
 ) -> List[str]:
     r"""
-    Get base `docker-compose` command encoded as a list of strings.
+    Get base `docker compose` command encoded as a list of strings.
 
     It can be used as a base to build more complex commands, e.g., `run`, `up`,
     `down`.
@@ -1146,7 +1146,7 @@ def _get_docker_base_cmd(
     E.g.,
     ```
     ['IMAGE=*****.dkr.ecr.us-east-1.amazonaws.com/amp:dev',
-        '\n        docker-compose',
+        '\n        docker compose',
         '\n        --file amp/devops/compose/tmp.docker-compose.yml',
         '\n        --file amp/devops/compose/tmp.docker-compose_as_submodule.yml',
         '\n        --env-file devops/env/default.env']
@@ -1154,7 +1154,7 @@ def _get_docker_base_cmd(
     :param generate_docker_compose_file: whether to generate or reuse the existing
         Docker compose file
     :param extra_env_vars: represent vars to add, e.g., `["PORT=9999", "DRY_RUN=1"]`
-    :param extra_docker_compose_files: `docker-compose` override files
+    :param extra_docker_compose_files: `docker compose` override files
     :param skip_docker_image_compatibility_check: if True, skip checking image
         architecture compatibility
     """
@@ -1217,12 +1217,12 @@ def _get_docker_compose_cmd(
     skip_docker_image_compatibility_check: bool = False,
 ) -> str:
     """
-    Get `docker-compose` run command.
+    Get `docker compose` run command.
 
     E.g.,
     ```
     IMAGE=*****..dkr.ecr.us-east-1.amazonaws.com/amp:dev \
-        docker-compose \
+        docker compose \
         --file /amp/devops/compose/tmp.docker-compose.yml \
         --env-file devops/env/default.env \
         run \
@@ -1233,7 +1233,7 @@ def _get_docker_compose_cmd(
         bash
     ```
     :param cmd: command to run inside Docker container
-    :param extra_docker_run_opts: additional `docker-compose` run options
+    :param extra_docker_run_opts: additional `docker compose` run options
     :param service_name: service to use to run a command
     :param use_entrypoint: whether to use the `entrypoint.sh` or not
     :param generate_docker_compose_file: generate the Docker compose file or not
