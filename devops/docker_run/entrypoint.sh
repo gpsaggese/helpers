@@ -12,22 +12,15 @@ echo "HELPERS_USE_HELPERS_AS_NESTED_MODULE=$HELPERS_USE_HELPERS_AS_NESTED_MODULE
 echo "HELPERS_HOST_GIT_ROOT_PATH=$HELPERS_HOST_GIT_ROOT_PATH"
 echo "HELPERS_GIT_ROOT_PATH=$HELPERS_GIT_ROOT_PATH"
 
-# - Source `utils.sh`.
-# NOTE: we can't use $0 to find the path since we are sourcing this file.
 echo "HELPERS_ROOT_PATH=$HELPERS_ROOT_PATH"
-
-SOURCE_PATH="${HELPERS_ROOT_PATH}/dev_scripts_helpers/thin_client/thin_client_utils.sh"
-echo "> source $SOURCE_PATH ..."
-if [[ ! -f $SOURCE_PATH ]]; then
-    echo -e "ERROR: Can't find $SOURCE_PATH"
-    kill -INT $$
-fi
-source $SOURCE_PATH
 
 # Container info.
 echo "HELPERS_CONTAINER_VERSION='$HELPERS_CONTAINER_VERSION'"
 
 # Configure the environment.
+# `docker_setenv.sh` sources `thin_client_utils.sh` (e.g.,
+# `set_up_docker_in_docker()`) and calls `set_up_docker_git`, so this script
+# does neither.
 source devops/docker_run/docker_setenv.sh
 
 # Allow working with files outside a container.
@@ -58,9 +51,6 @@ fi;
 # Mount other file systems.
 # mount -a || true
 # sudo change perms to /mnt/tmpfs
-
-# Git.
-set_up_docker_git
 
 echo "# invoke print_env"
 invoke print_env
