@@ -94,8 +94,6 @@
   - docker_build
     - create_users.sh
     - dev.Dockerfile
-    - dockerignore.dev
-    - dockerignore.prod
     - etc_sudoers
     - install_dind.sh
     - install_os_packages.sh
@@ -136,8 +134,6 @@
   - docker_build # Building Docker image.
     - create_users.sh # Create container users.
     - dev.Dockerfile
-    - dockerignore.dev
-    - dockerignore.prod
     - etc_sudoers # Gives sudo permissions.
     - install_dind.sh # Installs docker-in-docker.
     - install_os_packages.sh
@@ -200,8 +196,6 @@
   - docker_build # Building Docker image.
     - create_users.sh # Create container users.
     - dev.Dockerfile
-    - dockerignore.dev
-    - dockerignore.prod
     - etc_sudoers # Gives sudo permissions.
     - install_dind.sh # Installs docker-in-docker.
     - install_os_packages.sh

@@ -44,8 +44,6 @@
   |-- docker_build/
   |   |-- create_users.sh*
   |   |-- dev.Dockerfile
-  |   |-- dockerignore.dev
-  |   |-- dockerignore.prod
   |   |-- etc_sudoers
   |   |-- install_dind.sh*
   |   |-- install_os_packages.sh*
@@ -98,12 +96,6 @@
 ### `devops/docker_build/`
 - `create_users.sh`: create the needed users inside the container
 - `dev.Dockerfile`: Dockerfile to build the dev version of the container
-- `dockerignore.dev`: exclude files from the build context when building the
-  dev image
-  - The dev build context is only `devops/`, so everything else is ignored
-- `dockerignore.prod`: exclude files from the build context when building the
-  prod image
-  - E.g., `docs/`, `.git/`
 - `etc_sudoers`: give sudo permission to all users inside the container
 - `install_dind.sh`: install docker-in-docker
   - This workflow has been superseded by Docker sibling approach
@@ -127,6 +119,20 @@
   - Written on the host by `uv lock` (or by
     `invoke docker_build_local_image --update-lock`), never during the build
   - E.g., `print_vars()`, `report_disk_usage()`
+
+### Build Context
+- The image tasks pick the build context in the `tar` command piped to
+  `docker build -`, and no `.dockerignore` is used
+  - With a context from stdin, Docker applies no `.dockerignore`
+  - `tar -h` replaces the symbolic links with their files
+- Dev image (`docker_build_local_image`): `devops/`, plus `helpers_root/devops/`
+  when that dir exists
+- Prod images (`docker_build_prod_image`, `docker_build_multi_arch_prod_image`,
+  `docker_build_frontend_feature_image`): the repo, without `.git/` and `docs/`
+- Migration note: `devops/docker_build/dockerignore.dev` and
+  `dockerignore.prod` are deleted; the `dockerignore.*` files of an including
+  repo are not read (they were not read before either, since the context comes
+  from stdin)
 
 ### `devops/docker_run/`
 - `bashrc`: basic configuration for bash shells inside a container
