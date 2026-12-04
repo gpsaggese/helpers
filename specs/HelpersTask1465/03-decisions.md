@@ -300,8 +300,8 @@
   sibling containers
   - The default of each host stays as today: Docker-in-Docker on Linux, sibling
     containers on Mac
-  - Mac gets an opt-in for Docker-in-Docker, off by default, so the behavior stays
-    the same until the user turns it on (2026-12-04)
+  - An opt-in for Docker-in-Docker on Mac is deferred, per
+    [`D53`](#d53-defer-the-docker-in-docker-opt-in-on-mac)
 - **Why**: chosen by the maintainer
 - **Alternatives**: keep only Docker-in-Docker
   ([`D15`](#d15-prefer-docker-in-docker-over-sibling-containers))
@@ -550,6 +550,62 @@
     no AWS name in the compose file, but a user with only `AWS_PROFILE` gets
     nothing
 - **Status**: accepted (2026-12-03)
+
+## Dev Image
+
+### `D51` (Pick the files of the build context in the tar command)
+
+- **Decision**: the image tasks pick the build context in the `tar` command that
+  they pipe to `docker build -`, and the `dockerignore.*` files go
+  - Dev image: `tar -czh devops`, plus `helpers_root/devops` when that dir exists
+  - Prod image: `tar -czh --exclude=./.git --exclude=./docs .`
+  - Delete `dockerignore.dev`, `dockerignore.prod`, and `_prepare_docker_ignore()`
+- **Why**, tested on 2026-12-04 with Docker 29.7.2:
+  - With a tar from stdin, BuildKit applies no `.dockerignore` and no
+    `<Dockerfile>.dockerignore`; with a dir context, it applies both
+  - So today the dev build sends the whole repo (~80 MB compressed, with `.git`)
+    instead of `devops/` (~215 KB), the prod image has `.git` and `docs/`, and the
+    copied `.dockerignore` stays untracked at the repo root
+  - `tar -h` replaces the symlinks with their files (HelpersTask197), which a dir
+    context does not do
+- **Alternatives**:
+  - A dir context with `dev.Dockerfile.dockerignore`: loses the symlink
+    dereferencing
+  - Keep the current build: rejected, the ignore files do nothing
+- **Trade-off**: an including repo can no longer add its own ignore rules; today
+  they do nothing either
+- **Status**: accepted (2026-12-04)
+
+### `D52` (Keep the dockerized-tool tests Mac-only)
+
+- **Decision**: the 27 `skipif(not hserver.is_host_mac())` of the dockerized-tool
+  tests stay; `PR_D8` drops the test "Docker-in-Docker on Linux"
+- **Why**: chosen by the maintainer; the tools may fail on Linux for reasons
+  unrelated to Docker-in-Docker (image architecture, pulls in CI, the timeout of
+  the fast tests)
+- **Alternatives**:
+  - Remove the skips in `PR_D8`
+  - Remove the skips in a new PR at the end of `v0.5`
+- **Trade-off**: with [`D53`](#d53-defer-the-docker-in-docker-opt-in-on-mac), no
+  test runs the tools with Docker-in-Docker
+- **Status**: accepted (2026-12-04)
+
+### `D53` (Defer the Docker-in-Docker opt-in on Mac)
+
+- **Decision**: `v0.5` adds no opt-in for Docker-in-Docker on Mac: Mac keeps
+  sibling containers, and Linux and CI keep Docker-in-Docker
+  - The opt-in, the facts, and the options for the host switch are in
+    [#1509](https://github.com/gpsaggese/helpers/issues/1509)
+- **Why**: chosen by the maintainer, to keep `PR_D8` small
+- **Facts**:
+  - The code in the container already follows `HELPERS_ENABLE_DIND`:
+    `hdocker.get_docker_mount_info()` uses `/app` when
+    `hserver.is_dind_enabled()`
+  - What is missing is a switch on the host: `enable_privileged_mode()` returns
+    `False` on every Mac
+- **Alternatives**: a host env var, a `repo_config.yaml` key, or an invoke flag
+- **Status**: accepted (2026-12-04); revises the opt-in of
+  [`D23`](#d23-keep-both-docker-in-docker-and-sibling-containers)
 
 ## Layout and Docs
 

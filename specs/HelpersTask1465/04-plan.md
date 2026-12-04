@@ -765,8 +765,9 @@
 - **Changes**:
   - Add a pinned `npm install -g pyright@<VERSION>` next to the `prettier` install in
     `install_os_publishing_tools.sh`
-  - Check the same gap for `pre-commit` and `ruff`, which `lint.py` and the git hook
-    call
+  - Add `pre-commit` to `devops/docker_build/pyproject.toml`, which `lint.py` calls
+    - `ruff` is not needed in the image: `pre-commit` installs its own, and the git
+      hook runs `ruff` on the host from the thin environment
 - **Unit tests**: `invoke lint` on one file runs the `pyright` step
 - **Requirements**:
   [`R5`](/specs/HelpersTask1465/01-prd.md#r5-lint-runs-pyright-in-the-container)
@@ -777,16 +778,16 @@
 - **Changes**:
   - Delete `fstab` (mounts an S3 bucket and a CIFS share on a private IP) and
     `install_cprofile.sh`: `dev.Dockerfile` uses neither
-  - Remove the conda branch of `install_python_packages.sh`, the `if [[ 0 == 1 ]]`
-    and `if [[ 1 == 1 ]]` blocks of `install_os_packages.sh`, and `RUN ls .` in
-    `prod.Dockerfile`
+  - Remove the `if [[ 0 == 1 ]]` and `if [[ 1 == 1 ]]` blocks of
+    `install_os_packages.sh`, and `RUN ls .` in `prod.Dockerfile`
+  - Remove the two `if False:` blocks of `_generate_docker_compose_file()` (the
+    `fstab` mount and the memory limit)
   - Remove the commented `/s3/alphamatic-data` and `/fsx/research` mounts and the
     `# syntax = docker/dockerfile:experimental` line of `dev.Dockerfile`
   - Remove the `if [[ $HELPERS_TEST_SETUP ]]` block of `entrypoint.sh`, with
     `devops/docker_run/test_setup.sh`
-    - Keep `set_up_docker_aws()`, per
-      [`D22`](/specs/HelpersTask1465/03-decisions.md#d22-keep-helpers-cloud-agnostic-with-optional-cloud-services)
-  - Update `docs/tools/dev_system/all.devops_docker.reference.md`
+  - Update `docs/tools/dev_system/all.devops_docker.reference.md` and the docs that
+    list `install_cprofile.sh`
 - **Unit tests**: the image builds and the fast tests pass
 - **Complexity**: low
 
@@ -795,7 +796,9 @@
 - **Changes**:
   - `CLEAN_UP_INSTALLATION`: `--no-cleanup-installation` passes the string `False`,
     but `[[ $CLEAN_UP_INSTALLATION ]]` is true for any non-empty string
-  - `INSTALL_DIND` is hardcoded to `True`: drop the arg or expose it as an option
+  - `INSTALL_DIND` is hardcoded to `True`: expose it as the option
+    `--install-dind`, on by default, so an including repo can build an image with
+    no Docker engine
 - **Unit tests**: the build command of `docker_build_local_image` for each option
 - **Complexity**: low
 
@@ -829,13 +832,15 @@
 ### `PR_D6`: [ ] Modernize the build inputs of the image
 
 - **Changes**:
-  - Replace `dockerignore.dev` and `dockerignore.prod`, which the build task copies
-    to the root as `.dockerignore`, with `dev.Dockerfile.dockerignore` and
-    `prod.Dockerfile.dockerignore`, which BuildKit reads next to each Dockerfile
+  - Pick the build context in the `tar` command and delete `dockerignore.dev`,
+    `dockerignore.prod`, and `_prepare_docker_ignore()`, per
+    [`D51`](/specs/HelpersTask1465/03-decisions.md#d51-pick-the-files-of-the-build-context-in-the-tar-command)
+    - BuildKit applies no ignore file to a tar context, so today the files do nothing
   - Move `install_os_publishing_tools.sh` off `NODE_MAJOR=20`, which reached end of
     life in April 2026
   - Optional: merge `update_os.sh` into `install_os_packages.sh`
-- **Unit tests**: the image builds and `git status` shows no `.dockerignore`
+- **Unit tests**: the `tar` command of each build task; the image builds and
+  `git status` shows no `.dockerignore`
 - **Complexity**: low
 
 ### `PR_D7`: [ ] Create the container user in the entrypoint
@@ -866,23 +871,22 @@
     - `set_up_docker_in_docker` returns 0 when the engine dies: return non-zero
     - `COUNTER=$((counter+1))` (`thin_client_utils.sh:559`) never increments, so the
       timeout never fires
-    - Fix the comment of `hserver.enable_privileged_mode()`: Docker-in-Docker works
-      on Mac with `--privileged`
-    - `hserver.get_host_mac_version()` raises `ValueError` for Sonoma (Darwin 23)
-      and Big Sur (Darwin 20)
+    - Fix the comment of `hserver.enable_privileged_mode()` and remove its stray
+      `ret = False`: Mac returns `False` by choice, since Docker-in-Docker works on
+      Mac with `--privileged`
   - Mount a volume on `/var/lib/docker`, so that `overlayfs` works instead of `vfs`
   - Keep the sibling-container path, per
     [`D23`](/specs/HelpersTask1465/03-decisions.md#d23-keep-both-docker-in-docker-and-sibling-containers)
-  - Add an opt-in for Docker-in-Docker on Mac, off by default:
-    `enable_privileged_mode()` returns `False` on Mac unless the user turns it on,
-    so the current behavior stays the same
-- **Unit tests**: the dockerized-tool tests, which today run only on Mac with
-  sibling containers, pass with sibling containers on Mac (default), with
-  Docker-in-Docker on Mac (opt-in), and with Docker-in-Docker on Linux
+  - No opt-in for Docker-in-Docker on Mac, per
+    [`D53`](/specs/HelpersTask1465/03-decisions.md#d53-defer-the-docker-in-docker-opt-in-on-mac)
+- **Unit tests**:
+  - `set_up_docker_in_docker` fails when the engine does not start
+  - The dockerized-tool tests stay Mac-only, per
+    [`D52`](/specs/HelpersTask1465/03-decisions.md#d52-keep-the-dockerized-tool-tests-mac-only)
 - **Requirements**:
   [`R14`](/specs/HelpersTask1465/01-prd.md#r14-dev-tools-fail-loudly)
 - **Depends on**: `PR_D7`
-- **Complexity**: medium
+- **Complexity**: low
 
 ## v0.6: Clean Repo
 

@@ -665,3 +665,213 @@
   the maintainer
 - Migration note: the image has no `aws`; an including repo that needs it installs
   it in its own image
+
+# [ ] Cleanup v0.5: Lean Dev Image
+
+## Overview
+
+### Repo
+
+- [ ] helpers (https://github.com/gpsaggese/helpers)
+
+### Problem
+
+- The dev image misses the tools that `invoke lint` calls (`pyright`,
+  `pre-commit`), keeps dead build files, sends the whole repo as build context,
+  downloads the latest `docker-compose` at build time, works only for host IDs 0,
+  501, and 1000-1050, and starts Docker-in-Docker with no check that the engine runs
+- Goal: `invoke lint` runs `pyright` in the container, the container works for any
+  host user, and the build is reproducible
+- Roadmap: `v0.5` of
+  [`04-plan.md`](/specs/HelpersTask1465/04-plan.md#v05-lean-dev-image)
+- Decisions:
+  [`D16`](/specs/HelpersTask1465/03-decisions.md#d16-create-the-container-user-in-the-entrypoint),
+  [`D23`](/specs/HelpersTask1465/03-decisions.md#d23-keep-both-docker-in-docker-and-sibling-containers),
+  [`D51`](/specs/HelpersTask1465/03-decisions.md#d51-pick-the-files-of-the-build-context-in-the-tar-command)-[`D53`](/specs/HelpersTask1465/03-decisions.md#d53-defer-the-docker-in-docker-opt-in-on-mac)
+- The PRs merge as one stack, on top of the `v0.4` code
+  (`HelpersTask1465_v0.5_specs`, based on `HelpersTask1465_v0.4_specs`)
+- One image release at the end of the stack: `helpers-2.4.0`
+
+### Info
+
+- **Type**: refactoring and bug
+- **Reason of the problem**: the image was built for the Causify hosts (fixed user
+  IDs, a private S3 mount) and was not rebuilt for years
+- **Confidence in the fix**: high for `PR_D1`-`PR_D6`, `PR_D8`; medium for `PR_D7`
+  (the entrypoint of every container changes)
+- **Fix complexity**: low, except `PR_D7` (high)
+- **Verification plan**:
+  - After each PR: the image builds, and the fast tests pass in it
+  - After `PR_D1`: `invoke lint --files <file.py>` runs the `pyright` step
+  - After `PR_D6`: the dev build context is `devops/` only, and `git status` shows
+    no `.dockerignore`
+  - After `PR_D7`: a container started with a host UID outside 501 and 1000-1050
+    runs a test as that user and writes files that the host user owns
+  - After `PR_D8`: `set_up_docker_in_docker` fails when the engine does not start
+
+### Solution
+
+- [ ] PR_D1: Install `pyright` and `pre-commit` in the image
+  - Depends on: nothing (`v0.4` stack)
+- [ ] PR_D2: Delete the unused build files and the dead code of the image
+  - Depends on: PR_D1
+- [ ] PR_D3: Fix the `CLEAN_UP_INSTALLATION` and `INSTALL_DIND` build args
+  - Depends on: PR_D2
+- [ ] PR_D4: Source `thin_client_utils.sh` once in the container
+  - Depends on: PR_D2 (both edit `entrypoint.sh`)
+- [ ] PR_D5: Use the `docker compose` plugin instead of a `docker-compose` download
+  - Depends on: PR_D4
+- [ ] PR_D6: Pick the build context in the `tar` command and move off Node 20
+  - Depends on: PR_D5
+- [ ] PR_D7: Create the container user in the entrypoint
+  - Depends on: PR_D4 (one `source` of `thin_client_utils.sh`)
+- [ ] PR_D8: Make the Docker-in-Docker setup fail loudly and use a volume
+  - Depends on: PR_D7 (the setup runs in the root phase of the entrypoint)
+
+## PR_D1: Install pyright and pre-commit in the Image
+
+### PR_D1: Changes
+
+- `install_os_publishing_tools.sh`: `npm install -g pyright@<VERSION>`, pinned,
+  next to `prettier`
+- `devops/docker_build/pyproject.toml`: add `pre-commit`; `uv lock` without
+  `--upgrade`, so the other versions stay
+- No `ruff` in the image: `pre-commit` installs its own (`ruff-pre-commit` in
+  `.pre-commit-config.yaml`), and the git hook runs `ruff` on the host
+- Tests: `invoke lint --files <file.py>` in the new image runs `pyright` and
+  `pre-commit` (manual, in the PR description)
+
+## PR_D2: Delete the Unused Build Files and the Dead Code of the Image
+
+### PR_D2: Changes
+
+- Delete `devops/docker_build/fstab` and `install_cprofile.sh`, and
+  `devops/docker_run/test_setup.sh` with the `if [[ $HELPERS_TEST_SETUP ]]` block
+  of `entrypoint.sh`
+- `install_os_packages.sh`: remove the `if [[ 0 == 1 ]]` and `if [[ 1 == 1 ]]`
+  wrappers (keep `git` and `vim`), and `rm -rf $INSTALL_DIR/aws`
+- `prod.Dockerfile`: remove `RUN ls .`
+- `dev.Dockerfile`: remove `# syntax = docker/dockerfile:experimental`,
+  `#FROM ubuntu:20.04`, and the commented `/s3/alphamatic-data` and `/fsx/research`
+  mounts
+- `lib_tasks_docker._generate_docker_compose_file()`: remove the two `if False:`
+  blocks (the `fstab` mount and the memory limit); the compose goldens do not change
+- Docs: `all.devops_docker.reference.md`, `all.profiling.how_to_guide.md`,
+  `all.invoke_bash_print_tree.how_to_guide.md`, the comment of `run_profiling.sh`
+- Already done by earlier PRs: the conda branch (`PR_U1`), `set_up_docker_aws()`
+  (`PR_A5`)
+
+## PR_D3: Fix the CLEAN_UP_INSTALLATION and INSTALL_DIND Build Args
+
+### PR_D3: Changes
+
+- Fact: `--no-cleanup-installation` passes the string `False`, and
+  `[[ $CLEAN_UP_INSTALLATION ]]` is true for any non-empty string, so the clean-up
+  always runs
+- `install_os_packages.sh`, `install_python_packages.sh`: compare to `"True"`, as
+  `dev.Dockerfile` says ("The values are encoded as the strings True and False")
+- `docker_build_local_image()` and its callers: new option `install_dind=True`,
+  passed as `INSTALL_DIND`, so an including repo can build an image with no Docker
+  engine
+- Tests: `test_lib_tasks_docker_release.py`, the build command for each value of
+  `cleanup_installation` and `install_dind`
+- Docs: the new option in `all.devops_docker.reference.md`
+
+## PR_D4: Source thin_client_utils.sh Once in the Container
+
+### PR_D4: Changes
+
+- `entrypoint.sh`: remove its `source` of `thin_client_utils.sh` and its
+  `set_up_docker_git` call; it gets both from `docker_setenv.sh`, which it sources
+  first
+  - Add a comment at `source devops/docker_run/docker_setenv.sh` saying so
+- `docker_setenv.sh`: replace `abort`, which `thin_client_utils.sh` defines, with
+  `return 1`, since the file is sourced
+- Tests: the container starts, and the fast tests pass
+
+## PR_D5: Use the Docker Compose Plugin Instead of a docker-compose Download
+
+### PR_D5: Changes
+
+- `install_dind.sh`: remove the download of the latest `docker-compose` from the
+  GitHub API; `docker-compose-plugin` is already installed from the Docker apt repo
+- `helpers/hsql_test.py`: `sudo docker-compose` -> `sudo docker compose` in the 2
+  commands, the docstring, and the comment
+- Docstrings of `lib_tasks_docker.py` and `lib_tasks_utils.py` with
+  `docker-compose` examples
+- Tests: the `hsql_test.py` tests
+
+## PR_D6: Pick the Build Context in the tar Command and Move Off Node 20
+
+### PR_D6: Changes
+
+- Per
+  [`D51`](/specs/HelpersTask1465/03-decisions.md#d51-pick-the-files-of-the-build-context-in-the-tar-command)
+- `lib_tasks_docker_release.py`:
+  - `_get_tar_build_context_cmd(paths, *, excludes=None)` returns
+    `tar -czh [--exclude=...] <paths>`
+  - Dev builds (`docker_build_local_image()`, single and multi-arch): `devops`,
+    plus `helpers_root/devops` when that dir exists
+  - Prod builds (`docker_build_prod_image()`, `docker_build_multi_arch_prod_image()`):
+    `.` with `--exclude=./.git --exclude=./docs`
+  - `docker_build_frontend_feature_image()` sends the git root as a dir context,
+    so it applies a root `.dockerignore` left by an earlier dev build (only
+    `devops/` reaches its `COPY . /app`): switch it to the prod `tar` command
+  - Remove `_prepare_docker_ignore()` and its 3 calls
+- Delete `dockerignore.dev` and `dockerignore.prod`; fix the comment of
+  `prod.Dockerfile` that names `.dockerignore.prod`
+- `install_os_publishing_tools.sh`: `NODE_MAJOR` = the Active LTS of Node at
+  implementation time (Node 20 reached end of life in April 2026)
+- Leave `update_os.sh` apart (the open question of the plan): a merge changes no
+  behavior
+- Tests: `test_lib_tasks_docker_release.py`, the `tar` command of the dev build with
+  and without `helpers_root/devops`, and of the prod build
+- Docs: `all.devops_docker.reference.md`; migration note: the `dockerignore.*`
+  files of an including repo are no longer read (they were not read before either)
+
+## PR_D7: Create the Container User in the Entrypoint
+
+### PR_D7: Spec
+
+- Design, test plan, and risks:
+  [`06-spec.PR_D7.md`](/specs/HelpersTask1465/06-spec.PR_D7.md)
+
+### PR_D7: Changes
+
+- `lib_tasks_docker._get_docker_compose_cmd()`: pass
+  `-e HELPERS_HOST_UID=$(id -u) -e HELPERS_HOST_GID=$(id -g)` instead of
+  `--user $(id -u):$(id -g)`
+- `entrypoint.sh`: a root phase (create the user, Docker setup), then
+  `exec setpriv` to the user phase in the new `entrypoint_user.sh`
+- Delete `create_users.sh`; `etc_sudoers` keeps the Ubuntu defaults with
+  `%sudo ALL=(ALL:ALL) NOPASSWD:ALL` and no per-user line
+- `dev.Dockerfile`: `chmod 777 /home /mnt`, from `create_users.sh`
+- Tests: `test_lib_tasks_docker.py`, the compose command with and without
+  `as_user`; the manual checks of the spec
+- Docs: `HELPERS_HOST_UID` and `HELPERS_HOST_GID` in
+  `all.devops_docker.reference.md`
+
+## PR_D8: Make the Docker-in-Docker Setup Fail Loudly and Use a Volume
+
+### PR_D8: Changes
+
+- `thin_client_utils.sh` `set_up_docker_in_docker()`:
+  - `COUNTER=$((COUNTER+1))`, so the 10 s timeout fires
+  - Write `/etc/docker/daemon.json` with `tee`, not `tee -a` (a second start
+    writes a second JSON object), and with no `vfs`
+  - After the socket appears, `docker info` must succeed, else return 1
+  - `return 1` instead of `exit 1`, since the file is sourced
+- `_generate_docker_compose_file()`: with privileged mode, add an anonymous volume
+  on `/var/lib/docker`, so `overlayfs` works instead of `vfs`
+  - Anonymous, not named: a second engine on a shared volume fails (tested
+    2026-11-26); check in the PR that `docker compose run --rm` removes it
+- `hserver.enable_privileged_mode()`: remove the stray `ret = False` and fix the
+  comment: Mac returns `False` by choice, per `D53`
+- Remove `docker_info.use_sibling_container_in_unit_tests` from
+  `repo_config.yaml` and the fixture of `test_repo_config_utils.py`
+- No Mac opt-in (`D53`, #1509); the dockerized-tool tests stay Mac-only (`D52`)
+- Tests: `test_lib_tasks_docker.py` goldens (the volume); `test_hserver.py` for
+  `enable_privileged_mode()` on Mac; manual: the engine starts with `overlay2`, and
+  without `--privileged` the container fails at start
+- Rebuild the image as `helpers-2.4.0`, run the fast and slow tests on it, and
+  add the changelog entry; push `:dev-2.4.0` only after the user says so

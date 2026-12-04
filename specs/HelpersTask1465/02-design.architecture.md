@@ -185,9 +185,8 @@ flowchart TB
 - **Docker engine for the dockerized tools**
   - Today: Docker-in-Docker on Linux, sibling containers on Mac, since
     `hserver.enable_privileged_mode()` returns `False` on Mac
-  - Target: both ways stay, with the same default per host, an opt-in for
-    Docker-in-Docker on Mac (off by default), and a Docker-in-Docker setup that fails
-    loudly, per
+  - Target: both ways stay, with the same default per host, and a Docker-in-Docker
+    setup that fails loudly, per
     [`D23`](/specs/HelpersTask1465/03-decisions.md#d23-keep-both-docker-in-docker-and-sibling-containers)
 - **CI workflows**
   - Today:
