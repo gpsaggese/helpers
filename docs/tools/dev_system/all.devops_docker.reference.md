@@ -42,7 +42,6 @@
   |-- debug/
   |   `-- repo_compare.sh*
   |-- docker_build/
-  |   |-- create_users.sh*
   |   |-- dev.Dockerfile
   |   |-- etc_sudoers
   |   |-- install_dind.sh*
@@ -63,6 +62,7 @@
   |   |-- bashrc
   |   |-- docker_setenv.sh
   |   |-- entrypoint.sh*
+  |   |-- entrypoint_user.sh*
   |   `-- run_jupyter_server.sh*
   |-- env/
   |   `-- default.env
@@ -94,9 +94,9 @@
   based on templates, to run a Docker compose
 
 ### `devops/docker_build/`
-- `create_users.sh`: create the needed users inside the container
 - `dev.Dockerfile`: Dockerfile to build the dev version of the container
-- `etc_sudoers`: give sudo permission to all users inside the container
+- `etc_sudoers`: give passwordless `sudo` to the group `sudo`, which
+  `entrypoint.sh` adds the host user to
 - `install_dind.sh`: install docker-in-docker
   - This workflow has been superseded by Docker sibling approach
   - `invoke docker_build_local_image --no-install-dind` (also on
@@ -139,10 +139,33 @@
 - `docker_setenv.sh`: configure the virtual environment inside the container
   - E.g., update `$PATH` and `$PYTHONPATH`
   - This is equivalent to `setenv.sh` for the thin environment
-- `entrypoint.sh`: configures the container on startup
-  - E.g., run `docker_setenv.sh`, start dind, setup Git to run inside the
-    container
+- `entrypoint.sh`: root phase of the container startup
+  - The container starts as root
+  - It creates the host user `HELPERS_HOST_UID`:`HELPERS_HOST_GID` if missing
+    (reusing an existing account, e.g., `ubuntu` for UID 1000), adds it to the
+    groups `sudo` and `docker`, starts dind, and switches to that user with
+    `setpriv` to run `entrypoint_user.sh`
+  - With no `HELPERS_HOST_UID` (e.g., in CI) or with `0`, the container stays
+    root
+- `entrypoint_user.sh`: user phase of the container startup
+  - E.g., run `docker_setenv.sh` (venv, `PATH`, `PYTHONPATH`, Git config in
+    `$HOME`), then the command
 - `run_jupyter_server.sh`: start Jupyter notebook
+
+### Host User Env Vars
+- `HELPERS_HOST_UID`, `HELPERS_HOST_GID`: the user and group IDs of the host
+  user, which the container runs as
+  - The invoke tasks set them (e.g., `docker_bash`, `docker_cmd`, the test
+    tasks) with `-e HELPERS_HOST_UID=$(id -u) -e HELPERS_HOST_GID=$(id -g)`,
+    instead of `--user`; a user does not set them
+  - The tasks keep `--user $(id -u):$(id -g)` when they skip the entrypoint
+    (e.g., `invoke docker_bash --no-use-entrypoint`), since nothing switches
+    the user there
+- Since the container starts as root, a manual `docker exec` needs the host
+  user, e.g.,
+  ```bash
+  > docker exec -it -u $(id -u):$(id -g) <CONTAINER> bash
+  ```
 
 ### `env/`
   - `default.env`: set some variables and their defaults
