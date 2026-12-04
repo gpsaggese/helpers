@@ -715,7 +715,7 @@
   - Depends on: nothing (`v0.4` stack)
 - [x] PR_D2: Delete the unused build files and the dead code of the image
   - Depends on: PR_D1
-- [ ] PR_D3: Fix the `CLEAN_UP_INSTALLATION` and `INSTALL_DIND` build args
+- [x] PR_D3: Fix the `CLEAN_UP_INSTALLATION` and `INSTALL_DIND` build args
   - Depends on: PR_D2
 - [ ] PR_D4: Source `thin_client_utils.sh` once in the container
   - Depends on: PR_D2 (both edit `entrypoint.sh`)

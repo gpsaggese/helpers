@@ -107,6 +107,10 @@
 - `etc_sudoers`: give sudo permission to all users inside the container
 - `install_dind.sh`: install docker-in-docker
   - This workflow has been superseded by Docker sibling approach
+  - `invoke docker_build_local_image --no-install-dind` (also on
+    `docker_release_dev_image` and `docker_release_multi_build_dev_image`)
+    skips it, through the build arg `INSTALL_DIND=False`, to build an image
+    with no Docker engine
 - `install_os_packages.sh`: install the OS packages using the declarative
   approach
 - `os_packages/`: directory containing individual OS package install scripts

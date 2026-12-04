@@ -356,6 +356,72 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
             self, expected, self.mock_ctx.run.call_args_list
         )
 
+    def test4(self) -> None:
+        """
+        Test that `cleanup_installation=False` passes the string `False`.
+        """
+        # Prepare inputs.
+        cache = False
+        base_image = self.test_base_image
+        cleanup_installation = False
+        # Prepare outputs.
+        expected = r"""
+        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
+        tar -czh . | DOCKER_BUILDKIT=0 \
+        time \
+        docker build \
+            --no-cache \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=False \
+            --tag test-registry.com/test-image:local-$USER_NAME-1.0.0 \
+            --file devops/docker_build/dev.Dockerfile \
+            -
+        docker image ls test-registry.com/test-image:local-$USER_NAME-1.0.0
+        """
+        # Run test and check outputs.
+        hltltdore.docker_build_local_image(
+            self.mock_ctx,
+            self.test_version,
+            cache=cache,
+            base_image=base_image,
+            cleanup_installation=cleanup_installation,
+        )
+        _check_docker_command_output(
+            self, expected, self.mock_ctx.run.call_args_list
+        )
+
+    def test5(self) -> None:
+        """
+        Test that `install_dind=False` passes the string `False`.
+        """
+        # Prepare inputs.
+        cache = False
+        base_image = self.test_base_image
+        install_dind = False
+        # Prepare outputs.
+        expected = r"""
+        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
+        tar -czh . | DOCKER_BUILDKIT=0 \
+        time \
+        docker build \
+            --no-cache \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=False --build-arg CLEAN_UP_INSTALLATION=True \
+            --tag test-registry.com/test-image:local-$USER_NAME-1.0.0 \
+            --file devops/docker_build/dev.Dockerfile \
+            -
+        docker image ls test-registry.com/test-image:local-$USER_NAME-1.0.0
+        """
+        # Run test and check outputs.
+        hltltdore.docker_build_local_image(
+            self.mock_ctx,
+            self.test_version,
+            cache=cache,
+            base_image=base_image,
+            install_dind=install_dind,
+        )
+        _check_docker_command_output(
+            self, expected, self.mock_ctx.run.call_args_list
+        )
+
 
 # #############################################################################
 # Test_docker_build_prod_image

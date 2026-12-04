@@ -452,6 +452,7 @@ def docker_build_local_image(  # type: ignore
     just_do_it=False,
     multi_arch="",
     cleanup_installation=True,
+    install_dind=True,
 ):
     """
     Build a local image, i.e., a release candidate "dev" image.
@@ -475,6 +476,8 @@ def docker_build_local_image(  # type: ignore
           `linux/amd64,linux/arm64`
     :param cleanup_installation: force clean up Docker installation. This can
         be disabled to speed up the build process
+    :param install_dind: install the Docker engine in the image, for
+        Docker-in-Docker; disable it to build an image with no Docker engine
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
     if just_do_it:
@@ -499,7 +502,7 @@ def docker_build_local_image(  # type: ignore
     opts = "--no-cache" if not cache else ""
     build_args = [
         ("HELPERS_CONTAINER_VERSION", dev_version),
-        ("INSTALL_DIND", True),
+        ("INSTALL_DIND", install_dind),
         ("CLEAN_UP_INSTALLATION", cleanup_installation),
     ]
     build_args = " ".join(f"--build-arg {k}={v}" for k, v in build_args)
@@ -577,6 +580,7 @@ def docker_release_dev_image(  # type: ignore
     superslow_tests=False,
     push_to_repo=True,
     update_lock=False,
+    install_dind=True,
     container_dir_name=".",
 ):
     """
@@ -600,6 +604,7 @@ def docker_release_dev_image(  # type: ignore
     :param superslow_tests: run superslow tests, unless all tests skipped
     :param push_to_repo: push the image to the repo_short_name
     :param update_lock: same as `docker_build_local_image()`
+    :param install_dind: same as `docker_build_local_image()`
     :param container_dir_name: directory where the Dockerfile is located
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
@@ -609,6 +614,7 @@ def docker_release_dev_image(  # type: ignore
         version,
         cache=cache,
         update_lock=update_lock,
+        install_dind=install_dind,
         container_dir_name=container_dir_name,
     )
     # Run resolve after `docker_build_local_image` so that a proper check
@@ -695,6 +701,7 @@ def docker_release_multi_build_dev_image(  # type: ignore
     version,
     cache=True,
     update_lock=False,
+    install_dind=True,
     skip_tests=False,
     fast_tests=True,
     slow_tests=True,
@@ -716,6 +723,7 @@ def docker_release_multi_build_dev_image(  # type: ignore
     :param superslow_tests: run superslow tests, unless all tests
         skipped
     :param update_lock: same as `docker_build_local_image()`
+    :param install_dind: same as `docker_build_local_image()`
     :param target_registries: comma separated list of the registries of
         `repo_config.yaml` to push the image to (e.g., "ghcr,ecr"); empty for
         all the registries. See `docker_login()` for details.
@@ -733,6 +741,7 @@ def docker_release_multi_build_dev_image(  # type: ignore
         version,
         cache=cache,
         update_lock=update_lock,
+        install_dind=install_dind,
         container_dir_name=container_dir_name,
         multi_arch="linux/amd64,linux/arm64",
     )
