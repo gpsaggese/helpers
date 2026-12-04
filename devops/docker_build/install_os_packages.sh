@@ -26,27 +26,15 @@ apt-get $APT_GET_OPTS install python3 python3-pip python3-venv
 echo "PYTHON VERSION="$(python3 --version)
 echo "PIP VERSION="$(pip3 --version)
 
-# - Install gcc and build tools.
-if [[ 0 == 1 ]]; then
-  apt-get install $APT_GET_OPTS build-essential
-fi;
-
 # - Install Git.
-if [[ 1 == 1 ]]; then
-  # To update Git to latest version after `2.25.1`.
-  # https://www.linuxcapable.com/how-to-install-and-update-latest-git-on-ubuntu-20-04/
-  # sudo add-apt-repository ppa:git-core/ppa -y
-  apt-get install $APT_GET_OPTS git
-fi;
+apt-get install $APT_GET_OPTS git
 
 # We need `ip` to test Docker for running in privileged mode.
 # See AmpTask2200 "Update tests after pandas update".
 # apt-get install $APT_GET_OPTS iproute2
 
 # - Install vim.
-if [[ 1 == 1 ]]; then
-  apt-get install $APT_GET_OPTS vim
-fi;
+apt-get install $APT_GET_OPTS vim
 
 # - Install optional packages.
 DEPENDENCIES_FILE="os_packages/os_packages.txt"
@@ -85,7 +73,6 @@ report_disk_usage
 if [[ $CLEAN_UP_INSTALLATION ]]; then
     echo "Cleaning up installation..."
     apt-get purge -y --auto-remove
-    rm -rf $INSTALL_DIR/aws
     echo "Cleaning up installation... done"
 else
     echo "WARNING: Skipping clean up installation"

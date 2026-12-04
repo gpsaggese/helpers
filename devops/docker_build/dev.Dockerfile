@@ -1,7 +1,4 @@
-# syntax = docker/dockerfile:experimental
-
 FROM ubuntu:24.04 AS builder
-#FROM ubuntu:20.04 AS builder
 
 # Interface for the build arguments.
 # NOTE: The values are encoded as the strings "True" and "False".
@@ -47,10 +44,6 @@ COPY devops/docker_build/etc_sudoers /etc/sudoers
 # propagated to the files in the container. This is a workaround to fix the
 # behavior.
 RUN chown root:root /etc/sudoers
-
-# - Mount external filesystems.
-# RUN mkdir -p /s3/alphamatic-data
-# RUN mkdir -p /fsx/research
 
 # - Create the bashrc file.
 COPY devops/docker_run/bashrc $HOME/.bashrc

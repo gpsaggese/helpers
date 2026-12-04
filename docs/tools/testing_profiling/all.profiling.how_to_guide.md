@@ -72,7 +72,7 @@
 
 #### Install in a Docker container
 
-- From `devops/docker_build/install_cprofile.sh`
+- Install the packages inside the container
   ```bash
   > sudo apt-get install -y python3-dev
   > sudo apt install -y libgraphviz-dev

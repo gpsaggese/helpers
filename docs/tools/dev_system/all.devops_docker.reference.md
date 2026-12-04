@@ -47,8 +47,6 @@
   |   |-- dockerignore.dev
   |   |-- dockerignore.prod
   |   |-- etc_sudoers
-  |   |-- fstab
-  |   |-- install_cprofile.sh
   |   |-- install_dind.sh*
   |   |-- install_os_packages.sh*
   |   |-- install_python_packages.sh*
@@ -67,8 +65,7 @@
   |   |-- bashrc
   |   |-- docker_setenv.sh
   |   |-- entrypoint.sh*
-  |   |-- run_jupyter_server.sh*
-  |   `-- test_setup.sh*
+  |   `-- run_jupyter_server.sh*
   |-- env/
   |   `-- default.env
   |-- notebooks/
@@ -108,10 +105,6 @@
   prod image
   - E.g., `docs/`, `.git/`
 - `etc_sudoers`: give sudo permission to all users inside the container
-- `fstab`: mount S3 and other dir in the container
-  - TODO(gp): Not sure if it's needed anymore
-- `install_cprofile.sh`: install the packages needed to profile Python code
-  inside the repo
 - `install_dind.sh`: install docker-in-docker
   - This workflow has been superseded by Docker sibling approach
 - `install_os_packages.sh`: install the OS packages using the declarative
@@ -140,9 +133,6 @@
   - E.g., run `docker_setenv.sh`, start dind, setup Git to run inside the
     container
 - `run_jupyter_server.sh`: start Jupyter notebook
-- `test_setup.sh`: check that the major systems are configured properly
-  - E.g., `AWS`, `gspread`, ...
-  - TODO(gp): Probably obsolete
 
 ### `env/`
   - `default.env`: set some variables and their defaults

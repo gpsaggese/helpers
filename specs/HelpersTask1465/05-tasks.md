@@ -713,7 +713,7 @@
 
 - [x] PR_D1: Install `pyright` and `pre-commit` in the image
   - Depends on: nothing (`v0.4` stack)
-- [ ] PR_D2: Delete the unused build files and the dead code of the image
+- [x] PR_D2: Delete the unused build files and the dead code of the image
   - Depends on: PR_D1
 - [ ] PR_D3: Fix the `CLEAN_UP_INSTALLATION` and `INSTALL_DIND` build args
   - Depends on: PR_D2

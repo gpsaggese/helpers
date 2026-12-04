@@ -831,9 +831,7 @@ def _generate_docker_compose_file(
         ],
     }
     if use_privileged_mode:
-        # This is needed:
-        # - for Docker-in-docker (dind)
-        # - to mount fstabs
+        # This is needed for Docker-in-docker (dind).
         base_app_spec["privileged"] = use_privileged_mode
     if shared_data_dirs:
         # Mount shared dirs.
@@ -842,24 +840,11 @@ def _generate_docker_compose_file(
         ]
         # Mount all dirs that are specified.
         base_app_spec["volumes"].extend(shared_volumes)
-    if False:
-        # No need to mount file systems.
-        base_app_spec["volumes"].append("../docker_build/fstab:/etc/fstab")
     if use_sibling_container:
         # Use sibling-container approach.
         base_app_spec["volumes"].append(
             "/var/run/docker.sock:/var/run/docker.sock"
         )
-    if False:
-        base_app_spec["deploy"] = {
-            "resources": {
-                "limits": {
-                    # This should be passed from command line depending on how much
-                    # memory is available.
-                    "memory": "60G",
-                },
-            },
-        }
     if use_network_mode_host:
         # Default network mode set to host so we can reach e.g.
         # a database container pointing to localhost:5432.

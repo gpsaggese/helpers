@@ -97,8 +97,6 @@
     - dockerignore.dev
     - dockerignore.prod
     - etc_sudoers
-    - fstab
-    - install_cprofile.sh
     - install_dind.sh
     - install_os_packages.sh
     - install_publishing_tools.sh
@@ -141,8 +139,6 @@
     - dockerignore.dev
     - dockerignore.prod
     - etc_sudoers # Gives sudo permissions.
-    - fstab
-    - install_cprofile.sh
     - install_dind.sh # Installs docker-in-docker.
     - install_os_packages.sh
     - install_publishing_tools.sh
@@ -207,8 +203,6 @@
     - dockerignore.dev
     - dockerignore.prod
     - etc_sudoers # Gives sudo permissions.
-    - fstab
-    - install_cprofile.sh
     - install_dind.sh # Installs docker-in-docker.
     - install_os_packages.sh
     - install_publishing_tools.sh

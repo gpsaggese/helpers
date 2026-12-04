@@ -62,25 +62,6 @@ fi;
 # Git.
 set_up_docker_git
 
-# Check set-up.
-if [[ $HELPERS_TEST_SETUP ]]; then
-    ./devops/docker_run/test_setup.sh
-
-    # Test the installed packages.
-    if [[ $HELPERS_ENABLE_DIND == 1 ]]; then
-        VAL=$(docker -v)
-        echo "docker -v: $VAL"
-        VAL=$(docker-compose -v)
-        echo "docker-compose -v: $VAL"
-    fi;
-    VAL=$(which python)
-    echo "which python: $VAL"
-    VAL=$(python -V)
-    echo "python -V: $VAL"
-    VAL=$(python -c "import helpers; print(helpers)")
-    echo "helpers: $VAL"
-fi;
-
 echo "# invoke print_env"
 invoke print_env
 
