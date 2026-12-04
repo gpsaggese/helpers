@@ -23,6 +23,8 @@ echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.co
 apt-get update && apt-get install -y nodejs
 # Install Prettier.
 npm install -g prettier
+# Install Pyright, pinned, for `invoke lint` (`linters2/lint.py --action pyright`).
+npm install -g pyright@1.1.414
 # Install `markdown-toc` to generate the table of contents in the
 # markdown files.
 npm install -g markdown-toc
