@@ -878,3 +878,259 @@
   without `--privileged` the container fails at start
 - Rebuild the image as `helpers-2.4.0`, run the fast and slow tests on it, and
   add the changelog entry; push `:dev-2.4.0` only after the user says so
+
+# [ ] Cleanup v0.6: Clean Repo
+
+## Overview
+
+### Repo
+
+- [ ] helpers (https://github.com/gpsaggese/helpers)
+
+### Problem
+
+- The repo root holds stale and scratch files, the lint config has dead entries,
+  two linter frameworks coexist, and the dev tools fail silently: the pytest config
+  accepts misspelled markers, the git hooks break when the repo moves and skip
+  `ruff` when it is missing, `ctags.sh` drops its options, and no test keeps `I6`
+  and `I9`
+- Goal: a clean repo root, one linter framework (`linters2/`), and dev tools that
+  fail loudly
+- Roadmap: `v0.6` of
+  [`04-plan.md`](/specs/HelpersTask1465/04-plan.md#v06-clean-repo)
+- Decisions:
+  [`D17`](/specs/HelpersTask1465/03-decisions.md#d17-keep-only-linters2),
+  [`D27`](/specs/HelpersTask1465/03-decisions.md#d27-delete-the-todo-janitor-readme-and-the-pyright-plan),
+  [`D54`](/specs/HelpersTask1465/03-decisions.md#d54-sort-the-root-files-added-after-1465)-[`D58`](/specs/HelpersTask1465/03-decisions.md#d58-make---dbg-fail-without--s)
+- The PRs merge as one stack, on top of the `v0.5` code
+  (`HelpersTask1465_v0.5_specs`, which holds the `v0.5` squash)
+- No image release: no PR changes the dev image
+
+### Info
+
+- **Type**: refactoring and bug
+- **Reason of the problem**: files and tools accumulated over years of Causify
+  work, with no gate on the repo root and no check of the invariants
+- **Confidence in the fix**: high for all, medium for `PR_T3` (every user gets new
+  hook links)
+- **Fix complexity**: low, except `PR_L2` and `PR_T3` (medium)
+- **Verification plan**:
+  - After each PR: the fast tests pass, and `pre-commit.py` passes
+  - After `PR_C1`: `ls` of the root shows only the kept files, and `git status`
+    after an invoke task shows no `tmp.*` file
+  - After `PR_T1`: a test with `@pytest.mark.misspelled` fails the collection
+  - After `PR_L2`: `git grep -n -E "^\s*(import|from) linters(\.| )" -- '*.py'`
+    finds only the test inputs of `test_normalize_import.py`
+  - After `PR_T3`: move the repo folder, `git commit` still runs `pre-commit.py`
+  - After `PR_T5`: the 3 tests of `test_design_invariants.py` pass
+
+### Solution
+
+- [ ] PR_C1: Remove the stale files at the repo root and ignore the scratch files
+  - Depends on: nothing (`v0.5` stack)
+- [ ] PR_C2: Remove the dead lint config
+  - Depends on: PR_C1
+- [ ] PR_C3: Have `lib_mermaid.py` write the Puppeteer config
+  - Depends on: PR_C2
+- [ ] PR_T1: Fix the pytest config
+  - Depends on: PR_C3
+- [ ] PR_T2: Fix the `PATH` and the venv fallback of the thin environment
+  - Depends on: PR_T1
+- [ ] PR_T4: Fix `ctags.sh`
+  - Depends on: PR_C1 (it ignores `tags` and `run_tags.sh`)
+- [ ] PR_L1: Move `import_check` into `linters2`
+  - Depends on: PR_C1 (it moves `open_issues.md` into `linters2/`)
+- [ ] PR_L2: Remove `linters` and keep only `linters2`
+  - Depends on: PR_L1
+- [ ] PR_T3: Make the git hooks robust
+  - Depends on: PR_L2 (stack order only)
+- [ ] PR_T5: Add the checks of the design invariants
+  - Depends on: PR_T3 (stack order only), `PR_R5` (merged)
+
+## PR_C1: Remove the Stale Files at the Repo Root and Ignore the Scratch Files
+
+### PR_C1: Changes
+
+- Delete the empty `instr.md`, `instr2.md`, `tasks.md`; add `instr*.md` to
+  `.gitignore`, since `.claude/commands/instr*.md` and `create_instr` use them as
+  scratch files (`plan.md`, `pyright.plan.md`, `pyright.txt` are already gone)
+- Delete `testing_plan.md`, `todo_janitor.prompt.update_plan.md`,
+  `todo_janitor.README.md` (`D27`)
+- Delete `CONTRIBUTING.md` (UMD course text); update
+  `docs/onboarding/all.prevent_bounty_spam.how_to_guide.md:88`
+  - `.claude/skills/github_pr.write_title_and_description/SKILL.md:90` names it in
+    a sample PR description: leave it
+- Per `D54`: delete `audit.ci_tests.md`; `git mv pytest_skip_conditions.md
+  docs/tools/testing_profiling/all.pytest_skip_conditions.reference.md`; `git mv
+  open_issues.md linters2/open_issues.md`
+- `.gitignore`: add `tmp.*`, `tags`, `run_tags.sh`
+  - Check first that no tracked file matches `tmp.*` except test inputs, e.g.,
+    `helpers/test/outcomes/Test_apply_llm_prompt_to_df2.test2/input/tmp.cache_simple._llm.json`:
+    add a `!` rule for `**/outcomes/**/tmp.*`, or the next golden update skips them
+- The generated file is `devops/compose/tmp.docker-compose.yml`: fix the docs that
+  call it `docker-compose.yml`: `docs/tools/dev_system/all.devops_docker.reference.md:93`,
+  `all.docker_optimizer_container.how_to_guide.md:91,135,145`; leave the sample
+  command outputs and the notebook
+- Keep the root `__init__.py`, `changelog.txt`, `ctags.sh` (fixed in `PR_T4`)
+- Tests: none; `git ls-files | awk -F/ '{print $1}' | sort -u` in the PR
+  description
+
+## PR_C2: Remove the Dead Lint Config
+
+### PR_C2: Changes
+
+- Delete `.isort.cfg` and its entry in `_FILES_TO_LINK` of
+  `dev_scripts_helpers/thin_client/create_all_helpers_links.py`; Ruff sorts with
+  `[tool.ruff.lint.isort]`
+- `pyproject.toml`: remove `[tool.pyrefly]`, the `#[tool.fixit]` block, and the
+  stray `# pyproject.toml` comment above `[tool.jupytext]`
+- Keep the `E731` ignore (`D55`) and the per-file `E402` ignores (tutorials,
+  templates); the global `E402` ignore is already gone
+- `.pre-commit-config.yaml`: remove the first `mixed-line-ending` hook (line 29),
+  keep the one with `--fix=lf`
+- Tests: `pre-commit.py` and `pre-commit run --files <sample>` pass; the tests of
+  `create_all_helpers_links.py` pass, if they list the files
+
+## PR_C3: Have lib_mermaid.py Write the Puppeteer Config
+
+### PR_C3: Changes
+
+- Delete `puppeteerConfig.json` (`{"args": ["--no-sandbox"]}`)
+- `lib_mermaid.py`: replace `_find_puppeteer_config()` (a `find` on the whole Git
+  tree, `hgit.find_file_in_git_tree()`) and the copy of
+  `_write_puppeteer_config_with_screen_size()` with one
+  `_write_puppeteer_config(dst_file_path, width, height)`:
+  - Always writes `{"args": ["--no-sandbox"]}` to
+    `in_file_path_orig + ".puppeteer_config.json"`, plus `--screen-info` when
+    `width > 0`
+  - The caller removes the file after `mmdc`, as today for the temp copy
+- Tests: `dev_scripts_helpers/dockerize/test/test_lib_mermaid.py`: unit tests of
+  `_write_puppeteer_config()` with and without a width (read the JSON back); the
+  existing render test still passes
+
+## PR_T1: Fix the pytest Config
+
+### PR_T1: Changes
+
+- `conftest.py`: remove the `PYANNOTATE` block (lines 185-216)
+- `--dbg` / `--dbg_verbosity` without `-s`: raise `pytest.UsageError("add -s ...")`
+  and remove the `sys.argv` patch (`D58`)
+- `pytest.ini`:
+  - Add `--strict-markers` to `addopts`
+  - Register `qa` (used by `hunit_test.py:1858`); `timeout` and `flaky` come from
+    `pytest-timeout` and `pytest-rerunfailures`, which register them
+  - Replace `norecursedirs = .git` with the pytest defaults plus `.git`, e.g.,
+    `*.egg .* _darcs build CVS dist node_modules venv {arch}` (check the defaults
+    of the installed pytest)
+- Keep `hunit_test.in_unit_test_mode()` (`D56`)
+- Tests: a test in a temp dir with `pytest.mark.misspelled` fails the collection
+  with `--strict-markers` (run pytest in a subprocess); `--dbg` without `-s` exits
+  with a usage error
+
+## PR_T2: Fix the PATH and the Venv Fallback of the Thin Environment
+
+### PR_T2: Changes
+
+- `thin_client_utils.sh` `set_path()`: add to `PATH` only the dirs of
+  `dev_scripts_helpers` (depth 2) that hold an executable file, skipping
+  `__pycache__`, `test`, `outcomes`, `old`, `OLD`
+- `activate_venv()`: remove `dassert_dir_exists $venv_dir` (line 282), so the
+  fallback to `/venv/client_venv.<tag>` runs; keep the `ERROR` + `abort` when
+  neither exists
+- Leave the `documentation/mkdocs` `PATH` entry for `PR_W3`
+- Tests: `dev_scripts_helpers/thin_client/test/`: source `setenv.sh` in a
+  subprocess and check that no `PATH` entry ends in `__pycache__`, `test`,
+  `outcomes`, `old`; with no `$HOME/src/venv/...` and a fake `/venv` dir the
+  fallback runs (or by hand, in the PR description, if it needs root)
+
+## PR_T4: Fix ctags.sh
+
+### PR_T4: Changes
+
+- Root `ctags.sh`: `exec ./dev_scripts_helpers/coding_tools/ctags.sh "$@"`
+- `dev_scripts_helpers/coding_tools/ctags.sh`:
+  - `FROM ubuntu:24.04` (20.04 is end of life)
+  - `git clone --depth 1 --branch <TAG> https://github.com/universal-ctags/ctags.git`,
+    a pinned release tag, without `GIT_SSL_NO_VERIFY=1`
+  - `rm -f $TAGS_FILE` in `run_tags.sh`, so a first run does not fail
+  - Do not append the leftover `"$@"` to the `run` command, which already holds
+    `bash -c ./run_tags.sh`
+- Tests: none; run `./ctags.sh --exclude docs` by hand, in the PR description, and
+  check that `tags` has no `docs/` entry
+
+## PR_L1: Move import_check into linters2
+
+### PR_L1: Changes
+
+- `git mv import_check linters2/import_check`; update the imports
+  (`import_check.show_imports` -> `linters2.import_check.show_imports`) and the
+  docstrings
+- `lib_tasks_lint.py:212`: `find -wholename '*import_check/detect_import_cycles.py'`
+  still matches; check it
+- `pyproject.toml` and `linters2/lint.README.md`: `**/import_check/example/**` still
+  matches
+- Regenerate the goldens that embed `$GIT_ROOT/import_check/...` paths
+  (`--update_outcomes`, then read the diff)
+- Docs: `README.md` (diagram and dir list),
+  `docs/tools/codebase/all.import_check.reference.md`,
+  `docs/coding/all.submit_code_for_review.how_to_guide.md`,
+  `.claude/skills/testing.rules.md`
+- Migration note: `import_check.*` -> `linters2.import_check.*`
+- Tests: the moved tests pass with the new goldens
+
+## PR_L2: Remove linters and Keep Only linters2
+
+### PR_L2: Spec
+
+- Design, test plan, and risks:
+  [`06-spec.PR_L2.md`](/specs/HelpersTask1465/06-spec.PR_L2.md)
+
+### PR_L2: Changes
+
+- Add `linters2/action.py` with `Action` only
+- Switch `linters2/add_class_frames.py`, `fix_comments.py`, `normalize_import.py`,
+  `linters2/import_check/show_imports.py`, `dev_scripts_helpers/notebooks/jupytext.py`
+  to `linters2.action` and `linters2.linter_utils`
+- `git rm -r linters/ mypy.ini`
+- Docs: `CLAUDE.md`, `README.md`, `dev_scripts_helpers/dockerize/README.md`,
+  `docs/tools/linter/`, the docs that link to `linters/*.py` or `mypy.ini`
+- Migration note: `linters.action` -> `linters2.action`, `linters.utils` ->
+  `linters2.linter_utils`, `amp_*` linters removed
+- Tests: `linters2/test/test_action.py`; the tests of `linters2/` pass
+
+## PR_T3: Make the Git Hooks Robust
+
+### PR_T3: Spec
+
+- Design, test plan, and risks:
+  [`06-spec.PR_T3.md`](/specs/HelpersTask1465/06-spec.PR_T3.md)
+
+### PR_T3: Changes
+
+- `install_hooks.py`: relative symlinks (`D57`)
+- `git_hooks/utils.py`: find `ruff` next to `sys.executable`, then on `PATH`, else
+  fail; Gitleaks image pinned to `v8.30.1`, as in CI
+- `hdocker.get_docker_engine()`: on macOS with no env var, `apple` only when
+  `container` is installed, else `docker`
+- Pin `ruff==0.17.6` in `thin_client/pyproject.toml` (`uv lock`, no upgrade) and
+  `rev: v0.17.6` in `.pre-commit-config.yaml`
+- Docs: `docs/tools/git/all.git_hooks.reference.md`, `all.gitleaks.how_to_guide.md`
+- Tests: `test_install_hooks.py` (moved repo, submodule), `test_hdocker.py`
+  (engine fallback), the ruff fail path
+
+## PR_T5: Add the Checks of the Design Invariants
+
+### PR_T5: Spec
+
+- Design, test plan, and risks:
+  [`06-spec.PR_T5.md`](/specs/HelpersTask1465/06-spec.PR_T5.md)
+
+### PR_T5: Changes
+
+- `helpers/test/test_design_invariants.py`: no cycle in the top-level imports of
+  `helpers/*.py`; the 9 low-level modules import only each other; the general
+  modules import with the optional packages blocked (subprocess)
+- `helpers/hmarkdown_toc.py`: import `hmarkdown_headers` and `hmarkdown_rules`
+  instead of `hmarkdown`, which breaks the only cycle
+- Docs: `all.design_invariants.explanation.md` (the **Check** of `I6` and `I9`, the
+  broken "Known Gaps" link); the invariants table of `04-plan.md`

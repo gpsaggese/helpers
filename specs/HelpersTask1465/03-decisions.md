@@ -689,6 +689,62 @@
 - **Alternatives**: keep them, or move them under `dev_scripts_helpers/`
 - **Status**: accepted (2026-11-30)
 
+### `D54` (Sort the root files added after #1465)
+
+- **Decision**: in `PR_C1`
+  - Delete `audit.ci_tests.md`, a one-off report of local vs CI test runs
+  - Move `pytest_skip_conditions.md` to
+    `docs/tools/testing_profiling/all.pytest_skip_conditions.reference.md`
+  - Move `open_issues.md` (the "Deploy Linter2" epic) to `linters2/`, next to the
+    code it describes
+- **Why**: chosen by the maintainer
+- **Alternatives**: keep `open_issues.md` at the root, or delete all three files
+- **Status**: accepted (2026-12-04)
+
+### `D55` (Keep the E731 ignore)
+
+- **Decision**: `PR_C2` keeps the `E731` ignore of `pyproject.toml`, which now has a
+  comment
+- **Why**: chosen by the maintainer; removing it needs 87 edits (`ruff check
+  --select E731`, 2026-12-04), so `PR_C2` stays a config-only PR
+- **Alternatives**: remove the ignore and turn the lambdas into functions
+- **Status**: accepted (2026-12-04)
+
+### `D56` (Keep in_unit_test_mode)
+
+- **Decision**: `PR_T1` keeps `hunit_test.in_unit_test_mode()`
+- **Why**: chosen by the maintainer; nothing in `helpers` calls it, but
+  `helpers/test/docs/all.write_unit_tests.how_to_guide.md` tells users to call it,
+  so including repos may use it (`I8`)
+- **Alternatives**: remove it and its doc, with a migration note
+- **Status**: accepted (2026-12-04)
+
+### `D57` (Link the git hooks with relative symlinks)
+
+- **Decision**: `install_hooks.py` links each hook with a path relative to the hooks
+  dir, computed with `os.path.relpath()`
+- **Why**:
+  - Chosen by the maintainer
+  - The link survives a moved repo, and it is the same on the host and in the
+    container, so a test run in the container no longer relinks the host hooks to
+    `/app/...`
+  - It works for a submodule, whose hooks dir is `.git/modules/<name>/hooks`
+- **Alternatives**: `core.hooksPath`, which needs hook files named without `.py`
+  and replaces the other hooks of the including repo
+- **Status**: accepted (2026-12-04); answers the open question of the `T` theme
+
+### `D58` (Make --dbg fail without -s)
+
+- **Decision**: `pytest --dbg` without `-s` stops with a usage error that says to
+  add `-s`; the `sys.argv` patch of `conftest.py` goes
+- **Why**:
+  - The patch runs after pytest parsed the command line, so it has no effect
+  - Tested on 2026-12-04 with pytest 9.2: neither stopping the global capture in
+    `pytest_configure` nor `capturemanager.global_and_fixture_disabled()` around
+    `pytest_runtest_protocol` shows the output of a test
+- **Alternatives**: keep `--dbg` silent, with only a log file
+- **Status**: proposed (2026-12-04), a default of the `v0.6` specs
+
 ## Downstream
 
 ### `D28` (Leave the downstream follow-up PRs for later)
