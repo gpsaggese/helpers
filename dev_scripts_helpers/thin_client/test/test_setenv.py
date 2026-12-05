@@ -341,3 +341,58 @@ class TestSetenvOutput(_SetenvTestCase):
                     f"Environment variable {var_name} should not be empty",
                 )
                 _LOG.debug("Environment variable %s=%s", var_name, value)
+
+
+# #############################################################################
+# TestSetenvPath
+# #############################################################################
+
+
+class TestSetenvPath(_SetenvTestCase):
+    """
+    Test the `PATH` that `set_path()` of `thin_client_utils.sh` builds.
+    """
+
+    def test_set_path_skips_test_and_scratch_dirs(self) -> None:
+        """
+        Test that no dir of tests, caches, or old scripts is in the `PATH`.
+
+        `set_path()` runs on the repo's `dev_scripts_helpers` in a clean bash,
+        not through `setenv.sh`, whose test wrapper creates an extra
+        `dev_scripts_helpers` dir that the mkdocs `PATH` entry does not handle.
+        """
+        helpers_root = hgit.find_helpers_root()
+        dev_script_dir = os.path.join(helpers_root, "dev_scripts_helpers")
+        # Build the `PATH` in a clean bash, then print it on one marked line.
+        script_txt = f"""
+            export GIT_ROOT_DIR={helpers_root}
+            source {self.thin_client_utils_path} > /dev/null 2>&1
+            set_path {dev_script_dir} > /dev/null 2>&1
+            echo "PATH_RESULT=$PATH"
+        """
+        script_txt = hprint.dedent(script_txt)
+        script_path = os.path.join(self.get_scratch_space(), "tmp.set_path.sh")
+        hio.to_file(script_path, script_txt)
+        return_code, output = hsystem.system_to_string(
+            f"env -i HOME={os.environ['HOME']} PATH=/usr/bin:/bin bash {script_path}",
+            abort_on_error=False,
+        )
+        self.assertEqual(return_code, 0, f"set_path failed: {output}")
+        path_line = [
+            l for l in output.split("\n") if l.startswith("PATH_RESULT=")
+        ]
+        self.assertEqual(len(path_line), 1, f"No PATH in output: {output}")
+        path_dirs = path_line[0][len("PATH_RESULT=") :].split(":")
+        # Check that the `PATH` has the dev scripts.
+        self.assertIn(os.path.join(dev_script_dir, "git"), path_dirs)
+        # Check that no test, cache, or old dir is in the `PATH`.
+        skipped_names = ("__pycache__", "test", "outcomes", "old", "OLD")
+        bad_dirs = [d for d in path_dirs if os.path.basename(d) in skipped_names]
+        self.assertEqual(bad_dirs, [])
+        # Check that no dir under the skipped names is in the `PATH`.
+        under_skipped = [
+            d
+            for d in path_dirs
+            if any(f"/{name}/" in d for name in skipped_names)
+        ]
+        self.assertEqual(under_skipped, [])
