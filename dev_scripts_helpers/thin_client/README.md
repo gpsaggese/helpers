@@ -126,9 +126,11 @@ This directory has no subdirectories.
 ### What It Does
 
 - Prints the program running in every tmux pane (e.g., `claude code`, `pytest`,
-  `vim`, `empty`)
-- Infers the state of each pane (`running`, `waiting for input`,
-  `waiting for answer`, `dead`) from its processes and last output
+  `vim`, `-` for an idle shell)
+- Infers the state of each pane from its processes and last output:
+  `running` (blue), `blocked` on the user (red), `done` (green), `dead`, or `-`
+- Renames the windows to match their programs (e.g., `cc` for Claude Code),
+  unless `--no_update` is passed
 
 ### Examples
 
@@ -145,6 +147,16 @@ This directory has no subdirectories.
 - List the panes of all the tmux sessions:
   ```bash
   > tmux_status.py --all_sessions
+  ```
+
+- List the panes without renaming the windows:
+  ```bash
+  > tmux_status.py --no_update
+  ```
+
+- Show which windows would be renamed:
+  ```bash
+  > tmux_status.py --dry_run
   ```
 
 ## `test_helpers.sh`

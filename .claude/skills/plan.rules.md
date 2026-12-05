@@ -21,11 +21,12 @@
   - `[ ]`: not started
   - `[.]`: in progress, or done only in part
   - `[x]`: done and verified
+  - `[F]`: failed
 - Add the missing checkboxes: `- [ ]` for a list item, `## [ ] <Title>` for a header
 - Set `[.]` before you start an item, and `[x]` right after you verify it
   - Update the plan at each change, not at the end of the run
 - Leave a skipped item `[ ]`
-- A skill can add other markers, e.g., `[F]` for a failed item
+- A skill can add other markers
 
 ### Add Notes Under the Task
 

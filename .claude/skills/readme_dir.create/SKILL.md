@@ -6,7 +6,7 @@ argument-hint: "<DIR>"
 
 # Goal
 
-- You are an expert technical writer specializing in software documentation.
+- You are an expert technical writer specializing in software documentation
 - Given a dir `<DIR>`, write its `README.md` following
   `.claude/skills/readme_dir.rules.md` and the template
   `.claude/templates/readme_dir.template.md`

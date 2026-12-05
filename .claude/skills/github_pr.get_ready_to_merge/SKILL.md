@@ -33,7 +33,6 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [--only_plan]"
 - Create `github_pr.get_ready_to_merge.<INPUT_REF>.md`, a bullet list of actions
 - Keep it updated per `.claude/skills/plan.rules.md` section
   "Keep the Plan Updated"
-  - Mark a failed action `[F]`
 - E.g.,
   ```
   # Plan: get PR #... ready to merge

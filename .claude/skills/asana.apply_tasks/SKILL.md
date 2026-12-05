@@ -8,9 +8,13 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 
 - Apply a plan of Asana changes, e.g., `asana.create_tasks.<INPUT_REF>.md`, one task
   at a time
-- For each task: print the changes, ask the user to confirm, apply the changes, print
-  the link of the task, and move to the next task
-  - With `--no_confirm`, do not ask
+- For each task:
+  - Print the changes
+  - Ask the user to confirm
+    - With `--no_confirm`, do not ask
+  - Apply the changes
+  - Print the link of the task
+  - Move to the next task
 
 # Plan Only (`--only_plan`)
 
@@ -22,9 +26,12 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 
 # No Confirm (`--no_confirm`)
 
-- With `--no_confirm`, apply all the tasks, and follow `.claude/skills/plan.rules.md`
-  section "Skip Confirmations with `--no_confirm`"
-  - The flag is the approval of the plan as written, for `prompts/asana.rules.md`
+- With `--no_confirm`:
+  - Apply all the tasks
+  - Follow `.claude/skills/plan.rules.md` section
+    "Skip Confirmations with `--no_confirm`"
+  - The flag is the approval of the plan as written, for
+    `.claude/skills/asana.rules.md`
     `## Approval Gate`
 - Skip `## Ask for Confirmation`
 - These cases need a decision of the user, so skip the write:
@@ -32,13 +39,20 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
     update it
   - A current value differs from the `<OLD>` value: do not change the field
   - A value is marked ``(see `Needs Decision`)``
-  - A name matches no user, section, or option, or two or more
+  - A name matches none, or two or more, of the:
+    - Users
+    - Sections
+    - Options
   - A new email changes the write
   - An action is unclear, or outside Asana
   - A comment needs the link of a task that does not exist
 - Apply the other writes of the same task
-- If a due date is in the past, use today, and note the change
-- If the task is completed, apply the writes, and note that it is completed
+- If a due date is in the past:
+  - Use today
+  - Note the change
+- If the task is completed:
+  - Apply the writes
+  - Note that it is completed
 
 # Execution Notes
 
@@ -54,16 +68,16 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 - Omit a note with no content
 - Tick an item `[x]` only if it has no `Not executed` note
   - Mark `[.]` an item written in part, and leave `[ ]` an item with no write
-- A new run reads the notes, which are records and not actions, and applies only what
-  is not executed
+- A new run reads the notes, and applies only what is not executed
+  - The notes are records and not actions
 
 # Conventions
 
-- Read `prompts/asana.rules.md` before the first step, at every run
+- Read `.claude/skills/asana.rules.md` before the first step, at every run
   - If the file does not exist, stop and tell the user
-- The plan format is in `prompts/asana.rules.md` `## Plan Format`
-- Follow `prompts/asana.rules.md` `## Approval Gate`, with one difference: the user
-  approves each task separately, unless `--no_confirm` is set
+- The plan format is in `.claude/skills/asana.rules.md` `## Plan Format`
+- Follow `.claude/skills/asana.rules.md` `## Approval Gate`, with one difference:
+  the user approves each task separately, unless `--no_confirm` is set
 - Follow the markdown conventions in `.claude/skills/markdown.rules.md`
 
 # Arguments
@@ -118,17 +132,23 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 
 - Read `<PLAN_FILE>` again, since the user can edit it between two tasks
 - For a new task, run `search_tasks` on its name and topic
-  - If a similar task exists, show it, and ask to create, to update it, or to skip
+  - If a similar task exists, show it, and ask to:
+    - Create the new task
+    - Update the similar task
+    - Skip
 - For an existing task, call `get_task` with its comments and sub-tasks
   - If a current value differs from the `<OLD>` value of the plan, show it and ask
   - Drop a comment or a sub-task that exists already, and say so
   - Say if the task is completed
 - For a task that tracks an email contact, search for new emails, as in
-  `prompts/asana.rules.md` `## Search for a Contact`
+  `.claude/skills/asana.rules.md` `## Search for a Contact`
   - Show a new email that changes the plan
 - If a due date is in the past, show it and propose today
-- Find the GIDs of the section, the `Status` option, and the assignee
-  - If a name matches no user, or two or more users, ask the user
+- Find the GIDs of:
+  - The section
+  - The `Status` option
+  - The assignee
+- If a name matches no user, or two or more users, ask the user
 
 ### Preview the Task
 
@@ -163,7 +183,7 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
   ```
 - Turn an `Action` bullet into its Asana write
   - A comment described in words: write the full text of the comment
-  - A copy of an email: follow `prompts/asana.rules.md` `# Emails in Asana`
+  - A copy of an email: follow `.claude/skills/asana.rules.md` `# Emails in Asana`
   - An action outside Asana, e.g., fill a Google Doc or send an email: show it as
     `Not done by this skill`
   - An unclear action: ask the user, e.g., whether to post it as a comment
@@ -177,8 +197,10 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
   - **Apply**: write the changes of the preview
   - **Skip**: write nothing, and move to the next task
   - **Stop**: write nothing, and end the run
-- If the user asks for an edit, update `<PLAN_FILE>`, print the new preview, and ask
-  again
+- If the user asks for an edit:
+  - Update `<PLAN_FILE>`
+  - Print the new preview
+  - Ask again
 - A decision that the user gives with the approval goes in the task notes
 
 ### Apply the Changes
@@ -235,7 +257,7 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 - Never delete a task
 - Use the mailboxes and the calendars in read-only mode
 - Do not send messages or edit documents outside Asana
-- Do not commit `<PLAN_FILE>`, as in `prompts/asana.rules.md` `## Privacy`
+- Do not commit `<PLAN_FILE>`, as in `.claude/skills/asana.rules.md` `## Privacy`
 
 # Examples
 
@@ -245,12 +267,12 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
   ```
 - **Good** (one preview, one approval, one link)
   ```text
-  [1/6] CREATE: Identify the supply-side target customers
-    Section: Customers
+  [1/6] CREATE: Write the onboarding doc
+    Section: Docs
     Due: 2026-12-05
-    Assignee: Giles Greene
+    Assignee: Jane Doe
   -> Apply
-  Created: Identify the supply-side target customers <TASK_URL>
+  Created: Write the onboarding doc <TASK_URL>
   ```
 
 # Verification

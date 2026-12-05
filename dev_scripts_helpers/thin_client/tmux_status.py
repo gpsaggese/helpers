@@ -3,14 +3,21 @@
 """
 Print the program running in every tmux pane and its state.
 
-The program (e.g., `claude code`, `pytest`, `vim`, `empty`) is found from the
-processes attached to the pane's TTY. The state (e.g., `running`,
-`waiting for input`, `waiting for answer`) is inferred from the program and
-from the last lines shown in the pane.
+The program (e.g., `claude code`, `pytest`, `vim`) is found from the processes
+attached to the pane's TTY. The state is inferred from the program and from the
+last lines shown in the pane:
+- `running` (blue): the program is working
+- `blocked` (red): the program waits for the user to continue its task
+- `done` (green): Claude Code completed the previous prompt
+- `-`: there is no state, e.g., for an idle shell or an editor
+
+By default the tmux windows are renamed to match their program (e.g., `cc` for
+Claude Code). A window with only idle shells keeps its name, unless the name
+refers to a program that is not running anymore.
 
 # Usage Example
 
-- List the panes of the current tmux session:
+- List the panes of the current tmux session and rename its windows:
 > tmux_status.py
 
 - List the panes of a specific tmux session:
@@ -18,6 +25,12 @@ from the last lines shown in the pane.
 
 - List the panes of all the tmux sessions:
 > tmux_status.py --all_sessions
+
+- List the panes without renaming the windows:
+> tmux_status.py --no_update
+
+- Show which windows would be renamed:
+> tmux_status.py --dry_run
 
 Import as:
 
@@ -28,6 +41,8 @@ import argparse
 import logging
 import os
 import re
+import shlex
+import sys
 from typing import Dict, List, NamedTuple, Tuple
 
 import helpers.hdbg as hdbg
@@ -51,6 +66,10 @@ _PYTESTS = {"pytest", "py.test"}
 
 # Programs that can run `pytest` in a container, where `ps` can't see it.
 _PYTEST_WRAPPERS = {"docker", "docker-compose", "i", "invoke"}
+
+# Window names referring to a program, which are stale for an idle window.
+# `*CC*` is the name set by the `cc` script.
+_PROGRAM_WINDOW_NAMES = {"cc", "*CC*", "pytest"} | _EDITORS
 
 # Last line of a pane showing that a program is blocked on the user.
 _PROMPT_RE = re.compile(
@@ -189,14 +208,14 @@ def _get_processes_by_tty() -> Dict[str, List[_Process]]:
 
 def _capture_pane(pane_id: str) -> List[str]:
     """
-    Get the non-empty lines visible in a pane.
+    Get the lines visible in a pane.
 
     :param pane_id: tmux pane id, e.g., `%12`
-    :return: non-empty lines, from top to bottom
+    :return: lines, from top to bottom, including the empty ones
     """
     cmd = f"tmux capture-pane -p -t '{pane_id}'"
     _, output = hsystem.system_to_string(cmd)
-    lines = [line.rstrip() for line in output.splitlines() if line.strip()]
+    lines = [line.rstrip() for line in output.splitlines()]
     return lines
 
 
@@ -240,29 +259,121 @@ def _get_program_name(args: str) -> str:
     return name
 
 
-def _classify_claude(lines: List[str], title: str) -> _PaneStatus:
+def _is_claude_menu_open(lines: List[str]) -> bool:
+    """
+    Check whether Claude Code shows options for the user to choose from.
+
+    This is the case for a question or a permission request, e.g.,
+    ```
+    │ Create the task?
+    ❯ 1. Apply
+      2. Skip
+    ```
+
+    :param lines: non-empty lines visible in the pane
+    :return: True if a menu is open
+    """
+    footer = "\n".join(lines[-5:])
+    has_footer = bool(
+        re.search(r"Enter to (select|confirm)|Esc to cancel", footer)
+    )
+    # The footer can be out of sight, so look for the selected option too.
+    selected = [
+        idx
+        for idx, line in enumerate(lines)
+        if re.match(r"❯ \d+\. ", line.strip())
+    ]
+    has_options = False
+    if selected:
+        below = lines[selected[-1] + 1 :]
+        # An open menu replaces the input box, so neither its prompt nor its
+        # status bar can be below the selected option.
+        input_box_re = re.compile(r"^❯|-- INSERT --|shift\+tab|\? for shortcuts")
+        has_options = any(
+            re.match(r"\s+\d+\. ", line) for line in below
+        ) and not any(map(input_box_re.search, below))
+        # The last option can be the selected one.
+        has_options |= "Chat about this" in lines[selected[-1]]
+    return has_footer or has_options
+
+
+def _get_claude_question(lines: List[str], default: str) -> str:
+    """
+    Get the question asked by an open menu of Claude Code.
+
+    :param lines: non-empty lines visible in the pane
+    :param default: value to return if no question is found
+    :return: question text
+    """
+    # The question is typically in a box with a left border, wrapped on several
+    # lines.
+    boxed = [line.lstrip("│ ") for line in lines[-30:] if line.startswith("│")]
+    questions = [line.strip(" │") for line in lines[-30:] if line.endswith("?")]
+    if boxed:
+        question = " ".join(boxed)
+    elif questions:
+        question = questions[-1]
+    else:
+        question = default
+    return question
+
+
+def _is_claude_blocked(screen: List[str]) -> bool:
+    """
+    Check whether the last turn of Claude Code needs the user to continue.
+
+    This happens when the turn was interrupted, or when the last paragraph of
+    the reply asks a question.
+
+    :param screen: lines visible in the pane, including the empty ones
+    :return: True if Claude Code waits for the user to continue its task
+    """
+    # E.g., `✻ Brewed for 54s · done 8:55 AM` closes a reply.
+    ends = [
+        idx for idx, line in enumerate(screen) if re.match(r"✻ \S+ for \d", line)
+    ]
+    end = ends[-1] if ends else -1
+    is_interrupted = any(
+        re.search(r"⎿\s+Interrupted", line) for line in screen[end + 1 :]
+    )
+    # Walk back over the last paragraph of the reply.
+    paragraph: List[str] = []
+    for line in reversed(screen[: max(end, 0)]):
+        if line:
+            paragraph.append(line)
+        elif paragraph:
+            break
+    is_asking = any(re.search(r"\?(\s|$)", line) for line in paragraph)
+    return is_interrupted or is_asking
+
+
+def _classify_claude(screen: List[str], title: str) -> _PaneStatus:
     """
     Infer the state of a pane running Claude Code.
 
-    :param lines: non-empty lines visible in the pane
+    :param screen: lines visible in the pane, including the empty ones
     :param title: pane title, which Claude Code sets to the task name
     :return: status of the pane
     """
+    lines = [line for line in screen if line]
     # Drop the status glyph in front of the task name.
     task = re.sub(r"^[^\w/]+", "", title)
+    detail = task
     footer = "\n".join(lines[-5:])
     # E.g., `· Bootstrapping… (11s · ↓ 1.6k tokens)`.
     spinner_re = re.compile(r"^[·✢✣✳✶✻✽∗*+] \S.*…( \(.*)?$")
     is_spinning = any(spinner_re.match(line) for line in lines[-30:])
-    if re.search(r"Enter to (select|confirm)|Esc to cancel", footer):
-        # A menu or a permission request is open: report its question.
-        questions = [line for line in lines[-30:] if line.endswith("?")]
-        detail = questions[-1].strip(" │") if questions else task
-        status = _PaneStatus("claude code", "waiting for answer", detail)
+    if _is_claude_menu_open(lines):
+        # Report the question of the menu.
+        detail = _get_claude_question(lines, task)
+        state = "blocked"
     elif is_spinning or "esc to interrupt" in footer:
-        status = _PaneStatus("claude code", "running", task)
+        state = "running"
+    elif _is_claude_blocked(screen):
+        state = "blocked"
     else:
-        status = _PaneStatus("claude code", "waiting for input", task)
+        state = "done"
+    status = _PaneStatus("claude code", state, detail)
     return status
 
 
@@ -287,24 +398,25 @@ def _classify_empty(lines: List[str], processes: List[_Process]) -> _PaneStatus:
     match = re.search(r"RC: (\d+)", "\n".join(lines[-2:]))
     if match:
         details.append(f"last command RC={match.group(1)}")
-    status = _PaneStatus("empty", "waiting for input", "; ".join(details))
+    status = _PaneStatus("-", "-", "; ".join(details))
     return status
 
 
 def _classify_pane(
-    pane: _Pane, processes: List[_Process], lines: List[str]
+    pane: _Pane, processes: List[_Process], screen: List[str]
 ) -> _PaneStatus:
     """
     Infer program and state of a pane.
 
     :param pane: pane to classify
     :param processes: processes attached to the pane's TTY
-    :param lines: non-empty lines visible in the pane
+    :param screen: lines visible in the pane, including the empty ones
     :return: status of the pane
     """
     _LOG.debug(hprint.to_str("pane processes"))
     if pane.is_dead:
-        return _PaneStatus("empty", "dead", "")
+        return _PaneStatus("-", "dead", "")
+    lines = [line for line in screen if line]
     # Keep the foreground processes, besides the idle shell of the pane.
     foreground = [
         (process, _get_program_name(process.args))
@@ -321,11 +433,11 @@ def _classify_pane(
     names = [name for _, name in foreground]
     last_line = lines[-1] if lines else ""
     is_at_prompt = bool(_PROMPT_RE.search(last_line))
-    state = "waiting for input" if is_at_prompt else "running"
+    state = "blocked" if is_at_prompt else "running"
     # Check the programs from the most to the least informative, since a pane
     # typically runs a chain of processes (e.g., wrapper script and program).
     if "claude" in names:
-        status = _classify_claude(lines, pane.title)
+        status = _classify_claude(screen, pane.title)
     elif _PYTESTS.intersection(names):
         args = next(p.args for p, n in foreground if n in _PYTESTS)
         status = _PaneStatus("pytest", state, args)
@@ -333,10 +445,10 @@ def _classify_pane(
         process, name = next(x for x in foreground if x[1] in _EDITORS)
         files = [t for t in process.args.split()[1:] if not t.startswith("-")]
         detail = " ".join(os.path.basename(f) for f in files)
-        status = _PaneStatus(name, "waiting for input", detail)
+        status = _PaneStatus(name, "-", detail)
     elif _PAGERS.intersection(names):
         name = next(name for name in names if name in _PAGERS)
-        status = _PaneStatus(name, "waiting for input", "")
+        status = _PaneStatus(name, "blocked", "")
     else:
         # Report the leader of the foreground process group.
         leaders = [n for p, n in foreground if p.pid == p.pgid]
@@ -351,33 +463,97 @@ def _classify_pane(
 
 
 # #############################################################################
+# Window names
+# #############################################################################
+
+
+def _get_window_name(window_name: str, programs: List[str]) -> str:
+    """
+    Compute the name of a window from the programs running in its panes.
+
+    :param window_name: current name of the window
+    :param programs: program of each pane of the window, `-` for an idle pane
+    :return: new name of the window, e.g., `cc` for Claude Code
+    """
+    running = [program for program in programs if program != "-"]
+    if not running:
+        # Keep a name chosen by the user, but drop a stale program name.
+        name = "" if window_name in _PROGRAM_WINDOW_NAMES else window_name
+    elif running[0] == "claude code":
+        name = "cc"
+    elif running[0].startswith("pytest"):
+        name = "pytest"
+    else:
+        name = running[0]
+    return name
+
+
+def _update_window_names(
+    pane_statuses: List[Tuple[_Pane, _PaneStatus]], *, dry_run: bool
+) -> List[Tuple[_Pane, _PaneStatus]]:
+    """
+    Rename the tmux windows to match the programs running in them.
+
+    :param pane_statuses: panes with their status
+    :param dry_run: if True, only show what would be done without doing it
+    :return: panes with the up-to-date window names, with their status
+    """
+    # A window can have several panes.
+    windows: Dict[Tuple[str, str], List[Tuple[_Pane, _PaneStatus]]] = {}
+    for pane, status in pane_statuses:
+        key = (pane.session, pane.window_index)
+        windows.setdefault(key, []).append((pane, status))
+    updated = []
+    for (session, window_index), window in windows.items():
+        pane = window[0][0]
+        old_name = pane.window_name
+        new_name = _get_window_name(
+            old_name, [status.program for _, status in window]
+        )
+        if new_name != old_name:
+            target = f"{session}:{window_index}"
+            if dry_run:
+                _LOG.warning(
+                    "[DRY_RUN] Would rename window '%s' from '%s' to '%s'",
+                    target,
+                    old_name,
+                    new_name,
+                )
+                new_name = old_name
+            else:
+                _LOG.debug(
+                    "Renaming window '%s' from '%s' to '%s'",
+                    target,
+                    old_name,
+                    new_name,
+                )
+                # The pane id identifies its window without ambiguity.
+                cmd = (
+                    f"tmux rename-window -t '{pane.pane_id}' "
+                    f"-- {shlex.quote(new_name)}"
+                )
+                hsystem.system(cmd)
+        updated.extend(
+            (pane._replace(window_name=new_name), status)
+            for pane, status in window
+        )
+    return updated
+
+
+# #############################################################################
 # Report
 # #############################################################################
 
 
-def _format_table(rows: List[Tuple[str, ...]]) -> str:
+def _get_pane_statuses(
+    session: str, *, all_sessions: bool
+) -> List[Tuple[_Pane, _PaneStatus]]:
     """
-    Format rows as a table with left-aligned columns.
-
-    :param rows: rows of cells, including the header
-    :return: table, one row per line
-    """
-    widths = [max(len(cell) for cell in column) for column in zip(*rows)]
-    lines = []
-    for row in rows:
-        cells = [cell.ljust(width) for cell, width in zip(row, widths)]
-        lines.append("  ".join(cells).rstrip())
-    return "\n".join(lines)
-
-
-def _get_report(session: str, *, all_sessions: bool, max_detail_len: int) -> str:
-    """
-    Build the report about the panes of one or all the tmux sessions.
+    Get the status of the panes of one or all the tmux sessions.
 
     :param session: session to list, or empty string for the current one
     :param all_sessions: if True, list the panes of all the sessions
-    :param max_detail_len: maximum number of characters of the detail column
-    :return: table describing the panes
+    :return: panes with their status
     """
     panes = _get_panes()
     if not all_sessions:
@@ -386,14 +562,63 @@ def _get_report(session: str, *, all_sessions: bool, max_detail_len: int) -> str
         hdbg.dassert_in(session, sessions, "Unknown tmux session")
         panes = [pane for pane in panes if pane.session == session]
     processes_by_tty = _get_processes_by_tty()
+    # Ignore this script, so that its own pane is not reported as busy.
+    own_pgid = os.getpgrp()
+    pane_statuses = []
+    for pane in panes:
+        tty = pane.tty.replace("/dev/", "", 1)
+        processes = [
+            process
+            for process in processes_by_tty.get(tty, [])
+            if process.pgid != own_pgid
+        ]
+        status = _classify_pane(pane, processes, _capture_pane(pane.pane_id))
+        pane_statuses.append((pane, status))
+    return pane_statuses
+
+
+def _format_table(rows: List[Tuple[str, ...]], *, use_color: bool) -> str:
+    """
+    Format rows as a table with left-aligned columns.
+
+    :param rows: rows of cells, including the header
+    :param use_color: if True, color the cells storing a state
+    :return: table, one row per line
+    """
+    state_colors = {"running": "blue", "blocked": "red", "done": "green"}
+    widths = [max(len(cell) for cell in column) for column in zip(*rows)]
+    state_idx = rows[0].index("STATE")
+    lines = []
+    for row in rows:
+        cells = [cell.ljust(width) for cell, width in zip(row, widths)]
+        state = row[state_idx]
+        if use_color and state in state_colors:
+            # Color after padding, since color codes would break the widths.
+            cells[state_idx] = hprint.color_highlight(
+                cells[state_idx], state_colors[state]
+            )
+        lines.append("  ".join(cells).rstrip())
+    return "\n".join(lines)
+
+
+def _format_report(
+    pane_statuses: List[Tuple[_Pane, _PaneStatus]],
+    *,
+    max_detail_len: int,
+    use_color: bool,
+) -> str:
+    """
+    Build the table describing the panes.
+
+    :param pane_statuses: panes with their status
+    :param max_detail_len: maximum number of characters of the detail column
+    :param use_color: if True, color the states
+    :return: table describing the panes
+    """
     rows: List[Tuple[str, ...]] = [
         ("PANE", "WINDOW", "PROGRAM", "STATE", "DETAIL")
     ]
-    for pane in panes:
-        tty = pane.tty.replace("/dev/", "", 1)
-        status = _classify_pane(
-            pane, processes_by_tty.get(tty, []), _capture_pane(pane.pane_id)
-        )
+    for pane, status in pane_statuses:
         detail = status.detail
         if len(detail) > max_detail_len:
             detail = detail[: max_detail_len - 3] + "..."
@@ -401,7 +626,7 @@ def _get_report(session: str, *, all_sessions: bool, max_detail_len: int) -> str
         rows.append(
             (target, pane.window_name, status.program, status.state, detail)
         )
-    return _format_table(rows)
+    return _format_table(rows, use_color=use_color)
 
 
 # #############################################################################
@@ -428,6 +653,17 @@ def _parse() -> argparse.ArgumentParser:
         action="store_true",
         help="List the panes of all the tmux sessions",
     )
+    hparser.add_bool_arg(
+        parser,
+        "update",
+        default_value=True,
+        help_="Rename the windows to match their programs",
+    )
+    parser.add_argument(
+        "--dry_run",
+        action="store_true",
+        help="Show what would be done without actually doing it",
+    )
     parser.add_argument(
         "--max_detail_len",
         type=int,
@@ -441,10 +677,16 @@ def _parse() -> argparse.ArgumentParser:
 def _main(parser: argparse.ArgumentParser) -> None:
     args = parser.parse_args()
     hdbg.init_logger(verbosity=args.log_level, use_exec_path=True)
-    report = _get_report(
-        args.session,
-        all_sessions=args.all_sessions,
+    pane_statuses = _get_pane_statuses(
+        args.session, all_sessions=args.all_sessions
+    )
+    if args.update:
+        pane_statuses = _update_window_names(pane_statuses, dry_run=args.dry_run)
+    report = _format_report(
+        pane_statuses,
         max_detail_len=args.max_detail_len,
+        # Avoid color codes when the output is redirected.
+        use_color=sys.stdout.isatty(),
     )
     # Use `print` since the table is the output of the script.
     print(report)

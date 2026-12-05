@@ -30,7 +30,6 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [--only_plan]"
 - Create `github_pr.pass_local_tests.<INPUT_REF>.md`: a bullet list of actions
 - Keep it updated per `.claude/skills/plan.rules.md` section
   "Keep the Plan Updated"
-  - Mark a failed action `[F]`
 
 ## Run Local Regressions
 - Run full test suite locally:
