@@ -83,11 +83,11 @@ some helpful tips and resources to guide you through your first review.
   - Dir structure
 - Here are some links to example code:
   - Classes, functions and scripts:
-    - [`/import_check/show_imports.py`](/import_check/show_imports.py)
+    - [`/linters2/import_check/show_imports.py`](/linters2/import_check/show_imports.py)
     - [`/linters/amp_fix_md_links.py`](/linters/amp_fix_md_links.py)
     - [`/helpers/lib_tasks_lint.py`](/helpers/lib_tasks_lint.py)
   - Unit tests:
-    - [`/import_check/test/test_show_imports.py`](/import_check/test/test_show_imports.py)
+    - [`/linters2/import_check/test/test_show_imports.py`](/linters2/import_check/test/test_show_imports.py)
     - [`/linters/test/test_amp_fix_md_links.py`](/linters/test/test_amp_fix_md_links.py)
     - [`/helpers/test/test_lib_tasks_lint.py`](/helpers/test/test_lib_tasks_lint.py)
 

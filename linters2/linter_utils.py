@@ -20,7 +20,7 @@ ROOT_DIR = hgit.get_client_root(False)
 
 _DIRS_TO_EXCLUDE: List[str] = []
 
-_DIRS_TO_EXCLUDE_INIT = ["./import_check/example"]
+_DIRS_TO_EXCLUDE_INIT = ["./linters2/import_check/example"]
 
 FILES_TO_EXCLUDE = [
     "__init__.py",

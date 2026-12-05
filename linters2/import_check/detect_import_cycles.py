@@ -21,7 +21,7 @@ import networkx as nx
 
 import helpers.hdbg as hdbg
 import helpers.hparser as hparser
-import import_check.show_imports as ichshimp
+import linters2.import_check.show_imports as lichshim
 
 _LOG = logging.getLogger(__name__)
 
@@ -43,7 +43,7 @@ def _check_import_cycles(
     directory_dependencies = False
     external_dependencies = False
     show_cycles = True
-    nodes_info = ichshimp.retrieve_dependencies(
+    nodes_info = lichshim.retrieve_dependencies(
         module_path,
         dependency_level,
         directory_dependencies,
@@ -53,7 +53,7 @@ def _check_import_cycles(
     )
     # Build a graph.
     module_name = module_path.split("/")[-1]
-    dependence_graph_computer = ichshimp.DependenceGraphComputer(
+    dependence_graph_computer = lichshim.DependenceGraphComputer(
         nodes_info, module_name, show_cycles=show_cycles
     )
     dependence_graph_computer.collect_graph_data()
