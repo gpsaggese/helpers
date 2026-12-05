@@ -103,6 +103,8 @@
   - [ ] `PR_D8`
 - `v0.6` Clean repo: a clean repo root, one linter framework, and dev tools that fail
   loudly
+  - The stack order is `PR_C1`, `PR_C2`, `PR_C3`, `PR_T1`, `PR_T2`, `PR_T4`,
+    `PR_L1`, `PR_L2`, `PR_T3`, `PR_T5`, with no image release
   - [ ] `PR_C1`
   - [ ] `PR_C2`
   - [ ] `PR_C3`
@@ -205,10 +207,12 @@
 - The repo root holds only the files that the repo needs
 - Requirements: [`R12`](/specs/HelpersTask1465/01-prd.md#r12-clean-repo-root)
 
-### Open Questions
+### Answered Questions
 
-1. Do skills use `plan.md` and `tasks.md` at the root as scratch files, like
-   `/instr` uses `instr*.md`?
+1. No skill uses a root `plan.md` or `tasks.md`: only `.claude/commands/instr*.md`
+   and `create_instr` use root scratch files, `instr*.md` (read on 2026-12-04)
+2. The root files added after #1465: per
+   [`D54`](/specs/HelpersTask1465/03-decisions.md#d54-sort-the-root-files-added-after-1465)
 
 ## Linters (`L`)
 
@@ -217,10 +221,11 @@
 - `linters2/` is the only linter framework
 - Requirements: [`R13`](/specs/HelpersTask1465/01-prd.md#r13-one-linter-framework)
 
-### Open Questions
+### Answered Questions
 
-1. Does `linters2/linter_utils.py` already cover the code that `linters2/` imports
-   from `linters/`?
+1. `linters2/linter_utils.py` already has every function that the importers use
+   from `linters/utils.py`; only `linters/action.py` `Action` must be ported (read
+   on 2026-12-04)
 
 ## Test and Dev Tools (`T`)
 
@@ -232,9 +237,10 @@
   [`R14`](/specs/HelpersTask1465/01-prd.md#r14-dev-tools-fail-loudly),
   [`R15`](/specs/HelpersTask1465/01-prd.md#r15-dev-setup-survives-a-moved-repo)
 
-### Open Questions
+### Answered Questions
 
-1. Git hooks: use `core.hooksPath`, or keep symlinks with relative targets?
+1. Git hooks: symlinks with relative targets, per
+   [`D57`](/specs/HelpersTask1465/03-decisions.md#d57-link-the-git-hooks-with-relative-symlinks)
 
 ## Docs Site (`W`)
 
@@ -893,22 +899,22 @@
 ### `PR_C1`: [ ] Remove the stale files at the repo root and ignore the scratch files
 
 - **Changes**:
-  - Remove the empty files `instr.md`, `instr2.md`, `plan.md`, and `tasks.md`, and
-    add `instr*.md` to `.gitignore`, since `/instr`, `/instr2`, and `create_instr`
-    use them as scratch files
+  - Remove the empty files `instr.md`, `instr2.md`, and `tasks.md`, and add
+    `instr*.md` to `.gitignore`, since `/instr`, `/instr2`, and `create_instr` use
+    them as scratch files
   - Remove `testing_plan.md` and `todo_janitor.prompt.update_plan.md`
-  - Remove `todo_janitor.README.md` and `pyright.plan.md`, per
+  - Remove `todo_janitor.README.md`, per
     [`D27`](/specs/HelpersTask1465/03-decisions.md#d27-delete-the-todo-janitor-readme-and-the-pyright-plan)
   - Remove `CONTRIBUTING.md`, which describes UMD course materials, and update the
-    references in `.claude/skills/github.find_name_for_pr/SKILL.md` and
-    `docs/onboarding/all.prevent_bounty_spam.how_to_guide.md`
-  - Remove `pyright.txt`, the output of one local run
+    reference in `docs/onboarding/all.prevent_bounty_spam.how_to_guide.md`
+  - `plan.md`, `pyright.plan.md`, and `pyright.txt` are already gone (2026-12-04)
   - Add `tmp.*`, `tags`, and `run_tags.sh` to `.gitignore`
     - E.g., `devops/compose/tmp.docker-compose.yml`, which every invoke task that
       starts a container rewrites
   - Fix the docs that still call it `devops/compose/docker-compose.yml`
-  - Check the root files added after #1465 was written: `audit.ci_tests.md`,
-    `pytest_skip_conditions.md`
+  - Delete `audit.ci_tests.md`, move `pytest_skip_conditions.md` to
+    `docs/tools/testing_profiling/`, and move `open_issues.md` to `linters2/`, per
+    [`D54`](/specs/HelpersTask1465/03-decisions.md#d54-sort-the-root-files-added-after-1465)
 - **Unit tests**: none
 - **Requirements**: [`R12`](/specs/HelpersTask1465/01-prd.md#r12-clean-repo-root)
 - **Complexity**: low
@@ -918,8 +924,11 @@
 - **Changes**:
   - Remove `.isort.cfg`, since Ruff sorts the imports and the two configs disagree,
     and remove it from `_FILES_TO_LINK` in `create_all_helpers_links.py`
-  - Remove `[tool.pyrefly]`, `#[tool.fixit]`, the `E731` and `E402` ignores, and the
-    stray `# pyproject.toml` comment from [`pyproject.toml`](/pyproject.toml)
+  - Remove `[tool.pyrefly]`, `#[tool.fixit]`, and the stray `# pyproject.toml`
+    comment from [`pyproject.toml`](/pyproject.toml)
+  - Keep the `E731` ignore, per
+    [`D55`](/specs/HelpersTask1465/03-decisions.md#d55-keep-the-e731-ignore), and the
+    per-file `E402` ignores; the global `E402` ignore is already gone
   - Remove the duplicate `mixed-line-ending` hook from `.pre-commit-config.yaml`
 - **Unit tests**: `pre-commit.py` passes on a sample of files
 - **Complexity**: low
@@ -960,10 +969,11 @@
   - The ported code finds its paths from the Git root and the location of `helpers`
     (`I7`)
   - Write a migration note for the removed modules (`I8`)
-  - Delete `mypy.ini` and remove it from `sync_repo.sh` and `CLAUDE.md`
+  - Delete `mypy.ini` and remove it from `CLAUDE.md` (`sync_repo.sh` is gone)
   - Update `CLAUDE.md`, `docs/tools/linter/`, and the docs that link to
     `linters/*.py`
 - **Unit tests**: the tests of the ported functions move to `linters2/test/`
+- **Spec**: [`06-spec.PR_L2.md`](/specs/HelpersTask1465/06-spec.PR_L2.md)
 - **Requirements**:
   [`R13`](/specs/HelpersTask1465/01-prd.md#r13-one-linter-framework)
 - **Depends on**: `PR_L1`
@@ -973,11 +983,14 @@
 
 - **Changes**:
   - Remove the `PYANNOTATE` block of `conftest.py`: `pyannotate` is not installed
-  - Fix `--dbg`, which appends `-s` to `sys.argv` after pytest parsed it
-  - Add `--strict-markers` to `pytest.ini`
+  - Fix `--dbg`, which appends `-s` to `sys.argv` after pytest parsed it: fail
+    without `-s`, per
+    [`D58`](/specs/HelpersTask1465/03-decisions.md#d58-make---dbg-fail-without--s)
+  - Add `--strict-markers` to `pytest.ini`, and register the `qa` marker
   - Restore the pytest defaults of `norecursedirs`, which `norecursedirs = .git`
     replaces
-  - Remove `hunit_test.in_unit_test_mode()`, which has no callers
+  - Keep `hunit_test.in_unit_test_mode()`, per
+    [`D56`](/specs/HelpersTask1465/03-decisions.md#d56-keep-in_unit_test_mode)
 - **Unit tests**: a test with a misspelled marker fails the collection
 - **Requirements**:
   [`R14`](/specs/HelpersTask1465/01-prd.md#r14-dev-tools-fail-loudly)
@@ -1001,8 +1014,8 @@
   - The hook runs the `ruff` that is on `PATH` and skips the check when `ruff` is
     missing: run the pinned version and fail when it is missing
   - `install_hooks.py:96` links the hooks with absolute paths, so moving the repo
-    folder disables the hooks without an error: use `core.hooksPath` or relative
-    links
+    folder disables the hooks without an error: use relative links, per
+    [`D57`](/specs/HelpersTask1465/03-decisions.md#d57-link-the-git-hooks-with-relative-symlinks)
   - The hooks work both in `helpers` and in an including repo, at any depth (`I7`)
   - Document that `git commit` runs `pre-commit.py`, not the hooks of
     `.pre-commit-config.yaml`
@@ -1014,6 +1027,7 @@
   - Install the hooks, move the repo, and run the hook
   - `hdocker.get_docker_engine()` returns `docker` on macOS when `container` is not
     installed
+- **Spec**: [`06-spec.PR_T3.md`](/specs/HelpersTask1465/06-spec.PR_T3.md)
 - **Requirements**:
   [`R14`](/specs/HelpersTask1465/01-prd.md#r14-dev-tools-fail-loudly),
   [`R15`](/specs/HelpersTask1465/01-prd.md#r15-dev-setup-survives-a-moved-repo)
@@ -1031,14 +1045,16 @@
 ### `PR_T5`: [ ] Add the checks of the design invariants
 
 - **Background**: no test checks `I6` or `I9`
-  - Today both hold for the modules that were checked, see finding 17 of
-    [`07-progress.md`](/specs/HelpersTask1465/07-progress.md)
+  - Finding 17 of [`07-progress.md`](/specs/HelpersTask1465/07-progress.md) saw
+    no cycle, but `hmarkdown` and `hmarkdown_toc` import each other (2026-12-04):
+    this PR breaks the cycle
 - **Changes**:
   - Add a test that imports the general modules (I/O, strings, system, data) with the
     optional packages blocked (`I6`)
   - Add a test that parses the imports and fails on a cycle or on a low-level module
     that imports a higher-level one (`I9`)
 - **Unit tests**: the two tests above
+- **Spec**: [`06-spec.PR_T5.md`](/specs/HelpersTask1465/06-spec.PR_T5.md)
 - **Result**: CI keeps `I6` and `I9`
 - **Requirements**:
   [`R20`](/specs/HelpersTask1465/01-prd.md#r20-changes-keep-the-design-invariants)
