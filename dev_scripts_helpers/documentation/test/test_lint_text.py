@@ -202,6 +202,42 @@ class Test__preprocess_txt(hunitest.TestCase):
         # Run test.
         self.helper(txt, expected)
 
+    def test6(self) -> None:
+        """
+        Test that nested `*` bullets keep their indentation.
+        """
+        # Prepare inputs.
+        txt = r"""
+        * Level 1
+          * Level 2
+            * Level 3
+        """
+        # Prepare outputs: only the top-level bullet needs the `STAR` marker.
+        expected = r"""
+        - STARLevel 1
+          * Level 2
+            * Level 3
+        """
+        # Run test.
+        self.helper(txt, expected)
+
+    def test7(self) -> None:
+        """
+        Test that nested `**` bullets keep their indentation.
+        """
+        # Prepare inputs.
+        txt = r"""
+        ** Level 1
+          ** Level 2
+        """
+        # Prepare outputs.
+        expected = r"""
+        - SSTARLevel 1
+          - SSTARLevel 2
+        """
+        # Run test.
+        self.helper(txt, expected)
+
 
 # #############################################################################
 # Test_remove_page_separators
@@ -3941,6 +3977,47 @@ class Test_md_format(hunitest.TestCase):
 
 
 # #############################################################################
+# Test__postprocess_txt
+# #############################################################################
+
+
+class Test__postprocess_txt(hunitest.TestCase):
+    """
+    Test the `_postprocess_txt()` function.
+    """
+
+    def helper(self, txt: str, expected: str) -> None:
+        """
+        Process text with `_postprocess_txt()` and compare with expected output.
+
+        :param txt: input text
+        :param expected: expected output
+        """
+
+        def postprocess_wrapper(lines: List[str]) -> List[str]:
+            return dshdllite._postprocess_txt(lines, "file.md")
+
+        _helper_process_lines(self, txt, expected, postprocess_wrapper)
+
+    def test1(self) -> None:
+        """
+        Test that nested `SSTAR` markers are restored to `**` bullets.
+        """
+        # Prepare inputs.
+        txt = r"""
+        - SSTARLevel 1
+          - SSTARLevel 2
+        """
+        # Prepare outputs.
+        expected = r"""
+        ** Level 1
+          ** Level 2
+        """
+        # Run test.
+        self.helper(txt, expected)
+
+
+# #############################################################################
 # Test_perform_actions_nested_fence
 # #############################################################################
 
@@ -4202,6 +4279,121 @@ class Test_perform_actions_table(hunitest.TestCase):
         # Check outputs.
         actual = "\n".join(actual_lines)
         self.assert_equal(actual, expected)
+
+
+# #############################################################################
+# Test_perform_actions_nested_list
+# #############################################################################
+
+
+class Test_perform_actions_nested_list(hunitest.TestCase):
+    """
+    Test that `_perform_actions` keeps the nesting of a list using `*`
+    bullets.
+    """
+
+    def helper(self, file_name: str, txt: str, expected: str) -> None:
+        """
+        Run the default actions on `txt` and compare the result to `expected`.
+
+        :param file_name: file name, used to infer the file type
+        :param txt: input text
+        :param expected: expected text
+        """
+        # Prepare inputs.
+        lines = hprint.dedent(txt, remove_lead_trail_empty_lines_=True).split(
+            "\n"
+        )
+        actions = dshdllite.get_actions_for_format(file_name.split(".")[-1])
+        actions = [a for a in actions if a in dshdllite.DEFAULT_ACTIONS]
+        # Save the intermediate `prettier` files in the scratch space, instead of
+        # the current dir.
+        tmp_dir = self.get_scratch_space()
+        # Run test.
+        actual_lines = dshdllite._perform_actions(
+            lines,
+            file_name,
+            actions=actions,
+            width=80,
+            use_dockerized_prettier=True,
+            use_dockerized_markdown_toc=True,
+            tmp_dir=tmp_dir,
+        )
+        # Check outputs.
+        actual = "\n".join(actual_lines)
+        expected = hprint.dedent(expected, remove_lead_trail_empty_lines_=True)
+        self.assert_equal(actual, expected)
+
+    @pytest.mark.skipif(
+        hserver.is_inside_docker(),
+        reason="Nested container issues",
+    )
+    def test1(self) -> None:
+        """
+        Test that the nested bullets of a `.md` file are not flattened.
+        """
+        # Prepare inputs.
+        file_name = "file.md"
+        txt = """
+        * The student must complete the Independent Research Petition Form.
+        * The student must attach a separate 1 to 3 page formal research proposal containing:
+          * Executive Summary
+          * Background and Problem Statement
+          * Research Objectives
+          * Methodology
+          * Deliverables
+          * Project Details and Timeline, including number of credits
+          * Significance of Research
+        * The student must identify a research advisor who is willing to supervise the research.
+        * The research advisor must review the form and provide both their signature and Research Advisor UID on the petition form.
+        """
+        # Prepare outputs.
+        expected = """
+        - The student must complete the Independent Research Petition Form
+        - The student must attach a separate 1 to 3 page formal research proposal
+          containing:
+          - Executive Summary
+          - Background and Problem Statement
+          - Research Objectives
+          - Methodology
+          - Deliverables
+          - Project Details and Timeline, including number of credits
+          - Significance of Research
+        - The student must identify a research advisor who is willing to supervise
+          the research
+        - The research advisor must review the form and provide both their signature
+          and Research Advisor UID on the petition form
+        """
+        # Run test.
+        self.helper(file_name, txt, expected)
+
+    @pytest.mark.skipif(
+        hserver.is_inside_docker(),
+        reason="Nested container issues",
+    )
+    def test2(self) -> None:
+        """
+        Test that a `.smd` file keeps the `*` slide title and the nesting of
+        the `*` bullets below it.
+        """
+        # Prepare inputs.
+        file_name = "file.smd"
+        txt = """
+        * Slide Title
+        - Level 1
+          * Level 2
+            * Level 3
+        """
+        # Prepare outputs.
+        expected = """
+        * Slide Title
+
+        - Level 1
+          - Level 2
+            - Level 3
+        """
+        # Run test.
+        self.helper(file_name, txt, expected)
 
 
 # #############################################################################

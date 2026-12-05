@@ -278,6 +278,31 @@ class Test_get_tab_csv_files(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_get_tab_files
+# #############################################################################
+
+
+class Test_get_tab_files(hunitest.TestCase):
+    """
+    Test `hgodrapi.get_tab_files()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that no files are accepted with `allow_empty`.
+        """
+        # Prepare inputs.
+        input_file = os.path.join(self.get_scratch_space(), "doc.md")
+        extension = ".md"
+        # Prepare outputs.
+        expected = "[]"
+        # Run test.
+        actual = hgodrapi.get_tab_files(input_file, extension, allow_empty=True)
+        # Check outputs.
+        self.assert_equal(str(actual), expected)
+
+
+# #############################################################################
 # Test_to_gsheet
 # #############################################################################
 

@@ -37,9 +37,8 @@ This file clarifies how to execute a task in the current repo
 
 ## Execute the Plan
 
-- As you make progress on the plan, keep the plan updated by:
-  - Marking a task as in progress with `[.]`
-  - Checking the box when it's complete `[x]`
+- As you make progress on the plan, keep the plan updated per
+  `.claude/skills/plan.rules.md` section "Keep the Plan Updated"
 - Once you are done executing the plan, add after the plan 2-3 bullet points about:
   - What was done
   - What was **not done** and why

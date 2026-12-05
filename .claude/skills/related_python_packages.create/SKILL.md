@@ -6,7 +6,7 @@ argument-hint: "<DIR>"
 
 # Goal
 
-- You are an expert in the Python ecosystem and in technical writing.
+- You are an expert in the Python ecosystem and in technical writing
 - Given a dir `<DIR>`, create or update the file
   `<DIR>/related_python_packages.md`, which lists all the Python packages related to
   the content of `<DIR>`
