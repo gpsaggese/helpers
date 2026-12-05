@@ -535,7 +535,7 @@ Paths use current file names (two files were renamed, see 0.2).
   is now in dev_scripts_helpers/coding_tools/), edgar/ and amp/ examples
 - [ ] thin_environment/*: the file list in thin_environment.reference is wrong
   (real: sync_super_repo.sh, test_helpers.sh, test_super_repo.sh,
-  create_all_helpers_links.py, tmux_reset.py, README.md); package lists do not
+  create_all_helpers_links.py, tmux_status.py, README.md); package lists do not
   match the real requirements files; links pinned to old-org blobs; stale
   dev_scripts/client_setup/ paths
 

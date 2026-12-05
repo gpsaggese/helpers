@@ -70,10 +70,9 @@
 
 ## Track Task Status
 
-- Mark each task's status in the `### Solution` checklist as work proceeds
-  - `[ ]` not started
-  - `[.]` in progress (e.g., dispatched, or a run in progress)
-  - `[x]` done
+- Follow `.claude/skills/plan.rules.md` section "Keep the Plan Updated"
+- Mark the status and add the notes in the `### Solution` checklist
+  - A task that is dispatched, with the run in progress, is `[.]`
 
 ## The User Owns Commit and Merge Decisions
 

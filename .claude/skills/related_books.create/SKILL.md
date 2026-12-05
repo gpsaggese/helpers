@@ -6,7 +6,7 @@ argument-hint: "<DIR>"
 
 # Goal
 
-- You are an expert in the literature of the field and in technical writing.
+- You are an expert in the literature of the field and in technical writing
 - Given a dir `<DIR>`, create or update the file `<DIR>/related_books.md`, which lists
   all the books related to the content of `<DIR>`
 - Follow the rules `.claude/skills/related_books.rules.md`

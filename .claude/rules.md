@@ -63,6 +63,12 @@ Based on the files that you need to operate, read and follow the corresponding r
   - The rules `.claude/skills/asana.rules.md`
   - For the plan: the template `.claude/templates/asana_plan.template.md`
 
+## Email
+
+- For an email file, a draft, or a reply you MUST follow:
+  - The rules `.claude/skills/email.rules.md`
+  - For an email file: the template `.claude/templates/email.template.md`
+
 ## TODO Files
 
 - For a TODO / task queue file organized by execution stage (e.g.,

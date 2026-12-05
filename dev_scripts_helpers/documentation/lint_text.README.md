@@ -54,7 +54,8 @@
 
 - **preprocess**: Handle Google Docs artifacts, convert special characters, format math equations
   - Removes smart quotes, replaces ellipsis (`…` to `...`)
-  - Converts bullet markers (`•` to `-`, `*` to temporary markers)
+  - Converts bullet markers (`•` to `-`, top-level `*` and `**` to temporary
+    markers), keeping the nesting of lists
   - Formats math blocks for better readability
   - Collapses multiple blank lines
 
