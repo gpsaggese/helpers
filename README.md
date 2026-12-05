@@ -29,7 +29,7 @@ flowchart LR
  subgraph Tooling["`**Tooling & Automation**`"]
         Scripts@{ label: "Dev Scripts<br/>(dev_scripts_helpers/)" }
         Import@{ label: "Import Hygiene<br/>(linters2/import_check/)" }
-        Linters@{ label: "Linting Framework<br/>(linters/, linters2/)" }
+        Linters@{ label: "Linting Framework<br/>(linters2/)" }
         Tasks@{ label: "Repo Tasks & Automation<br/>(tasks.py, invoke.yaml)" }
   end
  subgraph Docs["`**Documentation & Examples**`"]
@@ -212,7 +212,7 @@ This repo also ships "how we keep repos healthy" primitives:
 
 - `dev_scripts_helpers/`: automation scripts for common workflows
 - `linters2/import_check/`: import hygiene validation
-- `linters/`, `linters2/`: lint framework and configs
+- `linters2/`: lint framework and configs
 - `.github/`: CI workflows and checks
 - `.claude/`: Claude Code configuration, hooks, and skills (`.claude/skills/`)
   - See `docs/tools/ai/all.ai_workflows.how_to_guide.md` for how to run skills

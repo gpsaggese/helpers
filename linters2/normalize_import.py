@@ -12,7 +12,7 @@ Modify Python code to:
 
 Import as:
 
-import linters.amp_normalize_import as lamnoimp
+import linters2.normalize_import as lnorimpo
 """
 
 import argparse
@@ -32,8 +32,9 @@ import helpers.hio as hio
 import helpers.hparser as hparser
 import helpers.hprint as hprint
 import helpers.hstring as hstring
-import linters.action as liaction
-import linters.utils as liutils
+
+import linters2.action as liaction
+import linters2.linter_utils as llinutil
 
 _LOG = logging.getLogger(__name__)
 
@@ -112,10 +113,10 @@ class LongToShortImportGenerator:
         :param file_path: path to a file
         :return: file's long import name
         """
-        if file_path.startswith(liutils.ROOT_DIR):
+        if file_path.startswith(llinutil.ROOT_DIR):
             # Remove the root dir from the file path, e.g., "/app/amp/helpers/git.py"
             # -> "amp/helpers/git.py". Since root dir is not used in an import name.
-            file_path = os.path.relpath(file_path, liutils.ROOT_DIR)
+            file_path = os.path.relpath(file_path, llinutil.ROOT_DIR)
         elif file_path.startswith("/app/"):
             # Fall back to the dev container's mount point, e.g., when
             # `file_path` was frozen from a run inside the container (where
@@ -170,7 +171,6 @@ class LongToShortImportGenerator:
         :return: chunks and their lengths updated from dictionary
         """
         hdbg.dassert_eq(len(chunks), len(chunk_lengths))
-        #
         short_dir_mapping = {
             "im": "im",
             "helpers": "h",
@@ -179,13 +179,12 @@ class LongToShortImportGenerator:
         chunks_tmp = []
         chunk_lengths_tmp = []
         for i, (chunk, chunk_length) in enumerate(zip(chunks, chunk_lengths)):
-            if chunk in short_dir_mapping:
-                # Update the chunk and its length with the content of the dictionary.
-                if chunk != "helpers" or i == 0:
-                    # Override `helpers` only if it's a dir name (`helpers` as a dir
-                    # name comes first in the `chunks` list).
-                    chunk = short_dir_mapping[chunk]
-                    chunk_length = len(chunk)
+            # Update the chunk and its length with the content of the dictionary.
+            # Override `helpers` only if it's a dir name (`helpers` as a dir name
+            # comes first in the `chunks` list).
+            if chunk in short_dir_mapping and (chunk != "helpers" or i == 0):
+                chunk = short_dir_mapping[chunk]
+                chunk_length = len(chunk)
             # Accumulate.
             chunks_tmp.append(chunk)
             chunk_lengths_tmp.append(chunk_length)
@@ -325,7 +324,7 @@ class LongToShortImportGenerator:
         res = []
         for value in sorted(short_import_to_long.keys()):
             keys = short_import_to_long[value]
-            res.append(f"{value} -> ({len(keys)}) {str(keys)}")
+            res.append(f"{value} -> ({len(keys)}) {keys!s}")
         return "\n".join(res)
 
     # The function is an naive implementation of `_shorten_import()`.
@@ -369,16 +368,14 @@ class LongToShortImportGenerator:
         _LOG.debug("chunks=%s", str(chunks))
         # Process short imports for `/helpers` file names that start with "h"
         # so there are no short imports that start with "hh" (e.g., "hhpandas").
-        if chunks[0] == "helpers":
-            if chunks[1][0] == "h":
-                # Remove the 1st "h" from the 2nd chunk.
-                chunks[1] = chunks[1][1:]
-                # Adjust the 2nd chunk max length so it's not greater than its
-                # actual length.
-                # E.g. if `helpers.hnumpy` -> `helpers.numpy`, then
-                # [2, 6] -> [2, 5], since "numpy" is only 5 chars long.
-                chunk_lengths[1] = min(len(chunks[1]), chunk_lengths[1])
-        #
+        if chunks[0] == "helpers" and chunks[1][0] == "h":
+            # Remove the 1st "h" from the 2nd chunk.
+            chunks[1] = chunks[1][1:]
+            # Adjust the 2nd chunk max length so it's not greater than its
+            # actual length.
+            # E.g. if `helpers.hnumpy` -> `helpers.numpy`, then
+            # [2, 6] -> [2, 5], since "numpy" is only 5 chars long.
+            chunk_lengths[1] = min(len(chunks[1]), chunk_lengths[1])
         if self.use_special_abbreviations:
             # Override certain chunks and their lengths using a predefined dictionary.
             chunks, chunk_lengths = self._use_special_abbreviations(
@@ -567,7 +564,7 @@ class CodeImportNormalizer:
         docstring_line_indices = hstring.get_docstring_line_indices(lines)
         upd_lines = []
         for i, line in enumerate(lines):
-            if i in docstring_line_indices or liutils.is_comment(line):
+            if i in docstring_line_indices or llinutil.is_comment(line):
                 # Skip the data from docstrings and comments.
                 upd_lines.append(line)
                 continue
@@ -577,7 +574,10 @@ class CodeImportNormalizer:
                 for matched_string in re.finditer(str_pattern, line):
                     strings_spans.append(matched_string.span())
 
-            def _replace(matchobj: Match) -> str:
+            def _replace(
+                matchobj: Match,
+                strings_spans: List[Tuple[int, int]] = strings_spans,
+            ) -> str:
                 for string_span in strings_spans:
                     if (
                         matchobj.start() >= string_span[0]
@@ -654,7 +654,7 @@ class CodeImportNormalizer:
         lines = code.split("\n")
         docstring_line_indices = hstring.get_docstring_line_indices(lines)
         for i, line in enumerate(lines):
-            if i in docstring_line_indices or liutils.is_comment(line):
+            if i in docstring_line_indices or llinutil.is_comment(line):
                 # Skip the data from docstrings and comments.
                 continue
             # We don't want to check the content of the strings, so
@@ -689,7 +689,6 @@ class CodeImportNormalizer:
         # Matches are stored as a list of tuples, e.g. `[(long_import1, short_import1),
         # (long_import2, short_import2)]`.
         matches = re.findall(regex, code)
-        #
         unique_matches: List[Tuple[str, str]] = []
         warnings: List[str] = []
         for match in matches:
@@ -757,7 +756,7 @@ class CodeImportNormalizer:
             self._extract_existing_import_mappings_from_code(code)
         )
         for long_import, short_import in import_mappings_from_file:
-            if long_import not in long_to_short_imports.keys():
+            if long_import not in long_to_short_imports:
                 # TODO(Grisha): add import normalization for 3rd party and native packages in #215.
                 # TODO(Grisha): after #215 is done `_LOG.debug()` -> assertion.
                 _LOG.debug(
@@ -820,11 +819,7 @@ class ImportDocstringGenerator:
         :return: the code with the empty docstring at the beginning of
             the file
         """
-        if (
-            "Import as:\n\nimport" in code
-            or code.startswith('"""')
-            or code.startswith('r"""')
-        ):
+        if "Import as:\n\nimport" in code or code.startswith(('"""', 'r"""')):
             # Check whether the file starts with the docstring. In this case,
             # the file already has an import docstring and no insertion is needed.
             return code
@@ -881,9 +876,11 @@ class ImportDocstringGenerator:
         :return: the docstring with the newlines normalized
         """
         # Normalize the maximum number of the newlines.
-        docstring = re.sub("(\n){3,}", "\n\n", docstring, flags=re.S)
+        docstring = re.sub("(\n){3,}", "\n\n", docstring, flags=re.DOTALL)
         # Normalize the newlines at the beginning of the docstring.
-        docstring = re.sub('"""\n\nImport', '"""\nImport', docstring, flags=re.S)
+        docstring = re.sub(
+            '"""\n\nImport', '"""\nImport', docstring, flags=re.DOTALL
+        )
         # Normalize the newlines at the end of the docstring.
         docstring = docstring.replace('\n\n"""', '\n"""')
         return docstring
@@ -903,7 +900,7 @@ class ImportDocstringGenerator:
         :return: the content with the import line fixed
         """
         # Extract the first docstring of the file.
-        docstrings = re.findall(r'"""(.*?)"""', code, flags=re.S)
+        docstrings = re.findall(r'"""(.*?)"""', code, flags=re.DOTALL)
         # Make sure that there is at least one docstring.
         hdbg.dassert_lte(
             1, len(docstrings), msg="The code does not contain any docstrings"
@@ -939,7 +936,7 @@ class ImportDocstringGenerator:
         :param short_import: short import name, e.g. "hgit"
         :return: processed content of the file
         """
-        if liutils.is_shebang(code):
+        if llinutil.is_shebang(code):
             # Check whether the file starts with the shebang. In this case,
             # the file is executable and no import docstring is needed.
             _LOG.debug(
@@ -1030,13 +1027,12 @@ class _NormalizeImports(liaction.Action):
         if self.skip_if_not_py(file_name):
             # Apply only to Python files.
             return []
-        #
-        if os.path.basename(file_name) in liutils.FILES_TO_EXCLUDE:
+        if os.path.basename(file_name) in llinutil.FILES_TO_EXCLUDE:
             # Skip a file if it is in the list of files to exclude and
             # warn a user. E.g. "__init.py__".
             _LOG.warning(
                 "Files '%s' are not processed by ImportNormalizer, skipping file='%s'",
-                liutils.FILES_TO_EXCLUDE,
+                llinutil.FILES_TO_EXCLUDE,
                 file_name,
             )
             return []
@@ -1049,9 +1045,9 @@ class _NormalizeImports(liaction.Action):
         # Decorate warning messages.
         warnings_out = [f"{file_name}: {w}" for w in warnings]
         if (
-            liutils.is_under_test_dir(file_name)
-            or liutils.is_paired_jupytext_file(file_name)
-            or liutils.is_executable(file_name)
+            llinutil.is_under_test_dir(file_name)
+            or llinutil.is_paired_jupytext_file(file_name)
+            or llinutil.is_executable(file_name)
         ):
             # Skip test Python files, paired jupytext Python files, and executables.
             _LOG.debug(
@@ -1099,7 +1095,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
     root_dir = hgit.get_client_root(super_module=False)
     _LOG.debug("root_dir = '%s'", root_dir)
     # Get the local file paths.
-    py_files = liutils.get_python_files_to_lint(root_dir)
+    py_files = llinutil.get_python_files_to_lint(root_dir)
     if args.generate_map:
         # Generate the long-to-short import mapping, print it and exit.
         short_import_generator = LongToShortImportGenerator()

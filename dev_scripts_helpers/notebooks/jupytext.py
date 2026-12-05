@@ -44,7 +44,6 @@ import dev_scripts_helpers.notebooks.jupytext as dshnprju
 """
 
 import argparse
-import tqdm
 import datetime
 import logging
 import os
@@ -52,11 +51,14 @@ import re
 import sys
 from typing import List, Tuple
 
+import tqdm
+
 import helpers.hdbg as hdbg
-import helpers.hselect_input_output as hseinout
 import helpers.hparser as hparser
+import helpers.hselect_input_output as hseinout
 import helpers.hsystem as hsystem
-import linters.utils as liutils
+
+import linters2.linter_utils as llinutil
 
 _LOG = logging.getLogger(__name__)
 
@@ -76,7 +78,7 @@ def _filter_ipynb_files(
     """
     ipynb_files = []
     for file_path in files:
-        if liutils.is_ipynb_file(file_path):
+        if llinutil.is_ipynb_file(file_path):
             ipynb_files.append(file_path)
         else:
             _LOG.log(log_level, "Skipping non-.ipynb file: %s", file_path)
@@ -95,11 +97,11 @@ def _pair(file_name: str) -> None:
     :param file_name: Path to .ipynb file to pair
     """
     hdbg.dassert(
-        liutils.is_ipynb_file(file_name),
+        llinutil.is_ipynb_file(file_name),
         "'%s' has no .ipynb extension",
         file_name,
     )
-    if liutils.is_paired_jupytext_file(file_name):
+    if llinutil.is_paired_jupytext_file(file_name):
         _LOG.warning("The file '%s' seems already paired", file_name)
     # Create a paired Python file for the notebook to enable editing in IDE.
     msg = f"There was no paired notebook for '{file_name}': created and added to git"
@@ -122,7 +124,7 @@ def _pair(file_name: str) -> None:
     _LOG.info("Execute '%s'", cmd)
     hsystem.system(cmd)
     # Track the paired Python file in git for version control.
-    py_file_name = liutils.from_ipynb_to_python_file(file_name)
+    py_file_name = llinutil.from_ipynb_to_python_file(file_name)
     cmd = f"git add {py_file_name}"
     _LOG.info("Execute '%s'", cmd)
     hsystem.system(cmd)
@@ -139,8 +141,8 @@ def _sync(file_name: str) -> None:
 
     :param file_name: Path to .ipynb or .py file to synchronize
     """
-    if liutils.is_paired_jupytext_file(file_name):
-        if liutils.is_py_file(file_name):
+    if llinutil.is_paired_jupytext_file(file_name):
+        if llinutil.is_py_file(file_name):
             # Jupytext's `--sync` alone doesn't persist changes to `.ipynb` due to
             # automatic notebook metadata serialization; use `--update` to force
             # autosave the `.ipynb` file with changes from the paired `.py` file.
@@ -186,14 +188,13 @@ def _is_jupytext_version_different(output_txt: str) -> bool:
     regex = r"jupytext_version: \d.*"
     m = re.findall(regex, output_txt, re.MULTILINE)
     _LOG.debug("Regex search result: %s", m)
-    if m:
-        if len(m) == 2:
-            ret = True
-            _LOG.warning(
-                "There is a mismatch of jupytext version: '%s' vs '%s': skipping",
-                m[0],
-                m[1],
-            )
+    if m and len(m) == 2:
+        ret = True
+        _LOG.warning(
+            "There is a mismatch of jupytext version: '%s' vs '%s': skipping",
+            m[0],
+            m[1],
+        )
     return ret
 
 
@@ -278,10 +279,10 @@ def _test(file_name: str, action: str) -> bool:
     :param action: Action type (not currently used)
     :return: True if files are in sync, False otherwise
     """
-    if liutils.is_ipynb_file(file_name):
+    if llinutil.is_ipynb_file(file_name):
         ipynb_file = file_name
     else:
-        ipynb_file = liutils.from_python_to_ipynb_file(file_name)
+        ipynb_file = llinutil.from_python_to_ipynb_file(file_name)
     in_sync, _ = _is_notebook_in_sync(ipynb_file)
     if not in_sync:
         _LOG.warning(

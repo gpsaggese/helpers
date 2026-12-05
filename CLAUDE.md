@@ -29,8 +29,8 @@ components:
     text processing and markdown utilities
 - **`config_root/`**: Configuration system with `Config` class and builders for
   hierarchical configuration management
-- **`linters/`**: Pluggable linting framework with custom linters for code
-  quality (amp_black, amp_isort, etc.)
+- **`linters2/`**: Linting framework: `lint.py` runs `pre-commit`, `pyright`,
+  and the repo's own linters (e.g., `normalize_import`, `add_class_frames`)
 - **`dev_scripts_helpers/`**: Development automation scripts organized by
   functionality (git, docker, documentation, etc.)
 
@@ -127,9 +127,7 @@ The repository uses `pyinvoke` for task automation with a modular task system:
 ## Code Quality Configuration
 
 - **`pyproject.toml`** - Ruff linting configuration (line length 81, Python 3.11
-  target) and Fixit settings
-- **`mypy.ini`** - Type checking configuration with library-specific ignore
-  rules
+  target)
 
 ## Task Automation Configuration
 
