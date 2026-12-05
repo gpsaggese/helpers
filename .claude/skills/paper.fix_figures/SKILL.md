@@ -11,7 +11,9 @@ argument-hint: "<DIR>"
 
 # Workflow
 
-- Follow the section `# Figures and Tables` of `.claude/skills/paper.rules.md`
+- Follow these sections of `.claude/skills/paper.rules.md`
+  - `# General Rules`
+  - `# Figures and Tables`
 
 # Verification
 

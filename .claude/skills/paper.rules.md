@@ -1,5 +1,41 @@
 - This file contains the conventions for working with academic papers
 
+# General Rules
+
+- These rules apply to every task on a paper
+
+## Persona
+
+- Act as a college professor in computer science and artificial intelligence who
+  is writing an academic paper
+
+## Do Not Invent Content
+
+- Do not invent content, results, numbers, or references
+- Do not write content from memory
+  - Take each claim from the source material, or check it against an online source
+- If there are no experiments, say in the paper that the work is not evaluated
+
+- **Bad** (result with no source)
+  ```latex
+  The method reduces latency by 12\%.
+  ```
+- **Good** (states what is not validated)
+  ```latex
+  The effect of the method on latency has not been evaluated.
+  ```
+
+## Flag Doubtful Claims
+
+- Mark each doubtful claim with a comment at column 0
+  ```latex
+  % TODO(gp): Check ...
+  ```
+
+## Punctuation
+
+- Do not use dashes as punctuation in the prose: use `:`
+
 # Working on a Paper
 
 ## Reading Papers
@@ -66,6 +102,73 @@ A strong CS academic tone reflects the conventional structure:
 ## Modest and Cautious
 - Avoid absolute claims such as "solves," "proves," or "always"
 - Use hedged language such as "suggests," "indicates," or "in most cases"
+
+# LaTeX Papers
+
+## Reference Papers
+
+- Use the format of `papers/template/`
+  - `papers/template/paper.tex` and `papers/template/style.tex` define it
+- Split the paper into chapter files like `papers/Noesis/*.tex`
+- Copy only the layout from a reference paper, not its content
+  - Do not copy `papers/Noesis/business/` or `papers/Noesis/todos.md`
+
+## Paper Directory
+
+- Keep the paper dir inside the Git repo
+- Create `Makefile` as a relative symlink to `papers/template/Makefile`
+  - Do not copy or edit the `Makefile`
+- Do not change or copy `papers/template/style.tex`: all the papers share it
+
+## Main File
+
+- Write `paper.tex` in this order
+  - `\input{papers/template/style.tex}`
+  - Macros for the names and notation of this paper, only the ones that it uses
+  - `\begin{document}`
+  - `\title`, `\author`, `\date`
+  - `abstract`, before `\maketitle`
+  - `\maketitle`, `\setcounter{tocdepth}{2}`, `\tableofcontents`
+  - One `\input{...}` for each chapter file and for `reference.tex`
+  - `\end{document}`
+- Do not put the text of a chapter in `paper.tex`
+- Write the path in `\input` from the root of the repo (e.g.,
+  `\input{papers/Noesis/01_introduction.tex}`)
+- Take the author from the user or from the source material
+  - If neither has it, use a `TODO(gp)` comment and do not guess
+
+## Chapter Files
+
+- A chapter is a top-level `\section`
+- Use one file for each chapter, named `<NN>_<name>.tex` (e.g.,
+  `01_introduction.tex`)
+  - Each file has exactly one `\section`
+- Choose the chapters from the content, usually
+  - Introduction
+  - Problem formulation and notation
+  - Method or system design, in one or more files
+  - Experiments
+  - Related work
+  - Open questions
+  - Conclusion
+
+## Sections and Environments
+
+- Separate sections with the same banners as `papers/Noesis/*.tex`
+  - `% ####...` before `\section`
+  - `% ====...` before `\subsection`
+- Give each section and subsection a `\label{sec:...}`
+- Use the theorem-like environments of `papers/template/style.tex` (e.g.,
+  `definition`, `proposition`, `remark`)
+  - Define other environments (e.g., `example`) in `paper.tex`
+
+## Build
+
+- Build the PDF with
+  ```bash
+  > make -C <PAPER_DIR> RUN_LATEX_ACTIONS="--skip_action open_pdf"
+  ```
+- Fix all errors, undefined references, and undefined citations, then build again
 
 # Lists
 
@@ -152,6 +255,18 @@ A strong CS academic tone reflects the conventional structure:
   text
 - Captions state only what is done. Put comments and other content in the text
 
+## LaTeX Tables
+
+- Write each table as in `papers/Noesis/07_state_of_the_art.tex`: `table[H]` inside
+  `samepage`, with `\caption` and `\label{tab:...}`
+
+## LaTeX Diagrams
+
+- Write each new diagram as a commented `graphviz` or `tikz` block, followed by
+  `label=` and `caption=`, as in `papers/Noesis/04_noesis_market.tex`
+  - `make` renders the block and adds the `figure` environment
+  - Do not write the rendered block or the image files by hand
+
 ## Captions and Labels in the Commented Section
 
 - For every figure, add the caption and label to the commented section
@@ -217,6 +332,16 @@ A strong CS academic tone reflects the conventional structure:
 - Add bibliography entries to the paper or to `references.bib` if used
 - Cite each new entry in the text of the paper
 - Make sure every added bibliography entry is relevant to the paper's topic
+
+## LaTeX Bibliography File
+
+- In a paper split into chapter files, use a `thebibliography` environment in
+  `reference.tex`, as in `papers/Noesis/reference.tex`
+- Cite each entry with `\cite{...}`
+
+## Verify References
+
+- Check each reference against an online source (e.g., Crossref, arXiv)
 
 # Improvements
 
