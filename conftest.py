@@ -1,7 +1,8 @@
 import logging
-import os
 import pathlib
-from typing import Any, Generator, Optional
+from typing import Any, Optional
+
+import pytest
 
 import helpers.hdbg as dbg
 
@@ -129,6 +130,13 @@ if not hasattr(hut, "_CONFTEST_ALREADY_PARSED"):
         if config.getoption("--dbg_verbosity", None) or config.getoption(
             "--dbg", None
         ):
+            # The debug output is shown only when the capture is off, so the
+            # debug options need `-s` on the pytest command line.
+            if config.getoption("capture") != "no":
+                raise pytest.UsageError(
+                    "--dbg and --dbg_verbosity need -s: add -s to the pytest"
+                    " command"
+                )
             if config.getoption("--dbg_verbosity", None):
                 level = config.getoption("--dbg_verbosity")
             elif config.getoption("--dbg", None):
@@ -137,13 +145,6 @@ if not hasattr(hut, "_CONFTEST_ALREADY_PARSED"):
             else:
                 raise ValueError("Can't get here")
             print(f"\n{_WARNING}: Setting verbosity level to {level}")
-            # When we specify the debug verbosity we monkey patch the command
-            # line to add the '-s' option to pytest to not suppress the output.
-            # NOTE: monkey patching sys.argv is often fragile.
-            import sys
-
-            sys.argv.append("-s")
-            sys.argv.append("-o log_cli=true")
         # TODO(gp): redirect also the stderr to file.
         dbg.init_logger(level, in_pytest=True, log_filename="tmp.pytest.log")
         # Force skipped tests to be executed when --runxfail is used.
@@ -181,37 +182,3 @@ if not hasattr(hut, "_CONFTEST_ALREADY_PARSED"):
         ):
             # Exclude this directory.
             return True
-
-    if "PYANNOTATE" in os.environ:
-        print("\nWARNING: Collecting information about types through pyannotate")
-        # From https://github.com/dropbox/pyannotate/blob/master/example/example_conftest.py
-        import pytest
-
-        def pytest_collection_finish(session: Any) -> None:
-            """
-            Handle the pytest collection finish hook: configure pyannotate.
-
-            Explicitly delay importing `collect_types` until all tests
-            have been collected.  This gives gevent a chance to monkey
-            patch the world before importing pyannotate.
-            """
-            # mypy: Cannot find module named 'pyannotate_runtime'
-            import pyannotate_runtime  # type: ignore
-
-            _ = session
-            pyannotate_runtime.collect_types.init_types_collection()
-
-        @pytest.fixture(autouse=True)
-        def collect_types_fixture() -> Generator:
-            import pyannotate_runtime
-
-            pyannotate_runtime.collect_types.start()
-            yield
-            pyannotate_runtime.collect_types.stop()
-
-        def pytest_sessionfinish(session: Any, exitstatus: Any) -> None:
-            import pyannotate_runtime
-
-            _ = session, exitstatus
-            pyannotate_runtime.collect_types.dump_stats("type_info.json")
-            print("\n*** Collected types ***")
