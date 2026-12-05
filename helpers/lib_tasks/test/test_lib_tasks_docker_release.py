@@ -8,6 +8,7 @@ import boto3
 import pytest
 
 import helpers.hgit as hgit
+import helpers.hio as hio
 import helpers.hserver as hserver
 import helpers.hunit_test as hunitest
 import helpers.hunit_test_utils as hunteuti
@@ -216,6 +217,89 @@ def _check_docker_command_output(
 
 
 # #############################################################################
+# Test_get_tar_build_context_cmd
+# #############################################################################
+
+
+@pytest.mark.skipif(
+    os.uname()[0] == "Darwin",
+    reason="The tar of macOS adds the options to skip extended attributes",
+)
+class Test_get_tar_build_context_cmd(hunitest.TestCase):
+    """
+    Test the `tar` command that streams the build context.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the dev build context.
+        """
+        # Prepare inputs.
+        paths = ["devops", "helpers_root/devops"]
+        # Run test.
+        actual = hltltdore._get_tar_build_context_cmd(paths)
+        # Check outputs.
+        expected = "tar -czh devops helpers_root/devops"
+        self.assert_equal(actual, expected)
+
+    def test2(self) -> None:
+        """
+        Test the prod build context, with excludes and a root dir.
+        """
+        # Prepare inputs.
+        paths = ["."]
+        excludes = hltltdore._PROD_BUILD_CONTEXT_EXCLUDES
+        root_dir = "/app"
+        # Run test.
+        actual = hltltdore._get_tar_build_context_cmd(
+            paths, excludes=excludes, root_dir=root_dir
+        )
+        # Check outputs.
+        expected = "tar -czh -C /app --exclude=./.git --exclude=./docs ."
+        self.assert_equal(actual, expected)
+
+
+# #############################################################################
+# Test_get_dev_build_context_paths
+# #############################################################################
+
+
+class Test_get_dev_build_context_paths(hunitest.TestCase):
+    """
+    Test the paths of the build context of the dev image.
+    """
+
+    def test1(self) -> None:
+        """
+        Test a repo without `helpers_root/devops`.
+        """
+        # Prepare inputs.
+        root_dir = self.get_scratch_space()
+        hio.create_dir(os.path.join(root_dir, "devops"), incremental=True)
+        # Run test.
+        actual = hltltdore._get_dev_build_context_paths(root_dir=root_dir)
+        # Check outputs.
+        expected = ["devops"]
+        self.assertEqual(actual, expected)
+
+    def test2(self) -> None:
+        """
+        Test a repo with `helpers_root/devops`, i.e., including `helpers`.
+        """
+        # Prepare inputs.
+        root_dir = self.get_scratch_space()
+        hio.create_dir(os.path.join(root_dir, "devops"), incremental=True)
+        hio.create_dir(
+            os.path.join(root_dir, "helpers_root", "devops"), incremental=True
+        )
+        # Run test.
+        actual = hltltdore._get_dev_build_context_paths(root_dir=root_dir)
+        # Check outputs.
+        expected = ["devops", "helpers_root/devops"]
+        self.assertEqual(actual, expected)
+
+
+# #############################################################################
 # Test_docker_build_local_image
 # #############################################################################
 
@@ -252,8 +336,7 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
         # Prepare outputs.
         # The output is a list of strings, each representing a command.
         expected = r"""
-        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh devops | DOCKER_BUILDKIT=0 \
         time \
         docker build \
             --no-cache \
@@ -290,14 +373,13 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
         multi_arch = self.test_multi_arch
         # Prepare outputs.
         expected = r"""
-        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
         docker buildx create \
             --name multiarch_builder \
             --driver docker-container \
             --bootstrap \
             && \
             docker buildx use multiarch_builder
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh devops | DOCKER_BUILDKIT=0 \
             time \
             docker buildx build \
             --no-cache \
@@ -333,8 +415,7 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
         # Prepare outputs.
         expected = r"""
         uv lock --upgrade --directory ./devops/docker_build
-        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh devops | DOCKER_BUILDKIT=0 \
         time \
         docker build \
             --no-cache \
@@ -366,8 +447,7 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
         cleanup_installation = False
         # Prepare outputs.
         expected = r"""
-        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh devops | DOCKER_BUILDKIT=0 \
         time \
         docker build \
             --no-cache \
@@ -399,8 +479,7 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
         install_dind = False
         # Prepare outputs.
         expected = r"""
-        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh devops | DOCKER_BUILDKIT=0 \
         time \
         docker build \
             --no-cache \
@@ -467,17 +546,16 @@ class Test_docker_build_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
             cache=False,
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.prod $GIT_ROOT/.dockerignore
-        DOCKER_BUILDKIT=0 \
+        tar -czh -C /app --exclude=./.git --exclude=./docs . | DOCKER_BUILDKIT=0 \
         time \
         docker build \
             --no-cache \
             --tag test-registry.com/test-image:prod-1.0.0 \
-            --file /app/devops/docker_build/prod.Dockerfile \
+            --file devops/docker_build/prod.Dockerfile \
             --build-arg VERSION=1.0.0 \
             --build-arg REGISTRY_BASE_PATH=test.ecr.path \
             --build-arg IMAGE_NAME=test-image \
-            /app
+            -
         docker tag test-registry.com/test-image:prod-1.0.0 test-registry.com/test-image:prod
         docker image ls test-registry.com/test-image:prod
         """
@@ -505,14 +583,13 @@ class Test_docker_build_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
             multi_arch=self.test_multi_arch,
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.prod $GIT_ROOT/.dockerignore
         docker buildx create \
             --name multiarch_builder \
             --driver docker-container \
             --bootstrap \
             && \
             docker buildx use multiarch_builder
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh --exclude=./.git --exclude=./docs . | DOCKER_BUILDKIT=0 \
             time \
             docker buildx build \
             --no-cache \
@@ -555,17 +632,16 @@ class Test_docker_build_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
             tag=test_tag,
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.prod $GIT_ROOT/.dockerignore
-        DOCKER_BUILDKIT=0 \
+        tar -czh -C /app --exclude=./.git --exclude=./docs . | DOCKER_BUILDKIT=0 \
         time \
         docker build \
             --no-cache \
             --tag test-registry.com/test-image:prod-test_tag \
-            --file /app/devops/docker_build/prod.Dockerfile \
+            --file devops/docker_build/prod.Dockerfile \
             --build-arg VERSION=1.0.0 \
             --build-arg REGISTRY_BASE_PATH=test.ecr.path \
             --build-arg IMAGE_NAME=test-image \
-            /app
+            -
         docker image ls test-registry.com/test-image:prod-test_tag
         """
         _check_docker_command_output(
@@ -599,17 +675,16 @@ class Test_docker_build_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
             tag=test_tag,
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.prod $GIT_ROOT/.dockerignore
-        DOCKER_BUILDKIT=0 \
+        tar -czh -C /app --exclude=./.git --exclude=./docs . | DOCKER_BUILDKIT=0 \
         time \
         docker build \
             --no-cache \
             --tag test-registry.com/test-image:prod-test_user-test_tag \
-            --file /app/devops/docker_build/prod.Dockerfile \
+            --file devops/docker_build/prod.Dockerfile \
             --build-arg VERSION=1.0.0 \
             --build-arg REGISTRY_BASE_PATH=test.ecr.path \
             --build-arg IMAGE_NAME=test-image \
-            /app
+            -
         docker image ls test-registry.com/test-image:prod-test_user-test_tag
         """
         _check_docker_command_output(
@@ -808,8 +883,7 @@ class Test_docker_release_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
             push_to_repo=True,
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh devops | DOCKER_BUILDKIT=0 \
         time \
         docker build \
             --no-cache \
@@ -845,8 +919,7 @@ class Test_docker_release_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         )
         expected = r"""
         uv lock --upgrade --directory ./devops/docker_build
-        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh devops | DOCKER_BUILDKIT=0 \
         time \
         docker build \
             --no-cache \
@@ -913,17 +986,16 @@ class Test_docker_release_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
             push_to_repo=True,
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.prod $GIT_ROOT/.dockerignore
-        DOCKER_BUILDKIT=0 \
+        tar -czh -C /app --exclude=./.git --exclude=./docs . | DOCKER_BUILDKIT=0 \
         time \
         docker build \
             --no-cache \
             --tag test.ecr.path/test-image:prod-1.0.0 \
-            --file /app/devops/docker_build/prod.Dockerfile \
+            --file devops/docker_build/prod.Dockerfile \
             --build-arg VERSION=1.0.0 \
             --build-arg REGISTRY_BASE_PATH=test.ecr.path \
             --build-arg IMAGE_NAME=test-image \
-            /app
+            -
         docker tag test.ecr.path/test-image:prod-1.0.0 test.ecr.path/test-image:prod
         docker image ls test.ecr.path/test-image:prod
         docker push test.ecr.path/test-image:prod-1.0.0
@@ -980,14 +1052,13 @@ class Test_docker_release_multi_build_dev_image(
             target_registries="ecr",
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
         docker buildx create \
             --name multiarch_builder \
             --driver docker-container \
             --bootstrap \
             && \
             docker buildx use multiarch_builder
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh devops | DOCKER_BUILDKIT=0 \
             time \
             docker buildx build \
             --no-cache \
@@ -1028,14 +1099,13 @@ class Test_docker_release_multi_build_dev_image(
             target_registries="ecr,ghcr",
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
         docker buildx create \
             --name multiarch_builder \
             --driver docker-container \
             --bootstrap \
             && \
             docker buildx use multiarch_builder
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh devops | DOCKER_BUILDKIT=0 \
             time \
             docker buildx build \
             --no-cache \
@@ -1244,14 +1314,13 @@ class Test_docker_release_multi_arch_prod_image(
             docker_registry=["ecr", "ghcr"],
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.prod $GIT_ROOT/.dockerignore
         docker buildx create \
             --name multiarch_builder \
             --driver docker-container \
             --bootstrap \
             && \
             docker buildx use multiarch_builder
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh --exclude=./.git --exclude=./docs . | DOCKER_BUILDKIT=0 \
             time \
             docker buildx build \
             --no-cache \
@@ -1932,8 +2001,7 @@ class Test_docker_build_test_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         expected = r"""
         git checkout -b TestTask_Periodic_image_release_20251023
         uv lock --upgrade --directory ./devops/docker_build
-        cp -f devops/docker_build/dockerignore.dev /app/.dockerignore
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh devops | DOCKER_BUILDKIT=0 \
         time \
         docker build \
              \

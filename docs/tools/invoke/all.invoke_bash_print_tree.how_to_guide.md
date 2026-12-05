@@ -92,10 +92,7 @@
   - compose
     - tmp.docker-compose.yml
   - docker_build
-    - create_users.sh
     - dev.Dockerfile
-    - dockerignore.dev
-    - dockerignore.prod
     - etc_sudoers
     - install_dind.sh
     - install_os_packages.sh
@@ -110,6 +107,7 @@
     - bashrc
     - docker_setenv.sh
     - entrypoint.sh
+    - entrypoint_user.sh
     - run_jupyter_server.sh
   - env
     - default.env
@@ -134,10 +132,7 @@
   - compose # Contains Docker compose files.
     - tmp.docker-compose.yml
   - docker_build # Building Docker image.
-    - create_users.sh # Create container users.
     - dev.Dockerfile
-    - dockerignore.dev
-    - dockerignore.prod
     - etc_sudoers # Gives sudo permissions.
     - install_dind.sh # Installs docker-in-docker.
     - install_os_packages.sh
@@ -152,6 +147,7 @@
     - bashrc
     - docker_setenv.sh
     - entrypoint.sh
+    - entrypoint_user.sh
     - run_jupyter_server.sh
   - env
     - default.env
@@ -198,10 +194,7 @@
     - tmp.docker-compose.yml
   - debug
   - docker_build # Building Docker image.
-    - create_users.sh # Create container users.
     - dev.Dockerfile
-    - dockerignore.dev
-    - dockerignore.prod
     - etc_sudoers # Gives sudo permissions.
     - install_dind.sh # Installs docker-in-docker.
     - install_os_packages.sh
@@ -217,6 +210,7 @@
     - bashrc
     - docker_setenv.sh
     - entrypoint.sh
+    - entrypoint_user.sh
     - run_jupyter_server.sh
   - env
     - default.env
