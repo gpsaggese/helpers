@@ -344,6 +344,8 @@ and Drive-URL-to-local-path conversion.
   - Without `--accept`, runs `vimdiff` to choose what to copy in the local file
 - After confirmation, replaces the tab with the local file using `to_gdoc.py`
   - Never uploads an empty or missing local file
+- `--no_confirm` uploads without asking. It requires `--accept`, so `vimdiff`
+  is never run
 - Does not write the tab if the Google Doc changed after the download
 - With `--tabname _ALL_`, syncs all the tabs with the single file
   `--input_file`
@@ -383,6 +385,16 @@ and Drive-URL-to-local-path conversion.
       --url "https://docs.google.com/document/d/ABC123/edit" \
       --tabname _ALL_ \
       --accept theirs
+  ```
+
+- Upload the local file without any question:
+  ```bash
+  > sync_gdoc.py \
+      --input_file document.md \
+      --url "https://docs.google.com/document/d/ABC123/edit" \
+      --tabname _ALL_ \
+      --accept ours \
+      --no_confirm
   ```
 
 - Only report the differences with the tab in the URL:

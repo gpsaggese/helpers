@@ -1,6 +1,7 @@
 import datetime
 import os
 import shlex
+import sys
 import unittest.mock as umock
 from typing import Dict, List, Optional, Tuple
 
@@ -125,6 +126,7 @@ class Test__sync_tab(hunitest.TestCase):
         saved_text: Optional[str] = None,
         answer: bool = False,
         accept: str = "",
+        no_confirm: bool = False,
         dry_run: bool = False,
         doc_changes: bool = False,
     ) -> List[str]:
@@ -137,6 +139,7 @@ class Test__sync_tab(hunitest.TestCase):
             `None` to leave the file as it is
         :param answer: answer to the confirmation question
         :param accept: value of `--accept`
+        :param no_confirm: value of `--no_confirm`
         :param dry_run: value of `--dry_run`
         :param doc_changes: whether the doc changes during the confirmation
         :return: external actions that were run, in order
@@ -187,6 +190,7 @@ class Test__sync_tab(hunitest.TestCase):
                 "https://docs.google.com/document/d/abc/edit",
                 "Tab",
                 accept=accept,
+                no_confirm=no_confirm,
                 dry_run=dry_run,
                 log_level="INFO",
             )
@@ -364,6 +368,30 @@ class Test__sync_tab(hunitest.TestCase):
         self.assertEqual(actual, expected)
         self.assertFalse(os.path.exists(self.get_input_file()))
 
+    def test15(self) -> None:
+        """
+        Test that with `--no_confirm` the local file is uploaded without asking.
+        """
+        # Prepare outputs.
+        expected = ["from_gdoc.py", "to_gdoc.py"]
+        # Run test: the fake user answers no, if asked.
+        actual = self.helper(
+            "remote\n", accept="ours", no_confirm=True, answer=False
+        )
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test16(self) -> None:
+        """
+        Test that with `--no_confirm` a missing local file is not uploaded.
+        """
+        # Run test.
+        actual = self.helper(
+            "remote\n", has_local=False, accept="ours", no_confirm=True
+        )
+        # Check outputs.
+        self.assertEqual(actual, ["from_gdoc.py"])
+
 
 # #############################################################################
 # Test__split_by_tabs
@@ -421,6 +449,7 @@ class Test__sync_all_tabs(hunitest.TestCase):
         saved_text: Optional[str] = None,
         answer: bool = False,
         accept: str = "",
+        no_confirm: bool = False,
         dry_run: bool = False,
         doc_changes: bool = False,
         download_mode: str = "all_at_once",
@@ -436,6 +465,7 @@ class Test__sync_all_tabs(hunitest.TestCase):
             `None` to leave the file as it is
         :param answer: answer to the confirmation questions
         :param accept: value of `--accept`
+        :param no_confirm: value of `--no_confirm`
         :param dry_run: value of `--dry_run`
         :param doc_changes: whether the doc changes during the confirmations
         :param download_mode: value of `--download_mode`
@@ -505,6 +535,7 @@ class Test__sync_all_tabs(hunitest.TestCase):
                 input_file,
                 "https://docs.google.com/document/d/abc/edit",
                 accept=accept,
+                no_confirm=no_confirm,
                 dry_run=dry_run,
                 log_level="INFO",
                 download_mode=download_mode,
@@ -656,3 +687,58 @@ class Test__sync_all_tabs(hunitest.TestCase):
             self.helper(accept="theirs", remote_heading="Other")
         self.assertIn("heading equal to its name", str(cm.exception))
         self.assert_equal(hio.from_file(self.get_input_file()), self._LOCAL_TEXT)
+
+    def test13(self) -> None:
+        """
+        Test that with `--no_confirm` the tabs are uploaded without asking.
+        """
+        # Prepare outputs.
+        expected = ["from_gdoc.py", "to_gdoc.py Changed", "to_gdoc.py Remote"]
+        # Run test: the fake user answers no, if asked.
+        actual, _ = self.helper(accept="theirs", no_confirm=True, answer=False)
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test14(self) -> None:
+        """
+        Test that with `--no_confirm` nothing is uploaded if the doc changed.
+        """
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError) as cm:
+            self.helper(accept="ours", no_confirm=True, doc_changes=True)
+        self.assertIn("changed after the download", str(cm.exception))
+
+
+# #############################################################################
+# Test__main
+# #############################################################################
+
+
+class Test__main(hunitest.TestCase):
+    """
+    Test `sync_gdoc._main()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that `--no_confirm` without `--accept` fails.
+        """
+        # Prepare inputs.
+        argv = [
+            "sync_gdoc.py",
+            "--input_file",
+            "doc.md",
+            "--url",
+            "https://docs.google.com/document/d/abc/edit",
+            "--tabname",
+            "_ALL_",
+            "--no_confirm",
+        ]
+        # Run test and check outputs.
+        with (
+            umock.patch.object(sys, "argv", argv),
+            umock.patch.object(dshgosygd.hdbg, "init_logger"),
+            self.assertRaises(AssertionError) as cm,
+        ):
+            dshgosygd._main(dshgosygd._parse())
+        self.assertIn("requires --accept", str(cm.exception))

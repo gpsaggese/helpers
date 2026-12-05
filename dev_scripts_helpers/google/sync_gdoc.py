@@ -66,6 +66,11 @@ All Tabs (`--tabname _ALL_`):
 - A renamed tab is seen as a new tab plus a tab only in the Google Doc
 - All the confirmed tabs are written at the end
 
+No Questions (`--no_confirm`):
+- Upload without asking for confirmation
+- It requires `--accept`, so `vimdiff` is never run
+- All the other checks still apply, e.g., an empty file is not uploaded
+
 Requirements:
 - The same of `to_gdoc.py`
 - To sync one tab, the tab must already exist: create it the first time with
@@ -105,6 +110,14 @@ Requirements:
     --url "https://docs.google.com/document/d/ABC123/edit" \
     --tabname _ALL_ \
     --accept ours
+
+- Upload the local file without any question:
+> sync_gdoc.py \
+    --input_file document.md \
+    --url "https://docs.google.com/document/d/ABC123/edit" \
+    --tabname _ALL_ \
+    --accept ours \
+    --no_confirm
 
 - Only report the differences:
 > sync_gdoc.py \
@@ -450,22 +463,27 @@ def _merge_files(
             os.system(vimdiff_cmd)
 
 
-def _confirm_upload(source: str, *, tab_exists: bool) -> bool:
+def _confirm_upload(source: str, *, tab_exists: bool, no_confirm: bool) -> bool:
     """
-    Ask whether to upload some content to a tab.
+    Decide whether to upload some content to a tab, asking the user if needed.
 
     :param source: description of the content to upload
     :param tab_exists: whether the tab is already in the doc
-    :return: answer of the user
+    :param no_confirm: upload without asking
+    :return: whether to upload the content
     """
-    if tab_exists:
-        question = (
-            f"Upload {source} and overwrite the Google Doc tab? The images and "
-            "the comment anchors of the tab are lost"
-        )
+    do_upload = True
+    if no_confirm:
+        _LOG.info("Uploading %s without asking", source)
     else:
-        question = f"Upload {source} to a new Google Doc tab?"
-    do_upload = hsystem.query_yes_no(question, abort_on_no=False)
+        if tab_exists:
+            question = (
+                f"Upload {source} and overwrite the Google Doc tab? The images "
+                "and the comment anchors of the tab are lost"
+            )
+        else:
+            question = f"Upload {source} to a new Google Doc tab?"
+        do_upload = hsystem.query_yes_no(question, abort_on_no=False)
     return do_upload
 
 
@@ -514,6 +532,7 @@ def _sync_tab(
     tab_name: str,
     *,
     accept: str,
+    no_confirm: bool,
     dry_run: bool,
     log_level: str,
 ) -> None:
@@ -525,10 +544,13 @@ def _sync_tab(
     :param url: Google Docs URL
     :param tab_name: name of the tab, or empty to use the tab in the URL
     :param accept: value of `--accept`
+    :param no_confirm: upload without asking
     :param dry_run: only download and compare
     :param log_level: verbosity of the called scripts
     """
-    _LOG.debug(hprint.to_str("input_file url tab_name accept dry_run"))
+    _LOG.debug(
+        hprint.to_str("input_file url tab_name accept no_confirm dry_run")
+    )
     doc_id = hgodoapi.extract_doc_id(url)
     # The local file may not exist, but its dir is needed to save it.
     hio.create_enclosing_dir(input_file, incremental=True)
@@ -551,16 +573,16 @@ def _sync_tab(
         )
         _merge_files(input_file, tmp_file, accept=accept, dry_run=dry_run)
         if dry_run:
-            _LOG.warning(
-                "[DRY_RUN] Would ask for confirmation and run:\n> %s",
-                upload_cmd,
-            )
+            action = "run" if no_confirm else "ask for confirmation and run"
+            _LOG.warning("[DRY_RUN] Would %s:\n> %s", action, upload_cmd)
         elif not _read_text(input_file):
             # Uploading it would erase the tab.
             _LOG.warning(
                 "'%s' is empty or doesn't exist: nothing to upload", input_file
             )
-        elif _confirm_upload(f"'{input_file}'", tab_exists=True):
+        elif _confirm_upload(
+            f"'{input_file}'", tab_exists=True, no_confirm=no_confirm
+        ):
             upload_cmds.append(upload_cmd)
     _upload(credentials, doc_id, doc_time, upload_cmds)
 
@@ -572,6 +594,8 @@ def _confirm_tabs(
     old_tabs: Dict[str, Tuple[str, str]],
     remote_tabs: Dict[str, Tuple[str, str]],
     log_level: str,
+    *,
+    no_confirm: bool,
 ) -> List[str]:
     """
     Ask which tabs of the local file to upload.
@@ -582,6 +606,7 @@ def _confirm_tabs(
     :param old_tabs: tabs of the local file before deciding its content
     :param remote_tabs: tabs of the Google Doc
     :param log_level: verbosity of the called scripts
+    :param no_confirm: upload without asking
     :return: command lines writing the confirmed tabs
     """
     _LOG.debug(hprint.to_str("input_file url upload_prefix"))
@@ -623,7 +648,9 @@ def _confirm_tabs(
                 log_level,
             )
             source = f"the tab '{tab_name}' of '{input_file}'"
-            if _confirm_upload(source, tab_exists=tab_exists):
+            if _confirm_upload(
+                source, tab_exists=tab_exists, no_confirm=no_confirm
+            ):
                 upload_cmds.append(upload_cmd)
     return upload_cmds
 
@@ -634,6 +661,7 @@ def _sync_all_tabs(
     url: str,
     *,
     accept: str,
+    no_confirm: bool,
     dry_run: bool,
     log_level: str,
     download_mode: str = "all_at_once",
@@ -645,11 +673,14 @@ def _sync_all_tabs(
     :param input_file: path to the local Markdown file, which may not exist
     :param url: Google Docs URL
     :param accept: value of `--accept`
+    :param no_confirm: upload without asking
     :param dry_run: only download and compare
     :param log_level: verbosity of the called scripts
     :param download_mode: value of `--download_mode` of `from_gdoc.py`
     """
-    _LOG.debug(hprint.to_str("input_file url accept dry_run download_mode"))
+    _LOG.debug(
+        hprint.to_str("input_file url accept no_confirm dry_run download_mode")
+    )
     doc_id = hgodoapi.extract_doc_id(url)
     # The local file may not exist, but its dir is needed to save it.
     hio.create_enclosing_dir(input_file, incremental=True)
@@ -685,15 +716,20 @@ def _sync_all_tabs(
         _report_tabs(old_tabs, remote_tabs)
         _merge_files(input_file, tmp_file, accept=accept, dry_run=dry_run)
         if dry_run:
+            action = "upload" if no_confirm else "ask for confirmation to upload"
             _LOG.warning(
-                "[DRY_RUN] Would ask for confirmation to upload the tabs of "
-                "'%s'",
-                input_file,
+                "[DRY_RUN] Would %s the tabs of '%s'", action, input_file
             )
         else:
             upload_prefix = os.path.join(tmp_dir, "to_upload.md")
             upload_cmds = _confirm_tabs(
-                input_file, url, upload_prefix, old_tabs, remote_tabs, log_level
+                input_file,
+                url,
+                upload_prefix,
+                old_tabs,
+                remote_tabs,
+                log_level,
+                no_confirm=no_confirm,
             )
     _upload(credentials, doc_id, doc_time, upload_cmds)
 
@@ -755,6 +791,12 @@ def _parse() -> argparse.ArgumentParser:
         "what to copy in the local file with `vimdiff`",
     )
     parser.add_argument(
+        "--no_confirm",
+        action="store_true",
+        help="Upload without asking for confirmation. It requires `--accept`, "
+        "so `vimdiff` is not run",
+    )
+    parser.add_argument(
         "--dry_run",
         action="store_true",
         help="Download and compare, without running vimdiff or changing the "
@@ -778,6 +820,13 @@ def _main(parser: argparse.ArgumentParser) -> None:
         "The whole doc can't be uploaded: use --tabname %s",
         _ALL_TABS,
     )
+    if args.no_confirm:
+        # Without `--accept`, the content is decided by the user in `vimdiff`.
+        hdbg.dassert_ne(
+            args.accept,
+            "",
+            "--no_confirm requires --accept, since `vimdiff` is not run",
+        )
     if args.use_tab_id:
         hdbg.dassert_ne(
             hgodoapi.extract_tab_id(args.url),
@@ -793,6 +842,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
             args.input_file,
             args.url,
             accept=args.accept,
+            no_confirm=args.no_confirm,
             dry_run=args.dry_run,
             log_level=args.log_level,
             download_mode=args.download_mode,
@@ -804,6 +854,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
             args.url,
             args.tabname,
             accept=args.accept,
+            no_confirm=args.no_confirm,
             dry_run=args.dry_run,
             log_level=args.log_level,
         )
