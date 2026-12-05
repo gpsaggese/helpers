@@ -13,9 +13,10 @@ from typing import Any, List, Tuple
 import helpers.hdbg as hdbg
 import helpers.hdocker as hdocker
 import helpers.hio as hio
-import helpers.hmarkdown as hmarkdo
+import helpers.hmarkdown_headers as hmarhead
 import helpers.hprint as hprint
 import helpers.hsystem as hsystem
+
 import dev_scripts_helpers.dockerize.lib_markdown_toc as dshdlmato
 
 _LOG = logging.getLogger(__name__)
@@ -113,7 +114,9 @@ def refresh_toc(
     txt = "\n".join(lines)
     # Write file.
     curr_dir = os.getcwd()
-    tmp_file_name = tempfile.NamedTemporaryFile(dir=curr_dir).name
+    # Get a unique file name; the file itself is removed when the context ends.
+    with tempfile.NamedTemporaryFile(dir=curr_dir) as tmp_file:
+        tmp_file_name = tmp_file.name
     hio.to_file(tmp_file_name, txt)
     # Process TOC.
     cmd_opts: List[str] = []
@@ -132,7 +135,6 @@ def refresh_toc(
         executable = "markdown-toc"
         cmd = [executable] + cmd_opts
         cmd.append("-i " + tmp_file_name)
-        #
         cmd_as_str = " ".join(cmd)
         _, output_tmp = hsystem.system_to_string(cmd_as_str, abort_on_error=True)
         _LOG.debug("output_tmp=%s", output_tmp)
@@ -192,11 +194,11 @@ def add_navigation_slides(
     """
     _LOG.debug("\n%s", hprint.frame("Add navigation slides"))
     hdbg.dassert_isinstance(lines, list)
-    header_list = hmarkdo.extract_headers_from_markdown(
+    header_list = hmarhead.extract_headers_from_markdown(
         lines, max_level, sanity_check=sanity_check
     )
     _LOG.debug("header_list=\n%s", header_list)
-    tree = hmarkdo.build_header_tree(header_list)
+    tree = hmarhead.build_header_tree(header_list)
     _LOG.debug("tree=\n%s", tree)
     out: List[str] = []
     if output_format == "typst":
@@ -207,18 +209,18 @@ def add_navigation_slides(
         close_modifier = r"}**_"
     else:
         raise ValueError(f"Invalid output_format='{output_format}'")
-    current_ancestry: List[hmarkdo.HeaderInfo] = []
+    current_ancestry: List[hmarhead.HeaderInfo] = []
     for line in lines:
-        is_header, level, description = hmarkdo.is_header(line)
+        is_header, level, description = hmarhead.is_header(line)
         if is_header and level <= max_level:
             _LOG.debug(hprint.to_str("line level description"))
             while current_ancestry and current_ancestry[-1].level >= level:
                 current_ancestry.pop()
             current_ancestry.append(
-                hmarkdo.HeaderInfo(level, description, len(out) + 1)
+                hmarhead.HeaderInfo(level, description, len(out) + 1)
             )
             if expand_all:
-                nav_str = hmarkdo.full_tree_to_str(
+                nav_str = hmarhead.full_tree_to_str(
                     tree,
                     level,
                     description,
@@ -228,7 +230,7 @@ def add_navigation_slides(
                     current_ancestry=current_ancestry,
                 )
             else:
-                nav_str = hmarkdo.selected_navigation_to_str(
+                nav_str = hmarhead.selected_navigation_to_str(
                     tree,
                     level,
                     description,

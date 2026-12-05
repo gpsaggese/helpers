@@ -51,10 +51,10 @@
 | `I3` Explicit interfaces          | `PR_R3`, `PR_R5`, `PR_A1`   | One doc of the settings, in `PR_A1`       |
 | `I4` Neutral defaults             | `PR_R1`, `PR_A2`, `PR_A3`   | `invoke --list` with an empty environment |
 | `I5` Standalone                   | `PR_B1`, `PR_B4`, `PR_R1`   | CI with no cloud credentials              |
-| `I6` Optional integrations        | `PR_T5`                     | Import test without optional packages     |
+| `I6` Optional integrations        | `PR_T5`                     | `test_design_invariants.py` (I6 import)   |
 | `I7` Any location                 | `PR_L2`, `PR_T3`            | Fast tests inside an including repo       |
 | `I8` Public names                 | All                         | Migration note in the PR description      |
-| `I9` One-way dependencies         | `PR_T5`                     | Import test of `PR_T5`                    |
+| `I9` One-way dependencies         | `PR_T5`                     | `test_design_invariants.py` (ast imports) |
 
 ## Roadmap
 
