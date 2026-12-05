@@ -9,7 +9,7 @@ import logging
 import os
 import shutil
 from operator import attrgetter
-from typing import Any, Optional
+from typing import Any, List, Optional
 
 from invoke import task
 
@@ -44,34 +44,6 @@ def _to_abs_path(filename: str) -> str:
     filename = os.path.abspath(filename)
     hdbg.dassert_path_exists(filename)
     return filename
-
-
-def _prepare_docker_ignore(
-    ctx: Any,
-    docker_ignore: str,
-    *,
-    copy_to_git_root: bool = True,
-) -> None:
-    """
-    Copy the target `docker_ignore` in the proper position for `docker build`.
-
-    :param ctx: invoke context
-    :param docker_ignore: path to the `.dockerignore` file
-    :param copy_to_git_root: if True, copy the `.dockerignore` file to the
-        git root directory; otherwise, copy it to the current directory
-    """
-    # Currently there is no built-in way to control which `.dockerignore` to
-    # use (https://stackoverflow.com/questions/40904409).
-    hdbg.dassert_path_exists(docker_ignore)
-    # Since all the runnable dirs copy the entire repo content, we use
-    # the Git root dir as a docker context so we need to copy the `.dockerignore`
-    # file to the Git root dir.
-    if copy_to_git_root:
-        dest_docker_ignore = os.path.join(hgit.find_git_root(), ".dockerignore")
-    else:
-        dest_docker_ignore = ".dockerignore"
-    cmd = f"cp -f {docker_ignore} {dest_docker_ignore}"
-    hltltaut.run(ctx, cmd)
 
 
 def _get_dev_version(version: str, container_dir_name: str) -> str:
@@ -130,22 +102,62 @@ def _create_multiarch_builder(
 DOCKER_BUILDKIT = 0
 
 
-def _get_tar_build_context_cmd() -> str:
+# The build context is picked in the `tar` command piped to `docker build -`:
+# with a context from stdin, Docker applies no `.dockerignore` (see `D51` in
+# `specs/HelpersTask1465/03-decisions.md`).
+# Files that the prod image does not need: `prod.Dockerfile` runs `git init`.
+_PROD_BUILD_CONTEXT_EXCLUDES = ["./.git", "./docs"]
+
+
+def _get_dev_build_context_paths(*, root_dir: str = ".") -> List[str]:
+    """
+    Return the paths of the build context of the dev image.
+
+    `dev.Dockerfile` copies only files under `devops/`, and an including repo
+    can also copy from the `devops/` of its `helpers_root` submodule.
+
+    :param root_dir: dir where `tar` runs, i.e., the root of the repo
+    :return: paths relative to `root_dir`, e.g., `["devops"]`
+    """
+    paths = ["devops"]
+    if os.path.isdir(os.path.join(root_dir, "helpers_root", "devops")):
+        paths.append("helpers_root/devops")
+    return paths
+
+
+def _get_tar_build_context_cmd(
+    paths: List[str],
+    *,
+    excludes: Optional[List[str]] = None,
+    root_dir: Optional[str] = None,
+) -> str:
     """
     Return the `tar` command that streams the build context to `docker build`.
+
+    `-h` replaces the symbolic links with their files (see HelpersTask197).
 
     The `tar` of macOS (`bsdtar`) adds the extended attributes of the files
     (e.g., `com.apple.provenance`) to the stream, and the Docker daemon fails
     with `lsetxattr ... operation not supported`, so they are left out.
 
-    :return: `tar` command writing the compressed current dir to stdout
+    :param paths: files and dirs of the build context, e.g., `["devops"]`
+    :param excludes: patterns to leave out, e.g., `["./.git"]`
+    :param root_dir: dir to run `tar` in (`-C`); `None` for the current dir
+    :return: `tar` command writing the compressed build context to stdout
     """
-    cmd = "tar -czh"
+    hdbg.dassert_lte(1, len(paths))
+    cmd = ["tar -czh"]
     # Check the OS that runs `tar`, not the host of the container, since GNU
     # `tar` has no `--no-mac-metadata`.
     if os.uname()[0] == "Darwin":
-        cmd += " --no-xattrs --no-mac-metadata"
-    return cmd
+        cmd.append("--no-xattrs --no-mac-metadata")
+    if root_dir is not None:
+        cmd.append(f"-C {root_dir}")
+    if excludes:
+        cmd.extend(f"--exclude={exclude}" for exclude in excludes)
+    cmd.extend(paths)
+    cmd_as_str = " ".join(cmd)
+    return cmd_as_str
 
 
 def _build_multi_arch_image(
@@ -155,6 +167,7 @@ def _build_multi_arch_image(
     build_args: str,
     build_image: str,
     dockerfile: str,
+    tar_cmd: str,
 ) -> None:
     """
     Build a multi-architecture Docker image in a remote Docker registry.
@@ -166,13 +179,12 @@ def _build_multi_arch_image(
     :param build_args: build arguments for the Docker build command
     :param build_image: name of the image to build
     :param dockerfile: path to the Dockerfile to use for building
+    :param tar_cmd: `tar` command writing the build context to stdout, from
+        `_get_tar_build_context_cmd()`
     """
-    # Build the multi-arch image.
-    # Compress the current directory (in order to dereference symbolic
-    # links) into a tar stream and pipes it to the `docker build` command.
-    # See HelpersTask197.
+    # Build the multi-arch image from the build context streamed by `tar`.
     cmd = rf"""
-    {_get_tar_build_context_cmd()} . | DOCKER_BUILDKIT={DOCKER_BUILDKIT} \
+    {tar_cmd} | DOCKER_BUILDKIT={DOCKER_BUILDKIT} \
         time \
         docker buildx build \
         {opts} \
@@ -489,9 +501,6 @@ def docker_build_local_image(  # type: ignore
     dev_version = _get_dev_version(version, container_dir_name)
     if update_lock:
         _update_image_lock(ctx, container_dir_name)
-    # Prepare `.dockerignore`.
-    docker_ignore = "devops/docker_build/dockerignore.dev"
-    _prepare_docker_ignore(ctx, docker_ignore)
     # Build the local image.
     stage = "local"
     image_local = hltltado.get_image(base_image, stage, dev_version)
@@ -506,6 +515,7 @@ def docker_build_local_image(  # type: ignore
         ("CLEAN_UP_INSTALLATION", cleanup_installation),
     ]
     build_args = " ".join(f"--build-arg {k}={v}" for k, v in build_args)
+    tar_cmd = _get_tar_build_context_cmd(_get_dev_build_context_paths())
     # Build for both a single arch or multi-arch.
     if multi_arch:
         # Login to AWS ECR because for multi-arch we need to build the local
@@ -513,19 +523,17 @@ def docker_build_local_image(  # type: ignore
         hltltado.docker_login(ctx)
         _create_multiarch_builder(ctx)
         _build_multi_arch_image(
-            ctx, opts, multi_arch, build_args, image_local, dockerfile
+            ctx, opts, multi_arch, build_args, image_local, dockerfile, tar_cmd
         )
         # TODO(sandeep): If possible, switch to using hlitadoc._docker_pull().
         # Pull the image from registry after building.
         cmd = f"docker pull {image_local}"
         hltltaut.run(ctx, cmd)
     else:
-        # Build for a single architecture using `docker build`.
-        # Compress the current directory (in order to dereference symbolic
-        # links) into a tar stream and pipes it to the `docker build` command.
-        # See HelpersTask197.
+        # Build for a single architecture using `docker build`, from the build
+        # context streamed by `tar`.
         cmd = rf"""
-        {_get_tar_build_context_cmd()} . | DOCKER_BUILDKIT={DOCKER_BUILDKIT} \
+        {tar_cmd} | DOCKER_BUILDKIT={DOCKER_BUILDKIT} \
             time \
             docker build \
             {opts} \
@@ -812,9 +820,6 @@ def docker_build_prod_image(  # type: ignore
     prod_version = hltltado.resolve_version_value(
         version, container_dir_name=container_dir_name
     )
-    # Prepare `.dockerignore`.
-    docker_ignore = "devops/docker_build/dockerignore.prod"
-    _prepare_docker_ignore(ctx, docker_ignore)
     # TODO(gp): We should do a `i git_clean` to remove artifacts and check that
     #  the client is clean so that we don't release from a dirty client.
     # Build prod image.
@@ -853,9 +858,15 @@ def docker_build_prod_image(  # type: ignore
         "The build should be run from a super repo, not a submodule.",
     )
     git_root_dir = hgit.find_git_root()
+    # The build context is the Git root, streamed by `tar`, so the Dockerfile
+    # path is relative to it.
     # TODO(heanh): Expose the build context to the interface and use `git_root_dir` by default.
+    tar_cmd = _get_tar_build_context_cmd(
+        ["."], excludes=_PROD_BUILD_CONTEXT_EXCLUDES, root_dir=git_root_dir
+    )
+    dockerfile = os.path.relpath(dockerfile, git_root_dir)
     cmd = rf"""
-    DOCKER_BUILDKIT={DOCKER_BUILDKIT} \
+    {tar_cmd} | DOCKER_BUILDKIT={DOCKER_BUILDKIT} \
     time \
     docker build \
         {opts} \
@@ -864,7 +875,7 @@ def docker_build_prod_image(  # type: ignore
         --build-arg VERSION={dev_version} \
         --build-arg REGISTRY_BASE_PATH={hltltado.get_registry_base_path()} \
         --build-arg IMAGE_NAME={image_name} \
-        {git_root_dir}
+        -
     """
     hltltaut.run(ctx, cmd)
     if candidate:
@@ -908,9 +919,6 @@ def docker_build_multi_arch_prod_image(  # type: ignore
     prod_version = hltltado.resolve_version_value(
         version, container_dir_name=container_dir_name
     )
-    # Prepare `.dockerignore`.
-    docker_ignore = "devops/docker_build/dockerignore.prod"
-    _prepare_docker_ignore(ctx, docker_ignore)
     # TODO(gp): We should do a `i git_clean` to remove artifacts and check that
     #  the client is clean so that we don't release from a dirty client.
     # Build prod image.
@@ -933,8 +941,17 @@ def docker_build_multi_arch_prod_image(  # type: ignore
     # image remotely.
     hltltado.docker_login(ctx)
     _create_multiarch_builder(ctx)
+    tar_cmd = _get_tar_build_context_cmd(
+        ["."], excludes=_PROD_BUILD_CONTEXT_EXCLUDES
+    )
     _build_multi_arch_image(
-        ctx, opts, multi_arch, build_args, image_versioned_prod, dockerfile
+        ctx,
+        opts,
+        multi_arch,
+        build_args,
+        image_versioned_prod,
+        dockerfile,
+        tar_cmd,
     )
     # TODO(sandeep): If possible, switch to hlitadoc._docker_pull().
     # Pull the image from registry after building.
@@ -1224,8 +1241,8 @@ def _check_workspace_dir_sizes() -> None:
         directory_size_list = hsystem.system_to_string(
             f"du --threshold {fs_item_max_threshold} -hs $(ls -A) | sort -hr"
         )[1].split("\n")
-    # Filter out directories ignored by `dockerignore.prod` + "amp/"
-    # as submodule.
+    # Filter out the directories left out of the prod build context (see
+    # `_PROD_BUILD_CONTEXT_EXCLUDES`) + "amp/" as submodule.
     ignored_dirs = [
         "amp",
         "docs",
@@ -1610,15 +1627,21 @@ def docker_build_frontend_feature_image(
     image_name = hrecouti.get_repo_config().get_docker_base_image_name()
     image_tag = f"{registry_base_path}/{image_name}:{stage}-{app_version}"
     git_root_dir = hgit.find_git_root()
+    # Stream the Git root as the build context, as `docker_build_prod_image()`
+    # does: a dir context applies a `.dockerignore` left at the Git root.
+    tar_cmd = _get_tar_build_context_cmd(
+        ["."], excludes=_PROD_BUILD_CONTEXT_EXCLUDES, root_dir=git_root_dir
+    )
+    dockerfile = os.path.relpath(dockerfile, git_root_dir)
     # Docker build command.
     cmd = rf"""
-    docker build --no-cache \
+    {tar_cmd} | docker build --no-cache \
     --file {dockerfile} \
     --build-arg VERSION={dev_image_version} \
     --build-arg REGISTRY_BASE_PATH={registry_base_path} \
     --build-arg IMAGE_NAME={image_name} \
     --tag {image_tag} \
-    {git_root_dir}
+    -
     """
     hltltaut.run(ctx, cmd)
     _list_image(ctx, image_tag)

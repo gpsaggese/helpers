@@ -482,3 +482,54 @@ class Test_is_inside_prod_container1(hunitest.TestCase):
         Test that an empty env var means no prod container.
         """
         self.helper("", False)
+
+
+# #############################################################################
+# Test_enable_privileged_mode1
+# #############################################################################
+
+
+class Test_enable_privileged_mode1(hunitest.TestCase):
+    """
+    Test `enable_privileged_mode()` on a Mac host.
+    """
+
+    def helper(self, darwin_version: int, expected: bool) -> None:
+        """
+        Check the result on a Mac host with a given Darwin version.
+
+        :param darwin_version: major Darwin version of the host
+        :param expected: expected result
+        """
+        with (
+            umock.patch.object(hserver, "is_inside_ci", return_value=False),
+            umock.patch.object(hserver, "is_external_linux", return_value=False),
+            umock.patch.object(hserver, "is_host_mac", return_value=True),
+            umock.patch.object(
+                hserver,
+                "get_host_mac_darwin_version",
+                return_value=darwin_version,
+            ),
+        ):
+            # Run test.
+            actual = hserver.enable_privileged_mode()
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test that a Mac with sibling containers (e.g., Tahoe) returns False.
+        """
+        self.helper(25, False)
+
+    def test2(self) -> None:
+        """
+        Test that the first Mac with sibling containers (Monterey) returns False.
+        """
+        self.helper(21, False)
+
+    def test3(self) -> None:
+        """
+        Test that Catalina, which supports Docker-in-Docker, returns True.
+        """
+        self.helper(19, True)
