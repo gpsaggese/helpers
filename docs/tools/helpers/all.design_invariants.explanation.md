@@ -5,7 +5,7 @@
   `helpers_root/`
 - Use the rules to design and review changes
   - A change that must break a rule needs a written decision with the reason
-- The rules describe the target: see "Known Gaps" for what the code breaks today
+- The rules describe the target: the code may still break some of them
 
 # Boundary With the Including Repos
 
@@ -73,6 +73,10 @@
 - Tests of an integration use mocks or local services
 - **Check**: import the general modules in an environment without the optional
   packages
+  - `helpers/test/test_design_invariants.py::Test_design_invariants1::test_optional_packages1`
+    imports them in a subprocess that blocks `boto3`, `botocore`, `moto`,
+    `openai`, `psycopg2`, and `s3fs`
+  - A new optional package must be added to `_OPTIONAL_PACKAGES` of the test
 
 ## `I7` (Helpers works at any location)
 
@@ -98,3 +102,10 @@
 - See `ARCH1` in
   [`architecture.rules.md`](/.claude/skills/architecture.rules.md)
 - **Check**: a test parses the imports and fails on a forbidden one
+  - `helpers/test/test_design_invariants.py` parses the module-level imports of
+    `helpers/*.py` with `ast` (imports inside functions are lazy and skipped)
+  - `test_no_import_cycles1`: no import cycle among `helpers/*.py`
+  - `test_low_level_modules1`: the low-level modules (`_LOW_LEVEL_MODULES`:
+    `hclipboard`, `hdbg`, `hintrospection`, `hio`, `hlogging`, `hprint`,
+    `hserver`, `hsystem`, `hwarnings`) import only each other
+  - Adding a module to `_LOW_LEVEL_MODULES` is a reviewed change
