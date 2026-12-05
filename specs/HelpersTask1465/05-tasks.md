@@ -723,9 +723,9 @@
   - Depends on: PR_D4
 - [x] PR_D6: Pick the build context in the `tar` command and move off Node 20
   - Depends on: PR_D5
-- [ ] PR_D7: Create the container user in the entrypoint
+- [x] PR_D7: Create the container user in the entrypoint
   - Depends on: PR_D4 (one `source` of `thin_client_utils.sh`)
-- [ ] PR_D8: Make the Docker-in-Docker setup fail loudly and use a volume
+- [x] PR_D8: Make the Docker-in-Docker setup fail loudly and use a volume
   - Depends on: PR_D7 (the setup runs in the root phase of the entrypoint)
 
 ## PR_D1: Install pyright and pre-commit in the Image

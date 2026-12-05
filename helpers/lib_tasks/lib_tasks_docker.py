@@ -833,6 +833,12 @@ def _generate_docker_compose_file(
     if use_privileged_mode:
         # This is needed for Docker-in-docker (dind).
         base_app_spec["privileged"] = use_privileged_mode
+        # Store the images of the inner Docker engine on an anonymous volume, so
+        # that it uses `overlay2` instead of `vfs`: `overlay2` does not work on
+        # the `overlay` filesystem of the container.
+        # The volume is anonymous, since a second engine on a shared volume
+        # fails, and `docker compose run --rm` removes it.
+        base_app_spec["volumes"].append("/var/lib/docker")
     if shared_data_dirs:
         # Mount shared dirs.
         shared_volumes = [
@@ -1228,7 +1234,7 @@ def _get_docker_compose_cmd(
         run \
         --rm \
         --name grisha.cmamp.app.cmamp1.20220317_232120 \
-        --user $(id -u):$(id -g) \
+        -e HELPERS_HOST_UID=$(id -u) -e HELPERS_HOST_GID=$(id -g) \
         app \
         bash
     ```
@@ -1237,7 +1243,11 @@ def _get_docker_compose_cmd(
     :param service_name: service to use to run a command
     :param use_entrypoint: whether to use the `entrypoint.sh` or not
     :param generate_docker_compose_file: generate the Docker compose file or not
-    :param as_user: pass the user / group id or not
+    :param as_user: pass the host user and group IDs or not
+        - with the entrypoint, as `HELPERS_HOST_UID` and `HELPERS_HOST_GID`:
+          the container starts as root, and `entrypoint.sh` creates the user
+          and switches to it
+        - without the entrypoint, as `--user`, since nothing switches the user
     :param print_docker_config: print the docker config for debugging purposes
     :param use_bash: run command through a shell
     :param skip_docker_image_compatibility_check: if True, skip checking image architecture compatibility
@@ -1270,7 +1280,14 @@ def _get_docker_compose_cmd(
     # - Handle the user.
     as_user = _run_docker_as_user(as_user)
     if as_user:
-        docker_cmd_.append(r"""
+        if use_entrypoint:
+            # The container starts as root and `entrypoint.sh` switches to the
+            # host user.
+            docker_cmd_.append(r"""
+        -e HELPERS_HOST_UID=$(id -u) -e HELPERS_HOST_GID=$(id -g)""")
+        else:
+            # Docker runs `bash` directly, so nothing switches the user.
+            docker_cmd_.append(r"""
         --user $(id -u):$(id -g)""")
     # - Handle the extra docker options.
     if extra_docker_run_opts:
