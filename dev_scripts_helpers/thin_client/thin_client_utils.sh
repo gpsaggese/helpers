@@ -459,24 +459,27 @@ set_up_docker_in_docker() {
     # """
     # Configure and start Docker inside a Docker container (dind).
     #
-    # Creates the /etc/docker directory, writes the VFS storage-driver config,
-    # starts the Docker Engine, waits for docker.sock, and sets permissions.
+    # Creates the /etc/docker directory, writes the engine config, starts the
+    # Docker Engine, waits until it answers, and sets the socket permissions.
+    #
+    # :return: 1 if the engine does not start
     # """
     echo "# set_up_docker_in_docker()"
     if [[ ! -d /etc/docker ]]; then
         sudo mkdir /etc/docker
     fi;
-    # This is needed to run the database in dind mode (see CmTask309).
-    # TODO(gp): For some reason appending to file directly `>>` doesn't work.
-    sudo echo '{ "storage-driver": "vfs" }' | sudo tee -a /etc/docker/daemon.json
+    # Overwrite the config, so that a second start does not append a second JSON
+    # object. The engine uses its default storage driver (`overlay2`) on the
+    # volume that the compose file mounts on `/var/lib/docker`.
+    echo '{}' | sudo tee /etc/docker/daemon.json
     # Start Docker Engine.
     # TODO(Vlad): Fix ulimit error: https://github.com/docker/cli/issues/4807.
     # Need to remove after the issue is fixed.
     sudo sed -i 's/ulimit -Hn/# ulimit -Hn/g' /etc/init.d/docker
     sudo /etc/init.d/docker start
-    sudo /etc/init.d/docker status
-    # Wait for Docker Engine to be started, otherwise `docker.sock` file is
-    # not created so fast. This is needed to change `docker.sock` permissions.
+    # Wait for Docker Engine to answer: `docker.sock` is not created right
+    # away, and the engine can fail after creating it (e.g., without
+    # `--privileged`).
     DOCKER_SOCK_FILE=/var/run/docker.sock
     COUNTER=0
     # Set sleep interval.
@@ -484,25 +487,28 @@ set_up_docker_in_docker() {
     # Which is 10 seconds, i.e. `100 = 10 seconds (limit) / 0.1 seconds (sleep)`.
     COUNTER_LIMIT=100
     while true; do
-        if [ -e "$DOCKER_SOCK_FILE" ]; then
-            # Change permissions for Docker socket. See more on S/O:
-            # `https://stackoverflow.com/questions/48957195`.
-            # We do it after the Docker engine is started because `docker.sock` is
-            # created only after the engine start.
-            # TODO(Grisha): give permissions to the `docker` group only and not to
-            # everyone, i.e. `666`.
-            sudo chmod 666 $DOCKER_SOCK_FILE
-            echo "Permissions for "$DOCKER_SOCK_FILE" have been changed."
+        if [[ -e "$DOCKER_SOCK_FILE" ]] && sudo docker info > /dev/null 2>&1; then
             break
         elif [[ "$COUNTER" -gt "$COUNTER_LIMIT" ]]; then
-            echo "Timeout limit is reached, exit script."
-            exit 1
+            echo "ERROR: The Docker engine did not start in 10 s"
+            sudo /etc/init.d/docker status || true
+            if [[ -f /var/log/docker.log ]]; then
+                sudo tail -n 20 /var/log/docker.log
+            fi;
+            # This file is sourced, so `exit` would end the caller's shell.
+            return 1
         else
-            COUNTER=$((counter+1))
+            COUNTER=$((COUNTER+1))
             sleep $SLEEP_SEC
-            echo "Waiting for $DOCKER_SOCK_FILE to be created."
         fi
     done
+    echo "Docker engine started with storage driver: $(sudo docker info --format '{{.Driver}}')"
+    # Change permissions for Docker socket. See more on S/O:
+    # `https://stackoverflow.com/questions/48957195`.
+    # TODO(Grisha): give permissions to the `docker` group only and not to
+    # everyone, i.e. `666`.
+    sudo chmod 666 $DOCKER_SOCK_FILE
+    echo "Permissions for "$DOCKER_SOCK_FILE" have been changed."
 }
 
 

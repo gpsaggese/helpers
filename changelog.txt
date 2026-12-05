@@ -1,3 +1,23 @@
+# helpers-2.4.0
+- 2026-12-04
+- Install `pyright` 1.1.414 and `pre-commit`, so `invoke lint` runs them in
+  the container (HelpersTask1511)
+- The container starts as root, creates the host user from `HELPERS_HOST_UID`
+  and `HELPERS_HOST_GID`, and switches to it: any host user ID works (was 501
+  and 1000-1050 only)
+  - Pull this image: an older image ignores `HELPERS_HOST_UID` and runs as
+    root
+  - A manual `docker exec` needs `-u $(id -u):$(id -g)`
+- Docker-in-Docker stores its images on an anonymous volume (`overlay2`
+  instead of `vfs`), and the container fails at start when the engine does
+  not start
+- Build the dev image from `devops/` only (picked in the `tar` command) and
+  delete `dockerignore.dev` and `dockerignore.prod`; use the `docker compose`
+  plugin and Node 26; `--no-cleanup-installation` and the new
+  `--no-install-dind` work
+- Remove `docker_info.use_sibling_container_in_unit_tests` from
+  `repo_config.yaml`, which no code read
+
 # helpers-2.3.0
 - 2026-12-03
 - Do not install the AWS CLI: `install_os_aws_cli.sh` is commented out in

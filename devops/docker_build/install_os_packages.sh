@@ -70,7 +70,8 @@ echo "# Disk space before clean up"
 report_disk_usage
 
 # Clean up.
-if [[ $CLEAN_UP_INSTALLATION ]]; then
+# The build arg is the string "True" or "False", see `dev.Dockerfile`.
+if [[ $CLEAN_UP_INSTALLATION == "True" ]]; then
     echo "Cleaning up installation..."
     apt-get purge -y --auto-remove
     echo "Cleaning up installation... done"

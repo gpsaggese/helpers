@@ -22,6 +22,149 @@ _LOG = logging.getLogger(__name__)
 
 
 # #############################################################################
+# Test_get_docker_compose_cmd1
+# #############################################################################
+
+
+class Test_get_docker_compose_cmd1(hunitest.TestCase):
+    """
+    Test how `_get_docker_compose_cmd()` passes the host user.
+    """
+
+    def helper(
+        self,
+        *,
+        as_user: bool,
+        run_docker_as_root: bool,
+        use_entrypoint: bool,
+        expected: str,
+    ) -> None:
+        """
+        Build the command with a fixed base command and container name.
+
+        :param as_user: `as_user` passed to `_get_docker_compose_cmd()`
+        :param run_docker_as_root: value of `hserver.run_docker_as_root()`
+        :param use_entrypoint: `use_entrypoint` passed to
+            `_get_docker_compose_cmd()`
+        :param expected: expected command
+        """
+        # Prepare inputs.
+        base_cmd = [
+            "IMAGE=ghcr.io/test/helpers:dev-1.0.0",
+            "\n        docker compose",
+            "\n        --file devops/compose/tmp.docker-compose.yml",
+        ]
+        with (
+            umock.patch.object(
+                hlitadoc, "_get_docker_base_cmd", return_value=base_cmd
+            ),
+            umock.patch.object(
+                hlitadoc, "_get_container_name", return_value="test_container"
+            ),
+            umock.patch.object(
+                hserver, "run_docker_as_root", return_value=run_docker_as_root
+            ),
+        ):
+            # Run test.
+            actual = hlitadoc._get_docker_compose_cmd(
+                "ghcr.io/test/helpers",
+                "dev",
+                "1.0.0",
+                "pytest",
+                as_user=as_user,
+                use_entrypoint=use_entrypoint,
+            )
+        # Check outputs.
+        self.assert_equal(actual, expected, dedent=True)
+
+    def test1(self) -> None:
+        """
+        Test that `as_user=True` passes the host IDs as env vars, not `--user`.
+        """
+        expected = r"""
+        IMAGE=ghcr.io/test/helpers:dev-1.0.0 \
+                docker compose \
+                --file devops/compose/tmp.docker-compose.yml \
+                run \
+                --rm \
+                --name test_container \
+                -e HELPERS_HOST_UID=$(id -u) -e HELPERS_HOST_GID=$(id -g) \
+                app \
+                pytest
+        """
+        self.helper(
+            as_user=True,
+            run_docker_as_root=False,
+            use_entrypoint=True,
+            expected=expected,
+        )
+
+    def test2(self) -> None:
+        """
+        Test that `as_user=False` passes no user.
+        """
+        expected = r"""
+        IMAGE=ghcr.io/test/helpers:dev-1.0.0 \
+                docker compose \
+                --file devops/compose/tmp.docker-compose.yml \
+                run \
+                --rm \
+                --name test_container \
+                app \
+                pytest
+        """
+        self.helper(
+            as_user=False,
+            run_docker_as_root=False,
+            use_entrypoint=True,
+            expected=expected,
+        )
+
+    def test3(self) -> None:
+        """
+        Test that `run_docker_as_root()` (e.g., in CI) passes no user.
+        """
+        expected = r"""
+        IMAGE=ghcr.io/test/helpers:dev-1.0.0 \
+                docker compose \
+                --file devops/compose/tmp.docker-compose.yml \
+                run \
+                --rm \
+                --name test_container \
+                app \
+                pytest
+        """
+        self.helper(
+            as_user=True,
+            run_docker_as_root=True,
+            use_entrypoint=True,
+            expected=expected,
+        )
+
+    def test4(self) -> None:
+        """
+        Test that skipping the entrypoint keeps `--user`.
+        """
+        expected = r"""
+        IMAGE=ghcr.io/test/helpers:dev-1.0.0 \
+                docker compose \
+                --file devops/compose/tmp.docker-compose.yml \
+                run \
+                --rm \
+                --name test_container \
+                --user $(id -u):$(id -g) \
+                --entrypoint bash \
+                app
+        """
+        self.helper(
+            as_user=True,
+            run_docker_as_root=False,
+            use_entrypoint=False,
+            expected=expected,
+        )
+
+
+# #############################################################################
 # Test_generate_compose_file1
 # #############################################################################
 

@@ -18,7 +18,8 @@ SOURCE_PATH="${HELPERS_ROOT_PATH}/dev_scripts_helpers/thin_client/thin_client_ut
 echo "> source $SOURCE_PATH ..."
 if [[ ! -f $SOURCE_PATH ]]; then
     echo -e "ERROR: Can't find $SOURCE_PATH"
-    abort
+    # `abort` is defined in `thin_client_utils.sh`, and this file is sourced.
+    return 1
 fi
 source $SOURCE_PATH
 
