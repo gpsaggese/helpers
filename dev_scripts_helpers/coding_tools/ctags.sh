@@ -27,6 +27,9 @@ set -eu
 EXCLUDE_DIRS=(".git" ".mypy_cache")
 
 # Container engine to use ("docker" or "container"). Empty means auto-detect.
+# universal-ctags release to build (a tag of https://github.com/universal-ctags/ctags).
+CTAGS_TAG="v6.2.1"
+
 ENGINE="${CONTAINER_ENGINE:-}"
 
 # Parse `-e|--exclude DIR` and `--engine ENGINE` options, forward everything
@@ -101,23 +104,16 @@ fi
 # #############################################################################
 
 cat >/tmp/tmp.dockerfile <<EOF
-FROM ubuntu:20.04
+FROM ubuntu:24.04
 
-RUN apt-get update && \
-    apt-get -y upgrade
+# Install the build tools in the same layer as apt-get update, so a cached
+# update layer can't leave the install without package lists.
+RUN export DEBIAN_FRONTEND=noninteractive && \
+    apt-get update && \
+    apt-get -y upgrade && \
+    apt-get install -y build-essential automake pkg-config git
 
-# Install package (but it's from 2018).
-#RUN apt install -y universal-ctags
-
-# Build from source.
-RUN export DEBIAN_FRONTEND=noninteractive; \
-    apt-get install -y build-essential && \
-    apt-get install -y automake && \
-    apt-get install -y pkg-config && \
-    apt-get install -y git
-
-RUN export GIT_SSL_NO_VERIFY=1 && \
-    git clone http://github.com/universal-ctags/ctags.git
+RUN git clone --depth 1 --branch ${CTAGS_TAG} https://github.com/universal-ctags/ctags.git
 
 RUN cd ctags && \
     ./autogen.sh && \
@@ -140,7 +136,7 @@ MOUNT="type=bind,source=${WORKDIR},target=${WORKDIR}"
 TAGS_FILE="tags"
 
 cat >./run_tags.sh <<EOF
-rm $TAGS_FILE
+rm -f $TAGS_FILE
 ctags --version || true
 ctags --languages=python$EXCLUDE_OPTS -R .
 echo "Created tags in '$TAGS_FILE'"
@@ -155,7 +151,7 @@ CMD="bash -c './run_tags.sh'"
 
 #OPTS="--user "${USER}"
 OPTS=""
-"$ENGINE" run --rm -it $OPTS --workdir "${WORKDIR}" --mount "${MOUNT}" ctags:latest $CMD "$@"
+"$ENGINE" run --rm -it $OPTS --workdir "${WORKDIR}" --mount "${MOUNT}" ctags:latest $CMD
 
 # To debug:
 # > docker run --rm -it --user 2908:2908 --workdir /local/home/gsaggese/src/sasm-lime6/amp --mount type=bind,source=/local/home/gsaggese/src/sasm-lime6/amp,target=/local/home/gsaggese/src/sasm-lime6/amp ctags:latest
