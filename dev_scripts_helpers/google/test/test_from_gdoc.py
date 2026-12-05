@@ -432,9 +432,7 @@ class Test__download_all_tabs(hunitest.TestCase):
     Test `from_gdoc._download_all_tabs()`, replacing Google.
     """
 
-    def helper(
-        self, whole_doc: str, download_mode: str, expected: str
-    ) -> None:
+    def helper(self, whole_doc: str, download_mode: str, expected: str) -> None:
         """
         Download a fake doc with the tabs `A` and `B`.
 
@@ -540,4 +538,3 @@ class Test__download_all_tabs(hunitest.TestCase):
         """
         # Run test and check outputs.
         self.helper(whole_doc, download_mode, expected)
-

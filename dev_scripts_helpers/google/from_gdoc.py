@@ -755,9 +755,7 @@ def _get_tabs_from_whole_doc(
         that don't need to be downloaded alone
     """
     _LOG.info("Exporting the whole document '%s'", doc_id)
-    content = hgodrapi.export_google_file(
-        credentials, doc_id, _FORMAT_MAP["md"]
-    )
+    content = hgodrapi.export_google_file(credentials, doc_id, _FORMAT_MAP["md"])
     texts = _split_whole_doc(content.decode("utf-8"), titles)
     if not texts:
         _LOG.warning(
