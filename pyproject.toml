@@ -65,22 +65,6 @@ helpers = ["helpers"]
 # N999: Invalid module name (templates are named like `notebook.template.py`)
 "**/.claude/templates/*.py" = ["E402", "I001", "N999"]
 
-[tool.pyrefly]
-# Currently, Pyrefly doesn't officially support [tool.pyrefly] config
-# Instead, use CLI flags like `pyrefly lint . --config path/to/config.yaml`
-# But you can still define this for documentation or future support
-path = "."
-
-#[tool.fixit]
-#ignore_codes = []
-#enabled = true
-#format = "text"
-#exclude = [
-#  "**/outcomes/**",
-#  "**/import_check/example/**"
-#]
-#show_source = true
-
 [tool.docformatter]
 # Disable summary/description wrapping: keep each on a single line.
 wrap-summaries = 0
@@ -93,7 +77,6 @@ make-summary-multi-line = true
 # Move closing quotes to own line when doc wraps to multiple lines.
 close-quotes-on-newline = true
 
-# pyproject.toml
 [tool.jupytext]
 # Pair by default.
 formats = "ipynb,py:percent"

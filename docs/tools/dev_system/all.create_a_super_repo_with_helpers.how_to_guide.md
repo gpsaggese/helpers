@@ -316,7 +316,6 @@
   - `.coveragerc` - Test coverage configuration
   - `.gitignore` - Git ignore patterns
   - `.gitleaksignore` - Gitleaks scan exclusions
-  - `.isort.cfg` - Import sorting configuration
   - `.pre-commit-config.yaml` - Pre-commit hooks
   - `CLAUDE.md` - Claude Code project context
   - `conftest.py` - Pytest configuration
