@@ -1,3 +1,4 @@
+import unittest.mock as umock
 from typing import List
 
 import helpers.hprint as hprint
@@ -80,7 +81,7 @@ class Test_classify_pane(hunitest.TestCase):
         user ==> RC: 1 <== ~/src
         >
         """
-        expected = "-|-|last command RC=1"
+        expected = "|-|last command RC=1"
         self.helper("", screen, expected)
 
     def test2(self) -> None:
@@ -229,6 +230,12 @@ class Test_classify_pane(hunitest.TestCase):
         expected = "claude code|done|My task"
         self.helper("claude", screen, expected)
 
+    def test13(self) -> None:
+        """
+        Test a shell started from the shell of the pane.
+        """
+        self.helper("bash", "text", "|-|")
+
 
 # #############################################################################
 # Test_get_window_name
@@ -237,7 +244,12 @@ class Test_classify_pane(hunitest.TestCase):
 
 class Test_get_window_name(hunitest.TestCase):
     def helper(
-        self, window_name: str, programs: List[str], expected: str
+        self,
+        window_name: str,
+        programs: List[str],
+        expected: str,
+        *,
+        state: str = "-",
     ) -> None:
         """
         Check the new name of a window.
@@ -245,17 +257,22 @@ class Test_get_window_name(hunitest.TestCase):
         :param window_name: current name of the window
         :param programs: program of each pane of the window
         :param expected: expected new name
+        :param state: state of the panes
         """
+        # Prepare inputs.
+        statuses = [
+            dsthctmst._PaneStatus(program, state, "") for program in programs
+        ]
         # Run test.
-        actual = dsthctmst._get_window_name(window_name, programs)
+        actual = dsthctmst._get_window_name(window_name, statuses)
         # Check outputs.
         self.assert_equal(actual, expected)
 
     def test1(self) -> None:
         """
-        Test Claude Code.
+        Test Claude Code while working.
         """
-        self.helper("*CC*", ["claude code"], "cc")
+        self.helper("*CC*", ["claude code"], "cc.run", state="running")
 
     def test2(self) -> None:
         """
@@ -267,19 +284,189 @@ class Test_get_window_name(hunitest.TestCase):
         """
         Test that an idle window keeps the name chosen by the user.
         """
-        self.helper("dbash1", ["-"], "dbash1")
+        self.helper("dbash1", [""], "dbash1")
 
     def test4(self) -> None:
         """
         Test that an idle window drops a stale program name.
         """
-        self.helper("*CC*", ["-"], "")
+        self.helper("*CC*", [""], "")
 
     def test5(self) -> None:
         """
         Test a window with an idle pane and a busy one.
         """
-        self.helper("", ["-", "vi"], "vi")
+        self.helper("", ["", "vi"], "vi")
+
+    def test6(self) -> None:
+        """
+        Test that an idle window drops the name of a shell.
+        """
+        self.helper("bash", [""], "")
+
+    def test7(self) -> None:
+        """
+        Test Claude Code waiting for the user.
+        """
+        self.helper("cc.run", ["claude code"], "cc.blocked", state="blocked")
+
+    def test8(self) -> None:
+        """
+        Test Claude Code after finishing a turn.
+        """
+        self.helper("cc", ["claude code"], "cc.done", state="done")
+
+    def test9(self) -> None:
+        """
+        Test that an idle window drops the name of a Claude Code state.
+        """
+        self.helper("cc.done", [""], "")
+
+
+# #############################################################################
+# Test_compute_window_names
+# #############################################################################
+
+
+class Test_compute_window_names(hunitest.TestCase):
+    def test1(self) -> None:
+        """
+        Test that a reset renames only the idle windows.
+        """
+        # Prepare inputs.
+        specs = [
+            ("0", "dbash1", "/src/helpers_root", ""),
+            ("1", "", "/src/helpers_root", "vim"),
+            ("2", "dbash2", "/src/helpers_root", ""),
+        ]
+        windows = {}
+        for index, name, path, program in specs:
+            pane = dsthctmst._Pane(
+                "%1", "s", index, "0", name, 10, "", False, "", path
+            )
+            status = dsthctmst._PaneStatus(program, "-", "")
+            windows[("s", index)] = [(pane, status)]
+        # Prepare outputs.
+        expected = {("s", "0"): "helpers", ("s", "1"): "vim", ("s", "2"): ""}
+        # Run test.
+        actual = dsthctmst._compute_window_names(windows, reset=True)
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+
+# #############################################################################
+# Test_update_window_names
+# #############################################################################
+
+
+class Test_update_window_names(hunitest.TestCase):
+    def test1(self) -> None:
+        """
+        Test that the titles follow the window names, besides for Claude Code.
+        """
+        # Prepare inputs.
+        specs = [
+            ("%1", "0", "", "-", "host"),
+            ("%2", "1", "claude code", "done", "Task"),
+        ]
+        pane_statuses = []
+        for pane_id, index, program, state, title in specs:
+            pane = dsthctmst._Pane(
+                pane_id, "s", index, "0", "", 10, "", False, title
+            )
+            status = dsthctmst._PaneStatus(program, state, "")
+            pane_statuses.append((pane, status))
+        # Prepare outputs.
+        expected = [
+            "tmux select-pane -t '%1' -T ''",
+            "tmux rename-window -t '%2' -- cc.done",
+        ]
+        # Run test.
+        with umock.patch.object(dsthctmst.hsystem, "system") as mock_system:
+            dsthctmst._update_window_names(pane_statuses)
+        # Check outputs.
+        actual = [call.args[0] for call in mock_system.call_args_list]
+        self.assertEqual(actual, expected)
+
+
+# #############################################################################
+# Test_can_clear
+# #############################################################################
+
+
+class Test_can_clear(hunitest.TestCase):
+    def helper(self, fg_args: List[str], expected: bool) -> None:
+        """
+        Check whether a pane can be cleared.
+
+        :param fg_args: command lines of the foreground processes
+        :param expected: expected result
+        """
+        # Prepare inputs.
+        pane = dsthctmst._Pane("%1", "s", "0", "0", "", 10, "", False, "")
+        processes = [
+            dsthctmst._Process(10 + idx, 10, "S+", args)
+            for idx, args in enumerate(fg_args)
+        ]
+        # Run test.
+        actual = dsthctmst._can_clear(pane, processes)
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test an idle login shell.
+        """
+        self.helper(["-bash"], True)
+
+    def test2(self) -> None:
+        """
+        Test an editor.
+        """
+        self.helper(["vim todo.md"], False)
+
+    def test3(self) -> None:
+        """
+        Test Claude Code run through a shell script.
+        """
+        self.helper(["/bin/bash -e /a/b/cc", "claude"], False)
+
+    def test4(self) -> None:
+        """
+        Test the pane running the script, which has no other foreground process.
+        """
+        self.helper([], False)
+
+
+# #############################################################################
+# Test_is_screen_clear
+# #############################################################################
+
+
+class Test_is_screen_clear(hunitest.TestCase):
+    def helper(self, screen: List[str], expected: bool) -> None:
+        """
+        Check whether a screen is already clear.
+
+        :param screen: lines visible in the pane
+        :param expected: expected result
+        """
+        # Run test.
+        actual = dsthctmst._is_screen_clear(screen)
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test a screen showing only a two-line prompt.
+        """
+        self.helper(["", "user@host ~/src", ">", ""], True)
+
+    def test2(self) -> None:
+        """
+        Test a screen showing the output of a command.
+        """
+        self.helper(["user@host ~/src", "> ls", "a.txt", ">"], False)
 
 
 # #############################################################################
@@ -295,8 +482,29 @@ class Test_format_table(hunitest.TestCase):
         # Prepare inputs.
         rows = [("STATE", "DETAIL"), ("done", "a"), ("-", "b")]
         # Run test.
-        actual = dsthctmst._format_table(rows, use_color=True)
+        actual = dsthctmst._format_table(
+            rows, use_color=True, use_tabulate=False
+        )
         # Check outputs.
         done = hprint.color_highlight("done ", "green")
         expected = f"STATE  DETAIL\n{done}  a\n-      b"
         self.assertEqual(actual, expected)
+
+    def test2(self) -> None:
+        """
+        Test the table drawn by `tabulate`.
+        """
+        # Prepare inputs.
+        rows = [("STATE", "DETAIL"), ("done", "1.50")]
+        # Prepare outputs.
+        expected = """
+        ╭─────────┬──────────╮
+        │ STATE   │ DETAIL   │
+        ├─────────┼──────────┤
+        │ done    │ 1.50     │
+        ╰─────────┴──────────╯
+        """
+        # Run test.
+        actual = dsthctmst._format_table(rows, use_color=False)
+        # Check outputs.
+        self.assert_equal(actual, expected, dedent=True)

@@ -49,7 +49,8 @@
 - `i git_merge_master`: Merge `origin/master` into the branch
 - `i git_branch_files`, `i git_branch_diff`: List or diff the changed files
 - `gh_info.sh`: Print the PR and the issue of the current branch
-- `tmux_reset.py`: Reset the window names of the session
+- `tmux_status.py --reset`: Reset the window names of the session and clear the
+  idle shells
 - ...
 
 ## Check and Merge

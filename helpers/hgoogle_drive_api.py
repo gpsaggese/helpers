@@ -1066,6 +1066,27 @@ def get_google_file_name(credentials: "goasea.Credentials", file_id: str) -> str
     return file_name
 
 
+def get_google_file_modified_time(
+    credentials: "goasea.Credentials", file_id: str
+) -> datetime.datetime:
+    """
+    Get the time of the last change of a Google Drive file.
+
+    :param credentials: Google credentials object.
+    :param file_id: ID of the file.
+    :return: time of the last change, with time zone.
+    """
+    service = _get_gdrive_service(credentials)
+    metadata = (
+        service.files()
+        .get(fileId=file_id, fields="modifiedTime", supportsAllDrives=True)
+        .execute()
+    )
+    # E.g., `2026-12-05T17:54:00.123Z`.
+    modified_time = datetime.datetime.fromisoformat(metadata["modifiedTime"])
+    return modified_time
+
+
 def export_google_file(
     credentials: "goasea.Credentials", file_id: str, mime_type: str
 ) -> bytes:

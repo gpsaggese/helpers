@@ -19,6 +19,7 @@ and Drive-URL-to-local-path conversion.
 | `from_gdoc.py`                 | Download a Google Doc, or its tabs, as Markdown or other formats                | Google Docs        |
 | `from_gsheet.py`               | Download a Google Sheets tab and save it as a CSV file                          | Google Sheets      |
 | `gdrive_backup.py`             | List, back up, export, or import a Google Drive directory via `rclone`          | Backup & Sync      |
+| `sync_gdoc.py`                 | Compare Markdown files with the tabs of a Google Doc and update the tabs        | Google Docs        |
 | `to_gdoc.py`                   | Upload Markdown files to the tabs of a Google Doc                               | Google Docs        |
 | `to_gsheet.py`                 | Upload a CSV file to a tab in a Google Sheets document                          | Google Sheets      |
 | `to_local_dir.py`              | Convert a Google Drive URL to its local CloudStorage filesystem path            | Path Conversion    |
@@ -321,6 +322,55 @@ and Drive-URL-to-local-path conversion.
       --input_file document.md \
       --url "https://docs.google.com/document/d/ABC123/edit" \
       --tabname _ALL_
+  ```
+
+## `sync_gdoc.py`
+
+### What It Does
+
+- Downloads a tab with `from_gdoc.py` to `tmp.sync_gdoc.<name>.md`, in the dir of
+  the local file
+- Prints the last modification time of the local file and of the Google Doc (the
+  time of the whole document)
+- If the files differ, runs `vimdiff` and, after confirmation, replaces the tab
+  with the local file using `to_gdoc.py`
+- Does not write the tab if the Google Doc changed after the download
+- With `--tabname _ALL_`, syncs the files `<prefix>.<ID>.<tab_name>.md`
+  - Matches the tabs by name, and uploads only the confirmed different or new
+    tabs
+  - Downloads the tabs in the dir `tmp.sync_gdoc.<name>/`
+  - Does not change the tabs that are only in the Google Doc
+  - Requires the Google Docs API to be enabled
+
+### Examples
+
+- Sync a file with a tab:
+  ```bash
+  > sync_gdoc.py \
+      --input_file document.md \
+      --url "https://docs.google.com/document/d/ABC123/edit" \
+      --tabname "My Tab"
+  ```
+
+- Sync all the tabs, after creating the local files the first time:
+  ```bash
+  > from_gdoc.py \
+      --url "https://docs.google.com/document/d/ABC123/edit" \
+      --tabname _ALL_ \
+      --output_file document.md
+  > sync_gdoc.py \
+      --input_file document.md \
+      --url "https://docs.google.com/document/d/ABC123/edit" \
+      --tabname _ALL_
+  ```
+
+- Only report the differences with the tab in the URL:
+  ```bash
+  > sync_gdoc.py \
+      --input_file document.md \
+      --url "https://docs.google.com/document/d/ABC123/edit?tab=t.abc123" \
+      --use_tab_id \
+      --dry_run
   ```
 
 ## `create_google_drive_map.py`
