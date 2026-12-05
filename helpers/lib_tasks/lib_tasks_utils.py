@@ -181,14 +181,14 @@ def _to_single_line_cmd(cmd: Union[str, List[str]]) -> str:
     E.g., convert
         ```
         IMAGE=.../amp:dev \
-            docker-compose \
+            docker compose \
             --file devops/compose/tmp.docker-compose.yml \
             --file devops/compose/tmp.docker-compose_as_submodule.yml \
             --env-file devops/env/default.env
         ```
     into
         ```
-        IMAGE=.../amp:dev docker-compose --file ...
+        IMAGE=.../amp:dev docker compose --file ...
         ```
     """
     if isinstance(cmd, list):
@@ -212,7 +212,7 @@ def to_multi_line_cmd(docker_cmd_: List[str]) -> str:
     E.g., convert
     ```
         ['IMAGE=*****.dkr.ecr.us-east-1.amazonaws.com/amp:dev',
-            '\n        docker-compose',
+            '\n        docker compose',
             '\n        --file amp/devops/compose/tmp.docker-compose.yml',
             '\n        --file amp/devops/compose/tmp.docker-compose_as_submodule.yml',
             '\n        --env-file devops/env/default.env']
@@ -220,7 +220,7 @@ def to_multi_line_cmd(docker_cmd_: List[str]) -> str:
     into
         ```
         IMAGE=*****.dkr.ecr.us-east-1.amazonaws.com/amp:dev \
-            docker-compose \
+            docker compose \
             --file devops/compose/tmp.docker-compose.yml \
             --file devops/compose/tmp.docker-compose_as_submodule.yml \
             --env-file devops/env/default.env
