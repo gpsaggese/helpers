@@ -963,7 +963,9 @@ def get_tab_csv_file_name(output_file: str, tab_id: int, tab_name: str) -> str:
     return get_tab_file_name(output_file, tab_id, tab_name, ".csv")
 
 
-def get_tab_files(input_file: str, ext: str) -> List[Tuple[int, str, str]]:
+def get_tab_files(
+    input_file: str, ext: str, *, allow_empty: bool = False
+) -> List[Tuple[int, str, str]]:
     """
     Find the files that store the tabs of a document.
 
@@ -974,13 +976,15 @@ def get_tab_files(input_file: str, ext: str) -> List[Tuple[int, str, str]]:
     :param input_file: file name passed by the user, with or without the
         extension
     :param ext: extension of the files, e.g., `.csv`
+    :param allow_empty: return an empty list, instead of failing, if there are
+        no files
     :return: `(tab_id, tab_name, tab_file)` for each file, sorted by `tab_id`
         ```
         [(0, 'Sheet1', 'dir/data.0.Sheet1.csv'),
          (1, 'My Data', 'dir/data.1.My Data.csv')]
         ```
     """
-    _LOG.debug(hprint.to_str("input_file ext"))
+    _LOG.debug(hprint.to_str("input_file ext allow_empty"))
     prefix = _get_tab_file_prefix(input_file, ext)
     dir_name = os.path.dirname(prefix)
     prefix_name = os.path.basename(prefix)
@@ -1003,7 +1007,10 @@ def get_tab_files(input_file: str, ext: str) -> List[Tuple[int, str, str]]:
             tab_id = int(match.group("tab_id"))
             tab_name = _decode_tab_name(match.group("tab_name_enc"))
             tab_files.append((tab_id, tab_name, tab_file))
-    hdbg.dassert_lt(0, len(tab_files), "No tab files found for '%s'", input_file)
+    if not allow_empty:
+        hdbg.dassert_lt(
+            0, len(tab_files), "No tab files found for '%s'", input_file
+        )
     # Sort by position, so that the order of the tabs is the same as the
     # original document.
     tab_files = sorted(tab_files, key=lambda x: x[0])

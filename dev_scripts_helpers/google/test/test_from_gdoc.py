@@ -1,7 +1,10 @@
 import json
 import logging
 import os
+import unittest.mock as umock
+from typing import List
 
+import helpers.hgoogle_docs_api as hgodoapi
 import helpers.hio as hio
 import helpers.hprint as hprint
 import helpers.hunit_test as hunitest
@@ -241,3 +244,300 @@ class Test__select_tab(hunitest.TestCase):
         """
         with self.assertRaises(AssertionError):
             self.helper("gws", "Notes", False, "")
+
+
+# #############################################################################
+# Test__split_whole_doc
+# #############################################################################
+
+
+class Test__split_whole_doc(hunitest.TestCase):
+    """
+    Test `from_gdoc._split_whole_doc()`.
+    """
+
+    def helper(
+        self, markdown: str, titles: List[str], expected: List[str]
+    ) -> None:
+        """
+        Split an export and check the content of the tabs.
+
+        :param markdown: export of the whole doc
+        :param titles: titles of the tabs
+        :param expected: expected content of the tabs
+        """
+        markdown = hprint.dedent(markdown)
+        # Run test.
+        actual = dshgofrgd._split_whole_doc(markdown, titles)
+        # Check outputs.
+        self.assert_equal(str(actual), str(expected))
+
+    def test1(self) -> None:
+        """
+        Test headings with bold and escaped characters.
+        """
+        # Prepare inputs.
+        markdown = r"""
+        # **First tab**
+
+        a
+
+        # A\_B
+
+        ## First tab
+        """
+        titles = ["First tab", "A_B"]
+        # Prepare outputs.
+        expected = ["# **First tab**\n\na", "# A\\_B\n\n## First tab"]
+        # Run test and check outputs.
+        self.helper(markdown, titles, expected)
+
+    def test2(self) -> None:
+        """
+        Test that an export with a missing heading is not split.
+        """
+        # Prepare inputs.
+        markdown = """
+        # **A**
+        """
+        titles = ["A", "B"]
+        # Prepare outputs.
+        expected: List[str] = []
+        # Run test and check outputs.
+        self.helper(markdown, titles, expected)
+
+    def test3(self) -> None:
+        """
+        Test that an export with two headings with the title of a tab is not
+        split.
+        """
+        # Prepare inputs.
+        markdown = """
+        # **A**
+        # **B**
+        # **B**
+        """
+        titles = ["A", "B"]
+        # Prepare outputs.
+        expected: List[str] = []
+        # Run test and check outputs.
+        self.helper(markdown, titles, expected)
+
+    def test4(self) -> None:
+        """
+        Test that an export with headings in the wrong order is not split.
+        """
+        # Prepare inputs.
+        markdown = """
+        # **B**
+        # **A**
+        """
+        titles = ["A", "B"]
+        # Prepare outputs.
+        expected: List[str] = []
+        # Run test and check outputs.
+        self.helper(markdown, titles, expected)
+
+    def test5(self) -> None:
+        """
+        Test that an export with text before the first tab is not split.
+        """
+        # Prepare inputs.
+        markdown = """
+        intro
+        # **A**
+        # **B**
+        """
+        titles = ["A", "B"]
+        # Prepare outputs.
+        expected: List[str] = []
+        # Run test and check outputs.
+        self.helper(markdown, titles, expected)
+
+
+# #############################################################################
+# Test__is_complete_tab
+# #############################################################################
+
+
+class Test__is_complete_tab(hunitest.TestCase):
+    """
+    Test `from_gdoc._is_complete_tab()`.
+    """
+
+    def helper(self, markdown: str, expected: bool) -> None:
+        """
+        Check whether a part of the export has all the content of a tab.
+
+        :param markdown: content of the tab
+        :param expected: expected result
+        """
+        # Run test.
+        actual = dshgofrgd._is_complete_tab(markdown)
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test a tab with a web link and brackets.
+        """
+        # Prepare inputs.
+        markdown = "- [ ] See [a](https://a.com) and f()"
+        # Prepare outputs.
+        expected = True
+        # Run test and check outputs.
+        self.helper(markdown, expected)
+
+    def test2(self) -> None:
+        """
+        Test a tab with an emptied link to another tab.
+        """
+        # Prepare inputs.
+        markdown = "See [a]()."
+        # Prepare outputs.
+        expected = False
+        # Run test and check outputs.
+        self.helper(markdown, expected)
+
+    def test3(self) -> None:
+        """
+        Test a tab with a reference to an image.
+        """
+        # Prepare inputs.
+        markdown = "![][image1]"
+        # Prepare outputs.
+        expected = False
+        # Run test and check outputs.
+        self.helper(markdown, expected)
+
+    def test4(self) -> None:
+        """
+        Test a tab followed by the definitions of the images of the doc.
+        """
+        # Prepare inputs.
+        markdown = "text\n\n[image1]: <data:image/png;base64,abc>"
+        # Prepare outputs.
+        expected = False
+        # Run test and check outputs.
+        self.helper(markdown, expected)
+
+
+# #############################################################################
+# Test__download_all_tabs
+# #############################################################################
+
+
+class Test__download_all_tabs(hunitest.TestCase):
+    """
+    Test `from_gdoc._download_all_tabs()`, replacing Google.
+    """
+
+    def helper(
+        self, whole_doc: str, download_mode: str, expected: str
+    ) -> None:
+        """
+        Download a fake doc with the tabs `A` and `B`.
+
+        :param whole_doc: Markdown export of the whole doc
+        :param download_mode: value of `--download_mode`
+        :param expected: expected requests and content of the files
+        """
+        # Prepare inputs.
+        whole_doc = hprint.dedent(whole_doc)
+        output_file = os.path.join(self.get_scratch_space(), "doc.md")
+        url = "https://docs.google.com/document/d/abc/edit"
+        tabs = [
+            hgodoapi.GdocTab("t.a", "A", 0, 2),
+            hgodoapi.GdocTab("t.b", "B", 0, 2),
+        ]
+        requests: List[str] = []
+
+        def _export_doc(*args: str) -> bytes:
+            requests.append("whole doc")
+            return whole_doc.encode()
+
+        def _export_tab(*args: str) -> bytes:
+            requests.append(f"tab {args[2]}")
+            return f"alone {args[2]}".encode()
+
+        # Run test.
+        with (
+            umock.patch.object(dshgofrgd.hgodrapi, "get_credentials"),
+            umock.patch.object(
+                dshgofrgd.hgodoapi, "get_tabs", return_value=tabs
+            ),
+            umock.patch.object(
+                dshgofrgd.hgodrapi,
+                "export_google_file",
+                side_effect=_export_doc,
+            ),
+            umock.patch.object(
+                dshgofrgd.hgodoapi, "export_tab", side_effect=_export_tab
+            ),
+        ):
+            files = dshgofrgd._download_all_tabs(
+                url, output_file, download_mode=download_mode
+            )
+        # Check outputs.
+        actual = requests + [repr(hio.from_file(f)) for f in files]
+        self.assert_equal("\n".join(actual), expected, dedent=True)
+
+    def test1(self) -> None:
+        """
+        Test that only the tab with an emptied link is downloaded alone.
+        """
+        # Prepare inputs.
+        whole_doc = """
+        # **A**
+        a
+        # **B**
+        [x]()
+        """
+        download_mode = "all_at_once"
+        # Prepare outputs.
+        expected = r"""
+        whole doc
+        tab t.b
+        '# **A**\na'
+        'alone t.b'
+        """
+        # Run test and check outputs.
+        self.helper(whole_doc, download_mode, expected)
+
+    def test2(self) -> None:
+        """
+        Test that all the tabs are downloaded alone if the doc can't be split.
+        """
+        # Prepare inputs.
+        whole_doc = """
+        # **A**
+        """
+        download_mode = "all_at_once"
+        # Prepare outputs.
+        expected = r"""
+        whole doc
+        tab t.a
+        tab t.b
+        'alone t.a'
+        'alone t.b'
+        """
+        # Run test and check outputs.
+        self.helper(whole_doc, download_mode, expected)
+
+    def test3(self) -> None:
+        """
+        Test that with `one_tab` the whole doc is not exported.
+        """
+        # Prepare inputs.
+        whole_doc = ""
+        download_mode = "one_tab"
+        # Prepare outputs.
+        expected = r"""
+        tab t.a
+        tab t.b
+        'alone t.a'
+        'alone t.b'
+        """
+        # Run test and check outputs.
+        self.helper(whole_doc, download_mode, expected)
+

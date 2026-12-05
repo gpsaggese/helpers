@@ -274,11 +274,19 @@ def export_tab(
     url = f"https://docs.google.com/document/d/{doc_id}/export"
     params = {"format": file_format, "tab": tab_id}
     response = session.get(url, params=params, timeout=60)
-    # The server limits the rate of the requests, so wait and retry.
-    for delay_in_secs in (2, 4, 8, 16, 32):
+    # The server limits the rate of the requests, so wait and retry. The
+    # delays add up to about 6 minutes, since a doc with many tabs needs one
+    # request for each tab.
+    delays_in_secs = (2, 4, 8, 16, 32, 60, 60, 60, 60, 60)
+    for num_retry, delay_in_secs in enumerate(delays_in_secs, 1):
         if response.status_code != 429:
             break
-        _LOG.warning("Too many requests: retrying in %s secs", delay_in_secs)
+        _LOG.warning(
+            "Too many requests: retry %s/%s in %s secs",
+            num_retry,
+            len(delays_in_secs),
+            delay_in_secs,
+        )
         time.sleep(delay_in_secs)
         response = session.get(url, params=params, timeout=60)
     hdbg.dassert_eq(

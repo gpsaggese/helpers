@@ -33,6 +33,18 @@ All Tabs:
     `%XX`, where `XX` is the hex code. So the tab name can be restored exactly
 - The script fails before downloading anything if a file already exists and
   --overwrite is not specified
+- `--download_mode` selects how the tabs are downloaded, to limit the number of
+  requests, since Google limits the rate of the downloads of single tabs
+  - `all_at_once` (default): export the whole doc once and split it into tabs
+    - Only for Markdown. The other formats are downloaded one tab at a time
+    - The split relies on the heading with the title that starts each tab, in a
+      format that Google doesn't document. If a tab doesn't have exactly one such
+      heading, all the tabs are downloaded one at a time
+    - The export of the whole doc loses the links between tabs and moves the
+      definitions of images and footnotes to the end of the doc, so the tabs
+      with these elements are downloaded one at a time
+    - Google doesn't export docs larger than 10 MB: use `one_tab` for them
+  - `one_tab`: download each tab with a separate request
 - `to_gdoc.py --tabname _ALL_` uploads these files back
 
 Output Formats:
@@ -76,6 +88,13 @@ Backends (selected with `--backend`):
     --url "https://docs.google.com/document/d/ABC123/edit" \
     --tabname _ALL_ \
     --output_file document.md
+
+- Download all the tabs with one request for each tab:
+> from_gdoc.py \
+    --url "https://docs.google.com/document/d/ABC123/edit" \
+    --tabname _ALL_ \
+    --output_file document.md \
+    --download_mode one_tab
 
 - Download with another backend:
 > from_gdoc.py \
@@ -638,8 +657,124 @@ def _download_one_tab(url: str, tab_name: str, output_file: str) -> None:
     _save_tab(credentials, doc_id, tab_id, output_file)
 
 
+def _get_heading_title(line: str) -> str:
+    r"""
+    Get the title of a level 1 heading of a Markdown export.
+
+    E.g., `# **A\_B**` -> `A_B`
+
+    :param line: line of the export
+    :return: title without bold and escapes, or an empty string if the line is
+        not a level 1 heading
+    """
+    title = ""
+    match = re.match(r"^# +(.*)$", line.rstrip("\r\n"))
+    if match:
+        title = match.group(1).replace("**", "")
+        # Remove the backslash of the escaped characters.
+        title = re.sub(r"\\(.)", r"\1", title).strip()
+    return title
+
+
+def _split_whole_doc(markdown: str, titles: List[str]) -> List[str]:
+    """
+    Split the Markdown export of a whole doc into the content of its tabs.
+
+    Each tab of the export starts with a level 1 heading with its title.
+
+    :param markdown: Markdown export of the whole doc
+    :param titles: titles of the tabs, in the order of the doc
+    :return: Markdown of each tab, or an empty list if the export can't be split
+        safely
+    """
+    _LOG.debug(hprint.to_str("titles"))
+    lines = markdown.splitlines(keepends=True)
+    headings = [_get_heading_title(line) for line in lines]
+    # Each tab needs exactly one heading with its title.
+    starts = []
+    for title in titles:
+        title = title.replace("**", "").strip()
+        matches = [
+            idx for idx, heading in enumerate(headings) if heading == title
+        ]
+        if not title or len(matches) != 1:
+            _LOG.warning(
+                "Found %s headings for the tab '%s' instead of one",
+                len(matches),
+                title,
+            )
+            break
+        starts.append(matches[0])
+    # The headings must be in the order of the tabs, with no text before them.
+    texts: List[str] = []
+    if (
+        len(starts) == len(titles)
+        and starts == sorted(set(starts))
+        and not "".join(lines[: starts[0]]).strip()
+    ):
+        ends = starts[1:] + [len(lines)]
+        texts = [
+            "".join(lines[start:end]).rstrip("\n")
+            for start, end in zip(starts, ends)
+        ]
+    return texts
+
+
+def _is_complete_tab(markdown: str) -> bool:
+    """
+    Check that the part of the export of the whole doc has all the content of a
+    tab.
+
+    :param markdown: Markdown of a tab, from the export of the whole doc
+    :return: False if the tab has elements that the export of the whole doc loses
+        or moves to its end
+    """
+    # Match the content that differs from the export of a single tab.
+    incomplete_re = re.compile(
+        r"""
+        \]\(\)                  # Link to another tab, emptied: `[a]()`.
+        | !\[[^\]]*\]\[          # Reference to an image: `![][image1]`.
+        | \[\^                    # Footnote.
+        | ^\[[^\]]+\]:            # Definition of a reference.
+        """,
+        re.VERBOSE | re.MULTILINE,
+    )
+    return incomplete_re.search(markdown) is None
+
+
+def _get_tabs_from_whole_doc(
+    credentials: Any, doc_id: str, titles: List[str]
+) -> Dict[int, str]:
+    """
+    Get the content of as many tabs as possible with one export of the doc.
+
+    :param credentials: Google credentials object
+    :param doc_id: Google Docs document ID
+    :param titles: titles of the tabs, in the order of the doc
+    :return: map from the position of a tab to its Markdown, only for the tabs
+        that don't need to be downloaded alone
+    """
+    _LOG.info("Exporting the whole document '%s'", doc_id)
+    content = hgodrapi.export_google_file(
+        credentials, doc_id, _FORMAT_MAP["md"]
+    )
+    texts = _split_whole_doc(content.decode("utf-8"), titles)
+    if not texts:
+        _LOG.warning(
+            "Can't split the whole document: downloading one tab at a time"
+        )
+    tab_texts = {
+        idx: text for idx, text in enumerate(texts) if _is_complete_tab(text)
+    }
+    return tab_texts
+
+
 def _download_all_tabs(
-    url: str, output_file: str, *, overwrite: bool = False
+    url: str,
+    output_file: str,
+    *,
+    overwrite: bool = False,
+    download_mode: str = "all_at_once",
 ) -> List[str]:
     """
     Download all the tabs of a Google Doc, one file per tab.
@@ -647,9 +782,10 @@ def _download_all_tabs(
     :param url: URL of the document
     :param output_file: prefix of the output files, with the extension
     :param overwrite: whether to overwrite the files that already exist
+    :param download_mode: value of `--download_mode`
     :return: files written
     """
-    _LOG.debug(hprint.to_str("url output_file overwrite"))
+    _LOG.debug(hprint.to_str("url output_file overwrite download_mode"))
     doc_id = hgodoapi.extract_doc_id(url)
     credentials = hgodrapi.get_credentials()
     tabs = hgodoapi.get_tabs(credentials, doc_id)
@@ -662,8 +798,17 @@ def _download_all_tabs(
     _check_output_files(tab_files, overwrite)
     if any(tab.nesting_level for tab in tabs):
         _LOG.warning("`to_gdoc.py` uploads the child tabs as top-level tabs")
-    for tab, tab_file in zip(tabs, tab_files):
-        _save_tab(credentials, doc_id, tab.tab_id, tab_file)
+    # The export of a doc with one tab doesn't need to be split.
+    tab_texts: Dict[int, str] = {}
+    if download_mode == "all_at_once" and ext.lower() == ".md" and len(tabs) > 1:
+        titles = [tab.title for tab in tabs]
+        tab_texts = _get_tabs_from_whole_doc(credentials, doc_id, titles)
+    for idx, (tab, tab_file) in enumerate(zip(tabs, tab_files)):
+        if idx in tab_texts:
+            hio.to_file(tab_file, tab_texts[idx])
+            _LOG.info("Saved tab '%s' to '%s'", tab.tab_id, tab_file)
+        else:
+            _save_tab(credentials, doc_id, tab.tab_id, tab_file)
     return tab_files
 
 
@@ -705,7 +850,10 @@ def _main(parser: argparse.ArgumentParser) -> None:
     # Download.
     if tab_name == _ALL_TABS:
         output_files = _download_all_tabs(
-            args.url, output_file, overwrite=args.overwrite
+            args.url,
+            output_file,
+            overwrite=args.overwrite,
+            download_mode=args.download_mode,
         )
     else:
         _check_output_files([output_file], args.overwrite)
@@ -778,6 +926,14 @@ def _parse() -> argparse.ArgumentParser:
         choices=_BACKENDS,
         default="service_account",
         help="How to access Google Drive",
+    )
+    parser.add_argument(
+        "--download_mode",
+        action="store",
+        choices=["all_at_once", "one_tab"],
+        default="all_at_once",
+        help="With `--tabname %s`, export the whole doc once and split it, or "
+        "download one tab at a time" % _ALL_TABS,
     )
     parser.add_argument(
         "--extract_images",

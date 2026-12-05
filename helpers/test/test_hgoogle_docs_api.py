@@ -1,3 +1,8 @@
+import unittest.mock as umock
+from typing import List
+
+import pytest
+
 import helpers.hgoogle_docs_api as hgodoapi
 import helpers.hunit_test as hunitest
 
@@ -113,3 +118,63 @@ class Test__get_clear_requests(hunitest.TestCase):
         Test that a tab with text is cleared.
         """
         self.helper(10, 1)
+
+
+# #############################################################################
+# Test_export_tab
+# #############################################################################
+
+
+class Test_export_tab(hunitest.TestCase):
+    """
+    Test `hgodoapi.export_tab()`.
+    """
+
+    def helper(self, status_codes: List[int], expected: List[int]) -> None:
+        """
+        Export a tab from a fake server and check the waits between requests.
+
+        :param status_codes: status codes of the responses, in order
+        :param expected: expected delays in secs
+        """
+        pytest.importorskip("google.auth.transport.requests")
+        # Prepare inputs.
+        responses = [
+            umock.Mock(status_code=status_code, content=b"text")
+            for status_code in status_codes
+        ]
+        # Run test.
+        with (
+            umock.patch.object(
+                hgodoapi.goatrreq, "AuthorizedSession"
+            ) as session_class,
+            umock.patch.object(hgodoapi.time, "sleep") as sleep,
+        ):
+            session_class.return_value.get.side_effect = responses
+            content = hgodoapi.export_tab(None, "doc_id", "t.0", "md")
+        # Check outputs.
+        self.assertEqual(content, b"text")
+        actual = [call.args[0] for call in sleep.call_args_list]
+        self.assertEqual(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test that the delays grow up to a cap while the server limits the rate.
+        """
+        # Prepare inputs.
+        status_codes = [429] * 7 + [200]
+        # Prepare outputs.
+        expected = [2, 4, 8, 16, 32, 60, 60]
+        # Run test and check outputs.
+        self.helper(status_codes, expected)
+
+    def test2(self) -> None:
+        """
+        Test that there is no wait without a limit.
+        """
+        # Prepare inputs.
+        status_codes = [200]
+        # Prepare outputs.
+        expected: List[int] = []
+        # Run test and check outputs.
+        self.helper(status_codes, expected)

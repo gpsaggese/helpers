@@ -247,6 +247,11 @@ and Drive-URL-to-local-path conversion.
     downloads only the whole document and uses LLM tokens
 - A single tab is exported with the export URL of the Google Docs web
   application, which is not documented
+- With `--tabname _ALL_`, `--download_mode` limits the rate of the requests
+  - `all_at_once` (default): exports the whole doc once and splits it at the
+    headings of the tabs. It downloads alone only the tabs with links to other
+    tabs, images or footnotes, or all of them if the doc can't be split
+  - `one_tab`: downloads each tab alone
 - Derives the file name from the document title with `--to_dir` and
   `--extension`
 - Saves the images of a Markdown export in `<name>.figs` with `--extract_images`
@@ -330,16 +335,27 @@ and Drive-URL-to-local-path conversion.
 
 - Downloads a tab with `from_gdoc.py` to `tmp.sync_gdoc.<name>.md`, in the dir of
   the local file
+- Shows a local file that doesn't exist as empty, so no download is needed first
 - Prints the last modification time of the local file and of the Google Doc (the
   time of the whole document)
-- If the files differ, runs `vimdiff` and, after confirmation, replaces the tab
-  with the local file using `to_gdoc.py`
+- If the files differ, decides the content of the local file:
+  - `--accept ours` keeps the local file
+  - `--accept theirs` overwrites the local file with the tab, without asking
+  - Without `--accept`, runs `vimdiff` to choose what to copy in the local file
+- After confirmation, replaces the tab with the local file using `to_gdoc.py`
+  - Never uploads an empty or missing local file
 - Does not write the tab if the Google Doc changed after the download
-- With `--tabname _ALL_`, syncs the files `<prefix>.<ID>.<tab_name>.md`
-  - Matches the tabs by name, and uploads only the confirmed different or new
-    tabs
+- With `--tabname _ALL_`, syncs all the tabs with the single file
+  `--input_file`
+  - Each level 1 heading of the file is a tab with that name, ignoring the case
+  - Each tab of the Google Doc must start with a level 1 heading equal to its
+    name and have no other one
+  - Joins the downloaded tabs in `tmp.sync_gdoc.<name>.md`, and decides the
+    content of the file as for a single tab
+  - After confirmation of each one, uploads the different and the new tabs
+  - Never deletes a tab
   - Downloads the tabs in the dir `tmp.sync_gdoc.<name>/`
-  - Does not change the tabs that are only in the Google Doc
+  - Passes `--download_mode` to `from_gdoc.py`
   - Requires the Google Docs API to be enabled
 
 ### Examples
@@ -352,16 +368,21 @@ and Drive-URL-to-local-path conversion.
       --tabname "My Tab"
   ```
 
-- Sync all the tabs, after creating the local files the first time:
+- Sync all the tabs:
   ```bash
-  > from_gdoc.py \
-      --url "https://docs.google.com/document/d/ABC123/edit" \
-      --tabname _ALL_ \
-      --output_file document.md
   > sync_gdoc.py \
       --input_file document.md \
       --url "https://docs.google.com/document/d/ABC123/edit" \
       --tabname _ALL_
+  ```
+
+- Overwrite the local file with the tabs of the Google Doc and upload them:
+  ```bash
+  > sync_gdoc.py \
+      --input_file document.md \
+      --url "https://docs.google.com/document/d/ABC123/edit" \
+      --tabname _ALL_ \
+      --accept theirs
   ```
 
 - Only report the differences with the tab in the URL:
