@@ -833,6 +833,12 @@ def _generate_docker_compose_file(
     if use_privileged_mode:
         # This is needed for Docker-in-docker (dind).
         base_app_spec["privileged"] = use_privileged_mode
+        # Store the images of the inner Docker engine on an anonymous volume, so
+        # that it uses `overlay2` instead of `vfs`: `overlay2` does not work on
+        # the `overlay` filesystem of the container.
+        # The volume is anonymous, since a second engine on a shared volume
+        # fails, and `docker compose run --rm` removes it.
+        base_app_spec["volumes"].append("/var/lib/docker")
     if shared_data_dirs:
         # Mount shared dirs.
         shared_volumes = [

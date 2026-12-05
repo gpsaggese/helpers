@@ -386,7 +386,6 @@ class Test__read_yaml_file(hunitest.TestCase):
 
         docker_info:
           docker_image_name: helpers
-          use_sibling_container_in_unit_tests: True
           release_team: dev_system
 
         s3_bucket_info:
@@ -418,7 +417,6 @@ class Test__read_yaml_file(hunitest.TestCase):
             },
             "docker_info": {
                 "docker_image_name": "helpers",
-                "use_sibling_container_in_unit_tests": True,
                 "release_team": "dev_system",
             },
             "s3_bucket_info": {
