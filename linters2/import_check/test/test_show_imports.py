@@ -8,7 +8,7 @@ pytest.importorskip("graphviz")
 
 import helpers.hio as hio
 import helpers.hunit_test as hunitest
-import import_check.show_imports as ichshimp
+import linters2.import_check.show_imports as lichshim
 
 _LOG = logging.getLogger(__name__)
 
@@ -71,7 +71,7 @@ class Test_show_imports(hunitest.TestCase):
         output_filename = f"{out_dir}/output.{output_format}"
         module_path = in_dir
         exclude_unimported_dirs = False
-        script_output_filename = ichshimp._show_dependencies(
+        script_output_filename = lichshim._show_dependencies(
             module_path,
             dependency_level,
             directory_dependencies,
@@ -239,12 +239,12 @@ class Test_show_imports(hunitest.TestCase):
         files["__init__.py"] = ""
         dirs = ["subdir1", "subdir2"]
         # Run and check the outcome.
-        with self.assertRaises(ichshimp.NotModuleError) as e:
+        with self.assertRaises(lichshim.NotModuleError) as e:
             self.execute_script(files, dirs=dirs)
         actual = str(e.exception)
         expected = (
             "The following dirs have to be modules (add `__init__.py`): "
-            "['$GIT_ROOT/import_check/test/outcomes/Test_show_imports.test10/input']"
+            "['$GIT_ROOT/linters2/import_check/test/outcomes/Test_show_imports.test10/input']"
         )
         self.assert_equal(actual, expected, fuzzy_match=True, purify_text=True)
 

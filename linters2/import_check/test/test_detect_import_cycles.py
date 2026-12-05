@@ -8,8 +8,8 @@ pytest.importorskip("graphviz")
 
 import helpers.hio as hio
 import helpers.hunit_test as hunitest
-import import_check.detect_import_cycles as icdeimcy
-import import_check.show_imports as ichshimp
+import linters2.import_check.detect_import_cycles as licdimcy
+import linters2.import_check.show_imports as lichshim
 
 _LOG = logging.getLogger(__name__)
 
@@ -60,15 +60,15 @@ class Test_detect_import_cycles(hunitest.TestCase):
         exclude_unimported_dirs = False
         if isinstance(expected, list):
             # Detect the cycles.
-            actual = icdeimcy._check_import_cycles(
+            actual = licdimcy._check_import_cycles(
                 module_path, exclude_unimported_dirs=exclude_unimported_dirs
             )
             # Check the outcome.
             self.assertEqual(actual, expected)
         else:
             # Confirm that the test asserts.
-            with self.assertRaises(ichshimp.NotModuleError) as e:
-                icdeimcy._check_import_cycles(
+            with self.assertRaises(lichshim.NotModuleError) as e:
+                licdimcy._check_import_cycles(
                     module_path, exclude_unimported_dirs=exclude_unimported_dirs
                 )
             self.assert_equal(
@@ -268,8 +268,8 @@ class Test_detect_import_cycles(hunitest.TestCase):
         # Run and check the outcome.
         expected = (
             "The following dirs have to be modules (add `__init__.py`): "
-            "['$GIT_ROOT/import_check/test/outcomes/Test_detect_import_cycles.test9/input/subdir1', "
-            "'$GIT_ROOT/import_check/test/outcomes/Test_detect_import_cycles.test9/input/subdir2']"
+            "['$GIT_ROOT/linters2/import_check/test/outcomes/Test_detect_import_cycles.test9/input/subdir1', "
+            "'$GIT_ROOT/linters2/import_check/test/outcomes/Test_detect_import_cycles.test9/input/subdir2']"
         )
         self.helper(files, dirs, expected)
 
@@ -330,7 +330,7 @@ class Test_detect_import_cycles(hunitest.TestCase):
         # Run and check the outcome.
         expected = (
             "The following dirs have to be modules (add `__init__.py`): "
-            "['$GIT_ROOT/import_check/test/outcomes/Test_detect_import_cycles.test11/input/subdir1']"
+            "['$GIT_ROOT/linters2/import_check/test/outcomes/Test_detect_import_cycles.test11/input/subdir1']"
         )
         self.helper(files, dirs, expected)
 
@@ -358,7 +358,7 @@ class Test_detect_import_cycles(hunitest.TestCase):
         # Run and check the outcome.
         expected = (
             "The following dirs have to be modules (add `__init__.py`): "
-            "['$GIT_ROOT/import_check/test/outcomes/Test_detect_import_cycles.test12/input']"
+            "['$GIT_ROOT/linters2/import_check/test/outcomes/Test_detect_import_cycles.test12/input']"
         )
         self.helper(files, dirs, expected)
 
@@ -389,7 +389,7 @@ class Test_detect_import_cycles(hunitest.TestCase):
         # Run and check the outcome.
         expected = (
             "The following dirs have to be modules (add `__init__.py`): "
-            "['$GIT_ROOT/import_check/test/outcomes/Test_detect_import_cycles.test13/input', "
-            "'$GIT_ROOT/import_check/test/outcomes/Test_detect_import_cycles.test13/input/subdir1']"
+            "['$GIT_ROOT/linters2/import_check/test/outcomes/Test_detect_import_cycles.test13/input', "
+            "'$GIT_ROOT/linters2/import_check/test/outcomes/Test_detect_import_cycles.test13/input/subdir1']"
         )
         self.helper(files, dirs, expected)

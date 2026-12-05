@@ -16,6 +16,10 @@
 
 <!--te-->
 
+- Migration note (HelpersTask1521): the tools moved from `import_check/` to
+  `linters2/import_check/`; import `linters2.import_check.show_imports` and
+  `linters2.import_check.detect_import_cycles` instead of `import_check.*`
+
 # show_imports
 
 A tool for visualizing dependencies among files and packages.
@@ -31,7 +35,7 @@ The script will produce by default an output `.png` file named
 image format by specifying the `--out_filename` and `--out_format` options.
 
 In the following examples we will analyze an example input directory
-`example/input` that you can find in the `import_check/` dir. It is structured
+`example/input` that you can find in the `linters2/import_check/` dir. It is structured
 as follows:
 
 ```text
@@ -66,7 +70,7 @@ Basic usage example:
 
 Will produce the following output:
 
-![Basic usage output](/import_check/example/output/basic.png)
+![Basic usage output](/linters2/import_check/example/output/basic.png)
 
 ## Visualize dependencies at a directory level
 
@@ -80,7 +84,7 @@ Example:
 
 Output:
 
-![Directory dependencies](/import_check/example/output/directory_deps.png)
+![Directory dependencies](/linters2/import_check/example/output/directory_deps.png)
 
 ## Visualize external dependencies
 
@@ -95,7 +99,7 @@ Example:
 
 Output:
 
-![External dependencies](/import_check/example/output/external_deps.png)
+![External dependencies](/linters2/import_check/example/output/external_deps.png)
 
 ## Visualize level X dependencies
 
@@ -110,7 +114,7 @@ Example:
 
 Output:
 
-![Maximum level dependencies](/import_check/example/output/max_level_deps.png)
+![Maximum level dependencies](/linters2/import_check/example/output/max_level_deps.png)
 
 ## Visualize cyclic dependencies
 
@@ -125,7 +129,7 @@ Example:
 
 Output:
 
-![Cyclic dependencies](/import_check/example/output/cyclic_deps.png)
+![Cyclic dependencies](/linters2/import_check/example/output/cyclic_deps.png)
 
 ## Pydeps-dependent limitations
 
