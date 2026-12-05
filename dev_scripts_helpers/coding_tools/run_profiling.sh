@@ -10,8 +10,8 @@ if [[ -z $AMP_DIR ]]; then
     exit -1
 fi;
 
-# Install the profiling tools, if needed.
-# $AMP_DIR/devops/docker_build/install_cprofile.sh
+# Install the profiling tools, if needed: see the "cProfile" section of
+# `docs/tools/testing_profiling/all.profiling.how_to_guide.md`.
 
 # Exec.
 cmd_line="${AMP_DIR}/oms/order_processing/run_process_forecasts.py --backtest_file_name /cache/tiled_simulations/rc_experiment.RH8Ed.eg_v2_0-all.5T.2012_2022.run1/tiled_results --asset_id_col egid --log_dir process_forecasts_backtest"

@@ -15,7 +15,6 @@ repo_info:
 docker_info:
   # Base name of the docker image, e.g., `helpers`.
   docker_image_name: helpers
-  use_sibling_container_in_unit_tests: True
   release_team: dev_system
 
 # Optional: the S3 buckets of the repo. A task that needs a bucket fails with the

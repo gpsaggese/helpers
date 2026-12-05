@@ -854,15 +854,14 @@ def enable_privileged_mode() -> bool:
             # Docker for macOS Catalina supports dind.
             ret = True
         elif darwin_version >= _FIRST_MAC_DARWIN_VERSION_WITH_SIBLING_CONTAINERS:
-            # Docker doesn't seem to support dind for macOS Monterey and
-            # later.
+            # Mac uses sibling containers by choice: an opt-in for
+            # Docker-in-Docker on Mac is deferred to #1509 (see `D53` in
+            # `specs/HelpersTask1465/03-decisions.md`).
             ret = False
         else:
             raise ValueError(
                 f"Unsupported macOS with Darwin version {darwin_version}"
             )
-        # Docker doesn't seem to support dind for these versions of macOS.
-        ret = False
     elif is_inside_prod_container():
         ret = False
     else:
