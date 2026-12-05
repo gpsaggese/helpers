@@ -16,9 +16,10 @@ and Drive-URL-to-local-path conversion.
 | ------------------------------ | ------------------------------------------------------------------------------- | ------------------ |
 | `create_google_drive_map.md`   | Documentation and usage guide for `create_google_drive_map.py`                  | Directory Mapping  |
 | `create_google_drive_map.py`   | Generate per-subdirectory tree output and LLM summaries, combine into a map     | Directory Mapping  |
+| `from_gdoc.py`                 | Download a Google Doc, or its tabs, as Markdown or other formats                | Google Docs        |
 | `from_gsheet.py`               | Download a Google Sheets tab and save it as a CSV file                          | Google Sheets      |
 | `gdrive_backup.py`             | List, back up, export, or import a Google Drive directory via `rclone`          | Backup & Sync      |
-| `gws_download_doc.py`          | Download a Google Doc to PDF, Word, Markdown, or other formats via `gws`        | Google Docs        |
+| `to_gdoc.py`                   | Upload Markdown files to the tabs of a Google Doc                               | Google Docs        |
 | `to_gsheet.py`                 | Upload a CSV file to a tab in a Google Sheets document                          | Google Sheets      |
 | `to_local_dir.py`              | Convert a Google Drive URL to its local CloudStorage filesystem path            | Path Conversion    |
 
@@ -225,59 +226,101 @@ and Drive-URL-to-local-path conversion.
       --dst_dir alphamatic_drive:alphamatic
   ```
 
-## `gws_download_doc.py`
+## `from_gdoc.py`
 
 ### What It Does
 
-- Downloads a Google Doc via the `gws` CLI to a file, format inferred from the
-  output extension (`pdf`, `docx`, `odt`, `rtf`, `txt`, `html`, `md`, `epub`,
-  `zip`)
-- Auto-generates the output filename from the document title when
-  `--to_dir` is used instead of `--to_file`
-- With `--extract_images`, saves the images embedded in a Markdown export in a
-  `<name>.figs` dir next to `<name>.md` and updates the links
-  - Images from a previous download are not deleted
-- Requires `gws` to be installed and authenticated (`gws auth login`)
-  - On an authorization error, e.g., an expired session, it asks to run
-    `gws auth login`
+- Downloads a Google Doc, format inferred from the output extension (`pdf`,
+  `docx`, `odt`, `rtf`, `txt`, `html`, `md`, `epub`, `zip`)
+- Selects what to download:
+  - `--tabname _WHOLE_` (default): the whole document in one file
+  - `--tabname <name>`: one tab
+  - `--tabname _ALL_`: one file per tab, `<prefix>.<ID>.<tab_name>.<ext>`
+  - `--use_tab_id`: the tab in the URL
+- Selects how to access Google Drive with `--backend`:
+  - `service_account` (default): key in
+    `~/.config/gspread_pandas/google_secret.json`. `uv` installs the Python
+    packages on the fly. The Google Docs API must be enabled to find the tabs
+  - `gws`: `gws` CLI. It downloads only the whole document
+  - `claude`: Google Drive connector of claude.ai through `claude -p`. It
+    downloads only the whole document and uses LLM tokens
+- A single tab is exported with the export URL of the Google Docs web
+  application, which is not documented
+- Derives the file name from the document title with `--to_dir` and
+  `--extension`
+- Saves the images of a Markdown export in `<name>.figs` with `--extract_images`
+- Does not replace existing files without `--overwrite`
 
 ### Examples
 
-- Download a Google Doc as PDF to an explicit file path:
+- Download the whole document:
   ```bash
-  > gws_download_doc.py \
-      --from_url https://docs.google.com/document/d/ABC123/edit \
-      --to_file document.pdf
+  > from_gdoc.py \
+      --url "https://docs.google.com/document/d/ABC123/edit" \
+      --output_file document.md
   ```
 
-- Download a Google Doc as Markdown:
+- Download only the tab in the URL:
   ```bash
-  > gws_download_doc.py \
-      --from_url https://docs.google.com/document/d/ABC123/edit \
-      --to_file document.md
+  > from_gdoc.py \
+      --url "https://docs.google.com/document/d/ABC123/edit?tab=t.abc123" \
+      --use_tab_id \
+      --output_file document.md
   ```
 
-- Download a Google Doc as Markdown and save its images in `document.figs/`:
+- Download all the tabs:
   ```bash
-  > gws_download_doc.py \
-      --from_url https://docs.google.com/document/d/ABC123/edit \
-      --to_file document.md \
-      --extract_images
+  > from_gdoc.py \
+      --url "https://docs.google.com/document/d/ABC123/edit" \
+      --tabname _ALL_ \
+      --output_file document.md
   ```
 
-- Download to a directory, auto-generating the filename from the doc title:
+- Download with `gws`:
   ```bash
-  > gws_download_doc.py \
-      --from_url https://docs.google.com/document/d/ABC123/edit \
-      --to_dir ./output
+  > from_gdoc.py \
+      --url "https://docs.google.com/document/d/ABC123/edit" \
+      --output_file document.md \
+      --backend gws
   ```
 
-- Auto-generate the filename with a specific extension:
+## `to_gdoc.py`
+
+### What It Does
+
+- Writes a Markdown file to a tab of a Google Doc, using a service account
+- Converts headings, bold, italic, strikethrough, links, code, lists, block
+  quotes and tables. The other elements are written as plain text
+- Uploads `<prefix>.<ID>.<tab_name>.md` to one tab each with `--tabname _ALL_`
+- Creates a temporary Google Doc if `--url` is not specified
+- Does not replace existing tabs without `--overwrite`
+  - Replacing a tab removes its images and comment anchors
+- Requires the Google Docs API to be enabled
+
+### Examples
+
+- Upload a file to a new temporary Google Doc:
   ```bash
-  > gws_download_doc.py \
-      --from_url https://docs.google.com/document/d/ABC123/edit \
-      --to_dir ./output \
-      --extension docx
+  > to_gdoc.py \
+      --input_file document.md \
+      --open
+  ```
+
+- Replace a tab:
+  ```bash
+  > to_gdoc.py \
+      --input_file document.md \
+      --url "https://docs.google.com/document/d/ABC123/edit" \
+      --tabname "My Tab" \
+      --overwrite
+  ```
+
+- Upload all the tabs:
+  ```bash
+  > to_gdoc.py \
+      --input_file document.md \
+      --url "https://docs.google.com/document/d/ABC123/edit" \
+      --tabname _ALL_
   ```
 
 ## `create_google_drive_map.py`

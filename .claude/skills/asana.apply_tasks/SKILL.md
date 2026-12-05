@@ -1,0 +1,269 @@
+---
+description: Apply an Asana plan one task at a time, confirming each task
+model: sonnet
+argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
+---
+
+# Goal
+
+- Apply a plan of Asana changes, e.g., `asana.create_tasks.<INPUT_REF>.md`, one task
+  at a time
+- For each task: print the changes, ask the user to confirm, apply the changes, print
+  the link of the task, and move to the next task
+  - With `--no_confirm`, do not ask
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
+  Plan with `--only_plan`"
+- Write the plan to `asana.apply_tasks.<INPUT_REF>.md`, then stop without executing
+  the skill
+  - Include the preview of every task, as in `## Preview the Task`
+
+# No Confirm (`--no_confirm`)
+
+- With `--no_confirm`, apply all the tasks, and follow `.claude/skills/plan.rules.md`
+  section "Skip Confirmations with `--no_confirm`"
+  - The flag is the approval of the plan as written, for `prompts/asana.rules.md`
+    `## Approval Gate`
+- Skip `## Ask for Confirmation`
+- These cases need a decision of the user, so skip the write:
+  - A task that exists tracks the same activity as a new task: do not create or
+    update it
+  - A current value differs from the `<OLD>` value: do not change the field
+  - A value is marked ``(see `Needs Decision`)``
+  - A name matches no user, section, or option, or two or more
+  - A new email changes the write
+  - An action is unclear, or outside Asana
+  - A comment needs the link of a task that does not exist
+- Apply the other writes of the same task
+- If a due date is in the past, use today, and note the change
+- If the task is completed, apply the writes, and note that it is completed
+
+# Execution Notes
+
+- In every run, follow `.claude/skills/plan.rules.md` section "Keep the Plan
+  Updated"
+- Right after each task, add these notes under each of its items in `<PLAN_FILE>`:
+  ```markdown
+  - [x] [<TASK_NAME>](<TASK_URL>)
+    - **Executed**: <YYYY-MM-DD>, <WRITES>, <SUBTASK_LINKS>
+    - **Decision**: <NON_OBVIOUS_CHOICE>, since <REASON>
+    - **Not executed**: <WRITE>, since <REASON>
+  ```
+- Omit a note with no content
+- Tick an item `[x]` only if it has no `Not executed` note
+  - Mark `[.]` an item written in part, and leave `[ ]` an item with no write
+- A new run reads the notes, which are records and not actions, and applies only what
+  is not executed
+
+# Conventions
+
+- Read `prompts/asana.rules.md` before the first step, at every run
+  - If the file does not exist, stop and tell the user
+- The plan format is in `prompts/asana.rules.md` `## Plan Format`
+- Follow `prompts/asana.rules.md` `## Approval Gate`, with one difference: the user
+  approves each task separately, unless `--no_confirm` is set
+- Follow the markdown conventions in `.claude/skills/markdown.rules.md`
+
+# Arguments
+
+- `<PLAN_FILE>`: plan to apply
+  - If it is missing or does not exist, ask the user
+- `--only_plan`: write what the skill would do, and stop
+- `--no_confirm`: apply all the changes without asking, as in
+  `# No Confirm (`--no_confirm`)`
+
+# Workflow
+
+## Read the Plan
+
+- Read `<PLAN_FILE>`
+- Stop and tell the user if one of these is true:
+  - The `Status` line says not to apply the plan, e.g., `do not apply`
+  - No open item `- [ ]` or `- [.]` remains
+- Apply only the open items of these sections:
+  - `Comments on Existing Tasks`
+  - `New Tasks`
+  - `Suggested Field Changes`
+- Never apply the `Skipped` and `Needs Decision` sections
+  - Print the open points of `Needs Decision`
+  - If a task depends on an open point, ask the user to resolve it before the
+    confirmation of that task
+
+## Verify the Access
+
+- Load the Asana tools with `ToolSearch` if their schemas are not available
+- For each project of the plan, take `<PROJECT_GID>` from its `Asana board` link
+- Call `get_project` with the sections, before any other call on the project
+  - Read the section GIDs and the option GIDs of the `Status` field
+  - If the call fails, report the error and skip the project
+
+## List the Tasks
+
+- Group the items by Asana task:
+  - A new task includes its sub-tasks and comments
+  - An existing task includes all the items that link to it, from every section
+- Order the tasks:
+  - New tasks first, in plan order, since later comments can link to them
+  - Then existing tasks, in order of first appearance
+- Print one numbered line per task: `<N>. CREATE|UPDATE <TASK_NAME>`
+
+## Process Each Task
+
+- Run the next five steps for one task, and finish them before the next task
+  - With `--no_confirm`, replace each question as in `# No Confirm (`--no_confirm`)`
+
+### Check the Current State
+
+- Read `<PLAN_FILE>` again, since the user can edit it between two tasks
+- For a new task, run `search_tasks` on its name and topic
+  - If a similar task exists, show it, and ask to create, to update it, or to skip
+- For an existing task, call `get_task` with its comments and sub-tasks
+  - If a current value differs from the `<OLD>` value of the plan, show it and ask
+  - Drop a comment or a sub-task that exists already, and say so
+  - Say if the task is completed
+- For a task that tracks an email contact, search for new emails, as in
+  `prompts/asana.rules.md` `## Search for a Contact`
+  - Show a new email that changes the plan
+- If a due date is in the past, show it and propose today
+- Find the GIDs of the section, the `Status` option, and the assignee
+  - If a name matches no user, or two or more users, ask the user
+
+### Preview the Task
+
+- Print everything that the skill will write, with the exact text of each note and
+  comment
+- Omit the empty fields
+- For a new task:
+  ```text
+  [<N>/<TOTAL>] CREATE: <TASK_NAME>
+    Project: <PROJECT_NAME>
+    Section: <SECTION>
+    Status: <STATUS>
+    Due: <YYYY-MM-DD>
+    Assignee: <NAME>
+    Notes:
+      - <FACT>
+    Sub-tasks:
+      - <SUBTASK_NAME> (due <YYYY-MM-DD>, <ASSIGNEE>)
+        Notes: <SUBTASK_NOTES>
+        Comment: <COMMENT_TEXT>
+    Comment: <COMMENT_TEXT>
+  ```
+- For an existing task:
+  ```text
+  [<N>/<TOTAL>] UPDATE: <TASK_NAME>
+    Link: <TASK_URL>
+    <FIELD>: <OLD> -> <NEW> (<REASON>)
+    New sub-tasks:
+      - <SUBTASK_NAME> (due <YYYY-MM-DD>, <ASSIGNEE>)
+    Comment: <COMMENT_TEXT>
+    Not done by this skill: <MANUAL_ACTION>
+  ```
+- Turn an `Action` bullet into its Asana write
+  - A comment described in words: write the full text of the comment
+  - A copy of an email: follow `prompts/asana.rules.md` `# Emails in Asana`
+  - An action outside Asana, e.g., fill a Google Doc or send an email: show it as
+    `Not done by this skill`
+  - An unclear action: ask the user, e.g., whether to post it as a comment
+- If a comment needs the link of a new task that does not exist, ask the user
+
+### Ask for Confirmation
+
+- Use `AskUserQuestion`, with one question for the current task only
+  - Put the task name and a short list of the changes in the question
+- Give these options:
+  - **Apply**: write the changes of the preview
+  - **Skip**: write nothing, and move to the next task
+  - **Stop**: write nothing, and end the run
+- If the user asks for an edit, update `<PLAN_FILE>`, print the new preview, and ask
+  again
+- A decision that the user gives with the approval goes in the task notes
+
+### Apply the Changes
+
+- Mark the items of the task `[.]` in `<PLAN_FILE>`
+- Write only what the preview shows, in this order:
+  - Create the task with `create_tasks`
+  - Create its sub-tasks with `create_tasks` and `parent`, in plan order
+  - Add the email comments, oldest first
+  - Set the fields of the task and of its parent task with `update_tasks`
+  - Add the other comments, with the `TODO:` comment last
+- Add the comments one at a time, to keep the order
+- A sub-task takes the assignee of its parent, unless the plan names another person
+- Asana plain text does not render markdown links: write `[<TEXT>](<URL>)` as
+  `<TEXT>: <URL>`
+- Do not write the `Source` field of the plan in Asana
+
+### Print the Link and Record the Result
+
+- Read the task again with `get_task`, and compare it with the preview
+- Print the link, using the `permalink_url` field
+  ```text
+  Created|Updated: <TASK_NAME> <TASK_URL>
+    Sub-task: <SUBTASK_NAME> <SUBTASK_URL>
+  ```
+- In `<PLAN_FILE>`:
+  - Mark each item and add its notes, as in `# Execution Notes`
+  - Turn the name of a new task into a link to the task
+- Move to the next task
+
+## Handle Errors
+
+- On a failed write, stop and report the error
+  - Do not retry in a loop
+- Write under the item what was written and what failed, so that a new run adds only
+  the missing parts
+
+## Report
+
+- Set the `Status` line of `<PLAN_FILE>`:
+  - `applied on <YYYY-MM-DD>`, if every item is ticked
+  - `partially applied on <YYYY-MM-DD>`, otherwise
+- Print:
+  - The links of the created and updated tasks
+  - The tasks that were skipped or not applied, with the reason
+  - The actions to do by hand
+  - The open points of `Needs Decision`
+
+# Constraints
+
+- Without `--no_confirm`:
+  - Make no Asana write call for a task before the user confirms that task
+  - An approval covers one task, not the next ones
+- Never delete a task
+- Use the mailboxes and the calendars in read-only mode
+- Do not send messages or edit documents outside Asana
+- Do not commit `<PLAN_FILE>`, as in `prompts/asana.rules.md` `## Privacy`
+
+# Examples
+
+- **Bad** (one approval for several tasks)
+  ```text
+  Apply all 6 tasks? yes
+  ```
+- **Good** (one preview, one approval, one link)
+  ```text
+  [1/6] CREATE: Identify the supply-side target customers
+    Section: Customers
+    Due: 2026-12-05
+    Assignee: Giles Greene
+  -> Apply
+  Created: Identify the supply-side target customers <TASK_URL>
+  ```
+
+# Verification
+
+- [ ] `--only_plan` (check only this item): the plan is in
+      `asana.apply_tasks.<INPUT_REF>.md` in the current dir, has the line
+      `Generated by .claude/skills/asana.apply_tasks/SKILL.md`, and nothing was
+      executed
+- [ ] Each task had its own preview before its first Asana write, and its own
+      approval unless `--no_confirm` is set
+- [ ] Each written field and comment matches the preview
+- [ ] `--no_confirm`: no question was asked, and every processed item has an
+      `Executed` or a `Not executed` note
+- [ ] The link of each task was printed before the next task started
+- [ ] Every applied item is ticked, and no skipped item is ticked
+- [ ] A second run adds no duplicate task, sub-task, or comment

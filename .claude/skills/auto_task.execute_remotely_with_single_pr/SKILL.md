@@ -70,9 +70,6 @@ argument-hint: "<FILE>|<ISSUE_NUM>|<ISSUE_URL> [--only_plan]"
 
 - Follow `.claude/skills/auto_task.rules.md` section "Confirm the Task List Before
   Executing" for the format and the problem/solution check
-- Keep `<FILE>` updated per that file's section "Track Task Status": `[.]` means
-  dispatched with the remote run unfinished, `[x]` means the PR is ready for human
-  review
 
 ### Create the Issue, Branch, and Draft PR
 
@@ -137,6 +134,14 @@ argument-hint: "<FILE>|<ISSUE_NUM>|<ISSUE_URL> [--only_plan]"
   `.claude/skills/github_pr.pass_ci_tests/SKILL.md`
 - Mark the task `[x]` in `<FILE>` only once its PR is ready for human review
 
+## Keep the Plan Updated
+
+- Keep `<FILE>`, or the body of the input GH issue, updated with status and notes,
+  per `.claude/skills/auto_task.rules.md` section "Track Task Status"
+  - `[.]`: dispatched, with the remote run unfinished
+  - `[x]`: the PR is ready for human review
+- Note under each task the PR link and the result of the run
+
 ## Report the Queue
 
 - Report one list to the user, with task, issue, PR link, and run status for every
@@ -153,4 +158,5 @@ argument-hint: "<FILE>|<ISSUE_NUM>|<ISSUE_URL> [--only_plan]"
 - [ ] No task's code was implemented locally in this session
 - [ ] Each task's status in `<FILE>` reflects its remote progress (`[ ]`, `[.]`,
       `[x]`)
+- [ ] Each processed item of the plan has its status and its notes
 - [ ] The final report lists every task with its issue, PR link, and run status

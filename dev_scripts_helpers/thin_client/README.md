@@ -24,6 +24,8 @@ This directory has no subdirectories.
   - Test super-repo setup in thin environment
 - `tmux.py`
   - Create and manage tmux sessions for development
+- `tmux_status.py`
+  - Print the program running in every tmux pane and its state
 
 # Description of Executables
 
@@ -117,6 +119,32 @@ This directory has no subdirectories.
 - Create tmux session:
   ```bash
   > tmux.py
+  ```
+
+## `tmux_status.py`
+
+### What It Does
+
+- Prints the program running in every tmux pane (e.g., `claude code`, `pytest`,
+  `vim`, `empty`)
+- Infers the state of each pane (`running`, `waiting for input`,
+  `waiting for answer`, `dead`) from its processes and last output
+
+### Examples
+
+- List the panes of the current tmux session:
+  ```bash
+  > tmux_status.py
+  ```
+
+- List the panes of a specific tmux session:
+  ```bash
+  > tmux_status.py --session notes1
+  ```
+
+- List the panes of all the tmux sessions:
+  ```bash
+  > tmux_status.py --all_sessions
   ```
 
 ## `test_helpers.sh`

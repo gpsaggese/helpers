@@ -368,6 +368,32 @@
   and do not guess
 - Print the path of the plan file. Do not `git add` it
 
+## Skip Confirmations with `--no_confirm`
+
+- Add `--no_confirm` to a skill that waits for the user to confirm its actions, e.g.,
+  each task, each step, or a plan before it is applied
+- Add `[--no_confirm]` to `argument-hint`, a check in `# Verification`, and this
+  section after `# Goal` (after `# Plan Only`, if present)
+  ```markdown
+  # No Confirm (`--no_confirm`)
+
+  - With `--no_confirm`, follow `.claude/skills/plan.rules.md` section "Skip
+    Confirmations with `--no_confirm`"
+  ```
+- The check is
+  ```
+  - [ ] `--no_confirm`: no question was asked, and each skipped action has a reason
+  ```
+
+## Execute a Plan
+
+- A skill that accepts a plan, or that writes a plan and then executes it, follows
+  `.claude/skills/plan.rules.md` section "Keep the Plan Updated"
+- Reference that section in the skill, and add a check in `# Verification`
+  ```
+  - [ ] Each processed item of the plan has its status and its notes
+  ```
+
 # Writing Conventions
 
 ## Writing Rules

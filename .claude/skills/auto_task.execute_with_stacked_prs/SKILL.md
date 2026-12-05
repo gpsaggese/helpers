@@ -124,6 +124,13 @@ argument-hint: "<FILE> [--only_plan]"
 
   - Do not stop for review. Move to `<BASE>_<ID+1>` once `<BASE>_<ID>`'s tests pass
 
+## Keep the Plan Updated
+
+- Keep `<FILE>` updated, with status and notes, per
+  `.claude/skills/auto_task.rules.md` section "Track Task Status"
+- Mark a task `[x]` once its tests pass and its PR is open
+- Commit the update of `<FILE>` on the branch of the task
+
 ## Report the Stack
 
 - Confirm each PR's base with `gh pr view <BASE>_<ID> --json baseRefName`
@@ -191,4 +198,5 @@ argument-hint: "<FILE> [--only_plan]"
 - [ ] Each PR's base is its parent branch, and `<BASE>_1`'s PR base is `master`
 - [ ] Every branch and PR sits under the one GH issue created with `<BASE>_1`
 - [ ] Each task's tests passed before its branch was pushed
+- [ ] Each processed item of the plan has its status and its notes
 - [ ] The final report lists every branch and PR in dependency order, with links
