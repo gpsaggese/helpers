@@ -13,16 +13,24 @@
 
 The easiest way to run Gitleaks locally is with Docker
 
+- `git commit` runs Gitleaks on the staged files (see
+  `docs/tools/git/all.git_hooks.reference.md`)
+  - It uses a native `gitleaks` if installed, else the
+    `zricethezav/gitleaks:v8.30.1` image, the version that CI pins
+  - `HELPERS_DOCKER_ENGINE` (`docker` or `apple`) picks the container engine;
+    when unset, macOS uses `apple` only if the Apple `container` CLI is
+    installed, else `docker`
+
 - First, pull the image:
 
   ```bash
-  > docker pull zricethezav/gitleaks:latest
+  > docker pull zricethezav/gitleaks:v8.30.1
   ```
 
 - Scan git repositories for secrets (including git history)
 
   ```bash
-  > docker run -v $(pwd):/path zricethezav/gitleaks:latest git /path -v -c /path/.github/gitleaks-rules.toml
+  > docker run -v $(pwd):/path zricethezav/gitleaks:v8.30.1 git /path -v -c /path/.github/gitleaks-rules.toml
       ○
       │╲
       │ ○
@@ -37,7 +45,7 @@ The easiest way to run Gitleaks locally is with Docker
 - Scan directories or files for secrets
 
   ```bash
-  > docker run -v $(pwd):/path zricethezav/gitleaks:latest dir /path -v -c /path/.github/gitleaks-rules.toml
+  > docker run -v $(pwd):/path zricethezav/gitleaks:v8.30.1 dir /path -v -c /path/.github/gitleaks-rules.toml
       ○
       │╲
       │ ○

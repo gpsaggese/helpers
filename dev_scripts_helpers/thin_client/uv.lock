@@ -403,7 +403,7 @@ thin = [
     { name = "pytest", specifier = ">=6.0.0" },
     { name = "pyyaml" },
     { name = "requests", specifier = "<=2.31.0" },
-    { name = "ruff" },
+    { name = "ruff", specifier = "==0.17.6" },
     { name = "s3fs" },
     { name = "tqdm" },
     { name = "uv", specifier = "==0.13.12" },

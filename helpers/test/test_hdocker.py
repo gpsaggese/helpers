@@ -1,6 +1,7 @@
 import logging
 import os
 import platform
+import shutil
 import unittest.mock as umock
 from typing import List, Optional, Tuple
 
@@ -49,12 +50,10 @@ class Test_replace_shared_root_path1(hunitest.TestCase):
             act1 = hdocker.replace_shared_root_path(path1)
             exp1 = "/shared_folder1/asset1"
             self.assertEqual(act1, exp1)
-            #
             path2 = "/data/shared2/asset2"
             act2 = hdocker.replace_shared_root_path(path2)
             exp2 = "/shared_folder2/asset2"
             self.assertEqual(act2, exp2)
-            #
             path3 = 'object("/data/shared2/asset2/item")'
             act3 = hdocker.replace_shared_root_path(path3)
             exp3 = 'object("/shared_folder2/asset2/item")'
@@ -740,9 +739,11 @@ class Test_get_docker_command1(hunitest.TestCase):
         # Prepare inputs.
         env = {"HELPERS_DOCKER_ENGINE": "invalid_engine"}
         # Run test and check output.
-        with umock.patch.dict(os.environ, env, clear=False):
-            with self.assertRaises(AssertionError):
-                hdocker.get_docker_command()
+        with (
+            umock.patch.dict(os.environ, env, clear=False),
+            self.assertRaises(AssertionError),
+        ):
+            hdocker.get_docker_command()
 
     def test5(self) -> None:
         """
@@ -761,18 +762,60 @@ class Test_get_docker_command1(hunitest.TestCase):
 
     def test6(self) -> None:
         """
-        Test default engine on macOS (no env var) returns 'container'.
+        Test default engine on macOS with the `container` CLI (no env var)
+        returns 'container'.
         """
         # Prepare inputs.
         env = {}
         # Run test.
         with (
             umock.patch.object(platform, "system", return_value="Darwin"),
+            umock.patch.object(
+                shutil, "which", return_value="/usr/local/bin/container"
+            ),
             umock.patch.dict(os.environ, env, clear=True),
         ):
             actual = hdocker.get_docker_command()
         # Check outputs.
         expected = "container"
+        self.assertEqual(actual, expected)
+
+    def test7(self) -> None:
+        """
+        Test default engine on macOS without the `container` CLI (no env var),
+        e.g., with only Docker Desktop, returns 'docker'.
+        """
+        # Prepare inputs.
+        env = {}
+        # Run test.
+        with (
+            umock.patch.object(platform, "system", return_value="Darwin"),
+            umock.patch.object(shutil, "which", return_value=None),
+            umock.patch.dict(os.environ, env, clear=True),
+        ):
+            actual = hdocker.get_docker_command()
+        # Check outputs.
+        expected = "docker"
+        self.assertEqual(actual, expected)
+
+    def test8(self) -> None:
+        """
+        Test HELPERS_DOCKER_ENGINE='docker' on macOS with the `container` CLI
+        returns 'docker', since the env var wins over the auto-detection.
+        """
+        # Prepare inputs.
+        env = {"HELPERS_DOCKER_ENGINE": "docker"}
+        # Run test.
+        with (
+            umock.patch.object(platform, "system", return_value="Darwin"),
+            umock.patch.object(
+                shutil, "which", return_value="/usr/local/bin/container"
+            ),
+            umock.patch.dict(os.environ, env, clear=True),
+        ):
+            actual = hdocker.get_docker_command()
+        # Check outputs.
+        expected = "docker"
         self.assertEqual(actual, expected)
 
 

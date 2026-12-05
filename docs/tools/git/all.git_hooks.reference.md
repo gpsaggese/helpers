@@ -18,6 +18,18 @@
   - `./install_hooks.py`: can be used to install or remove the hooks
   - `./pre-commit.py`: runs before a commit is created
   - `./commit-msg.py`: checks and/or edits the commit message
+- `install_hooks.py --action install` links `pre-commit` and `commit-msg` in the
+  hooks dir (`git rev-parse --git-path hooks`) to the scripts with relative
+  symlinks
+  - E.g., `.git/hooks/pre-commit -> ../../dev_scripts_helpers/git/git_hooks/pre-commit.py`
+  - In a repo that includes `helpers_root` as a submodule, the hooks of the
+    submodule are in `.git/modules/helpers_root/hooks`, e.g.,
+    `pre-commit -> ../../../../helpers_root/dev_scripts_helpers/git/git_hooks/pre-commit.py`
+  - A relative link resolves the same on the host and in the container (where the
+    repo is in `/app`), and still works after the repo is moved
+  - `install_hooks.py --action status` prints each link and whether its target
+    exists
+- `git commit` runs `pre-commit.py`, not the hooks of `.pre-commit-config.yaml`
 
 ## Pre-commit hook
 
@@ -31,8 +43,18 @@
   - Forbidden words
   - Blocking `*.log`/`tmp.*` scratch files
   - Running `ruff` on touched Python files
+    - The hook runs the `ruff` next to the Python of the thin venv, else the one
+      on `PATH`; the thin venv pins `ruff==0.17.6`, the same version as
+      `.pre-commit-config.yaml`
+    - If no `ruff` is found, the check fails: run
+      `source dev_scripts_helpers/thin_client/setenv.sh` to use the thin venv
   - Python file compilations
   - Secret leaks
+    - A native `gitleaks` if installed, else the `zricethezav/gitleaks:v8.30.1`
+      image, the same version as CI (`.github/workflows/gitleaks.yml`)
+    - `HELPERS_DOCKER_ENGINE` (`docker` or `apple`) picks the container engine;
+      when unset, macOS uses `apple` only if the Apple `container` CLI is
+      installed, else `docker`
 - Since every `git commit` invocation triggers this hook (including the
   commits created by `git rebase --continue`, `git merge`, and
   `git cherry-pick --continue`), the leftover-conflict-marker check runs
