@@ -1,5 +1,0 @@
-# linter warnings
-
-$GIT_ROOT/linters/test/outcomes/Test_verify_toc_postion.test1/tmp.scratch/test.md:4: Content found before TOC.
-
-# linted file

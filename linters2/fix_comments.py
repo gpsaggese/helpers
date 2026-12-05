@@ -16,7 +16,8 @@ from typing import List, Tuple
 import helpers.hdbg as hdbg
 import helpers.hio as hio
 import helpers.hparser as hparser
-import linters.action as liaction
+
+import linters2.action as liaction
 
 
 def _should_skip_line(

@@ -25,7 +25,8 @@
 
 ## Solution
 
-- Add a Linter step [`amp_fix_md_links`](/linters/amp_fix_md_links.py) that
+- Add a Linter step `amp_fix_md_links` (removed with `linters/` in
+  HelpersTask1521; `linters2/open_issues.md` tracks porting it) that
   - Regularizes the format of file links and figure pointers
   - Issues a warning if a link is pointing to a file that does not exist
 
