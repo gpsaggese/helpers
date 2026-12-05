@@ -38,7 +38,6 @@ worth a 60-minute tutorial>
 
 ## Project 1: <PROJECT_TITLE>
 
-- **Difficulty**: <N> (<Easy|Medium|Hard>)
 - **Project Objective**: <GOAL_IN_ONE_OR_TWO_SENTENCES>
 - **Dataset Suggestions**: [<DATASET_NAME>](<DATASET_URL>)
 - **Tasks**:
@@ -64,7 +63,6 @@ worth a 60-minute tutorial>
 
 ## Project 2: <TITLE>
 
-- **Difficulty**: <N> (<Easy|Medium|Hard>)
 - **Project Objective**: <GOAL_IN_ONE_OR_TWO_SENTENCES>
 - **Dataset Suggestions**: [<DATASET_NAME>](<DATASET_URL>)
 - **Tasks**:
@@ -77,7 +75,6 @@ worth a 60-minute tutorial>
 
 ## Project 3: <TITLE>
 
-- **Difficulty**: <N> (<Easy|Medium|Hard>)
 - **Project Objective**: <GOAL_IN_ONE_OR_TWO_SENTENCES>
 - **Dataset Suggestions**: [<DATASET_NAME>](<DATASET_URL>)
 - **Tasks**:
