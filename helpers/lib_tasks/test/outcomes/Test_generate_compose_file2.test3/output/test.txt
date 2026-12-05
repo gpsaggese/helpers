@@ -29,6 +29,7 @@ services:
       - ~/.config/gspread_pandas/:/home/.config/gspread_pandas/
       - ~/.config/gh:/home/.config/gh
       - ~/.ssh:/home/.ssh
+      - /var/lib/docker
     privileged: true
     network_mode: ${NETWORK_MODE:-host}
   app:

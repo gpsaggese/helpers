@@ -831,10 +831,14 @@ def _generate_docker_compose_file(
         ],
     }
     if use_privileged_mode:
-        # This is needed:
-        # - for Docker-in-docker (dind)
-        # - to mount fstabs
+        # This is needed for Docker-in-docker (dind).
         base_app_spec["privileged"] = use_privileged_mode
+        # Store the images of the inner Docker engine on an anonymous volume, so
+        # that it uses `overlay2` instead of `vfs`: `overlay2` does not work on
+        # the `overlay` filesystem of the container.
+        # The volume is anonymous, since a second engine on a shared volume
+        # fails, and `docker compose run --rm` removes it.
+        base_app_spec["volumes"].append("/var/lib/docker")
     if shared_data_dirs:
         # Mount shared dirs.
         shared_volumes = [
@@ -842,24 +846,11 @@ def _generate_docker_compose_file(
         ]
         # Mount all dirs that are specified.
         base_app_spec["volumes"].extend(shared_volumes)
-    if False:
-        # No need to mount file systems.
-        base_app_spec["volumes"].append("../docker_build/fstab:/etc/fstab")
     if use_sibling_container:
         # Use sibling-container approach.
         base_app_spec["volumes"].append(
             "/var/run/docker.sock:/var/run/docker.sock"
         )
-    if False:
-        base_app_spec["deploy"] = {
-            "resources": {
-                "limits": {
-                    # This should be passed from command line depending on how much
-                    # memory is available.
-                    "memory": "60G",
-                },
-            },
-        }
     if use_network_mode_host:
         # Default network mode set to host so we can reach e.g.
         # a database container pointing to localhost:5432.
@@ -919,7 +910,7 @@ def _generate_docker_compose_file(
             "${PORT}:${PORT}",
         ],
     }
-    # Specify structure of the docker-compose file.
+    # Specify structure of the docker compose file.
     docker_compose = {
         "version": "3",
         "services": {
@@ -1120,7 +1111,7 @@ def _get_container_name(service_name: str) -> str:
        - Project directory that was used to start a container
        - Container start timestamp
 
-    :param service_name: `docker-compose` service name, e.g., `app`
+    :param service_name: `docker compose` service name, e.g., `app`
     :return: container name
     """
     hdbg.dassert_ne(service_name, "", "You need to specify a service name")
@@ -1153,7 +1144,7 @@ def _get_docker_base_cmd(
     skip_docker_image_compatibility_check: bool,
 ) -> List[str]:
     r"""
-    Get base `docker-compose` command encoded as a list of strings.
+    Get base `docker compose` command encoded as a list of strings.
 
     It can be used as a base to build more complex commands, e.g., `run`, `up`,
     `down`.
@@ -1161,7 +1152,7 @@ def _get_docker_base_cmd(
     E.g.,
     ```
     ['IMAGE=*****.dkr.ecr.us-east-1.amazonaws.com/amp:dev',
-        '\n        docker-compose',
+        '\n        docker compose',
         '\n        --file amp/devops/compose/tmp.docker-compose.yml',
         '\n        --file amp/devops/compose/tmp.docker-compose_as_submodule.yml',
         '\n        --env-file devops/env/default.env']
@@ -1169,7 +1160,7 @@ def _get_docker_base_cmd(
     :param generate_docker_compose_file: whether to generate or reuse the existing
         Docker compose file
     :param extra_env_vars: represent vars to add, e.g., `["PORT=9999", "DRY_RUN=1"]`
-    :param extra_docker_compose_files: `docker-compose` override files
+    :param extra_docker_compose_files: `docker compose` override files
     :param skip_docker_image_compatibility_check: if True, skip checking image
         architecture compatibility
     """
@@ -1232,27 +1223,31 @@ def _get_docker_compose_cmd(
     skip_docker_image_compatibility_check: bool = False,
 ) -> str:
     """
-    Get `docker-compose` run command.
+    Get `docker compose` run command.
 
     E.g.,
     ```
     IMAGE=*****..dkr.ecr.us-east-1.amazonaws.com/amp:dev \
-        docker-compose \
+        docker compose \
         --file /amp/devops/compose/tmp.docker-compose.yml \
         --env-file devops/env/default.env \
         run \
         --rm \
         --name grisha.cmamp.app.cmamp1.20220317_232120 \
-        --user $(id -u):$(id -g) \
+        -e HELPERS_HOST_UID=$(id -u) -e HELPERS_HOST_GID=$(id -g) \
         app \
         bash
     ```
     :param cmd: command to run inside Docker container
-    :param extra_docker_run_opts: additional `docker-compose` run options
+    :param extra_docker_run_opts: additional `docker compose` run options
     :param service_name: service to use to run a command
     :param use_entrypoint: whether to use the `entrypoint.sh` or not
     :param generate_docker_compose_file: generate the Docker compose file or not
-    :param as_user: pass the user / group id or not
+    :param as_user: pass the host user and group IDs or not
+        - with the entrypoint, as `HELPERS_HOST_UID` and `HELPERS_HOST_GID`:
+          the container starts as root, and `entrypoint.sh` creates the user
+          and switches to it
+        - without the entrypoint, as `--user`, since nothing switches the user
     :param print_docker_config: print the docker config for debugging purposes
     :param use_bash: run command through a shell
     :param skip_docker_image_compatibility_check: if True, skip checking image architecture compatibility
@@ -1285,7 +1280,14 @@ def _get_docker_compose_cmd(
     # - Handle the user.
     as_user = _run_docker_as_user(as_user)
     if as_user:
-        docker_cmd_.append(r"""
+        if use_entrypoint:
+            # The container starts as root and `entrypoint.sh` switches to the
+            # host user.
+            docker_cmd_.append(r"""
+        -e HELPERS_HOST_UID=$(id -u) -e HELPERS_HOST_GID=$(id -g)""")
+        else:
+            # Docker runs `bash` directly, so nothing switches the user.
+            docker_cmd_.append(r"""
         --user $(id -u):$(id -g)""")
     # - Handle the extra docker options.
     if extra_docker_run_opts:

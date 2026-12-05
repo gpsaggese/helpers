@@ -38,7 +38,8 @@ export UV_PYTHON_DOWNLOADS=never
 uv sync --frozen --no-install-project --inexact
 uv pip list --python /${ENV_NAME}/bin/python
 # Clean up.
-if [[ $CLEAN_UP_INSTALLATION ]]; then
+# The build arg is the string "True" or "False", see `dev.Dockerfile`.
+if [[ $CLEAN_UP_INSTALLATION == "True" ]]; then
   uv cache clean
 else
   echo "WARNING: Skipping clean up installation"
@@ -55,7 +56,7 @@ else
 fi
 
 # Clean up.
-if [[ $CLEAN_UP_INSTALLATION ]]; then
+if [[ $CLEAN_UP_INSTALLATION == "True" ]]; then
   echo "Cleaning up installation..."
   DIRS="/usr/lib/gcc /tmp/*"
   echo "Cleaning up installation... done"

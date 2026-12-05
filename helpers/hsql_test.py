@@ -53,7 +53,7 @@ class TestDbHelper(hunitest.TestCase, abc.ABC):
     - An existing DB can be reused
       - A user can create a persistent local DB in the Docker container, e.g. for OMS:
         ```
-        docker> (cd oms; sudo docker-compose \
+        docker> (cd oms; sudo docker compose \
                     --file /app/oms/devops/compose/tmp.docker-compose.yml up \
                     -d \
                     oms_postgres)
@@ -91,7 +91,7 @@ class TestDbHelper(hunitest.TestCase, abc.ABC):
             )
             # TODO(Grisha): use invoke task CMTask #547.
             cmd = (
-                "sudo docker-compose "
+                "sudo docker compose "
                 f"--file {cls.docker_compose_file_path} "
                 f"--env-file {cls.db_env_file} "
                 f"up -d {cls._get_service_name()}"
@@ -114,7 +114,7 @@ class TestDbHelper(hunitest.TestCase, abc.ABC):
         docker_compose_cleanup = cls.bring_down_db
         if docker_compose_cleanup:
             if hserver.use_main_network():
-                # When using sibling containers `docker-compose down` tries to shut
+                # When using sibling containers `docker compose down` tries to shut
                 # down also the `main_network`, while it is attached to the Docker
                 # container running the tests
                 # So we clean up the containers and volumes directly.
@@ -130,7 +130,7 @@ class TestDbHelper(hunitest.TestCase, abc.ABC):
             else:
                 # TODO(Grisha): use invoke task CMTask #547.
                 cmd = (
-                    "sudo docker-compose "
+                    "sudo docker compose "
                     f"--file {cls.docker_compose_file_path} "
                     f"--env-file {cls.db_env_file} "
                     "down -v"

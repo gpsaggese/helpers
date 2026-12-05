@@ -142,4 +142,22 @@
 
 ## PR_D7: Result (to Fill in Once Implemented)
 
-- Placeholder
+- Implemented in #1511 branch `HelpersTask1511_Cleanup_v0_5_Lean_Dev_Image_7`,
+  as designed, with 2 changes found while testing on 2026-12-04:
+  - `dev.Dockerfile` runs `chmod -R 777 /home`, recursive as in
+    `create_users.sh`: the build creates `/home/.cache/uv` and
+    `/home/.cache/jedi` as root, and 67 fast tests failed with a plain
+    `chmod 777 /home`
+  - The root phase sources `docker_setenv.sh` with `HOME=/root`, and restores
+    `HOME`, `PATH`, `PYTHONPATH` before `setpriv`, so `/home/.gitconfig` is
+    owned by the user and `PATH` is not set twice
+  - A container started as non-root (e.g., `--user` from older task code)
+    skips the root phase with a warning
+- Manual checks on the local image (Mac host, Docker Desktop):
+  - `HELPERS_HOST_UID=4242`: `user_4242`, groups `sudo` and `docker`,
+    `sudo -n true` works, a file written in `/app` is `4242:4242`,
+    `/home/.gitconfig` is owned by `user_4242`
+  - UID 1000, GID 20: user `ubuntu`, group `dialout`
+  - No `HELPERS_HOST_UID`: `id -u` is 0
+  - Fast tests as `user_501`: only the 2 known failures of `dev-2.3.0`
+- Not checked: a Linux host and CI (root)
