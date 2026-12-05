@@ -88,7 +88,7 @@
 
 #### Mounting only `optimizer` dir inside Docker
 
-- From `devops/compose/docker-compose.yml`
+- From `devops/compose/tmp.docker-compose.yml`
   ```
   42 volumes:
   43  # Move one dir up to include the entire git repo (see AmpTask1017).
@@ -132,7 +132,7 @@
 
 #### Mounting the supermodule (e.g., lime, lemonade, amp) inside Docker
 
-- From `devops/compose/docker-compose.yml`
+- From `devops/compose/tmp.docker-compose.yml`
   ```
   42 volumes:
   43  # Move one dir up to include the entire git repo (see AmpTask1017).
@@ -142,7 +142,7 @@
   ```
 - From `devops/docker_build/dev.Dockerfile`
 - ENTRYPOINT ["optimizer/devops/docker_run/entrypoint.sh"]
-- This approach mounts 4 dirs up from devops/compose/docker-compose.yml, i.e.,
+- This approach mounts 4 dirs up from devops/compose/tmp.docker-compose.yml, i.e.,
   //lime
 - The problem with this approach is that now repo_config.py is incorrect
 - `i opt_docker_build_local_image --version 0.4.0`
