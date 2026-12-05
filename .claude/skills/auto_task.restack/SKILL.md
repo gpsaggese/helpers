@@ -72,7 +72,7 @@ argument-hint: "[--only_plan]"
 
 - Create `auto_task.restack.md` listing, for every consecutive pair
   `(PR_i, PR_i+1)`, including `(master, PR_1)` when the bottom PR is behind the
-  default branch:
+  default branch, as one `- [ ]` item per pair:
   - What `PR_i` changed, from its GH description and
     `git diff <base_i>...<head_i>`
   - What must merge into `PR_i+1`, and which files are likely to conflict
@@ -81,6 +81,8 @@ argument-hint: "[--only_plan]"
 
 ## Propagate Changes Down the Stack
 
+- Keep `auto_task.restack.md` updated per `.claude/skills/plan.rules.md` section
+  "Keep the Plan Updated"
 - Process pairs bottom-up, one at a time, so each merge includes everything
   propagated so far. Start with `(master, PR_1)` when it is in the plan
 - For each pair `(PR_i, PR_i+1)` or `(master, PR_1)`:
@@ -152,6 +154,7 @@ argument-hint: "[--only_plan]"
       `master` was checked
 - [ ] `auto_task.restack.md` lists every consecutive pair and was confirmed
       by the user before any branch was touched
+- [ ] Each processed item of the plan has its status and its notes
 - [ ] Every merge between stacked branches is a merge commit, not a rebase. No
       branch was force-pushed
 - [ ] `gh pr view <NUM> --json mergeable` reports `MERGEABLE` for every PR in the

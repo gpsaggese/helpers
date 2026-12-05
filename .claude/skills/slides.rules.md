@@ -550,7 +550,7 @@
 
 - This ordering places context and definition first, then concrete examples,
   evaluation, and finally applications, mirroring the pedagogical progression
-  from abstract to concrete.
+  from abstract to concrete
 
 ### Example1
 - **Good**

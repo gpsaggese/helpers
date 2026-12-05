@@ -16,7 +16,7 @@ argument-hint: "<INPUT> <NUM_WORDS>|<FRACTION> [<MAX_HEADER_LEV>] [<TAG>]"
 | `<MAX_HEADER_LEV>` | integer | No | Max header level to preserve (default: preserve all levels) |
 | `<TAG>` | string | No | `<INPUT_REF>` of the output file name (default: derived from `<INPUT>`) |
 
-- Exactly one of `<NUM_WORDS>` or `<FRACTION>` must be specified.
+- Exactly one of `<NUM_WORDS>` or `<FRACTION>` must be specified
 
 ## Outputs
 

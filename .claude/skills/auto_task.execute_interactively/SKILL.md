@@ -105,8 +105,8 @@ argument-hint: "<FILE> [--commits] [--only_plan]"
 ### Execute Each Task
 
 - Execute each task following `@.claude/task_instructions.md`
-- Keep `<FILE>` updated per `.claude/skills/auto_task.rules.md` section "Track Task
-  Status"
+- Keep `<FILE>` updated, with status and notes, per
+  `.claude/skills/auto_task.rules.md` section "Track Task Status"
 
 ### Verify Each Task
 
@@ -173,6 +173,7 @@ argument-hint: "<FILE> [--commits] [--only_plan]"
       is the previous branch (`master` for `<BASE>_1`)
 - [ ] Commits mode: there is one branch and one PR, with at least one commit per task
 - [ ] Each task's status in `<FILE>` reflects its progress (`[ ]`, `[.]`, or `[x]`)
+- [ ] Each processed item of the plan has its status and its notes
 - [ ] Tests touched by each task pass locally and in CI before the task is marked
       done
 - [ ] No task started before its spec was clarified with the user

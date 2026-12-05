@@ -6,7 +6,7 @@ argument-hint: "<FILE>..."
 
 # Goal
 - The user passes one or more test files `<FILE>`. Apply the corresponding
-  conventions and rules to them.
+  conventions and rules to them
 
 # Workflow
 

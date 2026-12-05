@@ -318,7 +318,7 @@
 ## Keep the Plan Correct
 
 - Check `[x]` a PR only when it is merged
-  - For a partly done PR, state the status in its entry
+  - For a partly done PR, mark it `[.]` and state the status in its entry
 - Make each version a deliverable that a person can run or demo
 - Do not copy content that lives elsewhere (papers, PRD, architecture): point to it
 - Change the plan in a PR, like code
