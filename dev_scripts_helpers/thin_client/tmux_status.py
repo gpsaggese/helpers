@@ -1,4 +1,8 @@
-#!/usr/bin/env python
+#!/usr/bin/env -S uv run
+
+# /// script
+# dependencies = ["tabulate"]
+# ///
 
 """
 Print the program running in every tmux pane and its state.
