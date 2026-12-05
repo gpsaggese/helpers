@@ -115,7 +115,7 @@
   - Sign-off
 - The body is only this line:
   ```text
-  Link: <ASANA_TASK_LINK>
+  Filed: <ASANA_TASK_LINK>
   ```
 - `<ASANA_TASK_LINK>` is the `permalink_url` of the task
 - Check the recipients with `get_draft`, since `reply_all` can add our own address
@@ -358,7 +358,9 @@
     - Write a later hard deadline in the task notes, or in the name of a task
       that is not a sub-task
   - `5. WaitForMeeting`: the date of the meeting
-  - `4. WaitOnResponse`: 4 calendar days after we sent the last email
+  - `4. WaitOnResponse`: 7 calendar days after we sent the last email
+    - 3 calendar days if that email is an intro
+    - If the user gives another interval, use it
     - If that date is in the past, use today
 - A parent task takes the earliest due date of its sub-tasks
 - Put each status and due date change in the plan under `Suggested Field Changes`
