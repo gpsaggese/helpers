@@ -276,9 +276,17 @@
 - Give each sub-task a due date:
   - A sub-task that tracks an email contact: follow `## Due Date`
   - An event, a deadline, or a dependency: follow `## Time to Execute`
-  - Otherwise: today
+  - Otherwise: inherit the due date of the parent task
+- Invariant: every open sub-task has a due date
+  - A sub-task without a date, that the rules above do not date, inherits the due
+    date of its parent task, also if the sub-task exists already
+  - If the parent task has no date, take the one of the nearest task above it
+  - If no task above it has a date, or the inherited date is in the past, use
+    today
+  - Set the dates of the sub-tasks before you compute the one of the parent task
 - Assign each sub-task to the assignee of the parent task, unless the email names
   another person
+  - A review sub-task goes to the reviewer: see `# Task Review`
 - The parent task takes the earliest due date of its sub-tasks
 
 ## Task Name of a Person
@@ -305,7 +313,8 @@
     - Put the change under `Suggested Field Changes`
 - A change that an email suggests is a suggestion, not an action
   - Apply it only if the user approves it explicitly
-- Change the status and the due date only as described in `# Task Status`
+- Change the status and the due date only as described in `# Task Status` and
+  `## Sub-tasks`
 
 # Task Status
 
@@ -398,6 +407,31 @@
 - If the action changes, add a new `TODO:` comment, do not edit the old one
 - Put the `TODO:` text in the plan, next to the status change
 - Add it after the email comments, so that it is the latest comment
+
+# Task Review
+
+- When the work of a task is done, create sub-tasks to review it
+- The person who does the work must make sure that others review it
+- Do not complete a task until all its review sub-tasks are complete
+- Create one review sub-task per reviewer, also if there is only one reviewer
+  - **Name**: `Review <DELIVERABLE>`
+  - **Assignee**: the reviewer, not the person who did the work
+  - **Notes**: the link to the output
+- Do not guess the reviewer: if no source names one, list the task under
+  `Needs Decision`
+
+# Completed Tasks
+
+- Invariant: all the sub-tasks of a completed task are completed, at every level
+- Do not complete a task that has an open sub-task
+- To check a completed task or sub-task with `num_subtasks` above 0, read its
+  sub-tasks with `get_task`, and check their `completed` field
+- Do not fix a violation without a decision of the user, since the work of the
+  sub-task can be not done
+- List each open sub-task of a completed task under `Needs Decision`, with the
+  links of both, and these options:
+  - Complete the sub-task
+  - Reopen the completed task
 
 # Plan Before Change
 

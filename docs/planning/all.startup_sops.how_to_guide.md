@@ -217,8 +217,20 @@ from planning to implementation, publication, and production
   - What is needed, with owners and task links
   - What the milestone unlocks
 
+## Review a Task
+
+- After the work is done, create subtasks to review it
+- The person who does the work must make sure that others review it
+- You cannot close the task until all the review subtasks are complete
+
+- [ ] Create one review subtask for each reviewer
+- [ ] Assign each review subtask to its reviewer
+- [ ] Add the link to the output in each review subtask
+- [ ] Follow up with the reviewers until they complete the review
+
 ## Complete a Task
 
+- [ ] Make sure that all the review subtasks are complete (see "Review a Task")
 - [ ] Add a comment with the current status
 - [ ] Embed the necessary links (Drive, Slack, etc.)
 - [ ] Check off the task
@@ -458,7 +470,8 @@ Goal: rank → select → apply → win
       email, company LinkedIn page, incorporation)
 - [ ] Work in batches of 5. Create one Asana task for each batch, with one subtask
       for each application
-  - In each subtask, give the link, the deadline, and what you need from the team
+  - In each subtask, say what the grant is. Give the link to that grant, the
+    deadline, and what you need from the team or the company
 - [ ] Prepare the draft of the application
 - [ ] Get a review of the application from a senior team member
 - [ ] Apply
