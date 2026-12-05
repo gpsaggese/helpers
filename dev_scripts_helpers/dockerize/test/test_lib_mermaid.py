@@ -1,3 +1,4 @@
+import json
 import os
 import struct
 from typing import Tuple
@@ -243,3 +244,59 @@ class Test_run_dockerized_mermaid2(hunitest.TestCase):
         resized = self.helper(txt, "resized", config_file_path=config_file_path)
         # Check outputs.
         self.assertNotEqual(default, resized)
+
+
+# #############################################################################
+# Test_write_puppeteer_config1
+# #############################################################################
+
+
+class Test_write_puppeteer_config1(hunitest.TestCase):
+    """
+    Test the puppeteer config that `mmdc` reads.
+    """
+
+    def _write_and_read(self, width: int, height: int) -> dict:
+        """
+        Write the puppeteer config and read it back.
+
+        :param width: screen width in pixels, 0 to not set the screen size
+        :param height: screen height in pixels, 0 to use the `mmdc` default
+        :return: the parsed puppeteer config
+        """
+        dst_file_path = os.path.join(self.get_scratch_space(), "puppeteer.json")
+        dshdlime._write_puppeteer_config(dst_file_path, width, height)
+        config = json.loads(hio.from_file(dst_file_path))
+        return config
+
+    def test1(self) -> None:
+        """
+        Test that without a width only the sandbox flag is written.
+        """
+        config = self._write_and_read(0, 0)
+        self.assertEqual(config, {"args": ["--no-sandbox"]})
+
+    def test2(self) -> None:
+        """
+        Test that a width and a height add the screen size flag.
+        """
+        config = self._write_and_read(800, 600)
+        self.assertEqual(
+            config, {"args": ["--no-sandbox", "--screen-info={800x600}"]}
+        )
+
+    def test3(self) -> None:
+        """
+        Test that a width without a height uses the `mmdc` default height.
+        """
+        config = self._write_and_read(800, 0)
+        expected_height = dshdlime._MMDC_DEFAULT_HEIGHT
+        self.assertEqual(
+            config,
+            {
+                "args": [
+                    "--no-sandbox",
+                    f"--screen-info={{800x{expected_height}}}",
+                ]
+            },
+        )

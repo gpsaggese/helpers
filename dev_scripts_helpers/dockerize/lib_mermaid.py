@@ -16,7 +16,6 @@ from typing import List, Optional
 
 import helpers.hdbg as hdbg
 import helpers.hdocker as hdocker
-import helpers.hgit as hgit
 import helpers.hio as hio
 import helpers.hprint as hprint
 
@@ -79,41 +78,24 @@ RUN npm install -g mermaid@{_MERMAID_NPM_VERSION} @mermaid-js/mermaid-cli@{_MERM
 """
 
 
-def _find_puppeteer_config() -> str:
+def _write_puppeteer_config(dst_file_path: str, width: int, height: int) -> None:
     """
-    Find puppeteerConfig.json in the git repository.
+    Write the puppeteer config used by `mmdc`.
 
-    Searches the git tree for the config file and returns the absolute path.
+    The config always disables the Chromium sandbox. With a width, it also adds
+    the Chromium flag to set the screen size: C4 diagrams wrap their shapes into
+    a new row when they reach `screen.availWidth`, which is not changed by
+    `mmdc -w` or `--window-size`. Only `--screen-info` changes it.
 
-    :return: path to puppeteerConfig.json
-    :raises AssertionError: if the file cannot be found in the git tree
-    """
-    config_path = hgit.find_file_in_git_tree("puppeteerConfig.json")
-    _LOG.debug(f"Found puppeteerConfig.json at: {config_path}")
-    return config_path
-
-
-def _write_puppeteer_config_with_screen_size(
-    src_file_path: str, dst_file_path: str, width: int, height: int
-) -> None:
-    """
-    Copy a puppeteer config adding the Chromium flag to set the screen size.
-
-    C4 diagrams wrap their shapes into a new row when they reach
-    `screen.availWidth`, which is not changed by `mmdc -w` or `--window-size`.
-    Only `--screen-info` changes it.
-
-    :param src_file_path: path to the puppeteer config to copy
     :param dst_file_path: path to the puppeteer config to write
-    :param width: screen width in pixels
+    :param width: screen width in pixels, 0 to not set the screen size
     :param height: screen height in pixels, 0 to use the `mmdc` default
     """
-    if height <= 0:
-        height = _MMDC_DEFAULT_HEIGHT
-    config = json.loads(hio.from_file(src_file_path))
-    config["args"] = config.get("args", []) + [
-        f"--screen-info={{{width}x{height}}}"
-    ]
+    config = {"args": ["--no-sandbox"]}
+    if width > 0:
+        if height <= 0:
+            height = _MMDC_DEFAULT_HEIGHT
+        config["args"].append(f"--screen-info={{{width}x{height}}}")
     hio.to_file(dst_file_path, json.dumps(config, indent=2))
 
 
@@ -228,18 +210,12 @@ def run_dockerized_mermaid(
         is_caller_host=is_caller_host,
         use_sibling_container_for_callee=use_sibling_container_for_callee,
     )
-    # Find puppeteerConfig.json dynamically
-    puppeteer_config_file = _find_puppeteer_config()
-    # Add the screen size to the puppeteer config, if requested.
-    tmp_puppeteer_config_file = ""
-    if width > 0:
-        tmp_puppeteer_config_file = in_file_path_orig + ".puppeteer_config.json"
-        _write_puppeteer_config_with_screen_size(
-            puppeteer_config_file, tmp_puppeteer_config_file, width, height
-        )
-        puppeteer_config_file = tmp_puppeteer_config_file
+    # Write the puppeteer config next to the input file, with the screen size if
+    # requested. It is removed after `mmdc` runs.
+    tmp_puppeteer_config_file = in_file_path_orig + ".puppeteer_config.json"
+    _write_puppeteer_config(tmp_puppeteer_config_file, width, height)
     puppeteer_config_path = hdocker.convert_caller_to_callee_docker_path(
-        puppeteer_config_file,
+        tmp_puppeteer_config_file,
         caller_mount_path,
         callee_mount_path,
         check_if_exists=True,
@@ -284,5 +260,4 @@ def run_dockerized_mermaid(
         override_entrypoint=True,
         wrap_in_bash=True,
     )
-    if tmp_puppeteer_config_file:
-        os.remove(tmp_puppeteer_config_file)
+    os.remove(tmp_puppeteer_config_file)
