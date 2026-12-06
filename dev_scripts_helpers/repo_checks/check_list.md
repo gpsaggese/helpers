@@ -1,328 +1,647 @@
-# PR Checks
+# Check Format
 
-## Check format
-
-```
-## CHK1: <group descr>
-
-### `CHK1.1`: <check descr>
-
-- **How**: code|llm|agent
-- **Current how**: <how it's current implemented>
-- **Impl**: 
-```
-
-- Format of an item:
+- Format of a group and of a check:
   ```markdown
-  - `CHK<group>.<item>`: what it does
-    - How: code, llm, or agent
-    - Impl: the code that implements it
+  ## CHK1: <group descr>
+
+  ### `CHK1.1`: <check descr>
+
+  - **Description**: <full check descr>
+  - **Needs**: PR|branch
+  - **PR type**: class_only|all
+  - **How**: code|llm|agent
+  - **Current how**: <how it's current implemented>
+  - **Implementation**: <where the implentation lives>
   ```
 - `CHK<group>.<item>`: checks of the same group share `<group>`
-  - Groups 1 to 6 are PR checks
-  - Groups 7 to 13 are code checks
-- **PR checks**: need a PR or a branch, and are `N/A` for a bare dir
-- **Code checks**: apply to any set of files, from a PR (`--branch`) or from a dir
-  (`--all_files`, `--files`, `--from_file`)
-- `How` has three values
+- **Description**: the full statement of the check
+  - The heading of the check is a short version, under 70 characters
+- **Needs**: PR or branch
+  - `PR`: the check can run on a PR directly, e.g., through the GitHub interface
+  - `branch`: the check needs a branch checked out
+- **PR type**: which PRs the check applies to
+  - `class_only`: only class PRs, i.e., for DATA605 and MSML610
+  - `all`: all PRs
+- **How**: how the check must run, with three values
   - `code`: a deterministic script, no LLM
   - `llm`: one prompt, with the input prepared by a script and no tool access
   - `agent`: a Claude Code skill that reads files and runs read-only commands
-- `Impl` has three forms
-  - `exists: <PATH>`: code already in the repo
-  - `planned: <PATH>`: script or prompt in the design, not written yet
-    - A script with actions adds a line `(--action <ACTION>)`
-    - See `## Scripts and Actions`
-  - `n/a`: nothing exists and no home is chosen
+- **Current how**: what runs today
+  - A script, a linter, a Git hook, or a skill step
+  - `None` if nothing runs yet
+  - A caveat if it differs from the target, e.g., it rewrites files
+- **Implementation**: where the code of the target lives
+  - A path, plus the line `(--action <ACTION>)` for a script with actions
+  - `n/a` if no home is chosen
+  - See `## Scripts and Actions` in `docs/02.1-design.checks.md`
 
-- Placeholders
+##  Placeholders
   - `<N>`: issue number
   - `<PROJECT_PATH>`: `class_project/<course>/<Term><Year>/projects/<PROJECT_DIR>/`
 
+# PR Checks
+
 ## CHK1: PR Title and Branch
 
-- `CHK1.1`: the PR title is equal to the head branch name
-  - How: code
-  - Impl: planned: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
-    (`--action title_is_branch`)
-- `CHK1.2`: the title matches `UmdTask<N>_<SHORT_TITLE>`, and `<SHORT_TITLE>` has
-  only letters, digits, and `_` (no spaces, `&`, `-`, final period)
-  - How: code
-  - Impl: planned: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
-    (`--action title_pattern`)
-- `CHK1.3`: class PR only: the title matches
-  `UmdTask<N>_<CLASS>_<TERM><YEAR>_<PROJECT_TITLE>`, with an optional `_<N>` suffix
-  - `<CLASS>` is `DATA605` or `MSML610`
-  - `<TERM>` is `Spring` or `Fall`
-  - `<YEAR>` has 4 digits
-  - How: code
-  - Impl: planned: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
-    (`--action title_class_pattern`)
+### `CHK1.1`: The PR title is equal to the head branch name
+
+- **Description**: The PR title is equal to the head branch name
+- **Needs**: PR
+- **PR type**: all
+- **How**: code
+- **Current how**: Manual step CHK3 of the skill
+  `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, run by an agent
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+  (`--action title_is_branch`)
+
+### `CHK1.2`: The title matches `UmdTask<N>_<SHORT_TITLE>`
+
+- **Description**: The title matches `UmdTask<N>_<SHORT_TITLE>`, and `<SHORT_TITLE>`
+  has only letters, digits, and `_`
+- **Needs**: PR
+- **PR type**: all
+- **How**: code
+- **Current how**: Manual step CHK3 of the skill
+  `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, run by an agent
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+  (`--action title_pattern`)
+- No spaces, `&`, `-`, or final period in `<SHORT_TITLE>`
+
+### `CHK1.3`: The title matches the class pattern
+
+- **Description**: The title matches
+  `UmdTask<N>_<CLASS>_<TERM><YEAR>_<PROJECT_TITLE>`
+- **Needs**: PR
+- **PR type**: class_only
+- **How**: code
+- **Current how**: Manual step CHK3 of the skill
+  `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, run by an agent
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+  (`--action title_class_pattern`)
+- An optional `_<N>` suffix is allowed
+- `<CLASS>` is `DATA605` or `MSML610`
+- `<TERM>` is `Spring` or `Fall`
+- `<YEAR>` has 4 digits
 
 ## CHK2: PR Issue and Body
 
-- `CHK2.1`: the issue `<N>` of the title exists
-  - How: code
-  - Impl: planned: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
-    (`--action issue_exists`)
-- `CHK2.2`: class PR only: the issue title is equal to the project tag, i.e., the PR
-  title without the `UmdTask<N>_` prefix and without the `_<N>` suffix
-  - How: code
-  - Impl: planned: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
-    (`--action issue_title`)
-- `CHK2.3`: the first body line is `Closes #<N>` or `Related to #<N>`, with the same
-  `<N>` as the title
-  - How: code
-  - Impl: planned: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
-    (`--action body_first_line`)
-- `CHK2.4`: the body has the sections Summary, Testing, Design choices, Limitations,
-  and Pre-existing issues found
-  - Rule: `policies/pr_process.how_to_guide.md`, `## 9. Open the PR`
-  - How: code, a match on the section names, as headers or as bold labels
-  - Impl: planned: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
-    (`--action body_sections`)
-- `CHK2.5`: the last body line is the statement that the author used Claude Code and
-  reviewed every change
-  - Rule: `policies/pr_process.how_to_guide.md`, `## 9. Open the PR`
-  - How: code, a match on the fixed sentence
-  - Impl: planned: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
-    (`--action body_last_line`)
+### `CHK2.1`: The issue `<N>` of the title exists
+
+- **Description**: The issue `<N>` of the title exists
+- **Needs**: PR
+- **PR type**: all
+- **How**: code
+- **Current how**: None
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+  (`--action issue_exists`)
+
+### `CHK2.2`: Issue title is equal to the project tag
+
+- **Description**: The issue title is equal to the project tag
+- **Needs**: PR
+- **PR type**: class_only
+- **How**: code
+- **Current how**: None
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+  (`--action issue_title`)
+- The project tag is the PR title without the `UmdTask<N>_` prefix and without the
+  `_<N>` suffix
+
+### `CHK2.3`: First body line is `Closes #<N>` or `Related to #<N>`
+
+- **Description**: The first body line is `Closes #<N>` or `Related to #<N>`, with
+  the same `<N>` as the title
+- **Needs**: PR
+- **PR type**: all
+- **How**: code
+- **Current how**: None
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+  (`--action body_first_line`)
+
+### `CHK2.4`: The body has the required sections
+
+- **Description**: The body has the sections:
+  - Summary
+  - Testing
+  - Design choices
+  - Limitations
+  - Pre-existing issues found
+- **Needs**: PR
+- **PR type**: all
+- **How**: code, a match on the section names, as headers or as bold labels
+- **Current how**: None
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+  (`--action body_sections`)
+- **Rule**: `policies/pr_process.how_to_guide.md`, `## 9. Open the PR`
+
+### `CHK2.5`: Last body line is the Claude Code statement
+
+- **Description**: The last body line is the statement that the author used Claude
+  Code and reviewed every change
+- **Needs**: PR
+- **PR type**: all
+- **How**: code, a match on the fixed sentence
+- **Current how**: None
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+  (`--action body_last_line`)
+- **Rule**: `policies/pr_process.how_to_guide.md`, `## 9. Open the PR`
 
 ## CHK3: PR Assignment and Commits
 
-- `CHK3.1`: class PR only: the PR is assigned to its author
-  - Rule: `class_project/README.md`, `### Create a Pull Request (PR)`
-  - How: code, from `gh pr view --json assignees,author`
-  - Impl: planned: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
-    (`--action assignee`)
-- `CHK3.2`: class PR only: the reviewers include the TAs and `gpsaggese`
-  - Rule: `class_project/README.md`, `### Create a Pull Request (PR)`
-  - How: code, from `gh pr view --json reviewRequests,reviews`
-  - Impl: planned: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
-    (`--action reviewers`)
-- `CHK3.3`: every commit of the branch has a valid author email
-  - How: code, on `git log --format=%ae <BASE>..HEAD`
-  - Impl: planned: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
-    (`--action commit_emails`)
-  - Impl: exists: `helpers_root/dev_scripts_helpers/git/git_hooks/utils.py`
-    (`check_author()`): the same rule, but on `git config user.email` of the
-    committer and not on the commits of the branch
+### `CHK3.1`: The PR is assigned to its author
+
+- **Description**: The PR is assigned to its author
+- **Needs**: PR
+- **PR type**: class_only
+- **How**: code, from `gh pr view --json assignees,author`
+- **Current how**: None
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+  (`--action assignee`)
+- **Rule**: `class_project/README.md`, `### Create a Pull Request (PR)`
+
+### `CHK3.2`: Reviewers include TAs and `gpsaggese`
+
+- **Description**: The reviewers include the TAs and `gpsaggese`
+- **Needs**: PR
+- **PR type**: class_only
+- **How**: code, from `gh pr view --json reviewRequests,reviews`
+- **Current how**: None
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+  (`--action reviewers`)
+- **Rule**: `class_project/README.md`, `### Create a Pull Request (PR)`
+
+### `CHK3.3`: Every commit of the branch has a valid author email
+
+- **Description**: Every commit of the branch has a valid author email
+- **Needs**: branch
+- **PR type**: all
+- **How**: code, on `git log --format=%ae <BASE>..HEAD`
+- **Current how**: Git hook `helpers_root/dev_scripts_helpers/git/git_hooks/utils.py`
+  (`check_author()`): the same rule, but on `git config user.email` of the
+  committer and not on the commits of the branch
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+  (`--action commit_emails`)
 
 ## CHK4: PR Scope
 
-- `CHK4.1`: class PR only: every path touched by the PR, deleted ones included, is
-  under `<PROJECT_PATH>`
-  - E.g., a MSML610 PR with files in `class_project/data605/` fails
-  - E.g., a wrong term or year fails
-  - E.g., `README.md` at the repo root fails
-  - How: code
-  - Impl: planned: `class_project/check_project_dir.py`
-- `CHK4.2`: class PR only: `<PROJECT_DIR>` is equal to the head branch name, or to
-  the head branch name without the `_<N>` suffix
-  - How: code
-  - Impl: planned: `class_project/check_project_dir.py`
+### `CHK4.1`: All paths are under `<PROJECT_PATH>`
+
+- **Description**: Every path touched by the PR, deleted ones
+  included, is under `<PROJECT_PATH>`
+- **Needs**: PR
+- **PR type**: class_only
+- **How**: code
+- **Current how**: Manual step CHK2 of the skill
+  `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, run by an agent
+- **Implementation**: `class_project/check_project_dir.py`
+- Examples of a failure
+  - A MSML610 PR with files in `class_project/data605/`
+  - A wrong term or year
+  - `README.md` at the repo root
+
+### `CHK4.2`: `<PROJECT_DIR>` is the branch name
+
+- **Description**: `<PROJECT_DIR>` is equal to the head branch name, or to the head
+  branch name without the `_<N>` suffix
+- **Needs**: PR
+- **PR type**: class_only
+- **How**: code
+- **Current how**: None
+- **Implementation**: `class_project/check_project_dir.py`
 
 ## CHK5: PR Status
 
-- `CHK5.1`: the PR is not a draft (`isDraft` is false)
-  - How: code, from `gh pr view --json isDraft`
-  - Impl: planned: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
-    (`--action not_draft`)
-- `CHK5.2`: the PR has no conflict with its base branch (`mergeable`)
-  - How: code, from `gh pr view --json mergeable`
-  - Impl: planned: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
-    (`--action mergeable`)
-- `CHK5.3`: the GitHub CI checks of the PR pass (`statusCheckRollup`)
-  - How: code, from `gh pr view --json statusCheckRollup`
-  - Impl: planned: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
-    (`--action ci_passes`)
-  - Related: `helpers_root/.claude/skills/github.get_pr_to_pass_ci_tests/SKILL.md`
-    fixes the failures, an `agent` job that is not part of the check
+### `CHK5.1`: The PR is not a draft (`isDraft` is false)
+
+- **Description**: The PR is not a draft (`isDraft` is false)
+- **Needs**: PR
+- **PR type**: all
+- **How**: code, from `gh pr view --json isDraft`
+- **Current how**: None
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+  (`--action not_draft`)
+
+### `CHK5.2`: The PR has no conflict with its base branch
+
+- **Description**: The PR has no conflict with its base branch (`mergeable`)
+- **Needs**: PR
+- **PR type**: all
+- **How**: code, from `gh pr view --json mergeable`
+- **Current how**: None
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+  (`--action mergeable`)
+
+### `CHK5.3`: The GitHub CI checks of the PR pass
+
+- **Description**: The GitHub CI checks of the PR pass (`statusCheckRollup`)
+- **Needs**: PR
+- **PR type**: all
+- **How**: code, from `gh pr view --json statusCheckRollup`
+- **Current how**: None
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+  (`--action ci_passes`)
+- **Related**: `helpers_root/.claude/skills/github_pr.pass_ci_tests/SKILL.md` fixes
+  the failures, an `agent` job that is not part of the check
 
 ## CHK6: PR Content
 
 - Input: the PR body, the issue, and the diff, fetched by a script
 - Needs a judgment on meaning, so no rule can be written
-- `CHK6.1`: the PR body describes what the diff does, with no claim that the diff
-  does not support
-  - How: agent
-  - Impl: planned: prompt in
-    `helpers_root/.claude/skills/github.cosmetic_check_PR/SKILL.md`, step CHK6
-- `CHK6.2`: the diff does what the linked issue asks, and nothing is missing
-  - How: agent
-  - Impl: planned: prompt in
-    `helpers_root/.claude/skills/github.cosmetic_check_PR/SKILL.md`, step CHK6
-- `CHK6.3`: the PR is one logical change, with no unrelated files or edits
-  - How: agent
-  - Impl: planned: prompt in
-    `helpers_root/.claude/skills/github.cosmetic_check_PR/SKILL.md`, step CHK6
-  - Related: `helpers_root/.claude/skills/github.describe_pr_for_review/SKILL.md`
-    scores the complexity and the quality of a PR, with no pass or fail
+
+### `CHK6.1`: The PR body describes only what the diff does
+
+- **Description**: The PR body describes what the diff does, with no claim that the
+  diff does not support
+- **Needs**: PR
+- **PR type**: all
+- **How**: agent
+- **Current how**: None
+- **Implementation**: prompt in
+  `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK6
+
+### `CHK6.2`: The diff does what the linked issue asks
+
+- **Description**: The diff does what the linked issue asks, and nothing is missing
+- **Needs**: PR
+- **PR type**: all
+- **How**: agent
+- **Current how**: None
+- **Implementation**: prompt in
+  `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK6
+
+### `CHK6.3`: The PR is one logical change
+
+- **Description**: The PR is one logical change, with no unrelated files or edits
+- **Needs**: PR
+- **PR type**: all
+- **How**: agent
+- **Current how**: None
+- **Implementation**: prompt in
+  `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK6
+- **Related**: `helpers_root/.claude/skills/github_pr.describe/SKILL.md` scores the
+  complexity and the quality of a PR, with no pass or fail
 
 # Code Checks
 
 ## CHK7: File Size and Binary Files
 
-- `CHK7.1`: no file is larger than 512KB (524288 bytes), notebooks included
-  - How: code
-  - Impl: planned: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
-    (`--action file_size`)
-  - Impl: exists: `helpers_root/dev_scripts_helpers/git/git_hooks/utils.py`
+### `CHK7.1`: No file is larger than 512KB, notebooks included
+
+- **Description**: No file is larger than 512KB (524288 bytes), notebooks included
+- **Needs**: branch
+- **PR type**: all
+- **How**: code
+- **Current how**: Two existing tools, neither equal to the target
+  - Git hook `helpers_root/dev_scripts_helpers/git/git_hooks/utils.py`
     (`check_file_size()`): same limit, but it skips `.ipynb` files
-  - Impl: exists: `helpers_root/linters/amp_check_file_size.py`: default limit is
-    500KB
-- `CHK7.2`: no binary file is checked in
+  - Linter `helpers_root/linters/amp_check_file_size.py`: default limit is 500KB
+- **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
+  (`--action file_size`)
+
+### `CHK7.2`: No binary file is checked in
+
+- **Description**: No binary file is checked in
+- **Needs**: branch
+- **PR type**: all
+- **How**: code
+- **Current how**: Manual step CHK1 of the skill
+  `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, run by an agent
+- **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
+  (`--action binary_files`)
+- A file is binary if it has any of
   - A NUL byte in the first 8KB
   - A binary extension, e.g., `png`, `pdf`, `pkl`, `parquet`, `zip`
   - The name `.DS_Store`
-  - How: code
-  - Impl: planned: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
-    (`--action binary_files`)
 
 ## CHK8: Junk and Secrets
 
-- `CHK8.1`: no junk file: `tmp.*`, `*.log`, `__pycache__/`, `.ipynb_checkpoints/`,
-  `.env`
-  - How: code
-  - Impl: planned: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
-    (`--action junk_files`)
-  - Impl: exists: `helpers_root/dev_scripts_helpers/git/git_hooks/utils.py`
-    (`check_tmp_log_files()`): only `tmp.*` and `*.log`
-- `CHK8.2`: no change of a submodule pointer (mode `160000`, e.g., `helpers_root`)
-  - How: code
-  - Impl: planned: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
-    (`--action submodule_pointer`)
-- `CHK8.3`: no key or token in the code or in the commits, scanned with `gitleaks`
-  and the rules `helpers_root/dev_scripts_helpers/git/gitleaks/gitleaks-rules.toml`
-  - How: code
-  - Impl: planned: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
-    (`--action gitleaks`)
-  - Impl: exists: `helpers_root/dev_scripts_helpers/git/git_hooks/utils.py`
-    (`check_gitleaks()`): scans the staged changes in Docker
-  - Fallback: `gitleaks` is missing, so the result is `unknown`, and an `agent` may
-    read the diff for secrets
+### `CHK8.1`: No junk file
+
+- **Description**: No junk file, i.e.:
+  - `tmp.*`
+  - `*.log`
+  - `__pycache__/`
+  - `.ipynb_checkpoints/`
+  - `.env`
+- **Needs**: branch
+- **PR type**: all
+- **How**: code
+- **Current how**: Git hook `helpers_root/dev_scripts_helpers/git/git_hooks/utils.py`
+  (`check_tmp_log_files()`): only `tmp.*` and `*.log`
+- **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
+  (`--action junk_files`)
+
+### `CHK8.2`: No change of a submodule pointer
+
+- **Description**: No change of a submodule pointer (mode `160000`, e.g.,
+  `helpers_root`)
+- **Needs**: branch
+- **PR type**: all
+- **How**: code
+- **Current how**: None
+- **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
+  (`--action submodule_pointer`)
+
+### `CHK8.3`: No key or token in the code or in the commits
+
+- **Description**: No key or token in the code or in the commits, scanned with
+  `gitleaks`
+- **Needs**: branch
+- **PR type**: all
+- **How**: code, with the rules
+  `helpers_root/dev_scripts_helpers/git/gitleaks/gitleaks-rules.toml`
+- **Current how**: Git hook `helpers_root/dev_scripts_helpers/git/git_hooks/utils.py`
+  (`check_gitleaks()`): scans the staged changes in Docker
+- **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
+  (`--action gitleaks`)
+- **Fallback**: `gitleaks` is missing, so the result is `unknown`, and an `agent`
+  may read the diff for secrets
 
 ## CHK9: Code Validity
 
-- `CHK9.1`: no merge conflict marker (`<<<<<<< `, `||||||| `, `>>>>>>> `, or a line
-  equal to `=======`) in a text file
-  - How: code
-  - Impl: planned: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
-    (`--action merge_conflict_markers`)
-  - Impl: exists: `helpers_root/dev_scripts_helpers/git/git_hooks/utils.py`
+### `CHK9.1`: No merge conflict marker in a text file
+
+- **Description**: No merge conflict marker in a text file
+- **Needs**: branch
+- **PR type**: all
+- **How**: code
+- **Current how**: Two existing tools
+  - Git hook `helpers_root/dev_scripts_helpers/git/git_hooks/utils.py`
     (`check_merge_conflict_markers()`)
-  - Impl: exists: `helpers_root/linters/amp_check_merge_conflict.py`
-- `CHK9.2`: every `.py` file compiles, with no `__pycache__/` written
-  - How: code
-  - Impl: planned: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
-    (`--action python_compile`)
-  - Impl: exists: `helpers_root/dev_scripts_helpers/git/git_hooks/utils.py`
-    (`check_python_compile()`): writes `__pycache__/` in the tree
-- `CHK9.3`: `ruff check` reports nothing on the `.py` files, read-only
-  - How: code
-  - Impl: planned: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
-    (`--action ruff_check`)
-  - Impl: exists: `helpers_root/dev_scripts_helpers/git/git_hooks/utils.py`
-    (`check_ruff_format()`): runs `ruff check --fix`, which rewrites the files
-- `CHK9.4`: `ruff format --check` reports nothing on the `.py` files, read-only
-  - How: code
-  - Impl: planned: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
-    (`--action ruff_format`)
-  - Impl: exists: `helpers_root/dev_scripts_helpers/git/git_hooks/utils.py`
-    (`check_ruff_format()`): runs `ruff format`, which rewrites the files
-- `CHK9.5`: the type checker `pyright` reports nothing on the `.py` files
-  - How: code
-  - Impl: exists: `linters2/lint.py` (`--action pyright`)
+  - Linter `helpers_root/linters/amp_check_merge_conflict.py`
+- **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
+  (`--action merge_conflict_markers`)
+- The markers are `<<<<<<< `, `||||||| `, `>>>>>>> `, or a line equal to `=======`
+
+### `CHK9.2`: Every `.py` file compiles
+
+- **Description**: Every `.py` file compiles, with no `__pycache__/` written
+- **Needs**: branch
+- **PR type**: all
+- **How**: code
+- **Current how**: Git hook `helpers_root/dev_scripts_helpers/git/git_hooks/utils.py`
+  (`check_python_compile()`): writes `__pycache__/` in the tree
+- **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
+  (`--action python_compile`)
+
+### `CHK9.3`: `ruff check` reports nothing on `.py` files
+
+- **Description**: `ruff check` reports nothing on the `.py` files, read-only
+- **Needs**: branch
+- **PR type**: all
+- **How**: code
+- **Current how**: Git hook `helpers_root/dev_scripts_helpers/git/git_hooks/utils.py`
+  (`check_ruff_format()`): runs `ruff check --fix`, which rewrites the files
+- **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
+  (`--action ruff_check`)
+
+### `CHK9.4`: `ruff format --check` reports nothing on `.py` files
+
+- **Description**: `ruff format --check` reports nothing on the `.py` files,
+  read-only
+- **Needs**: branch
+- **PR type**: all
+- **How**: code
+- **Current how**: Git hook `helpers_root/dev_scripts_helpers/git/git_hooks/utils.py`
+  (`check_ruff_format()`): runs `ruff format`, which rewrites the files
+- **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
+  (`--action ruff_format`)
+
+### `CHK9.5`: Type checker `pyright` reports nothing on `.py` files
+
+- **Description**: The type checker `pyright` reports nothing on the `.py` files
+- **Needs**: branch
+- **PR type**: all
+- **How**: code
+- **Current how**: `linters2/lint.py` (`--action pyright`)
+- **Implementation**: `linters2/lint.py` (`--action pyright`)
 
 ## CHK10: Style and Consistency
 
 - Each check has a fixed rule that a linter applies, so none needs an LLM
-- `CHK10.1`: file names follow the repo standard
-  - How: code
-  - Impl: exists: `helpers_root/linters/amp_check_filename.py`
-- `CHK10.2`: a Python executable has a shebang, and a Python file with a shebang is
-  executable
-  - How: code
-  - Impl: exists: `helpers_root/linters/amp_check_shebang.py`
-- `CHK10.3`: imports follow the repo standard, i.e., `import X as <ABBREV>`
-  - How: code
-  - Impl: exists: `helpers_root/linters/amp_check_import.py`
-- `CHK10.4`: every notebook is in sync with its paired `.py` file
-  - How: code
-  - Impl: exists: `helpers_root/linters/amp_processjupytext.py`: a wrapper of
-    `process_jupytext.py`, not checked to be read-only
-  - Impl: exists: `linters2/lint.py` (`--action sync_jupytext`): same caveat
-- `CHK10.5`: every `TODO` has the standard format `TODO(<ASSIGNEE>): <TASK>`
-  - How: code
-  - Impl: exists: `helpers_root/linters/amp_warn_incorrectly_formatted_todo.py`
-- `CHK10.6`: markdown files have a valid TOC and headers that start at level 1 and do
-  not skip a level
-  - How: code
-  - Impl: exists: `helpers_root/linters/amp_check_md_toc_headers.py`
-  - Impl: exists: `helpers_root/linters/amp_lint_md.py`: a wrapper of
-    `lint_text.py`, not checked to be read-only
-- `CHK10.7`: every URL in a text file is reachable
-  - How: code
-  - Impl: exists: `helpers_root/dev_scripts_helpers/documentation/check_links.py`
+
+### `CHK10.1`: File names follow the repo standard
+
+- **Description**: File names follow the repo standard
+- **Needs**: branch
+- **PR type**: all
+- **How**: code
+- **Current how**: Linter `helpers_root/linters/amp_check_filename.py`
+- **Implementation**: `helpers_root/linters/amp_check_filename.py`
+
+### `CHK10.2`: A Python executable has a shebang
+
+- **Description**: A Python executable has a shebang, and a Python file with a
+  shebang is executable
+- **Needs**: branch
+- **PR type**: all
+- **How**: code
+- **Current how**: Linter `helpers_root/linters/amp_check_shebang.py`
+- **Implementation**: `helpers_root/linters/amp_check_shebang.py`
+
+### `CHK10.3`: Imports follow the repo standard
+
+- **Description**: Imports follow the repo standard, i.e., `import X as <ABBREV>`
+- **Needs**: branch
+- **PR type**: all
+- **How**: code
+- **Current how**: Linter `helpers_root/linters/amp_check_import.py`
+- **Implementation**: `helpers_root/linters/amp_check_import.py`
+
+### `CHK10.4`: Every notebook is in sync with its paired `.py` file
+
+- **Description**: Every notebook is in sync with its paired `.py` file
+- **Needs**: branch
+- **PR type**: all
+- **How**: code
+- **Current how**: Two existing tools, not checked to be read-only
+  - Linter `helpers_root/linters/amp_processjupytext.py`: a wrapper of
+    `process_jupytext.py`
+  - `linters2/lint.py` (`--action sync_jupytext`)
+- **Implementation**: `helpers_root/linters/amp_processjupytext.py`
+
+### `CHK10.5`: Every `TODO` has the standard format
+
+- **Description**: Every `TODO` has the standard format `TODO(<ASSIGNEE>): <TASK>`
+- **Needs**: branch
+- **PR type**: all
+- **How**: code
+- **Current how**: Linter
+  `helpers_root/linters/amp_warn_incorrectly_formatted_todo.py`
+- **Implementation**: `helpers_root/linters/amp_warn_incorrectly_formatted_todo.py`
+
+### `CHK10.6`: Markdown has a valid TOC and valid headers
+
+- **Description**: Markdown files have a valid TOC and headers that start at level 1
+  and do not skip a level
+- **Needs**: branch
+- **PR type**: all
+- **How**: code
+- **Current how**: Two existing tools
+  - Linter `helpers_root/linters/amp_check_md_toc_headers.py`
+  - Linter `helpers_root/linters/amp_lint_md.py`: a wrapper of `lint_text.py`, not
+    checked to be read-only
+- **Implementation**: `helpers_root/linters/amp_check_md_toc_headers.py`
+
+### `CHK10.7`: Every URL in a text file is reachable
+
+- **Description**: Every URL in a text file is reachable
+- **Needs**: branch
+- **PR type**: all
+- **How**: code
+- **Current how**: Script
+  `helpers_root/dev_scripts_helpers/documentation/check_links.py`
+- **Implementation**: `helpers_root/dev_scripts_helpers/documentation/check_links.py`
 
 ## CHK11: Conventions by File Type
 
 - The rules are prose in the rule files, so an `agent` reads the file and the rule
 - The `agent` skips what `CHK9` and `CHK10` already check
-- Impl for all of them: planned: prompt in
-  `helpers_root/.claude/skills/github.cosmetic_check_PR/SKILL.md`, step CHK11
-  - Related: `linters2/cc_lint.py` runs Claude Code with the rules of the file type,
-    but it adds `TODO`s to the files, so it does not fit a read-only worktree
-- `CHK11.1`: `.py` files follow `.claude/skills/coding.rules.md`
-  - How: agent
-- `CHK11.2`: `test_*.py` files follow `.claude/skills/testing.rules.md`
-  - How: agent
-- `CHK11.3`: notebooks follow `.claude/skills/notebook.rules.md`
-  - How: agent
-- `CHK11.4`: `.md` files follow `.claude/skills/markdown.rules.md` and
+- Implementation for all of them: prompt in
+  `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK11
+- **Related**: `linters2/cc_lint.py` runs Claude Code with the rules of the file
+  type, but it adds `TODO`s to the files, so it does not fit a read-only worktree
+
+### `CHK11.1`: `.py` files follow the coding rules
+
+- **Description**: `.py` files follow `.claude/skills/coding.rules.md`
+- **Needs**: branch
+- **PR type**: all
+- **How**: agent
+- **Current how**: None
+- **Implementation**: prompt in
+  `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK11
+
+### `CHK11.2`: `test_*.py` files follow the testing rules
+
+- **Description**: `test_*.py` files follow `.claude/skills/testing.rules.md`
+- **Needs**: branch
+- **PR type**: all
+- **How**: agent
+- **Current how**: None
+- **Implementation**: prompt in
+  `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK11
+
+### `CHK11.3`: Notebooks follow the notebook rules
+
+- **Description**: Notebooks follow `.claude/skills/notebook.rules.md`
+- **Needs**: branch
+- **PR type**: all
+- **How**: agent
+- **Current how**: None
+- **Implementation**: prompt in
+  `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK11
+
+### `CHK11.4`: `.md` files follow the markdown and text rules
+
+- **Description**: `.md` files follow `.claude/skills/markdown.rules.md` and
   `.claude/skills/text.rules.md`
-  - How: agent
-- `CHK11.5`: `.sh` files follow `.claude/skills/bash.rules.md`
-  - How: agent
-- `CHK11.6`: Python CLI scripts follow `.claude/skills/script.rules.md`
-  - How: agent
-- `CHK11.7`: class project only: the tutorial follows
+- **Needs**: branch
+- **PR type**: all
+- **How**: agent
+- **Current how**: None
+- **Implementation**: prompt in
+  `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK11
+
+### `CHK11.5`: `.sh` files follow the bash rules
+
+- **Description**: `.sh` files follow `.claude/skills/bash.rules.md`
+- **Needs**: branch
+- **PR type**: all
+- **How**: agent
+- **Current how**: None
+- **Implementation**: prompt in
+  `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK11
+
+### `CHK11.6`: Python CLI scripts follow the script rules
+
+- **Description**: Python CLI scripts follow `.claude/skills/script.rules.md`
+- **Needs**: branch
+- **PR type**: all
+- **How**: agent
+- **Current how**: None
+- **Implementation**: prompt in
+  `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK11
+
+### `CHK11.7`: The tutorial follows its rules
+
+- **Description**: The tutorial follows
   `.claude/skills/tutorial_in_60_mins.rules.md`
-  - How: agent
+- **Needs**: branch
+- **PR type**: class_only
+- **How**: agent
+- **Current how**: None
+- **Implementation**: prompt in
+  `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK11
 
 ## CHK12: Class Project Layout
 
 - Run on the project dir, i.e., `--dir <WORKTREE>/<PROJECT_PATH>` for a PR
-- `CHK12.1`: `Dockerfile` and `requirements.txt` are equal to the ones of
+
+### `CHK12.1`: Docker files and requirements equal the template
+
+- **Description**: `Dockerfile` and `requirements.txt` are equal to the ones of
   `class_project/project_template`, and the `docker_*.sh` scripts are present
-  - How: code
-  - Impl: planned: `class_project/check_project_layout.py`
-  - Impl: exists: `class_project/create_project.py` (`_compare_docker_files()`):
-    private, so it needs a public wrapper `compare_docker_files()`
-- `CHK12.2`: the file `<NAME>_utils.py` exists
-  - How: code
-  - Impl: planned: `class_project/check_project_layout.py`
-- `CHK12.3`: the notebooks `<NAME>.API.ipynb` and `<NAME>.example.ipynb` exist, each
-  with its paired `.py` file
-  - How: code
-  - Impl: planned: `class_project/check_project_layout.py`
-- `CHK12.4`: the file `README.md` exists
-  - How: code
-  - Impl: planned: `class_project/check_project_layout.py`
-- `CHK12.5`: the file `test/test_<NAME>_utils.py` exists
-  - How: code
-  - Impl: planned: `class_project/check_project_layout.py`
+- **Needs**: branch
+- **PR type**: class_only
+- **How**: code
+- **Current how**: `class_project/create_project.py` (`_compare_docker_files()`):
+  private, so it needs a public wrapper `compare_docker_files()`
+- **Implementation**: `class_project/check_project_layout.py`
+
+### `CHK12.2`: The file `<NAME>_utils.py` exists
+
+- **Description**: The file `<NAME>_utils.py` exists
+- **Needs**: branch
+- **PR type**: class_only
+- **How**: code
+- **Current how**: None
+- **Implementation**: `class_project/check_project_layout.py`
+
+### `CHK12.3`: The API and example notebooks exist
+
+- **Description**: The notebooks `<NAME>.API.ipynb` and `<NAME>.example.ipynb` exist,
+  each with its paired `.py` file
+- **Needs**: branch
+- **PR type**: class_only
+- **How**: code
+- **Current how**: None
+- **Implementation**: `class_project/check_project_layout.py`
+
+### `CHK12.4`: The file `README.md` exists
+
+- **Description**: The file `README.md` exists
+- **Needs**: branch
+- **PR type**: class_only
+- **How**: code
+- **Current how**: None
+- **Implementation**: `class_project/check_project_layout.py`
+
+### `CHK12.5`: The file `test/test_<NAME>_utils.py` exists
+
+- **Description**: The file `test/test_<NAME>_utils.py` exists
+- **Needs**: branch
+- **PR type**: class_only
+- **How**: code
+- **Current how**: None
+- **Implementation**: `class_project/check_project_layout.py`
 
 ## CHK13: Tests
 
 - These checks run code of the PR, so the cosmetic review does not run them
-- `CHK13.1`: the local unit tests of the changed code pass
-  - How: code, runs `pytest` in Docker and reads the exit code
-  - Impl: n/a
-  - Related: `helpers_root/.claude/skills/github.get_pr_to_pass_local_tests/SKILL.md`
-    fixes the failures, an `agent` job that is not part of the check
 
-## Groups
+### `CHK13.1`: The local unit tests of the changed code pass
+
+- **Description**: The local unit tests of the changed code pass
+- **Needs**: branch
+- **PR type**: all
+- **How**: code, runs `pytest` in Docker and reads the exit code
+- **Current how**: None
+- **Implementation**: n/a
+- **Related**: `helpers_root/.claude/skills/github_pr.pass_local_tests/SKILL.md`
+  fixes the failures, an `agent` job that is not part of the check
+
+# Groups
 
 | Group | Scope | Topic                       | How   |
 | :---- | :---- | :-------------------------- | :---- |

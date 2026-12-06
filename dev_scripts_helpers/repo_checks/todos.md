@@ -1,19 +1,33 @@
 # Flow
 
-- We want the flow to run locally (to fix stuff on the fly) and as reviewer
+- We want the flow to run locally (to fix code on the fly) and as reviewer
+  (on the PR or on the checked out code)
+  - `linters2/lint.py` is purely cosmetic and checks code independently of a PR
+  - This flow is semantic
 
 - Check out PR in worktree from the PR
-  - git_create_worktree_from_pr.py
+  - `git_create_worktree_from_pr.py`
     - takes a PR URL or head branch (<owner>:<branch> works for forks)
-    - creates a sibling worktree named after the PR number, e.g. umd_classes888
-    - creates submodule worktrees and a git_worktree_remove.sh cleanup script
+    - creates a sibling worktree named after the PR number, e.g. `umd_classes888`
+    - creates submodule worktrees and a `git_worktree_remove.sh` cleanup script
     - It supports --dry_run and --no_submodules.
 
 - List of checks
   - `dev_scripts_helpers/repo_checks/check_list.md`
-  - Some checks are deterministic, some LLM
+  - Some checks are deterministic (i.e., code), some LLM
 
-- Design for deterministic checks: repo_checks/docs/ has the architecture and CHK1 to
+- check_pr.py
+  - `--pr_only`: check only the checks that can be done with PR
+
+- One can give the checks to a single agent or use the script `pr_check.py`
+  - `pr_check.py` accepts a dir and a set of files
+
+- Each check returns PASS, FAIL or N/A, with a Why and a Fix
+
+- /Users/saggese/src/umd_classes3/helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md
+
+
+- Design for deterministic checks: repo_checks/docs/
   CHK13
   - Each check returns PASS, FAIL or N/A, with a Why and a Fix
   - A "provider" builds the file list, so the same check works on a PR (--branch) or
