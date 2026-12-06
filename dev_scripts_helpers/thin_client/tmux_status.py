@@ -17,6 +17,13 @@ last lines shown in the pane:
 
 The program of an idle shell is an empty string.
 
+The `RC` column reports the last return code, when it is known:
+- for an idle shell, it is read from the prompt, if the prompt shows it (e.g.,
+  `RC: 1`)
+- for a dead pane, it is the exit status stored by tmux
+- otherwise it is `-`, since the code of a command is not visible while another
+  program runs in the pane
+
 By default the tmux windows are renamed to match their program (e.g., `vim`).
 A window running Claude Code is named after its state: `cc.run`, `cc.blocked`,
 or `cc.done`. A window with only idle shells keeps a name chosen by the user,
@@ -166,12 +173,16 @@ class _Pane(NamedTuple):
     current_path: str = ""
     is_active: bool = True
     is_in_mode: bool = False
+    # Exit status of a dead pane, or empty string if unknown.
+    dead_status: str = ""
 
 
 class _PaneStatus(NamedTuple):
     program: str
     state: str
     detail: str
+    # Last return code, or empty string if unknown.
+    rc: str = ""
 
 
 # #############################################################################
@@ -219,6 +230,7 @@ def _get_panes() -> List[_Pane]:
         "pane_current_path",
         "pane_active",
         "pane_in_mode",
+        "pane_dead_status",
         # The title is last since it is free text.
         "pane_title",
     ]
@@ -241,7 +253,8 @@ def _get_panes() -> List[_Pane]:
             current_path=values[8],
             is_active=values[9] == "1",
             is_in_mode=values[10] == "1",
-            title=values[11],
+            dead_status=values[11],
+            title=values[12],
         )
         panes.append(pane)
     return panes
@@ -483,7 +496,7 @@ def _classify_empty(lines: List[str], processes: List[_Process]) -> _PaneStatus:
 
     :param lines: non-empty lines visible in the pane
     :param processes: processes attached to the pane's TTY
-    :return: status of the pane, reporting suspended jobs and last failure
+    :return: status of the pane, reporting suspended jobs and last return code
     """
     details = []
     # A job is suspended when the leader of its process group is stopped.
@@ -494,11 +507,10 @@ def _classify_empty(lines: List[str], processes: List[_Process]) -> _PaneStatus:
     ]
     if suspended:
         details.append("suspended: " + ", ".join(suspended))
-    # Some shell prompts show the exit code of a failed command.
+    # Some shell prompts show the return code of the last command.
     match = re.search(r"RC: (\d+)", "\n".join(lines[-2:]))
-    if match:
-        details.append(f"last command RC={match.group(1)}")
-    status = _PaneStatus("", "-", "; ".join(details))
+    rc = match.group(1) if match else ""
+    status = _PaneStatus("", "-", "; ".join(details), rc)
     return status
 
 
@@ -515,7 +527,7 @@ def _classify_pane(
     """
     _LOG.debug(hprint.to_str("pane processes"))
     if pane.is_dead:
-        return _PaneStatus("", "dead", "")
+        return _PaneStatus("", "dead", "", pane.dead_status)
     lines = [line for line in screen if line]
     # Keep the foreground processes, besides the idle shells.
     foreground = [
@@ -825,7 +837,8 @@ def _format_table(
     Format rows as a table with left-aligned columns.
 
     :param rows: rows of cells, including the header
-    :param use_color: if True, color the cells storing a state
+    :param use_color: if True, color the cells storing a state and the
+        non-zero return codes
     :param use_tabulate: if True, draw the table with borders using `tabulate`,
         otherwise separate the columns with spaces
     :return: table, one row per line
@@ -833,8 +846,9 @@ def _format_table(
     state_colors = {"running": "blue", "blocked": "red", "done": "green"}
     widths = [max(len(cell) for cell in column) for column in zip(*rows)]
     state_idx = rows[0].index("STATE")
+    rc_idx = rows[0].index("RC") if "RC" in rows[0] else -1
     table_rows = []
-    for row in rows:
+    for row_idx, row in enumerate(rows):
         # `tabulate` takes care of the padding.
         if use_tabulate:
             cells = list(row)
@@ -846,6 +860,12 @@ def _format_table(
             cells[state_idx] = hprint.color_highlight(
                 cells[state_idx], state_colors[state]
             )
+        # Highlight a failure, i.e., a known non-zero return code.
+        is_failure = (
+            row_idx > 0 and rc_idx >= 0 and row[rc_idx] not in ("-", "0")
+        )
+        if use_color and is_failure:
+            cells[rc_idx] = hprint.color_highlight(cells[rc_idx], "red")
         table_rows.append(cells)
     if use_tabulate:
         table = tabulate.tabulate(
@@ -877,7 +897,7 @@ def _format_report(
     :return: table describing the panes
     """
     rows: List[Tuple[str, ...]] = [
-        ("PANE", "WINDOW", "PROGRAM", "STATE", "DETAIL")
+        ("PANE", "WINDOW", "PROGRAM", "STATE", "RC", "DETAIL")
     ]
     for pane, status in pane_statuses:
         detail = status.detail
@@ -885,7 +905,15 @@ def _format_report(
             detail = detail[: max_detail_len - 3] + "..."
         target = f"{pane.session}:{pane.window_index}.{pane.pane_index}"
         rows.append(
-            (target, pane.window_name, status.program, status.state, detail)
+            (
+                target,
+                pane.window_name,
+                status.program,
+                status.state,
+                # Show `-` when the return code is unknown.
+                status.rc or "-",
+                detail,
+            )
         )
     return _format_table(rows, use_color=use_color, use_tabulate=use_tabulate)
 
