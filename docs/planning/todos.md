@@ -42,7 +42,7 @@
        Plan", "Record Decisions", "Software Project Documents"
      - Move the `/project.*` commands next to the phase that uses them
      - Keep one pointer per topic
-  4. Move the review recipes (`publish_notebook.py`, `open_notebook_from_branch.py`,
+  4. [x] Move the review recipes (`publish_notebook.py`, `open_notebook_from_branch.py`,
      `open_md.py`) to a new `all.review_pr.how_to_guide.md`
      - Fill the empty "Review and Merge" workflow with `/code-review` and
        `/github_pr.describe`

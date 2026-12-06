@@ -414,93 +414,17 @@
 - **Gates**: check the log in `04-plan.md`, `07-progress.md`, and `03-decisions.md`
 
 ## Review and Merge
-// TODO(ai_gp): We need a workflow to review the PR
 
+- **Goal**: a human reviews the PR, with the facts and the AI checks already done
+- **Commands**:
   ```text
-  claude> /code-review
+  claude> /github_pr.describe <PR_NUM>
+  claude> /code-review <PR_NUM>
   ```
-
-- To check how a notebook looks in a PR, render it from the PR branch as HTML
-  without checking out the branch
-  ```bash
-  > git fetch origin <pr_branch>
-  > publish_notebook.py \
-      -i <path/to/notebook.ipynb> \
-      --branch origin/<pr_branch> \
-      --action convert
-  ```
-  - E.g.,
-    ```bash
-    > publish_notebook.py \
-        -i research/Optimal_strategy_for_racket_sports/notebooks/racket_shot_probability.ipynb \
-        --branch origin/UmdTask788_Racket_sports_Change_color_of_heatmaps \
-        --action convert
-    ```
-  - Run it from the repo root, since the notebook path is relative to the repo
-    root
-  - The script reads the file with `git show`, converts it to HTML in the current
-    dir, and opens it in the browser
-  - `uv` installs the dependencies (`nbconvert`, etc.) on the fly, so nothing
-    is needed in the host environment
-  - The HTML is a static view of the saved outputs and does not run the cells
-  - Delete the generated `*.html` file when done, since it is untracked
-
-- To run the cells of a notebook of a PR, open it in a live Jupyter Lab with
-  `open_notebook_from_branch.py`
-  ```bash
-  > open_notebook_from_branch.py \
-      -i <path/to/notebook.ipynb> \
-      --branch <pr_branch>
-  ```
-  - E.g.,
-    ```bash
-    > open_notebook_from_branch.py \
-        -i research/Optimal_strategy_for_racket_sports/notebooks/racket_shot_probability.ipynb \
-        --branch UmdTask788_Racket_sports_Change_color_of_heatmaps
-    ```
-  - The script creates (or reuses and fast-forwards) a git worktree of the
-    branch next to the repo, builds the project Docker image, starts Jupyter Lab
-    with `docker_jupyter.sh`, and opens the notebook in the browser
-  - Your current client is not touched
-  - Add `--dry_run` to see the commands first and `--no_build` to skip the
-    Docker build
-  - Stop Jupyter Lab with Ctrl+C and remove the worktree with
-    `git worktree remove <worktree_dir>`
-
-- To check how the docs of a PR look, open the Markdown files that need to be
-  visualized and whose links need to be clicked with `open_md.py`
-  ```bash
-  > open_md.py --branch
-  ```
-  - E.g., open one file
-    ```bash
-    > open_md.py \
-        --input research/Noesis/docs/04-plan.md
-    ```
-  - It renders each file to HTML with the diagrams drawn, and opens it in the
-    browser
-  - `--branch` selects the `.md` files modified with respect to the branch point
-    - Check out the PR branch first
-    - Use `--input <file>` or `--files "<file1> <file2>"` to choose the files
-  - Click the links to check that they reach the right file and section
-    - By default, a link with a repo-root path (e.g., `[prd](/docs/prd.md)`) opens
-      the local file
-    - Use `--link_type branch` to open the file on GitHub, on the current branch
-  - Use `--daemon` to re-render and reload the browser tabs on every save
-  - The script writes `tmp.*` files in the current dir
-    - Delete them when done, since they are untracked
-  - See `helpers_root/dev_scripts_helpers/documentation/open_md.README.md` for all
-    the options
-
-  // Built in
-  // - /code-review [low|medium|high|xhigh|max|ultra] [target] reviews the current diff, a PR number, a branch, or a path for correctness bugs. --comment posts inline PR comments. --fix applies the fixes. ultra runs a billed cloud multi-agent review.
-  // - /security-review reviews the pending branch changes for security issues.
-  // - /simplify reviews changed code for reuse, simplification, and efficiency, then applies fixes. It does not hunt for bugs.
-
-  // Repo skills
-  // - coding_qa.review reviews Python files for bugs, suggests fixes, and proposes test cases.
-  // - coding.improve_code_for_humans improves readability and debuggability.
-  // - github_pr.describe describes PRs in a fixed format, scores complexity and quality, and suggests a review order.
+- The full flow is in
+  [`docs/coding/all.review_pr.how_to_guide.md`](/docs/coding/all.review_pr.how_to_guide.md)
+  - Describe the PR and review the diff with AI
+  - Check the docs and the notebooks of the PR
 
 - **Gates**:
   - A human reviews each PR
@@ -534,6 +458,8 @@
   [`docs/coding/all.submit_code_for_review.how_to_guide.md`](/docs/coding/all.submit_code_for_review.how_to_guide.md)
 - Code review:
   [`docs/coding/all.code_review.how_to_guide.md`](/docs/coding/all.code_review.how_to_guide.md)
+- Review a PR, with AI, docs, and notebooks:
+  [`docs/coding/all.review_pr.how_to_guide.md`](/docs/coding/all.review_pr.how_to_guide.md)
 - Doing a task with Claude Code, from task to PR:
   [`docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md`](/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md)
 - Delegating tasks to AI agents:
