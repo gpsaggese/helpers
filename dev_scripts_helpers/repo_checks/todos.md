@@ -91,7 +91,7 @@
 
 # PR review
 
-// TODO(ai_gp): Add a check for each of this in dev_scripts_helpers/repo_checks/check_list.md
+// Add a check for each of this in dev_scripts_helpers/repo_checks/check_list.md
 
 - Each file should have lint_text.py run
 - Markdown should have bullet points
