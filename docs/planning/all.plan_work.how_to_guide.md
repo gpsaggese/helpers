@@ -131,20 +131,21 @@
 ## Plan Documents
 
 - The place of the docs, the doc set, what each doc answers, and its cluster are
-  defined in `.claude/skills/project.rules.md` sections "Keep All the Docs in One
-  Dir", "Use One Doc per Question", and "Name the Docs with a Slot Number"
+  defined in `.claude/skills/project.rules.md` sections
+  _"Keep All the Docs in One Dir"_, _"Use One Doc per Question"_, and
+  _"Name the Docs with a Slot Number"_
 - The plan and the specs are defined in `.claude/skills/project.rules.md` sections
-  "Keep One Plan" and "Write a Spec for a Complex PR"
+  _"Keep One Plan"_ and _"Write a Spec for a Complex PR"_
 
 ## Organize the Docs of a Project
 
 - **Goal**: a newcomer finds the right doc without asking
 - Write `docs/README.md` as the index of the docs
   - E.g., `research/Noesis/docs/README.md`
-  - Follow `.claude/skills/project.rules.md` section "Write an Index in
-    docs/README.md"
+  - Follow `.claude/skills/project.rules.md` section _"Write an Index in
+    docs/README.md"_
 - Write the onboarding doc, the glossary, and the design docs as described in
-  `.claude/skills/project.rules.md` section "Project Docs"
+  `.claude/skills/project.rules.md` section _"Project Docs"_
 - Write a README for each executable and for each dir, so that a newcomer knows how
   to run the code
   - See [Document the Executables](#document-the-executables)
@@ -156,8 +157,8 @@
     draws
 - Make every reference to a file in a doc clickable
   - E.g., a path like `research/Estimate_academic_paper_quality/docs/01-prd.md`
-  - Follow `.claude/skills/project.rules.md` section "Make File References
-    Clickable"
+  - Follow `.claude/skills/project.rules.md` section
+    _"Make File References Clickable"_
 
 - Write every requirement and every decision as an H3, so that other docs link it
   - Requirement in `01-prd.md`: `` ### `R3` (Bibliographic source) ``
@@ -171,8 +172,8 @@
       [`D7`](/research/Estimate_academic_paper_quality/docs/03-decisions.md#d7-the-pipeline-computes-the-base-name-with-a-public-helper)
       ```
   - The ids are stable: never reuse them and never renumber them
-  - Follow `.claude/skills/project.rules.md` section "Link Requirements and
-    Decisions"
+  - Follow `.claude/skills/project.rules.md` section
+    _"Link Requirements and Decisions"_
 
 ## The Loop
 
@@ -183,7 +184,7 @@
      - What changes, which files, which interfaces, which tests, which choices are
        still open
      - Put a non-trivial design in the GitHub issue
-  3. Open a GitHub issue, see "Naming an Issue" in
+  3. Open a GitHub issue, see _"Naming an Issue"_ in
      [`docs/work_organization/all.use_github.how_to_guide.md`](/docs/work_organization/all.use_github.how_to_guide.md#naming-an-issue)
      - Write the issue number down: it goes in the branch name, the commits, and the
        PR
@@ -274,7 +275,7 @@
   3. Split the work into versions, where each version can be run and demoed
   4. Write the PR entries of the next version in detail, and file GitHub issues
      only for them
-     - See "Structure the Plan File" in `.claude/skills/project.rules.md`
+     - See _"Structure the Plan File"_ in `.claude/skills/project.rules.md`
   5. Review the plan before executing it
      - See `/auto_task.criticize`
 - To break a complex feature into a PR plan with specs for the complex PRs, see
@@ -284,7 +285,7 @@
 
 - The structure of the file, the format of a PR entry, the naming and checking of
   PRs, and how to change the plan are in `.claude/skills/project.rules.md` section
-  "Plan File"
+  _"Plan File"_
 - Copy the template `.claude/templates/project_plan.template.md`
 
 ## Keep a Progress Log
@@ -295,7 +296,7 @@
   - E.g., `research/Noesis/docs/07-progress.md`
   - Copy the template `.claude/templates/project_progress.template.md`
   - The structure and the rules of the log are in `.claude/skills/project.rules.md`
-    section "Progress Log"
+    section _"Progress Log"_
 - Update the log in the PR that finishes the task
   - Draft the update with `/project.update_progress`
 
@@ -303,7 +304,7 @@
 
 - Record every non-obvious choice in `03-decisions.md`
   - E.g., `research/Noesis/docs/03-decisions.md`
-  - The format is in `.claude/skills/project.rules.md` section "Decisions Log"
+  - The format is in `.claude/skills/project.rules.md` section _"Decisions Log"_
   - Copy the template `.claude/templates/project_decisions.template.md`
 
 ## How to Document Research
@@ -321,7 +322,7 @@
 - Update the docs in the PR that finishes the task
   - Run `/project.update_progress` to draft the updates
 - The map from an event (e.g., a decision, a finished task) to the doc to update is
-  in `.claude/skills/project.rules.md` section "Keep Docs in Sync"
+  in `.claude/skills/project.rules.md` section _"Keep Docs in Sync"_
 
 ## Write a Project Meta-Doc
 
@@ -329,7 +330,7 @@
   - E.g., `research/Noesis/docs/08-how_we_work.md`
 - Copy the template `.claude/templates/project_how_we_work.template.md`
   - The goal, the content, and when to update it are in
-    `.claude/skills/project.rules.md` section "Write the Meta-Doc"
+    `.claude/skills/project.rules.md` section _"Write the Meta-Doc"_
 
 // TODO(gp): Does it belong here?
 - Treat a bulleted task list in an issue or in a review comment as work to do
@@ -341,10 +342,10 @@
 ## PR Description Template
 
 - Write the description of every PR as described in
-  `.claude/skills/project.rules.md` section "PR Description"
+  `.claude/skills/project.rules.md` section _"PR Description"_
   - `/github_pr.write_title_and_description` writes a draft of it in
     `github_pr.write_title_and_description.<INPUT_REF>.description.md`
-- Link the PR to its issue as described in "Filing Process" in
+- Link the PR to its issue as described in _"Filing Process"_ in
   [`docs/work_organization/all.use_github.how_to_guide.md`](/docs/work_organization/all.use_github.how_to_guide.md#filing-process)
   or in the contribution guide of the repo
 
@@ -629,8 +630,8 @@
   - Pipeline order is the order in which the data flows through the system
 - Do not number `README.md`, `idea.md`, or a doc that is not in the table
   - E.g., a marketing plan, a demo guide, or the files in `findings/`
-- The full rules are in `.claude/skills/project.rules.md` section "Name the Docs with
-  a Slot Number"
+- The full rules are in `.claude/skills/project.rules.md` section
+  _"Name the Docs with a Slot Number"_
 
 ## Product
 
