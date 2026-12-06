@@ -16,8 +16,8 @@
 
 - We want the flow to run locally (to fix code on the fly) and as reviewer
   (on the PR or on the checked out code)
-  - The same check works on a PR (`--branch`) and on a dir (`--all_files`, `--files`,
-    `--from_file`)
+  - The same check works on a PR (`--branch`) or a `-dir`
+  - Files are selected with (`--all_files`, `--files`, `--from_file`)
   - `linters2/lint.py` is purely cosmetic and checks code independently of a PR
   - This flow is semantic
 
@@ -51,16 +51,40 @@
 - /Users/saggese/src/umd_classes3/helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md
   is a first attempt
 
-- Design for deterministic checks: repo_checks/docs/
-  CHK13
-  - Each check returns PASS, FAIL or N/A, with a Why and a Fix
-  - A "provider" builds the file list, so the same check works on a PR (--branch) or
-    on a dir (--all_files, --files, --from_file). The checks come from the
-    github.cosmetic_check_PR skill.
+### Usage Examples
 
-- Decisions and plan: 03-decisions.md (D1 to D13), 05-tasks.md (PR1 to PR5 for the
-  auto_task flow), plan-github.cosmetic_check_PR.md, and a new entry in
-  docs/planning/project_list.md. The check scripts are not written yet.
+- All the code checks on a PR, in its worktree:
+  ```bash
+  > check_code.py --dir ~/wt_pr865 --branch
+  ```
+- Only the size and binary checks:
+  ```bash
+  > check_code.py \
+      --dir ~/wt_pr865 \
+      --branch \
+      --only_action file_size \
+      --only_action binary_files
+  ```
+- All the checks on a dir, but not `gitleaks`:
+  ```bash
+  > check_code.py --dir tutorials --skip_action gitleaks
+  ```
+- A bigger size limit:
+  ```bash
+  > check_code.py --dir tutorials --only_action file_size --max_size_kb 1024
+  ```
+- All the PR checks:
+  ```bash
+  > gh_check_pr.py --dir ~/wt_pr865
+  ```
+- Only the issue and the body checks:
+  ```bash
+  > gh_check_pr.py \
+      --dir ~/wt_pr865 \
+      --clear_actions \
+      --action issue_exists \
+      --action body_first_line
+  ```
 
 # Summarize PR
 `/github.describe_pr_for_review`

@@ -70,7 +70,7 @@
 - **How**: code
 - **Current how**: Manual step CHK3 of the skill
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, run by an agent
-- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/check_code.py`
   (`--action title_is_branch`)
 - **Fix**:
   - If the branch name is correct, rename the PR with
@@ -86,7 +86,7 @@
 - **How**: code
 - **Current how**: Manual step CHK3 of the skill
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, run by an agent
-- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/check_code.py`
   (`--action title_pattern`)
 - **Fix**: Remove the spaces, `&`, `-`, and the final period from the title, and keep
   only letters, digits, and `_`
@@ -103,7 +103,7 @@
 - **How**: code
 - **Current how**: Manual step CHK3 of the skill
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, run by an agent
-- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/check_code.py`
   (`--action title_class_pattern`)
 - **Fix**: Write the title as `UmdTask<N>_<CLASS>_<TERM><YEAR>_<PROJECT_TITLE>`,
   e.g., `UmdTask645_DATA605_Spring2026_Redis_cache`
@@ -123,7 +123,7 @@
 - **PR type**: all
 - **How**: code
 - **Current how**: None
-- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/check_code.py`
   (`--action issue_exists`)
 - **Fix**: Fix the issue number in the title, or create the issue and rename the PR
   with its number
@@ -135,7 +135,7 @@
 - **PR type**: class_only
 - **How**: code
 - **Current how**: None
-- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/check_code.py`
   (`--action issue_title`)
 - **Fix**: Rename the issue to the project tag with
   `gh issue edit <N> --title "<PROJECT_TAG>"`
@@ -150,7 +150,7 @@
 - **PR type**: all
 - **How**: code
 - **Current how**: None
-- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/check_code.py`
   (`--action body_first_line`)
 - **Fix**: Edit the PR body: write `Closes #<N>` or `Related to #<N>` as the first
   line, with the `<N>` of the title
@@ -167,7 +167,7 @@
 - **PR type**: all
 - **How**: code, a match on the section names, as headers or as bold labels
 - **Current how**: None
-- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/check_code.py`
   (`--action body_sections`)
 - **Fix**: Add the missing sections to the body, following the template
   `.claude/templates/github_pr_description.template.md`
@@ -181,7 +181,7 @@
 - **PR type**: all
 - **How**: code, a match on the fixed sentence
 - **Current how**: None
-- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/check_code.py`
   (`--action body_last_line`)
 - **Fix**: Review every change, then add the statement as the last line of the body,
   as written in the rule below
@@ -196,7 +196,7 @@
 - **PR type**: class_only
 - **How**: code, from `gh pr view --json assignees,author`
 - **Current how**: None
-- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/check_code.py`
   (`--action assignee`)
 - **Fix**: Assign the PR to its author with
   `gh pr edit <PR_NUM> --add-assignee <AUTHOR>`
@@ -209,7 +209,7 @@
 - **PR type**: class_only
 - **How**: code, from `gh pr view --json reviewRequests,reviews`
 - **Current how**: None
-- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/check_code.py`
   (`--action reviewers`)
 - **Fix**: Request the missing reviewers with
   `gh pr edit <PR_NUM> --add-reviewer <LOGIN>`
@@ -224,7 +224,7 @@
 - **Current how**: Git hook `helpers_root/dev_scripts_helpers/git/git_hooks/utils.py`
   (`check_author()`): the same rule, but on `git config user.email` of the
   committer and not on the commits of the branch
-- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/check_code.py`
   (`--action commit_emails`)
 - **Fix**: Set a valid email with `git config user.email <EMAIL>`, then rewrite the
   author of the bad commits
@@ -287,7 +287,7 @@
 - **PR type**: all
 - **How**: code, from `gh pr view --json isDraft`
 - **Current how**: None
-- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/check_code.py`
   (`--action not_draft`)
 - **Fix**: Mark the PR as ready for review with `gh pr ready <PR_NUM>`
 
@@ -298,7 +298,7 @@
 - **PR type**: all
 - **How**: code, from `gh pr view --json mergeable`
 - **Current how**: None
-- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/check_code.py`
   (`--action mergeable`)
 - **Fix**: Merge the base branch into the PR branch, resolve the conflicts, and push
   - The skill `.claude/skills/git.merge_conflicts/SKILL.md` resolves them
@@ -310,7 +310,7 @@
 - **PR type**: all
 - **How**: code, from `gh pr view --json statusCheckRollup`
 - **Current how**: None
-- **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+- **Implementation**: `helpers_root/dev_scripts_helpers/github/check_code.py`
   (`--action ci_passes`)
 - **Fix**: Open the failing CI check, fix the cause, and push
   - The skill `.claude/skills/github_pr.pass_ci_tests/SKILL.md` monitors the checks
@@ -829,29 +829,47 @@
   - See `## Scripts and Actions` in `docs/02.1-design.checks.md`
 - The scripts that run the checks with `How: code` of this list
   - `check_code.py`: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
-    - Flags: `--dir <DIR>` and one selector (`--files`, `--from_file`,
-      `--all_files`, `--branch`)
-  - `gh_check_pr.py`: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
-    - Flags: `--dir <DIR>` only, with no selector
-    - The PR is the one of the branch checked out in `--dir`
   - `lint.py`: `linters2/lint.py`
+
+// TODO(gp): Update the column Script
+
+// TODO(gp): Merge this table in the next one, listing the checks one by one
+| Check                  | Run by                                                          | Status  |
+| :--------------------- | :-------------------------------------------------------------- | :------ |
+| `CHK4.1` to `CHK4.3`   |                                                                 | planned |
+| `CHK6.1` to `CHK6.3`   |                                                                 | planned |
+| `CHK10.1`              | `helpers_root/linters/amp_check_filename.py`                    | exists  |
+| `CHK10.2`              | `helpers_root/linters/amp_check_shebang.py`                     | exists  |
+| `CHK10.3`              | `helpers_root/linters/amp_check_import.py`                      | exists  |
+| `CHK10.5`              | `helpers_root/linters/amp_warn_incorrectly_formatted_todo.py`   | exists  |
+| `CHK10.6`              | `helpers_root/linters/amp_check_md_toc_headers.py`              | exists  |
+| `CHK10.7`              | `helpers_root/dev_scripts_helpers/documentation/check_links.py` | exists  |
+| `CHK11.1` to `CHK11.7` |                                                                 | planned |
+| `CHK12.1` to `CHK12.5` |                                                                 | planned |
+| `CHK13.1`              | none                                                            | n/a     |
+
+
+// TODO(ai_gp): Add a status column to indicate if
+// - implemented in check_code.py
+// - implemented elsewhere
+// - not implemented
 
 | Action                   | Check     | Script           | What it checks                              |
 | :----------------------- | :-------- | :--------------- | :------------------------------------------ |
-| `title_is_branch`        | `CHK1.1`  | `gh_check_pr.py` | title equal to the head branch              |
-| `title_pattern`          | `CHK1.2`  | `gh_check_pr.py` | title matches `UmdTask<N>_<SHORT_TITLE>`    |
-| `title_class_pattern`    | `CHK1.3`  | `gh_check_pr.py` | class PR: title matches the class pattern   |
-| `issue_exists`           | `CHK2.1`  | `gh_check_pr.py` | the issue `<N>` exists                      |
-| `issue_title`            | `CHK2.2`  | `gh_check_pr.py` | class PR: issue title is the project tag    |
-| `body_first_line`        | `CHK2.3`  | `gh_check_pr.py` | first line is `Closes #<N>` or `Related to` |
-| `body_sections`          | `CHK2.4`  | `gh_check_pr.py` | the five sections are in the body           |
-| `body_last_line`         | `CHK2.5`  | `gh_check_pr.py` | last line is the Claude Code statement      |
-| `assignee`               | `CHK3.1`  | `gh_check_pr.py` | class PR: assigned to the author            |
-| `reviewers`              | `CHK3.2`  | `gh_check_pr.py` | class PR: TAs and `gpsaggese` are reviewers |
-| `commit_emails`          | `CHK3.3`  | `gh_check_pr.py` | every commit has a valid author email       |
-| `not_draft`              | `CHK5.1`  | `gh_check_pr.py` | the PR is not a draft                       |
-| `mergeable`              | `CHK5.2`  | `gh_check_pr.py` | no conflict with the base branch            |
-| `ci_passes`              | `CHK5.3`  | `gh_check_pr.py` | the GitHub CI checks pass                   |
+| `title_is_branch`        | `CHK1.1`  | `check_code.py` | title equal to the head branch              |
+| `title_pattern`          | `CHK1.2`  | `check_code.py` | title matches `UmdTask<N>_<SHORT_TITLE>`    |
+| `title_class_pattern`    | `CHK1.3`  | `check_code.py` | class PR: title matches the class pattern   |
+| `issue_exists`           | `CHK2.1`  | `check_code.py` | the issue `<N>` exists                      |
+| `issue_title`            | `CHK2.2`  | `check_code.py` | class PR: issue title is the project tag    |
+| `body_first_line`        | `CHK2.3`  | `check_code.py` | first line is `Closes #<N>` or `Related to` |
+| `body_sections`          | `CHK2.4`  | `check_code.py` | the five sections are in the body           |
+| `body_last_line`         | `CHK2.5`  | `check_code.py` | last line is the Claude Code statement      |
+| `assignee`               | `CHK3.1`  | `check_code.py` | class PR: assigned to the author            |
+| `reviewers`              | `CHK3.2`  | `check_code.py` | class PR: TAs and `gpsaggese` are reviewers |
+| `commit_emails`          | `CHK3.3`  | `check_code.py` | every commit has a valid author email       |
+| `not_draft`              | `CHK5.1`  | `check_code.py` | the PR is not a draft                       |
+| `mergeable`              | `CHK5.2`  | `check_code.py` | no conflict with the base branch            |
+| `ci_passes`              | `CHK5.3`  | `check_code.py` | the GitHub CI checks pass                   |
 | `file_size`              | `CHK7.1`  | `check_code.py`  | no file over `--max_size_kb` (512)          |
 | `binary_files`           | `CHK7.2`  | `check_code.py`  | no binary file                              |
 | `junk_files`             | `CHK8.1`  | `check_code.py`  | no `tmp.*`, `*.log`, `.env`, and so on      |
@@ -866,8 +884,4 @@
 
 ## Checks Without an Action
 
-- `CHK4.1` to `CHK4.3`: `class_project/check_project_dir.py`
-- `CHK12.1` to `CHK12.5`: `class_project/check_project_layout.py`
-- `CHK10.1` to `CHK10.3` and `CHK10.5` to `CHK10.7`: the existing linters
-- `CHK6` and `CHK11`: steps of the skill, run by an `agent`
-- `CHK13.1`: no implementation yet
+
