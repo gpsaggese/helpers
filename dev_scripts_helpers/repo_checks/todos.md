@@ -75,11 +75,11 @@
   ```
 - All the PR checks:
   ```bash
-  > gh_check_pr.py --dir ~/wt_pr865
+  > check_code.py --dir ~/wt_pr865
   ```
 - Only the issue and the body checks:
   ```bash
-  > gh_check_pr.py \
+  > check_code.py \
       --dir ~/wt_pr865 \
       --clear_actions \
       --action issue_exists \
@@ -90,6 +90,8 @@
 `/github.describe_pr_for_review`
 
 # PR review
+
+// TODO(ai_gp): Add a check for each of this in dev_scripts_helpers/repo_checks/check_list.md
 
 - Each file should have lint_text.py run
 - Markdown should have bullet points
