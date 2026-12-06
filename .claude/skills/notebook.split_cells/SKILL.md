@@ -1,6 +1,7 @@
 ---
 description: Split Jupyter notebook cells so each cell performs only one logical task
 model: haiku
+argument-hint: "<NOTEBOOK>"
 ---
 
 # Goal

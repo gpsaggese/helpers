@@ -121,6 +121,20 @@ def run_git_recursively(ctx: Any, cmd_: str, dry_run: bool = False) -> None:
     hltltaut.run(ctx, cmd, dry_run=dry_run)
 
 
+def _get_checked_out_submodule_dirs() -> List[str]:
+    """
+    Return the dirs of the checked out submodules of the current repo.
+
+    :return: absolute paths of the submodule dirs
+    """
+    # `git submodule foreach` runs the command inside each submodule.
+    cmd = "git submodule --quiet foreach pwd"
+    _, output = hsystem.system_to_string(cmd)
+    submodule_dirs = output.splitlines()
+    _LOG.debug("return=%s", submodule_dirs)
+    return submodule_dirs
+
+
 @task
 def git_set_symlink_perms(ctx, dir_name="."):  # type: ignore
     """
@@ -182,19 +196,33 @@ def git_fetch_master(ctx, submodules=True, dry_run=False):  # type: ignore
     Updates the local master branch to track the latest remote master without
     affecting the current branch.
 
+    In a repo (main or submodule) where `master` is checked out in another
+    worktree, only `origin/master` is fetched and local `master` is left
+    unchanged.
+
     :param submodules: also fetch master in all submodules (e.g.,
-        `helpers_root`). Set to `False` to avoid errors like "refusing
-        to fetch into branch ... checked out" when a submodule has its
-        master branch checked out in its own git dir (e.g., when the
-        submodule is used as a standalone repo)
+        `helpers_root`)
     :param dry_run: if True, log the command without executing it
     """
     hltltaut.report_task(txt=hprint.to_str("dry_run"))
-    # Fetch remote master directly into local master ref (colon syntax).
-    cmd = "git fetch origin master:master"
+    # Handle each repo separately, since `master` can be checked out in another
+    # worktree only for some of them.
+    dir_names = ["."]
     if submodules:
-        run_git_recursively(ctx, cmd, dry_run=dry_run)
-    else:
+        dir_names += _get_checked_out_submodule_dirs()
+    for dir_name in dir_names:
+        git_cmd = "git" if dir_name == "." else f"git -C {dir_name}"
+        if hgit.is_master_checked_out_elsewhere(dir_name):
+            _LOG.warning(
+                "'master' of '%s' is checked out in another worktree: fetching "
+                "only 'origin/master'",
+                dir_name,
+            )
+            refspec = "master"
+        else:
+            # Fetch remote master directly into local master ref (colon syntax).
+            refspec = "master:master"
+        cmd = f"{git_cmd} fetch origin {refspec}"
         hltltaut.run(ctx, cmd, dry_run=dry_run)
 
 
@@ -559,6 +587,8 @@ def git_branch_create(  # type: ignore
     suffix="",
     only_branch_from_master=True,
     check_branch_name=True,
+    skip_branch_exists_check=False,
+    no_fetch=False,
     create_pr=True,
     abort_if_not_clean=True,
     dry_run=False,
@@ -594,6 +624,11 @@ def git_branch_create(  # type: ignore
         instead of the current `HEAD`
     :param check_branch_name: make sure the name of the branch is valid like
         `{Amp,...}TaskXYZ_...`
+    :param skip_branch_exists_check: skip checking that the branch does not
+        already exist (a slow check that needs the network), e.g., when the
+        caller already checked it
+    :param no_fetch: do not fetch `origin/master` before branching from it,
+        e.g., when the caller already fetched it
     :param create_pr: create a draft PR for the new branch (default: True)
     :param abort_if_not_clean: abort if the client has uncommitted changes
         (default: True)
@@ -615,6 +650,10 @@ def git_branch_create(  # type: ignore
         cmd += " --no_only_branch_from_master"
     if not check_branch_name:
         cmd += " --no_check_branch_name"
+    if skip_branch_exists_check:
+        cmd += " --skip_branch_exists_check"
+    if no_fetch:
+        cmd += " --no_fetch"
     if not create_pr:
         cmd += " --no_create_pr"
     if not abort_if_not_clean:
@@ -892,7 +931,10 @@ def git_branch_copy(  # type: ignore
     # Determine and validate the target branch name before any destructive
     # step below (`git clean -fd`, merging master), so an invalid name fails
     # fast without mutating the working directory.
-    if new_branch_name is None or new_branch_name == "":
+    # An auto-generated name is guaranteed to be free by
+    # `get_branch_next_name()`, so only a name passed by the user can exist.
+    is_name_from_user = new_branch_name is not None and new_branch_name != ""
+    if not is_name_from_user:
         new_branch_name = hgit.get_branch_next_name(method=method)
     _LOG.info("new_branch_name='%s'", new_branch_name)
     hdbg.dassert_ne(
@@ -905,15 +947,6 @@ def git_branch_copy(  # type: ignore
         check_branch_name = False
     if check_branch_name:
         dsggibrc._dassert_valid_branch_name(new_branch_name)
-    # Stage the untracked files (except `tmp.*` and `*.log` scratch files), so
-    # that they are carried over to the new branch and not removed by the clean
-    # below.
-    cmd = "invoke git_add_all_untracked"
-    hltltaut.run(ctx, cmd, dry_run=dry_run)
-    # Remove the remaining untracked files (i.e., the scratch files) to ensure
-    # clean state when copying branch.
-    cmd = "git clean -fd"
-    hltltaut.run(ctx, cmd, dry_run=dry_run)
     # Sync with master first to ensure new branch includes latest changes (if requested).
     if not skip_git_merge_master:
         cmd = "invoke git_merge_master --abort-if-not-ff --no-auto-merge"
@@ -928,8 +961,11 @@ def git_branch_copy(  # type: ignore
         # TODO(gp): Create a patch or do a `git merge`.
         pass
     # Create or checkout the target branch.
-    mode = "all"
-    new_branch_exists = hgit.does_branch_exist(new_branch_name, mode)
+    new_branch_exists = False
+    if is_name_from_user:
+        # Looking up a name is slow, so do it only for a name that can exist.
+        mode = "all"
+        new_branch_exists = hgit.does_branch_exist(new_branch_name, mode)
     if new_branch_exists:
         # Switch to existing branch to copy changes into it.
         cmd = f"git checkout {new_branch_name}"
@@ -938,6 +974,23 @@ def git_branch_copy(  # type: ignore
         cmd = f"git checkout master && invoke git_branch_create --branch-name '{new_branch_name}'"
         if not check_branch_name:
             cmd += " --no-check-branch-name"
+        # The name is known to be free: it was either auto-generated or
+        # checked above.
+        cmd += " --skip-branch-exists-check"
+        # `git_merge_master` already fetched `origin/master`.
+        if not skip_git_merge_master:
+            cmd += " --no-fetch"
+    hltltaut.run(ctx, cmd, dry_run=dry_run)
+    # Stage the untracked files (except `tmp.*` and `*.log` scratch files), so
+    # that they are carried over to the new branch and not removed by the clean
+    # below. This must happen after `git_merge_master` and `git_branch_create`,
+    # since they abort when the index has staged files.
+    # Call the task as a function to avoid paying the startup cost of a new
+    # `invoke` process.
+    git_add_all_untracked(ctx, dry_run=dry_run)
+    # Remove the remaining untracked files (i.e., the scratch files) to ensure
+    # clean state when copying branch.
+    cmd = "git clean -fd"
     hltltaut.run(ctx, cmd, dry_run=dry_run)
     if use_patch:
         # TODO(gp): Apply the patch.
@@ -954,6 +1007,7 @@ def git_branch_subset_copy(  # type: ignore
     pr=0,
     method="auto",
     dst_dir="",
+    files="",
     dry_run=False,
 ):
     """
@@ -966,6 +1020,7 @@ def git_branch_subset_copy(  # type: ignore
         - 'github_api': use only GitHub API method (fast)
         - 'linear_scan': use only linear scan method (always works)
     :param dst_dir: destination directory where new branch will be created
+    :param files: space-separated list of files to copy
     :param dry_run: if True, log the actions the script would take without
         creating the branch or copying files
     """
@@ -974,6 +1029,8 @@ def git_branch_subset_copy(  # type: ignore
     cmd = str(script_path)
     if from_file:
         cmd += f" --from_file {shlex.quote(from_file)}"
+    if files:
+        cmd += f" --files {shlex.quote(files)}"
     if pr:
         cmd += f" --pr {pr}"
     if method != "auto":

@@ -1,6 +1,7 @@
 ---
 description: Write a blog for a tool in helpers
 model: haiku
+argument-hint: "<TOOL>"
 ---
 
 # Goal

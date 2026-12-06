@@ -1,6 +1,7 @@
 ---
 description: Update the plan, the log, and the decisions after a PR is merged
 model: sonnet
+argument-hint: "<PR_ID>... [<PR_NUM>] [<DOCS_DIR>]"
 ---
 
 # Goal
@@ -28,7 +29,9 @@ model: sonnet
 ## Update the Plan
 
 - Tick `[x]` the PR in the roadmap and in its entry in `<DOCS_DIR>/04-plan.md`
-- For a partly done PR, write its status in its entry. Do not tick it
+- For a partly done PR, mark it `[.]` and write its status in its entry
+- Add the notes under each entry per `.claude/skills/plan.rules.md` section
+  "Keep the Plan Updated"
 - If the scope or order changed, edit the plan and log why in the progress log
 
 ## Update the Log
@@ -77,7 +80,8 @@ model: sonnet
 
 # Verification
 
-- [ ] Only merged PRs are ticked
+- [ ] Only merged PRs are ticked `[x]`
+- [ ] Each processed item of the plan has its status and its notes
 - [ ] The log entry has the PR link, the dates in UTC, and the testing evidence
 - [ ] Every decision of the PR is in `03-decisions.md`
 - [ ] `<DOCS_DIR>/README.md` lists every doc in the dir

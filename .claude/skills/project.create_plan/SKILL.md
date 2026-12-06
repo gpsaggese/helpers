@@ -1,6 +1,7 @@
 ---
 description: Write the end-to-end plan of a project from its design docs
 model: opus
+argument-hint: "<DESIGN> [<DOCS_DIR>]"
 ---
 
 # Goal

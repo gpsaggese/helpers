@@ -1,6 +1,7 @@
 ---
 description: Write graduate-level lecture slides in academic, pedagogical style
 model: opus
+argument-hint: "<TOPIC>|<FILE> [<NUM_SLIDES>]"
 ---
 
 # Goal
@@ -34,10 +35,11 @@ model: opus
 - Follow the instructions from `.claude/skills/figure.rules.md`
 
 ## Save Result
-- Do not print anything on the screen
+- Do not print the slides on screen: print only the path of `<OUTPUT_FILE>`
 - Save the result in an output file `<OUTPUT_FILE>`
-  - If there was no input file, create `<TOPIC>.slides.md` in the current dir
-  - If a file `<FILE>` was provided, create `<FILE>.slides.md`
+  - `<OUTPUT_FILE>` is `slides.write.<INPUT_REF>.md` in the current dir
+  - `<INPUT_REF>` comes from `<TOPIC>|<FILE>`, as in
+    `.claude/skills/skill.rules.md` `### Name the Output File`
   - If the destination file already exists, delete it and create a new one
 - Say in the slides file how it was generated, with this comment right after the
   metadata-comment block:
@@ -46,6 +48,7 @@ model: opus
   ```
 
 # Verification
+- [ ] The output file is `slides.write.<INPUT_REF>.md` in the current dir
 - [ ] Make sure that the new slides render correctly, e.g.,
   ```bash
   > gen_slides.py -i <OUTPUT_FILE> --notes_to_pdf_args="--skip_action open_pdf"

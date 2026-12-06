@@ -1,5 +1,7 @@
 ---
 description: Reorganize ai_task_queue.md so in-progress tasks, not-started tasks, and mislabeled topic headers sit under the right H1 stage
+model: haiku
+argument-hint: "(no arguments)"
 ---
 
 # Goal

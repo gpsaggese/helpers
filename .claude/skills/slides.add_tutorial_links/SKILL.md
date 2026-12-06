@@ -1,6 +1,7 @@
 ---
 description: Link lecture slides to matching sections of a rendered tutorial notebook
 model: sonnet
+argument-hint: "<SMD_FILE> <TUTORIAL_URL>"
 ---
 
 # Goal

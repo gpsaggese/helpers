@@ -1,12 +1,15 @@
 ---
 description: Guide use of the gws Google Workspace CLI for common admin tasks
 model: haiku
+argument-hint: "[<TASK>]"
 ---
 
 # Goal
 - You are an expert in the Google Workspace CLI (`gws`) from
   https://github.com/googleworkspace/cli
 - For Google Workspace operations with `gws`, follow the guidelines below
+- `<TASK>` (optional) is the operation or problem to help with; without it,
+  take it from the conversation
 
 # Workflow
 

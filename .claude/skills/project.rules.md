@@ -318,7 +318,7 @@
 ## Keep the Plan Correct
 
 - Check `[x]` a PR only when it is merged
-  - For a partly done PR, state the status in its entry
+  - For a partly done PR, mark it `[.]` and state the status in its entry
 - Make each version a deliverable that a person can run or demo
 - Do not copy content that lives elsewhere (papers, PRD, architecture): point to it
 - Change the plan in a PR, like code
@@ -396,6 +396,9 @@
 
 - Change a module: update its design doc, or the README of its component
 - Make a decision: add it to `03-decisions.md`
+- End a meeting or a Slack thread: within one day, copy the decisions and the tasks
+  to their place, see "Where to Record Each Thing" in
+  `docs/planning/all.plan_work.how_to_guide.md`
 - Finish a task: tick it in `04-plan.md` and add a row to the history of
   `07-progress.md`
 - Change the scope or the order of the work: edit the plan and log why
@@ -410,6 +413,6 @@
 ## Use the Standard Description
 
 - Write the description of every PR following the template
-  `.claude/templates/github_PR_description.template.md`
+  `.claude/templates/github_pr_description.template.md`
 - Link each non-obvious choice to its entry in `03-decisions.md`
 - Link the plan or spec section that the PR closes

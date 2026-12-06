@@ -869,23 +869,25 @@ def to_gsheet_tabs(
 
 
 # #############################################################################
-# Tabs stored in CSV files
+# Tabs stored in files
 # #############################################################################
 
 
-def _get_csv_prefix(csv_file: str) -> str:
+def _get_tab_file_prefix(file_name: str, ext: str) -> str:
     """
-    Get the prefix of the CSV files that store the tabs of a Google Sheet.
+    Get the prefix of the files that store the tabs of a document.
 
-    E.g., `dir/data.csv` -> `dir/data`, `dir/data.v2` -> `dir/data.v2`
+    E.g., with `.csv`: `dir/data.csv` -> `dir/data`,
+    `dir/data.v2` -> `dir/data.v2`
 
-    :param csv_file: file name passed by the user, with or without the `.csv`
+    :param file_name: file name passed by the user, with or without the
         extension
-    :return: file name without the `.csv` extension
+    :param ext: extension of the files, e.g., `.csv`
+    :return: file name without the extension
     """
-    prefix, ext = os.path.splitext(csv_file)
-    if ext != ".csv":
-        prefix = csv_file
+    prefix, file_ext = os.path.splitext(file_name)
+    if file_ext != ext:
+        prefix = file_name
     return prefix
 
 
@@ -926,56 +928,73 @@ def _decode_tab_name(tab_name_enc: str) -> str:
     return tab_name
 
 
-def get_tab_csv_file_name(output_file: str, tab_id: int, tab_name: str) -> str:
+def get_tab_file_name(
+    output_file: str, tab_id: int, tab_name: str, ext: str
+) -> str:
     """
-    Build the name of the CSV file that stores a tab of a Google Sheet.
+    Build the name of the file that stores a tab of a document.
 
-    The name is `<output_file without .csv>.<tab_id>.<tab_name>.csv`, where
+    The name is `<output_file without ext>.<tab_id>.<tab_name><ext>`, where
     the tab name is encoded to be safe in a file name.
 
-    E.g., `data.csv`, `1`, `My Data` -> `data.1.My Data.csv`
+    E.g., `data.csv`, `1`, `My Data`, `.csv` -> `data.1.My Data.csv`
 
     :param output_file: file name passed by the user, with or without the
-        `.csv` extension
-    :param tab_id: position of the tab in the Google Sheet, starting from 0
+        extension
+    :param tab_id: position of the tab in the document, starting from 0
     :param tab_name: name of the tab
-    :return: name of the CSV file storing the tab
+    :param ext: extension of the file, e.g., `.csv`
+    :return: name of the file storing the tab
     """
-    _LOG.debug(hprint.to_str("output_file tab_id tab_name"))
-    prefix = _get_csv_prefix(output_file)
+    _LOG.debug(hprint.to_str("output_file tab_id tab_name ext"))
+    prefix = _get_tab_file_prefix(output_file, ext)
     tab_name_enc = _encode_tab_name(tab_name)
-    tab_file = f"{prefix}.{tab_id}.{tab_name_enc}.csv"
+    tab_file = f"{prefix}.{tab_id}.{tab_name_enc}{ext}"
     _LOG.debug("return=%s", tab_file)
     return tab_file
 
 
-def get_tab_csv_files(input_file: str) -> List[Tuple[int, str, str]]:
+def get_tab_csv_file_name(output_file: str, tab_id: int, tab_name: str) -> str:
     """
-    Find the CSV files that store the tabs of a Google Sheet.
+    Build the name of the CSV file that stores a tab of a Google Sheet.
 
-    This is the inverse of `get_tab_csv_file_name()`. It looks in the dir of
-    `input_file` for the files named `<input_file without .csv>.<ID>.<name>.csv`
+    See `get_tab_file_name()`.
+    """
+    return get_tab_file_name(output_file, tab_id, tab_name, ".csv")
+
+
+def get_tab_files(
+    input_file: str, ext: str, *, allow_empty: bool = False
+) -> List[Tuple[int, str, str]]:
+    """
+    Find the files that store the tabs of a document.
+
+    This is the inverse of `get_tab_file_name()`. It looks in the dir of
+    `input_file` for the files named `<input_file without ext>.<ID>.<name><ext>`
     and ignores the other files.
 
     :param input_file: file name passed by the user, with or without the
-        `.csv` extension
+        extension
+    :param ext: extension of the files, e.g., `.csv`
+    :param allow_empty: return an empty list, instead of failing, if there are
+        no files
     :return: `(tab_id, tab_name, tab_file)` for each file, sorted by `tab_id`
         ```
         [(0, 'Sheet1', 'dir/data.0.Sheet1.csv'),
          (1, 'My Data', 'dir/data.1.My Data.csv')]
         ```
     """
-    _LOG.debug(hprint.to_str("input_file"))
-    prefix = _get_csv_prefix(input_file)
+    _LOG.debug(hprint.to_str("input_file ext allow_empty"))
+    prefix = _get_tab_file_prefix(input_file, ext)
     dir_name = os.path.dirname(prefix)
     prefix_name = os.path.basename(prefix)
-    # Match `<prefix>.<ID>.<encoded tab name>.csv`, e.g., `data.2.My Data.csv`.
+    # Match `<prefix>.<ID>.<encoded tab name><ext>`, e.g., `data.2.My Data.csv`.
     tab_file_re = re.compile(
         rf"""
         ^{re.escape(prefix_name)}
         \.(?P<tab_id>\d+)       # Position of the tab.
         \.(?P<tab_name_enc>.+)  # Encoded tab name.
-        \.csv$
+        {re.escape(ext)}$
         """,
         re.VERBOSE,
     )
@@ -988,9 +1007,12 @@ def get_tab_csv_files(input_file: str) -> List[Tuple[int, str, str]]:
             tab_id = int(match.group("tab_id"))
             tab_name = _decode_tab_name(match.group("tab_name_enc"))
             tab_files.append((tab_id, tab_name, tab_file))
-    hdbg.dassert_lt(0, len(tab_files), "No tab files found for '%s'", input_file)
+    if not allow_empty:
+        hdbg.dassert_lt(
+            0, len(tab_files), "No tab files found for '%s'", input_file
+        )
     # Sort by position, so that the order of the tabs is the same as the
-    # original Google Sheet.
+    # original document.
     tab_files = sorted(tab_files, key=lambda x: x[0])
     # Each tab must have its own position and name.
     hdbg.dassert_no_duplicates(
@@ -1001,6 +1023,15 @@ def get_tab_csv_files(input_file: str) -> List[Tuple[int, str, str]]:
     )
     _LOG.debug("Found %s tab files", len(tab_files))
     return tab_files
+
+
+def get_tab_csv_files(input_file: str) -> List[Tuple[int, str, str]]:
+    """
+    Find the CSV files that store the tabs of a Google Sheet.
+
+    See `get_tab_files()`.
+    """
+    return get_tab_files(input_file, ".csv")
 
 
 # #############################################################################
@@ -1022,6 +1053,63 @@ def _get_gdrive_service(credentials: "goasea.Credentials") -> "godisc.Resource":
         "drive", "v3", credentials=credentials, cache_discovery=False
     )
     return gdrive_service
+
+
+def get_google_file_name(credentials: "goasea.Credentials", file_id: str) -> str:
+    """
+    Get the name of a Google Drive file.
+
+    :param credentials: Google credentials object.
+    :param file_id: ID of the file.
+    :return: name of the file.
+    """
+    service = _get_gdrive_service(credentials)
+    metadata = (
+        service.files()
+        .get(fileId=file_id, fields="name", supportsAllDrives=True)
+        .execute()
+    )
+    file_name = metadata["name"]
+    return file_name
+
+
+def get_google_file_modified_time(
+    credentials: "goasea.Credentials", file_id: str
+) -> datetime.datetime:
+    """
+    Get the time of the last change of a Google Drive file.
+
+    :param credentials: Google credentials object.
+    :param file_id: ID of the file.
+    :return: time of the last change, with time zone.
+    """
+    service = _get_gdrive_service(credentials)
+    metadata = (
+        service.files()
+        .get(fileId=file_id, fields="modifiedTime", supportsAllDrives=True)
+        .execute()
+    )
+    # E.g., `2026-12-05T17:54:00.123Z`.
+    modified_time = datetime.datetime.fromisoformat(metadata["modifiedTime"])
+    return modified_time
+
+
+def export_google_file(
+    credentials: "goasea.Credentials", file_id: str, mime_type: str
+) -> bytes:
+    """
+    Export a Google Docs/Sheets/Slides file to a given format.
+
+    :param credentials: Google credentials object.
+    :param file_id: ID of the file.
+    :param mime_type: MIME type of the export format, e.g., `text/markdown`.
+    :return: content of the exported file.
+    """
+    service = _get_gdrive_service(credentials)
+    content = (
+        service.files().export(fileId=file_id, mimeType=mime_type).execute()
+    )
+    return content
 
 
 def _create_new_google_document(
@@ -1293,6 +1381,26 @@ def create_tmp_gsheet(
     )
     url = f"https://docs.google.com/spreadsheets/d/{file_id}/edit"
     _LOG.debug("Created temporary Google Sheet: '%s'", url)
+    return url
+
+
+def create_tmp_gdoc(credentials: "goasea.Credentials") -> str:
+    """
+    Create an empty temporary Google Doc with a timestamp in its name.
+
+    The Doc is created in the temporary Google Drive folder, so it inherits
+    the sharing settings of the folder.
+
+    :param credentials: Google credentials object.
+    :return: URL of the new Google Doc.
+    """
+    file_id = create_or_overwrite_with_timestamp(
+        "tmp_file",
+        _TMP_GDRIVE_FOLDER_ID,
+        file_type="docs",
+        credentials=credentials,
+    )
+    url = f"https://docs.google.com/document/d/{file_id}/edit"
     return url
 
 

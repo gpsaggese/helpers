@@ -1,6 +1,7 @@
 ---
 description: Make sure that the PDF rendering of a slide smd file is well formed
 model: haiku
+argument-hint: "<SMD_FILE>"
 ---
 
 # Goal

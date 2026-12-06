@@ -1,6 +1,7 @@
 ---
 description: Fix dassert in Python code
 model: haiku
+argument-hint: "<FILE>..."
 ---
 
 - I will pass you one or more files `<FILES>`

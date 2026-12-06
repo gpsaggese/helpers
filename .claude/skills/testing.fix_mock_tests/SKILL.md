@@ -1,6 +1,7 @@
 ---
 description: Remove mocking approach from unit tests
 model: haiku
+argument-hint: "<TEST_FILE> [--only_plan]"
 ---
 
 # Goal
@@ -9,6 +10,13 @@ model: haiku
 - Mocking often signals a design that could be more modular
   - Avoid mocking by designing code so dependencies are easy to control, not
     intercepted artificially
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
+  Plan with `--only_plan`"
+- Write the plan to `testing.fix_mock_tests.<INPUT_REF>.md`, then stop without
+  executing the skill
 
 # Workflow
 - Avoid mocking using the strategies below
@@ -119,6 +127,9 @@ model: haiku
   `.claude/skills/coding.rules.md`
 
 # Verification
+- [ ] `--only_plan` (check only this item): the plan is in
+      `testing.fix_mock_tests.<INPUT_REF>.md` in the current dir, has the `Generated
+      by` line, and nothing was executed
 - [ ] Run the tests and confirm they still pass
 - [ ] Confirm no mocking constructs (`Mock`, `patch`, `MagicMock`) remain
   unless truly unavoidable

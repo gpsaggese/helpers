@@ -1,6 +1,7 @@
 ---
 description: Fix call sites to pass positional/keyword args and name constants correctly
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal

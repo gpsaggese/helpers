@@ -1,6 +1,7 @@
 ---
 description: Lint the slides incrementally to follow the conventions
 model: haiku
+argument-hint: "<FILE> [<NUM_SLIDES>]"
 ---
 
 # Goal

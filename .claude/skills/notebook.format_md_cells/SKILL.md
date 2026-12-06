@@ -1,6 +1,7 @@
 ---
 description: Format the markdown cells of a notebook like slides
 model: haiku
+argument-hint: "<NOTEBOOK>"
 ---
 
 # Goal

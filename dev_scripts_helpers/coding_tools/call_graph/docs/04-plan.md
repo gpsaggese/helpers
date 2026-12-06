@@ -167,7 +167,7 @@
   is committed or merged
   - The PRs are cuts of the files listed in the table of the `v1` section, of about
     400 lines of non-test code each (the vendored libraries are not counted)
-  - Use `/github.split_branch_in_PRs` to cut them, in the order of the roadmap
+  - Use `/github_pr.split_branch` to cut them, in the order of the roadmap
   - File the GitHub issues for the `v1` PRs before opening them
 - The entries of `v1` say what was implemented, and what is missing before the
   merge

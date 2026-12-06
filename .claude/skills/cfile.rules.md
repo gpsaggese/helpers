@@ -5,7 +5,7 @@
 - Given file locations, create a vim quickfile cfile so that the user can navigate
   the proposed locations with a command like:
   ```bash
-  > vim -c "cfile cfile"
+  > vim -c "cfile <CFILE>"
   ```
 - The cfile has a format:
   ```verbatim
@@ -24,4 +24,6 @@ helpers/docs.md:8:1 [MEDIUM] Link to API docs is outdated (2023 version, current
 
 # File Name
 
-- The file should be saved in `cfile`, unless specified
+- A skill saves the file as `<TOPIC>.<ACTION>.<INPUT_REF>.cfile`, as in
+  `.claude/skills/skill.rules.md` `### Name the Output File`
+- Outside a skill, save the file in `cfile`, unless specified

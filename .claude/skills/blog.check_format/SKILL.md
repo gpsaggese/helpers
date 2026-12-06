@@ -1,6 +1,7 @@
 ---
 description: Check the format of a blog file
 model: haiku
+argument-hint: "(no arguments)"
 ---
 
 # Goal
@@ -36,14 +37,15 @@ model: haiku
 
 ## Report Violations
 
-- Report all violations in a file `cfile` using the format in
-  `.claude/skills/cfile.rules.md`
+- Report all violations in a file `blog.check_format.cfile` in the current dir
+  using the format in `.claude/skills/cfile.rules.md`
 
 ## Ask Users Whether to Fix the Problems
 - Print a list of problems with indices and ask the user which to fix
 
 # Verification
-- [ ] Confirm `cfile` lists concrete file and line references for each
-      violation
+- [ ] The output file is `blog.check_format.cfile` in the current dir
+- [ ] Confirm `blog.check_format.cfile` lists concrete file and line references
+      for each violation
 - [ ] Confirm each reported violation maps to a rule in
       `.claude/skills/blog.rules.md`

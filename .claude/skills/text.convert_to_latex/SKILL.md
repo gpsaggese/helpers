@@ -1,9 +1,11 @@
 ---
 description: Convert formulas in text to their Latex equivalent
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal
+- The user passes a file `<FILE>` with the text to convert
 - Convert formulas to Latex leaving the structure of the text exactly the same
 - Use the rules and conventions in `.claude/skills/latex.rules.md`
 

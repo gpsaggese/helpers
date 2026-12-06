@@ -49,7 +49,8 @@
 - `i git_merge_master`: Merge `origin/master` into the branch
 - `i git_branch_files`, `i git_branch_diff`: List or diff the changed files
 - `gh_info.sh`: Print the PR and the issue of the current branch
-- `tmux_reset.py`: Reset the window names of the session
+- `tmux_status.py --reset`: Reset the window names of the session and clear the
+  idle shells
 - ...
 
 ## Check and Merge
@@ -57,8 +58,8 @@
 - `gh_pr_run_checks.sh`: Print the CI state of the PR, rerun the checks, and
   print the state again
 - `i gh_watch`: Watch the workflows until they end
-- `/github.get_pr_ready_to_merge`: Get the PR ready for review and merge
-- `/github.get_pr_to_pass_ci_tests`: Fix the failing CI checks
+- `/github_pr.get_ready_to_merge`: Get the PR ready for review and merge
+- `/github_pr.pass_ci_tests`: Fix the failing CI checks
 
 ## Clean Up
 

@@ -102,6 +102,26 @@ class Test_git_pull(hunitest.TestCase):
         self.assert_equal(actual, expected, fuzzy_match=True, dedent=True)
 
 
+def _create_repo_on_feature_branch(dir_name: str) -> None:
+    """
+    Create a repo with one commit on `master` and `feature` checked out.
+
+    :param dir_name: dir of the repo to create
+    """
+    hsystem.system(f"git init {dir_name}")
+    hsystem.system(f"git -C {dir_name} checkout -b master")
+    # Don't depend on the global `git` config.
+    opts = [
+        "-c user.name=test",
+        "-c user.email=test@example.com",
+        "-c commit.gpgsign=false",
+        "-c core.hooksPath=/dev/null",
+    ]
+    opts = " ".join(opts)
+    hsystem.system(f"git -C {dir_name} {opts} commit --allow-empty -m Init")
+    hsystem.system(f"git -C {dir_name} checkout -b feature")
+
+
 # #############################################################################
 # Test_git_fetch_master
 # #############################################################################
@@ -112,52 +132,169 @@ class Test_git_fetch_master(hunitest.TestCase):
     Test `git_fetch_master()`.
     """
 
+    def helper(
+        self,
+        main_master_in_worktree: bool,
+        sub_master_in_worktree: bool,
+        submodules: bool,
+        dry_run: bool,
+        expected: str,
+    ) -> None:
+        """
+        Run `git_fetch_master()` in a repo with a submodule and check calls.
+
+        :param main_master_in_worktree: check out `master` of the main repo
+            in a separate worktree
+        :param sub_master_in_worktree: check out `master` of the submodule in
+            a separate worktree
+        :param submodules: passed to `git_fetch_master()`
+        :param dry_run: passed to `git_fetch_master()`
+        :param expected: expected `ctx.run()` calls
+        """
+        # Prepare inputs.
+        scratch_dir = os.path.realpath(self.get_scratch_space())
+        main_dir = os.path.join(scratch_dir, "main")
+        sub_origin_dir = os.path.join(scratch_dir, "sub_origin")
+        sub_dir = os.path.join(main_dir, "sub")
+        _create_repo_on_feature_branch(main_dir)
+        _create_repo_on_feature_branch(sub_origin_dir)
+        hsystem.system(
+            f"git -C {main_dir} -c protocol.file.allow=always "
+            f"submodule add {sub_origin_dir} sub"
+        )
+        hsystem.system(f"git -C {sub_dir} branch master origin/master")
+        if main_master_in_worktree:
+            worktree_dir = os.path.join(scratch_dir, "main_worktree")
+            hsystem.system(
+                f"git -C {main_dir} worktree add {worktree_dir} master"
+            )
+        if sub_master_in_worktree:
+            worktree_dir = os.path.join(scratch_dir, "sub_worktree")
+            hsystem.system(
+                f"git -C {sub_dir} worktree add {worktree_dir} master"
+            )
+        ctx = httestlib._build_mock_context_returning_ok()
+        # Run test.
+        with hsystem.cd(main_dir):
+            hltltagi.git_fetch_master(
+                ctx, submodules=submodules, dry_run=dry_run
+            )
+        # Check outputs.
+        actual = _get_ctx_run_calls(ctx).replace(sub_dir, "<sub_dir>")
+        self.assert_equal(actual, expected, fuzzy_match=True, dedent=True)
+
     def test1(self) -> None:
         """
         Test that fetching with `submodules=True` also fetches submodules.
         """
         # Prepare inputs.
-        ctx = httestlib._build_mock_context_returning_ok()
+        main_master_in_worktree = False
+        sub_master_in_worktree = False
         submodules = True
+        dry_run = False
         # Prepare outputs.
         expected = """
         call('git fetch origin master:master', echo=False)
-        call("git submodule foreach 'git fetch origin master:master'", echo=False)
+        call('git -C <sub_dir> fetch origin master:master', echo=False)
         """
         # Run test.
-        hltltagi.git_fetch_master(ctx, submodules=submodules)
-        # Check outputs.
-        actual = _get_ctx_run_calls(ctx)
-        self.assert_equal(actual, expected, fuzzy_match=True, dedent=True)
+        self.helper(
+            main_master_in_worktree,
+            sub_master_in_worktree,
+            submodules,
+            dry_run,
+            expected,
+        )
 
     def test2(self) -> None:
         """
         Test that `submodules=False` fetches only the main repo.
         """
         # Prepare inputs.
-        ctx = httestlib._build_mock_context_returning_ok()
+        main_master_in_worktree = False
+        sub_master_in_worktree = False
         submodules = False
+        dry_run = False
         # Prepare outputs.
         expected = """
         call('git fetch origin master:master', echo=False)
         """
         # Run test.
-        hltltagi.git_fetch_master(ctx, submodules=submodules)
-        # Check outputs.
-        actual = _get_ctx_run_calls(ctx)
-        self.assert_equal(actual, expected, fuzzy_match=True, dedent=True)
+        self.helper(
+            main_master_in_worktree,
+            sub_master_in_worktree,
+            submodules,
+            dry_run,
+            expected,
+        )
 
     def test3(self) -> None:
         """
         Test that `dry_run=True` skips the `git fetch` call.
         """
         # Prepare inputs.
-        ctx = httestlib._build_mock_context_returning_ok()
+        main_master_in_worktree = False
+        sub_master_in_worktree = False
+        submodules = True
+        dry_run = True
+        # Prepare outputs.
+        expected = ""
         # Run test.
-        hltltagi.git_fetch_master(ctx, dry_run=True)
-        # Check outputs.
-        actual = _get_ctx_run_calls(ctx)
-        self.assertEqual(actual, "")
+        self.helper(
+            main_master_in_worktree,
+            sub_master_in_worktree,
+            submodules,
+            dry_run,
+            expected,
+        )
+
+    def test4(self) -> None:
+        """
+        Test that only the main repo skips local `master` when it is checked
+        out in another worktree.
+        """
+        # Prepare inputs.
+        main_master_in_worktree = True
+        sub_master_in_worktree = False
+        submodules = True
+        dry_run = False
+        # Prepare outputs.
+        expected = """
+        call('git fetch origin master', echo=False)
+        call('git -C <sub_dir> fetch origin master:master', echo=False)
+        """
+        # Run test.
+        self.helper(
+            main_master_in_worktree,
+            sub_master_in_worktree,
+            submodules,
+            dry_run,
+            expected,
+        )
+
+    def test5(self) -> None:
+        """
+        Test that only the submodule skips local `master` when it is checked
+        out in another worktree.
+        """
+        # Prepare inputs.
+        main_master_in_worktree = False
+        sub_master_in_worktree = True
+        submodules = True
+        dry_run = False
+        # Prepare outputs.
+        expected = """
+        call('git fetch origin master:master', echo=False)
+        call('git -C <sub_dir> fetch origin master', echo=False)
+        """
+        # Run test.
+        self.helper(
+            main_master_in_worktree,
+            sub_master_in_worktree,
+            submodules,
+            dry_run,
+            expected,
+        )
 
 
 # #############################################################################
@@ -407,6 +544,23 @@ class Test_git_branch_create(hunitest.TestCase):
         # Prepare outputs.
         expected = """
         call('/repo/git_branch_create.py --branch_name HelpersTask999_Foo --issue_id 999 --repo_short_name amp --suffix 02 --no_only_branch_from_master --no_check_branch_name --no_create_pr --no_abort_if_not_clean --dry_run', echo=False)
+        """
+        # Run test.
+        self.helper(kwargs, expected)
+
+    def test3(self) -> None:
+        """
+        Test that `skip_branch_exists_check` and `no_fetch` append their flags.
+        """
+        # Prepare inputs.
+        kwargs = {
+            "branch_name": "HelpersTask999_Foo",
+            "skip_branch_exists_check": True,
+            "no_fetch": True,
+        }
+        # Prepare outputs.
+        expected = """
+        call('/repo/git_branch_create.py --branch_name HelpersTask999_Foo --skip_branch_exists_check --no_fetch', echo=False)
         """
         # Run test.
         self.helper(kwargs, expected)
@@ -1216,10 +1370,10 @@ class Test_git_branch_copy(hunitest.TestCase):
         new_branch_name = "HelpersTask1_Foo_2"
         # Prepare outputs.
         expected = f"""
-        call('invoke git_add_all_untracked', echo=False)
-        call('git clean -fd', echo=False)
         call('invoke git_merge_master --abort-if-not-ff --no-auto-merge', echo=False)
-        call("git checkout master && invoke git_branch_create --branch-name '{new_branch_name}'", echo=False)
+        call("git checkout master && invoke git_branch_create --branch-name '{new_branch_name}' --skip-branch-exists-check --no-fetch", echo=False)
+        call("git ls-files -o --exclude-standard -z | grep -zvE '(^|/)(tmp\\\\.[^/]*|[^/]*\\\\.log)$' | xargs -0 git add", echo=False)
+        call('git clean -fd', echo=False)
         call('git merge --squash --ff {curr_branch_name} && git reset HEAD', echo=False)
         """
         # Run test.
@@ -1349,10 +1503,10 @@ class Test_git_branch_copy(hunitest.TestCase):
         submodules = True
         # Prepare outputs.
         expected = f"""
-        call('invoke git_add_all_untracked', echo=False)
-        call('git clean -fd', echo=False)
         call('invoke git_merge_master --abort-if-not-ff --no-auto-merge --submodules', echo=False)
-        call("git checkout master && invoke git_branch_create --branch-name '{new_branch_name}'", echo=False)
+        call("git checkout master && invoke git_branch_create --branch-name '{new_branch_name}' --skip-branch-exists-check --no-fetch", echo=False)
+        call("git ls-files -o --exclude-standard -z | grep -zvE '(^|/)(tmp\\\\.[^/]*|[^/]*\\\\.log)$' | xargs -0 git add", echo=False)
+        call('git clean -fd', echo=False)
         call('git merge --squash --ff {curr_branch_name} && git reset HEAD', echo=False)
         """
         # Run test.
@@ -1371,6 +1525,123 @@ class Test_git_branch_copy(hunitest.TestCase):
         # Check outputs.
         actual = _get_ctx_run_calls(ctx)
         self.assert_equal(actual, expected, fuzzy_match=True, dedent=True)
+
+    def helper_lookup(
+        self,
+        new_branch_name: str,
+        skip_git_merge_master: bool,
+        expected_lookups: str,
+        expected_create_cmd: str,
+    ) -> None:
+        """
+        Run `git_branch_copy()` creating a new branch and check the outputs.
+
+        :param new_branch_name: name passed by the user (empty to
+            auto-generate it)
+        :param skip_git_merge_master: value forwarded to `git_branch_copy()`
+        :param expected_lookups: expected `does_branch_exist()` calls
+        :param expected_create_cmd: expected `ctx.run()` command creating
+            the branch
+        """
+        # Prepare inputs.
+        ctx = httestlib._build_mock_context_returning_ok()
+        curr_branch_name = "HelpersTask1_Foo"
+        # Run test.
+        with (
+            umock.patch.object(
+                hgit, "get_branch_name", return_value=curr_branch_name
+            ),
+            umock.patch.object(
+                hgit,
+                "get_branch_next_name",
+                return_value="HelpersTask1_Foo_2",
+            ),
+            umock.patch.object(
+                hgit, "does_branch_exist", return_value=False
+            ) as mock_does_branch_exist,
+        ):
+            hltltagi.git_branch_copy(
+                ctx,
+                new_branch_name=new_branch_name,
+                skip_git_merge_master=skip_git_merge_master,
+            )
+        # Check outputs.
+        actual_lookups = "\n".join(map(str, mock_does_branch_exist.mock_calls))
+        self.assert_equal(
+            actual_lookups, expected_lookups, fuzzy_match=True, dedent=True
+        )
+        actual_calls = _get_ctx_run_calls(ctx).split("\n")
+        actual_create_cmd = [c for c in actual_calls if "git_branch_create" in c]
+        self.assert_equal(
+            "\n".join(actual_create_cmd),
+            expected_create_cmd,
+            fuzzy_match=True,
+            dedent=True,
+        )
+
+    def test8(self) -> None:
+        """
+        Test that an auto-generated name is not looked up, since it is free.
+        """
+        # Prepare inputs.
+        new_branch_name = ""
+        skip_git_merge_master = False
+        # Prepare outputs.
+        expected_lookups = ""
+        expected_create_cmd = """
+        call("git checkout master && invoke git_branch_create --branch-name 'HelpersTask1_Foo_2' --skip-branch-exists-check --no-fetch", echo=False)
+        """
+        # Run test.
+        self.helper_lookup(
+            new_branch_name,
+            skip_git_merge_master,
+            expected_lookups,
+            expected_create_cmd,
+        )
+
+    def test9(self) -> None:
+        """
+        Test that a user-provided name is looked up exactly once.
+        """
+        # Prepare inputs.
+        new_branch_name = "HelpersTask1_Bar"
+        skip_git_merge_master = False
+        # Prepare outputs.
+        expected_lookups = """
+        call('HelpersTask1_Bar', 'all')
+        """
+        expected_create_cmd = """
+        call("git checkout master && invoke git_branch_create --branch-name 'HelpersTask1_Bar' --skip-branch-exists-check --no-fetch", echo=False)
+        """
+        # Run test.
+        self.helper_lookup(
+            new_branch_name,
+            skip_git_merge_master,
+            expected_lookups,
+            expected_create_cmd,
+        )
+
+    def test10(self) -> None:
+        """
+        Test that `--no-fetch` is not passed when master was not merged.
+        """
+        # Prepare inputs.
+        new_branch_name = "HelpersTask1_Bar"
+        skip_git_merge_master = True
+        # Prepare outputs.
+        expected_lookups = """
+        call('HelpersTask1_Bar', 'all')
+        """
+        expected_create_cmd = """
+        call("git checkout master && invoke git_branch_create --branch-name 'HelpersTask1_Bar' --skip-branch-exists-check", echo=False)
+        """
+        # Run test.
+        self.helper_lookup(
+            new_branch_name,
+            skip_git_merge_master,
+            expected_lookups,
+            expected_create_cmd,
+        )
 
 
 # #############################################################################
@@ -1436,6 +1707,21 @@ class Test_git_branch_subset_copy(hunitest.TestCase):
         # Prepare outputs.
         expected = """
         call('/repo/git_branch_subset_copy.py --from_file files.txt --pr 17 --method linear_scan --dst_dir /tmp/dst --dry_run', echo=False)
+        """
+        # Run test.
+        self.helper(kwargs, expected)
+
+    def test3(self) -> None:
+        """
+        Test that `files` is quoted and passed as a single CLI option.
+        """
+        # Prepare inputs.
+        kwargs = {
+            "files": "a.py b.py",
+        }
+        # Prepare outputs.
+        expected = """
+        call("/repo/git_branch_subset_copy.py --files 'a.py b.py'", echo=False)
         """
         # Run test.
         self.helper(kwargs, expected)

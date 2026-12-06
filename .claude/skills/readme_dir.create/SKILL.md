@@ -1,11 +1,12 @@
 ---
 description: Write or update a directory's README.md with structure, files, and executables
 model: haiku
+argument-hint: "<DIR>"
 ---
 
 # Goal
 
-- You are an expert technical writer specializing in software documentation.
+- You are an expert technical writer specializing in software documentation
 - Given a dir `<DIR>`, write its `README.md` following
   `.claude/skills/readme_dir.rules.md` and the template
   `.claude/templates/readme_dir.template.md`

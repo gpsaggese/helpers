@@ -58,12 +58,21 @@
 - If a task's spec is unclear or incomplete, follow "Ask for Clarification Before
   Executing an Unclear Plan" above instead of guessing
 
+## Create Only a Plan with `--only_plan`
+
+- Follow `.claude/skills/skill.rules.md` section "Create Only a Plan with
+  `--only_plan`"
+  - Do not change the task status in the input `<FILE>`
+- Describe each task, in execution order, with also:
+  - The dependencies
+  - The repo, branch, PR, and PR base
+- Write `<NUM>` where a GH issue or PR number does not exist yet
+
 ## Track Task Status
 
-- Mark each task's status in the `### Solution` checklist as work proceeds
-  - `[ ]` not started
-  - `[.]` in progress (e.g., dispatched, or a run in progress)
-  - `[x]` done
+- Follow `.claude/skills/plan.rules.md` section "Keep the Plan Updated"
+- Mark the status and add the notes in the `### Solution` checklist
+  - A task that is dispatched, with the run in progress, is `[.]`
 
 ## The User Owns Commit and Merge Decisions
 

@@ -24,6 +24,8 @@ This directory has no subdirectories.
   - Test super-repo setup in thin environment
 - `tmux.py`
   - Create and manage tmux sessions for development
+- `tmux_status.py`
+  - Print the program running in every tmux pane and its state
 
 # Description of Executables
 
@@ -117,6 +119,67 @@ This directory has no subdirectories.
 - Create tmux session:
   ```bash
   > tmux.py
+  ```
+
+## `tmux_status.py`
+
+### What It Does
+
+- Prints the program running in every tmux pane (e.g., `claude code`, `pytest`,
+  `vim`, empty for an idle shell)
+- Infers the state of each pane from its processes and last output:
+  `running` (blue), `blocked` on the user (red), `done` (green), `dead`, or `-`
+- Renames the windows to match their programs (e.g., `cc.run`, `cc.blocked`, or
+  `cc.done` for Claude Code, empty for an idle shell without a user-chosen
+  name), unless `--no_update` is passed
+- Sets each pane title to its window name, except for Claude Code panes
+- With `--reset`, empties the names of the idle windows (naming `helpers` the
+  first one in a `helpers_root` dir) and runs `clear` only in the panes where an
+  interactive shell waits for a command and the screen shows more than a prompt
+- Draws the report as a table using `tabulate`, unless `--no_tabulate` is passed
+- With `--daemon`, clears the screen and refreshes the report every 5 seconds
+  (see `--interval`)
+
+### Examples
+
+- List the panes of the current tmux session:
+  ```bash
+  > tmux_status.py
+  ```
+
+- List the panes of a specific tmux session:
+  ```bash
+  > tmux_status.py --session notes1
+  ```
+
+- List the panes of all the tmux sessions:
+  ```bash
+  > tmux_status.py --all_sessions
+  ```
+
+- List the panes without renaming the windows:
+  ```bash
+  > tmux_status.py --no_update
+  ```
+
+- Show which windows would be renamed:
+  ```bash
+  > tmux_status.py --dry_run
+  ```
+
+- Reset the window names and clear the idle shells:
+  ```bash
+  > tmux_status.py --reset
+  ```
+
+- Refresh the report every 5 seconds:
+  ```bash
+  > tmux_status.py --daemon
+  ```
+
+- Print a plain report, without the table borders:
+  ```bash
+  > tmux_status.py --no_tabulate
   ```
 
 ## `test_helpers.sh`

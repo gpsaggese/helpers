@@ -1,127 +1,32 @@
-This document contains the rules to follow when working with GitHub issues,
-projects, branches, and Pull Requests
+This document contains the rules to follow when working with GitHub, shared by
+issues, projects, branches, and Pull Requests
 
-# Issues and Projects
+# Related Rules
 
-## Prefix Issue Titles With a Project Tag
+- Branches and Pull Requests: `.claude/skills/github_pr.rules.md`
+- Issues: `.claude/skills/github_issue.rules.md`
+- Projects: `.claude/skills/github_project.rules.md`
 
-- Start the title of every issue in a project with `<TAG>: `, where `<TAG>` is the
-  project name (e.g., `Noesis`)
-  - **Bad**: `Get the team gelled together`
-  - **Good**: `Noesis: Get the team gelled together`
+# Repos to Analyze
 
-- Put a roadmap ID right after the tag, separated by a space
-  - **Bad**: `Noesis_PR_M12 Add auction result tables`
-  - **Good**: `Noesis: PR_M12 Add auction result tables`
+## Resolve the Repo Arguments
 
-- Use the same tag for all the issues of one project, so the issues sort and filter
-  together
-
-## Drop Redundant Words From Titles
-
-- Write the tag once, at the front
-  - **Bad**: `Organize Noesis codebase into components`
-  - **Good**: `Noesis: Organize codebase into components`
-
-- Do not repeat in the title what the issue number already carries, e.g., a branch
-  ID like `UmdTask639_`
-  - **Bad**: `Noesis: Follow up to UmdTask639_Noesis_PR_S11`
-  - **Good**: `Noesis: Follow up to PR_S11`
-
-- Keep a second mention of the tag when it is the subject of the sentence
-  - **Good**: `Noesis: Prove that Noesis improves over a single-sided market`
-
-## Link Child Issues to Their Parent
-
-- Start the body of a child issue with the links that place it in the plan
-  ```
-  Parent: #640
-
-  Architecture: #742
-
-  Depends on: #744
-  ```
-- Add every child issue of a tagged parent to the same project as the parent
-
-## Handle Each Project Item Type Differently
-
-- Read `content.type` of each project item before acting on it
-  - `Issue`: apply the title rules above
-  - `PullRequest`: leave the title unchanged, it follows the branch convention
-    (see `## Name Branches After the Issue`)
-  - `DraftIssue`: has no issue number, so `gh issue edit` cannot change it; list it
-    and let the user decide
-
-## Read All the Items of a Project
-
-- Always pass `--limit` to `gh project item-list`, since the default is 30 items
-  ```bash
-  > gh project item-list <NUM> --owner <OWNER> --limit 500 --format json
-  ```
-- Compare the number of items read with `items.totalCount` from
-  `gh project view <NUM> --owner <OWNER> --format json`
-
-## Get the Project Scope Before Reading a Project
-
-- Reading a project needs the `read:project` scope
-  - The error is `your authentication token is missing required scopes
-    [read:project]`
-- Ask the user to grant it with this command in the prompt
-  ```
-  ! gh auth refresh -h github.com -s read:project
-  ```
-  - Do not run it with a tool: it waits for a browser and a device code, and times
-    out
-  - `-h github.com` is required in a non-interactive shell, otherwise the command
-    prints `--hostname required when not running interactively`
-
-# Branches and Pull Requests
-
-## Name Branches After the Issue
-
-- Name a branch `<Repo>Task<NUM>_<Description>`, where `<NUM>` is the issue number
-  - **Good**: `UmdTask640_Noesis_PR_S4_spec`
-  - **Good**: `HelpersTask1273_Get_Mac_tests_to_pass`
-- Add a `_<N>` suffix for the next branch of the same issue
-  (`HelpersTask1273_Get_Mac_tests_to_pass_4`)
-- Skills find the issue of a branch from the `Task<NUM>` token, so keep it intact
-
-## Write a Linux-Friendly PR Title
-
-- Write a one-line title
-- Use only letters, digits, spaces, `_`, `-`, and `:`
-  - **Bad**: `Fix tests & lint (macOS)`
-  - **Good**: `Fix tests and lint on macOS`
-
-## Describe the PR With the Template
-
-- Write the PR description following the template
-  `.claude/templates/github_PR_description.template.md`
-- Write the plan to split a branch into PRs following the template
-  `.claude/templates/github_PR_plan.template.md`
-- Do not invent test counts or results: run the tests or ask the user
-
-## Stage Files Explicitly
-
-- Never run `git add -A` or `git add .`: it stages untracked junk (logs, `tmp.*`
-  files, `.pkl` caches)
-- Stage by path and review `git status --short` before each commit
-  - **Bad**
+- Accept zero or more `<REPO_ARG>`, each in one of these forms
+  - **URL**: e.g., `https://github.com/gpsaggese/gpsaggese.github.io`
+  - **Mnemonic**: a short name from the table below
+  - **No argument**: the repo of the current dir
     ```bash
-    > git add -A
-    ```
-  - **Good**
-    ```bash
-    > git add <FILE1> <FILE2>
-    > git status --short
+    > gh repo view --json nameWithOwner -q .nameWithOwner
     ```
 
-## Report Status on the PR
+| Mnemonic      | `<OWNER>/<REPO>`                | Issue prefix  |
+| :------------ | :------------------------------ | :------------ |
+| `helpers`     | `gpsaggese/helpers`             | `HelpersTask` |
+| `umd_classes` | `gpsaggese/gpsaggese.github.io` | `UmdTask`     |
 
-- Post the result of a local or CI run as a PR comment
-  ```bash
-  > gh pr comment <PR_NUM> --body "GitHub CI checks passing"
-  ```
+- Resolve each argument to one `<OWNER>/<REPO>` and remove the duplicates
+- Stop and ask the user for an unknown mnemonic, do not guess the repo
+- Report the list of resolved repos before the analysis
 
 # Safe Use of the GitHub CLI
 
@@ -158,6 +63,13 @@ projects, branches, and Pull Requests
 
 ## Name the Files Generated by a Skill
 
-- Name a generated file `<TYPE>-<TOPIC>.<ACTION>.<EXT>` as in
+- Name a generated file `<TOPIC>.<ACTION>.<INPUT_REF>.<EXT>` as in
   `.claude/skills/skill.rules.md` `## Generated File Naming`
-  - **Good**: `plan-github.update_project.md`
+  - **Good**: `github_project.tag_issues.Noesis.md`
+
+# Applying the Fixes
+
+## Report Before Changing
+
+- Write one table of violations with the rule, the item URL, and the proposed fix
+- Apply the fixes only as in `## Propose Before Applying`

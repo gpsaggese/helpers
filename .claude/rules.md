@@ -63,6 +63,12 @@ Based on the files that you need to operate, read and follow the corresponding r
   - The rules `.claude/skills/asana.rules.md`
   - For the plan: the template `.claude/templates/asana_plan.template.md`
 
+## Email
+
+- For an email file, a draft, or a reply you MUST follow:
+  - The rules `.claude/skills/email.rules.md`
+  - For an email file: the template `.claude/templates/email.template.md`
+
 ## TODO Files
 
 - For a TODO / task queue file organized by execution stage (e.g.,
@@ -72,11 +78,17 @@ Based on the files that you need to operate, read and follow the corresponding r
 
 - For GitHub issues, projects, branches, and PRs you MUST follow the rules
   `.claude/skills/github.rules.md`
+- For branches and PRs you MUST also follow the rules
+  `.claude/skills/github_pr.rules.md`
+- For GitHub issue titles and fields you MUST also follow the rules
+  `.claude/skills/github_issue.rules.md`
+- For GitHub projects and pipelines you MUST also follow the rules
+  `.claude/skills/github_project.rules.md`
 
 ## GitHub PR Plan
 
 - For splitting a branch into a sequence of PRs you MUST follow the template
-  `.claude/templates/github_PR_plan.template.md`
+  `.claude/templates/github_pr_split_plan.template.md`
 
 ## Project Docs
 
@@ -100,7 +112,7 @@ Based on the files that you need to operate, read and follow the corresponding r
 ## GitHub PR Description
 
 - For writing the description of a PR you MUST follow the template
-  `.claude/templates/github_PR_description.template.md`
+  `.claude/templates/github_pr_description.template.md`
 
 ## Cfile
 
@@ -209,7 +221,7 @@ Based on the files that you need to operate, read and follow the corresponding r
 ## Paper Rating
 
 - For rating an academic paper from 1 to 5 you MUST follow:
-  - The rules `.claude/skills/paper.rules.md`
+  - The rules `.claude/skills/paper_rating.rules.md`
   - The template `.claude/templates/paper_rating.template.md`
 
 # Books and Lectures

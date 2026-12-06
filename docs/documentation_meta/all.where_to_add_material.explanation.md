@@ -122,8 +122,8 @@
   - Home: `docs/tools/ai/all.auto_task.how_to_guide.md`
 - Table of skills for the whole flow, from idea to merged PR
   - Belongs in: `docs/planning/all.plan_work.how_to_guide.md`
-- What `/github.get_pr_to_pass_ci_tests` does
-  - Home: `.claude/skills/github.get_pr_to_pass_ci_tests/SKILL.md`
+- What `/github_pr.pass_ci_tests` does
+  - Home: `.claude/skills/github_pr.pass_ci_tests/SKILL.md`
   - A how-to guide only names the skill and says when to run it
 - The size cap of a PR and the reason for it
   - How-to guide: states the number

@@ -131,21 +131,13 @@ and the `README.md` tracking table
     orchestrates the code and does not duplicate it
 - `Project 2` and `Project 3` are alternatives that are specified less and have no
   milestones
-- Any project can have a difficulty, but write it only in the `**Difficulty**` bullet
-  and never in the title
 - Write each field as a top-level bullet, e.g., `- **Project Objective**: ...`, and
   nest the tasks under `- **Tasks**:`
 - Use the fields in this order:
-  1. `**Difficulty**: <N> (<Easy|Medium|Hard>)` (optional)
-  2. `**Project Objective**`: one or two sentences with the goal to optimize
-  3. `**Dataset Suggestions**`
-  4. `**Tasks**`
-  5. `**Bonus Ideas (Optional)**`
-- Use this difficulty ladder for the `**Difficulty**` value:
-  - `1 (Easy)`: one dataset, one model or one API path, basic use of the tool
-  - `2 (Medium)`: feature engineering, comparing several models or methods, tuning
-  - `3 (Hard)`: several data sources or an advanced feature of the tool, plus
-    evaluation of uncertainty, robustness, or trade-offs
+  1. `**Project Objective**`: one or two sentences with the goal to optimize
+  2. `**Dataset Suggestions**`
+  3. `**Tasks**`
+  4. `**Bonus Ideas (Optional)**`
 
 ## Dataset Suggestions
 

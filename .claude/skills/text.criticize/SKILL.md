@@ -1,9 +1,11 @@
 ---
 description: Read, criticize, and propose improvements for text
 model: opus
+argument-hint: "<FILE>"
 ---
 
 # Goal
+- The user passes a file `<FILE>` with the text to review
 - Review and criticize the text (markdown, blog posts, documentation)
 - Identify mistakes and improvement opportunities, focusing on factual errors,
   rather than style suggestions
@@ -65,10 +67,11 @@ model: opus
   helpers/docs.md:8 [MEDIUM] Link to API docs is outdated (2023 version, current is 2024)
   ```
 
-- Save this in a file related to the file being processed
-  `<DIR>/<FILE>.CRITICIZE.md`
+- Save this in `text.criticize.<INPUT_REF>.md` in the current dir
+  - `<INPUT_REF>` comes from `<FILE>`, as in
+    `.claude/skills/skill.rules.md` `### Name the Output File`
   - E.g., `msml610/lectures_source/Lesson03.1-Knowledge_representation.txt`
-    -> `msml610/lectures_source/Lesson03.1-Knowledge_representation.CRITICIZE.txt`
+    -> `text.criticize.Lesson03.1-Knowledge_representation.md`
 
 ## Wait for User Approval
 - Wait for user to:
@@ -77,6 +80,6 @@ model: opus
 - Once approved, implement the selected changes
 
 # Verification
+- [ ] The output file is `text.criticize.<INPUT_REF>.md` in the current dir
 - [ ] Confirm the cfile follows `.claude/skills/cfile.rules.md`
 - [ ] Confirm every issue has a severity level and a file:line reference
-- [ ] Confirm the output file `<DIR>/<FILE>.CRITICIZE.md` was created

@@ -1,6 +1,7 @@
 ---
 description: Turn an idea into a product requirements doc (PRD) for a project
 model: opus
+argument-hint: "<IDEA> [<DOCS_DIR>]"
 ---
 
 # Goal

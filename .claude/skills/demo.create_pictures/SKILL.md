@@ -1,11 +1,15 @@
 ---
-description: Generate image prompts per storyboard slide and write them to demo_images.md
+description: Generate image prompts per storyboard slide and write them to a prompt file
 model: haiku
+argument-hint: "<STORYBOARD>"
 ---
 
 # Goal
 - Given the text of a storyboard for a presentation, generate an image prompt
-  for each slide and save the result to `demo_images.md`
+  for each slide and save the result to `<OUTPUT_FILE>`
+  - `<OUTPUT_FILE>` is `demo.create_pictures.<INPUT_REF>.md` in the current dir
+  - `<INPUT_REF>` comes from `<STORYBOARD>`, as in
+    `.claude/skills/skill.rules.md` `### Name the Output File`
 
 # Workflow
 
@@ -32,15 +36,17 @@ model: haiku
   ```
 
 ## Create the Output File
-- Write the prompts to `demo_images.md`, for use with this command:
+- Write the prompts to `<OUTPUT_FILE>`, for use with this command:
   ```bash
   > ./helpers_root/dev_scripts_helpers/documentation/generate_images.py \
-     -i demo_images.md \
-     --dst_dir demo_images.md.figs
+     -i <OUTPUT_FILE> \
+     --dst_dir <OUTPUT_FILE>.figs
   ```
 
 # Verification
-- [ ] Confirm `demo_images.md` has one prompt per storyboard slide
+- [ ] The output file is
+      `demo.create_pictures.<INPUT_REF>.md` in the current dir
+- [ ] Confirm `<OUTPUT_FILE>` has one prompt per storyboard slide
 - [ ] Confirm each prompt follows the CHARACTERS / STYLE ANCHOR / SETTINGS /
       CAMERA format
-- [ ] Run `generate_images.py` against `demo_images.md` and confirm it succeeds
+- [ ] Run `generate_images.py` against `<OUTPUT_FILE>` and confirm it succeeds

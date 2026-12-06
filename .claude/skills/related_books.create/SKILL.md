@@ -1,11 +1,12 @@
 ---
 description: Create or update related_books.md for a dir from its content
 model: sonnet
+argument-hint: "<DIR>"
 ---
 
 # Goal
 
-- You are an expert in the literature of the field and in technical writing.
+- You are an expert in the literature of the field and in technical writing
 - Given a dir `<DIR>`, create or update the file `<DIR>/related_books.md`, which lists
   all the books related to the content of `<DIR>`
 - Follow the rules `.claude/skills/related_books.rules.md`
@@ -24,12 +25,12 @@ model: sonnet
 - If it does not exist, create it
 - If `<DIR>` has books in an old format, merge them into the new file
   - E.g., a `related_books.md` with only one line per book, `book_list.md`,
-    `book_info.md`, `book_info.tsv`, `books.md`
+    `book_list.gather_info.*.{md,tsv}`, `book_info.{md,tsv}`, `books.md`
   - E.g., the `Related books`, `Books`, `Recommended Reading`, and `Books & Learning
     Resources` sections of `book_map.md`, `resources.md`, and slide files
   - Rename the old file with `git mv` when it is a plain list of books that has no
     other use, e.g., `book_list.md`
-  - Do not delete `book_info.md` and `book_info.tsv`, which
+  - Do not delete the files `book_list.gather_info.*` and `book_info.*`, which
     `.claude/skills/book_list.gather_info/SKILL.md` generates
   - Do not remove the book lists inside `book_map.md` and similar files
   - Delete another old file with `git rm`, only after every book of the old file is

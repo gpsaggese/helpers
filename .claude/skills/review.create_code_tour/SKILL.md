@@ -1,6 +1,7 @@
 ---
 description: Write code_tour.md, a leveled checklist to understand the code, docs, and tests of a dir
 model: sonnet
+argument-hint: "[<DIR>]"
 ---
 
 # Goal

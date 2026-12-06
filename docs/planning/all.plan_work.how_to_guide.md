@@ -41,6 +41,30 @@
 - One task maps to one or more PRs
   - A PR is the unit of review
 
+## Where to Record Each Thing
+
+- **Goal**: keep one place for each kind of information, so that the team finds it
+  - "Being organized is a competitive advantage"
+- Rules of thumb:
+  - Everything about coding and implementation goes in GitHub and in the repo
+  - GitHub issues and comments are ephemeral
+  - Research goes in Google Docs
+  - Slack and email are ephemeral: copy what matters to the right place
+- The place for each kind of information is:
+
+| What                                        | Where                     |
+| :------------------------------------------ | :------------------------ |
+| Implementation decisions and their status   | `03-decisions.md`         |
+| What to build and in which order            | `04-plan.md`              |
+| What is done and learned                    | `07-progress.md`          |
+| Tasks, with owner and ETA                   | GitHub issues             |
+| Research, research decisions, meeting notes | Google Doc of the project |
+
+- After each meeting or Slack thread, within one day:
+  - Add a dated entry to the Google Doc
+  - Open a PR to update `03-decisions.md` and `04-plan.md`, if they changed
+  - File a GitHub issue for each new task
+
 ## Capture an Idea
 
 - **Goal**: keep track of the work that could be done, with low friction
@@ -165,7 +189,8 @@
   - One component or one milestone task per PR
   - Respect the size cap in
     [`docs/coding/all.submit_code_for_review.how_to_guide.md`](/docs/coding/all.submit_code_for_review.how_to_guide.md#stick-to-smaller-prs)
-  - Use the template `.claude/templates/github_PR_plan.template.md` to split a big PR
+  - Use the template `.claude/templates/github_pr_split_plan.template.md` to
+    split a big PR
 - Delegate a task list to an AI agent with the `auto_task` flow
   - See
     [`docs/tools/ai/all.auto_task.how_to_guide.md`](/docs/tools/ai/all.auto_task.how_to_guide.md)
@@ -309,7 +334,8 @@
 
 - Write the description of every PR as described in
   `.claude/skills/project.rules.md` section "PR Description"
-  - `/github.find_name_for_pr` writes a draft of it in `pr_description.md`
+  - `/github_pr.write_title_and_description` writes a draft of it in
+    `github_pr.write_title_and_description.<INPUT_REF>.description.md`
 - Link the PR to its issue as described in "Filing Process" in
   [`docs/work_organization/all.use_github.how_to_guide.md`](/docs/work_organization/all.use_github.how_to_guide.md#filing-process)
   or in the contribution guide of the repo
@@ -390,13 +416,13 @@
   claude> /testing.write_unit_tests <file>
 
   # Make the PR green and describe it.
-  claude> /github.get_pr_to_pass_local_tests
-  claude> /github.get_pr_to_pass_ci_tests
-  claude> /github.get_pr_ready_to_merge
-  claude> /github.find_name_for_pr
+  claude> /github_pr.pass_local_tests
+  claude> /github_pr.pass_ci_tests
+  claude> /github_pr.get_ready_to_merge
+  claude> /github_pr.write_title_and_description
 
   # Only if the PR is too big.
-  claude> /github.split_branch_in_PRs
+  claude> /github_pr.split_branch
 
   # After review comments.
   claude> /auto_task.restack
@@ -542,7 +568,7 @@
   // Repo skills
   // - coding_qa.review reviews Python files for bugs, suggests fixes, and proposes test cases.
   // - coding.improve_code_for_humans improves readability and debuggability.
-  // - github.describe_pr_for_review describes PRs in a fixed format, scores complexity and quality, and suggests a review order.
+  // - github_pr.describe describes PRs in a fixed format, scores complexity and quality, and suggests a review order.
 
 - **Gates**:
   - A human reviews each PR
@@ -685,7 +711,7 @@
   - `.claude/skills/architecture.rules.md`, see
     [Follow the Architecture Rules](#follow-the-architecture-rules)
   - `.claude/templates/project_*.template.md`
-  - `.claude/templates/github_PR_description.template.md`
+  - `.claude/templates/github_pr_description.template.md`
   - `.claude/templates/auto_task.template.md`
   - `.claude/templates/specs.template.md`
-  - `.claude/templates/github_PR_plan.template.md`
+  - `.claude/templates/github_pr_split_plan.template.md`

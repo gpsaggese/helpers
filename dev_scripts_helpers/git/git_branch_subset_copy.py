@@ -9,6 +9,9 @@ Create a new branch in a different directory with a subset of files.
   `~/src/other_client`:
 > git_branch_subset_copy.py --from_file files.txt --dst_dir ~/src/other_client
 
+- Copy files passed directly, as a space-separated list:
+> git_branch_subset_copy.py --files "a.py dir/b.md" --dst_dir ~/src/other_client
+
 Import as:
 
 import dev_scripts_helpers.git.git_branch_subset_copy as dsggibsc
@@ -17,9 +20,11 @@ import dev_scripts_helpers.git.git_branch_subset_copy as dsggibsc
 import argparse
 import logging
 import os
+import shlex
 
 import helpers.hdbg as hdbg
 import helpers.hgit as hgit
+import helpers.hio as hio
 import helpers.hparser as hparser
 import helpers.hsystem as hsystem
 
@@ -36,6 +41,8 @@ def _copy_branch_subset(
     pr: int = 0,
     method: str = "auto",
     dst_dir: str = "",
+    *,
+    files: str = "",
     dry_run: bool = False,
 ) -> None:
     """
@@ -44,22 +51,30 @@ def _copy_branch_subset(
     Same parameters as `invoke git_branch_subset_copy`.
     """
     # Validate inputs.
-    if pr > 0:
-        hdbg.dassert_eq(from_file, "")
-        # Use PR-based file list.
-        from_file = f"pr{pr}.files.txt"
-    hdbg.dassert_ne(
-        from_file,
-        "",
-        "from_file or --pr must be provided",
+    hdbg.dassert_eq(
+        sum([bool(from_file), bool(files), pr > 0]),
+        1,
+        "Exactly one of from_file, files, or --pr must be provided",
     )
     hdbg.dassert_ne(
         dst_dir,
         "",
         "dst_dir must be provided",
     )
-    hdbg.dassert_file_exists(from_file)
     hdbg.dassert_dir_exists(dst_dir)
+    if pr > 0:
+        # Use PR-based file list.
+        from_file = f"pr{pr}.files.txt"
+    # Resolve the file list and `dst_dir` before `chdir()`, since relative
+    # paths refer to the current dir.
+    dst_dir = os.path.abspath(dst_dir)
+    if from_file:
+        hdbg.dassert_file_exists(from_file)
+        lines = hio.from_file(from_file).split("\n")
+        files_to_copy = [line.strip() for line in lines if line.strip()]
+    else:
+        files_to_copy = files.split()
+    hdbg.dassert_lt(0, len(files_to_copy), "No files to copy")
     # Get next branch name.
     branch_name = hgit.get_branch_next_name(method=method)
     _LOG.info("branch_name='%s'", branch_name)
@@ -88,12 +103,11 @@ def _copy_branch_subset(
             cmd += " --no-check-branch-name"
         hsystem.system(cmd, suppress_output=False)
         # Copy files from current directory to destination directory.
-        with open(from_file) as f:
-            files_to_copy = [line.strip() for line in f if line.strip()]
         _LOG.info("Copying %d files to destination", len(files_to_copy))
+        files_as_str = " ".join(shlex.quote(f) for f in files_to_copy)
         cmd = (
             f"copy_across_clients.py --dir1 {original_dir} --dir2 {dst_dir} "
-            f"--from_file {from_file}"
+            f"--files {files_as_str}"
         )
         hsystem.system(cmd)
         # Copy pytest script if using PR mode.
@@ -122,6 +136,13 @@ def _parse() -> argparse.ArgumentParser:
         type=str,
         default="",
         help="Path to file containing list of files to copy",
+    )
+    parser.add_argument(
+        "--files",
+        type=str,
+        default="",
+        help="Space-separated list of files to copy, relative to the current "
+        "dir",
     )
     parser.add_argument(
         "--pr",
@@ -160,6 +181,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
         args.pr,
         args.method,
         args.dst_dir,
+        files=args.files,
         dry_run=args.dry_run,
     )
 

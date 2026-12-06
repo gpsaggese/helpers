@@ -485,7 +485,7 @@ Paths use current file names (two files were renamed, see 0.2).
 - [ ] git/all.manual_flow: best file. Rename (e.g.,
   all.git_github_automation.reference.md); split the task / skill table
   (reference) from the workflows (how-to); no TOC, several H1s, typo `cluade>`;
-  the skill writes `github_PR_plan.md`; tasks git_branch_subset_copy and
+  the skill writes `github_pr.split_branch.<INPUT_REF>.md`; tasks git_branch_subset_copy and
   git_patch_create are missing. Merge policy conflicts with git.how_to_guide
   (squash `gh pr merge -s --admin` vs `--no-ff` and "do not merge yourself").
   Pick one
@@ -535,7 +535,7 @@ Paths use current file names (two files were renamed, see 0.2).
   is now in dev_scripts_helpers/coding_tools/), edgar/ and amp/ examples
 - [ ] thin_environment/*: the file list in thin_environment.reference is wrong
   (real: sync_super_repo.sh, test_helpers.sh, test_super_repo.sh,
-  create_all_helpers_links.py, tmux_reset.py, README.md); package lists do not
+  create_all_helpers_links.py, tmux_status.py, README.md); package lists do not
   match the real requirements files; links pinned to old-org blobs; stale
   dev_scripts/client_setup/ paths
 
@@ -544,7 +544,7 @@ Paths use current file names (two files were renamed, see 0.2).
 ### 2.1 DELETE
 - [ ] docs/onboarding/all.reading_list.reference.md (5 generic links)
 - [ ] docs/onboarding/all.literature_review.reference.md (2015-19 trading papers;
-  the format is in .claude/skills/paper.rules.md and
+  the format is in .claude/skills/paper_rating.rules.md and
   .claude/templates/paper_rating.template.md)
 - [ ] docs/onboarding/all.organize_email.how_to_guide.md (personal Gmail setup)
 - [ ] docs/onboarding/all.track_time_with_hubstaff.how_to_guide.md (GUI
@@ -635,7 +635,7 @@ Paths use current file names (two files were renamed, see 0.2).
   docs.rules.md; keep a 40-line human summary
 - [ ] blogging/all.write_blog -> .claude/skills/blog.rules.md
 - [ ] planning/all.plan_work: move the PR description template to
-  .claude/templates/pr_description.template.md (for github.find_name_for_pr)
+  .claude/templates/pr_description.template.md (for github_pr.write_title_and_description)
 - [ ] tools/codebase/all.imports_and_packages -> coding.rules.md section "Imports
   and Packages" (keep the helpers layer hierarchy)
 - [ ] tools/dev_system/all.create_a_runnable_dir + all.create_a_super_repo_with_helpers
@@ -645,7 +645,7 @@ Paths use current file names (two files were renamed, see 0.2).
 - [ ] tools/dev_system/all.dealing_with_missing_dependencies -> pytest.rules.md
   or coding.rules.md
 - [ ] tools/git/all.git.how_to_guide -> new .claude/skills/git.rules.md (only
-  git.* / github.* skills exist today) + SHRINK
+  git.* / github_pr.* skills exist today) + SHRINK
 - [ ] tools/linter/all.amp_fix_md_links.explanation -> markdown.rules.md (no
   link or figure conventions there yet)
 - [ ] tools/notebooks/all.jupyter_notebook -> notebook.rules.md (missing:
@@ -655,8 +655,8 @@ Paths use current file names (two files were renamed, see 0.2).
 
 ### 2.4 SHRINK
 - [ ] coding/all.submit_code_for_review: the checklist is enforced by
-  github.get_pr_ready_to_merge and github.find_name_for_pr. Keep a 30-line PR
-  etiquette page + "edit AI output"
+  github_pr.get_ready_to_merge and github_pr.write_title_and_description. Keep
+  a 30-line PR etiquette page + "edit AI output"
 - [ ] coding/all.code_design: merge into architecture.rules.md and docs.add_content
 - [ ] documentation_meta/all.gdocs: 15 lines or delete (gws.use skill, pandoc)
 - [ ] onboarding/all.development_setup: PuTTY, tmux.conf, bashrc are dotfile
@@ -669,10 +669,10 @@ Paths use current file names (two files were renamed, see 0.2).
   email from `gh`; "improve your English" -> text.humanize), all.scrum (keep the
   lightweight sprint), all.organize_your_work, all.contributor_feedback (metrics
   like "writes beautiful code" change with AI), all.buildmeister (manual issue
-  filing is covered by github.get_pr_to_pass_ci_tests + pytest.fix_ci_tests),
+  filing is covered by github_pr.pass_ci_tests + pytest.fix_ci_tests),
   all.datapull_DAGmeister, all.inframeister (alert triage becomes agent-first),
   all.asana_utils, all.rollout (to a checklist), all.use_github (branch / PR
-  naming is in auto_task.rules.md and github.find_name_for_pr)
+  naming is in auto_task.rules.md and github_pr.write_title_and_description)
 - [ ] blogging/all.ghost_platform: delete the Jekyll / Hugo notes and the
   10-screenshot GUI walkthrough
 - [ ] build_system/all.pytest_allure.how_to_guide: buckets and IP

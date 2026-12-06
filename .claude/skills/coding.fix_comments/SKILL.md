@@ -1,6 +1,7 @@
 ---
 description: Update docstrings and comments in a Python file without changing logic
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 - Given the passed Python file

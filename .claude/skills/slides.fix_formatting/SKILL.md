@@ -1,6 +1,7 @@
 ---
-description: Fix slide formatting: semantic tags, bold, LaTeX, punctuation, unicode, emoji
+description: "Fix slide formatting: semantic tags, bold, LaTeX, punctuation, unicode, emoji"
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal
