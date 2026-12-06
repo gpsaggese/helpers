@@ -89,14 +89,4 @@
 # Summarize PR
 `/github.describe_pr_for_review`
 
-# PR review
-
-// Add a check for each of this in dev_scripts_helpers/repo_checks/check_list.md
-
-- Each file should have lint_text.py run
-- Markdown should have bullet points
-- Use the standard way of tracking work
-- No binary file
-- The inputs / outputs should be read / written to the Google Drive
-
 # Gdocs review
