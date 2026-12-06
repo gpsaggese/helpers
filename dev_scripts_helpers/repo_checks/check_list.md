@@ -2,6 +2,16 @@
 
 ## Check format
 
+```
+## CHK1: <group descr>
+
+### `CHK1.1`: <check descr>
+
+- **How**: code|llm|agent
+- **Current how**: <how it's current implemented>
+- **Impl**: 
+```
+
 - Format of an item:
   ```markdown
   - `CHK<group>.<item>`: what it does
@@ -24,11 +34,10 @@
     - A script with actions adds a line `(--action <ACTION>)`
     - See `## Scripts and Actions`
   - `n/a`: nothing exists and no home is chosen
-- Paths are relative to the repo root, `umd_classes3/`
+
 - Placeholders
   - `<N>`: issue number
   - `<PROJECT_PATH>`: `class_project/<course>/<Term><Year>/projects/<PROJECT_DIR>/`
-
 
 ## CHK1: PR Title and Branch
 
