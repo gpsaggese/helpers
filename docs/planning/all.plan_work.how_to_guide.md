@@ -209,56 +209,24 @@
 - **Goal**: every design, plan, and PR follows the same architectural decisions, so
   that the code of different projects is organized in the same way
 - The rules live in `.claude/skills/architecture.rules.md`
-  - Each rule has a tag `ARCH<N>.<M>`, e.g., `ARCH2.5`
-  - Cite the tag in the design docs, the plan, the specs, and the PR description
+  - Each rule has a tag `ARCH<N>.<M>`, e.g., `ARCH3.2`
   - Do not copy the text of a rule into a doc (DRY)
-- Apply the rules at each phase of the flow:
-  - **Define**: `02-design.architecture.md` and `02.<N>-design.<component>.md`
-    - Organize the system in layers, with one responsibility per layer: `ARCH1.1`
-    - Keep I/O and external services apart from the business logic: `ARCH1.2`
-    - Keep the interfaces between layers small and one-directional: `ARCH1.3`
-    - Model the sequential processing as a pipeline of stages with explicit data
-      flow: `ARCH2.1`, `ARCH2.2`
-    - Choose how to run the pipeline:
-      - One script with `hselect_action` if the stages share dependencies, runtime,
-        and schedule: `ARCH2.3`, `ARCH2.4`
-      - One executable per stage, linked by files on disk, if they do not:
-        `ARCH2.5`
-    - Group the data that crosses a boundary in data classes: `ARCH4.3`
-    - Validate the input once, at the system boundary: `ARCH5.1`
-  - **Plan**: `04-plan.md` and the specs in `05-tasks.md`
-    - Cut the PRs along the lines of the architecture, e.g., one PR per layer or
-      per pipeline stage: `ARCH1.1`, `ARCH2.2`
-    - Put the data classes in the first PR, before the stages that use them:
-      `ARCH4.3`
-    - Make each PR testable alone: `ARCH7.1`, `ARCH7.2`
-  - **Build**: the code of each PR
-    - Keep the signatures simple, with a config object for many options, a data
-      class for many return values, and no change to the inputs: `ARCH3.1`,
-      `ARCH3.2`, `ARCH3.3`, `ARCH3.4`
-    - Pass data through arguments and return values, never through globals:
-      `ARCH4.1`, `ARCH4.2`
-    - Fail fast on a bad configuration: `ARCH5.2`
-    - Name the stages `_<action_name>()` and keep each module focused:
-      `ARCH6.1`, `ARCH6.2`
-    - Declare the configuration and structure the script as in `ARCH8.1`, `ARCH8.2`
-  - **Test**: unit tests for the pure logic and integration tests for the
-    infrastructure layer: `ARCH7.1`, `ARCH7.2`
+- The skills apply the rules, so you do not need to remember them
+  - `/architecture.write_design` checks the design against them
+  - `/auto_task.create_plan_for_feature` cuts the PRs along them
+  - Code written by an agent follows them through `.claude/rules.md`
+- Cite the tag in the design docs, the plan, the specs, the PR description, and the
+  review comments
+  - E.g., "Split this function: `ARCH1.1`"
 - Record a departure from a rule as a decision in `03-decisions.md`
   - Cite the tag that the decision departs from
-  - E.g., `` ### `D<N>` (Run all the stages in one script although their runtimes differ) ``
-    with the text "Departs from `ARCH2.5` because ..."
-- Check the rules in the review of the design and of each PR
-  - Quote the tag in the review comment, e.g., "Split this function: `ARCH1.2`"
 - E.g., `research/Estimate_academic_paper_quality` follows the rules:
-  - The stages are selected with `hselect_action`: `ARCH2.3`
+  - The stages are selected with `hselect_action`: `ARCH3.2`
     - See `research/Estimate_academic_paper_quality/estimate_paper_quality.py`
-  - The dataclasses are in a module that imports nothing of the project: `ARCH4.3`
+  - The dataclasses are in a module that imports no other module of the project:
+    `ARCH1.3`, `ARCH2.3`
     - See `research/Estimate_academic_paper_quality/epq_types.py`
-  - The rater is pure code and the LLM function is injected: `ARCH1.2`, `ARCH7.1`
-    - See `research/Estimate_academic_paper_quality/epq_rater.py` and
-      `research/Estimate_academic_paper_quality/epq_extractor.py`
-  - Each module imports only the modules of a lower layer: `ARCH1.1`
+  - A unit test checks that each module imports only the allowed modules: `ARCH1.3`
     - See `research/Estimate_academic_paper_quality/test/test_epq_import_graph.py`
 
 ## Create an End-to-End Plan
@@ -584,6 +552,8 @@
   - Review and merge: a human merges
 
 # Software Project Documents
+
+// TODO(ai_gp): Move to all.plan_work.reference.md?
 
 - **Goal**: map each generic document of a software project to the file that stores
   it
