@@ -3,9 +3,14 @@
 ## Summary
 
 - This document describes how we plan and track the work of a software project:
-  - Write one end-to-end plan that says what to build and in which order
-  - Execute the plan one small, reviewable PR at a time
-  - Keep a log of everything done, including decisions
+  - **Define**: what to build and how
+    - Write one end-to-end plan that says what to build and in which order
+  - **Plan**: in which order
+  - **Build**: one reviewed PR at a time
+    - Execute the plan one small, reviewable PR at a time
+  - **Close**: update the docs
+    - Keep a log of everything done, including decisions
+
 - This document gives the order of the steps and the points where a human decides
   - The formats of the docs live in `.claude/skills/project.rules.md`
   - The skeletons to copy live in `.claude/templates/project_*.template.md`
@@ -45,11 +50,13 @@
 
 - **Goal**: keep one place for each kind of information, so that the team finds it
   - "Being organized is a competitive advantage"
-- Rules of thumb:
+
+- **Rules of thumb**:
   - Everything about coding and implementation goes in GitHub and in the repo
   - GitHub issues and comments are ephemeral
   - Research goes in Google Docs
   - Slack and email are ephemeral: copy what matters to the right place
+
 - The place for each kind of information is:
 
 | What                                        | Where                     |
@@ -67,14 +74,16 @@
 
 ## Capture an Idea
 
-- **Goal**: keep track of the work that could be done, with low friction
+- **Goal**: keep track of the work that could be done
 - Flow:
   1. You have an idea and no time to think it through or execute it now
   2. Put a note in a Google Doc (Gdoc) for your future self
      - Use suggestion mode, so that other people can track the change
      - Once in a while, accept all the changes
-  3. When the idea is picked, turn it into a file `research/ideas/<name>.md`
+  3. An idea can become a research idea (e.g., `research/ideas/<name>.md`)
      - Run `/research_idea.format` to make the file follow the standard template
+  4. An idea becomes a feature or a tool that can be implemented with this
+     flow
 - Why use a Gdoc:
   - We keep track of work that could be done
   - Planning is simpler: someone who is blocked can open the Gdoc and choose a
@@ -86,12 +95,11 @@
 - Alternatives to a Gdoc:
   - A shared planning note in the repo
   - A clearly marked exploratory issue
-  - A link to the idea from the relevant work, so that the team can find it
 
 ## From Idea to Merged PR
 
-- **Goal**: the sequence of skills that takes a complex software project from an idea to
-  merged code
+- **Goal**: the sequence of skills that takes a complex software project from an idea
+  to merged code
 - The flow has four phases:
   - **Define**: what to build and how
   - **Plan**: in which order

@@ -9,7 +9,7 @@
 | :----------------------- | :------- | :--------------------------------------- |
 | `file_size`              | `CHK7.1` | no file over `--max_size_kb` (512)       |
 
-# Flow
+# Idea
 
 - These docs describe the tools that automate the review of a PR and of a chunk of
   code (GitHub issue `HelpersTask1451`)
@@ -48,8 +48,8 @@
 - `--config` passes a config setting all potential parameters, disabling checks
   - E.g., `--max_size_kb`
 
-- /Users/saggese/src/umd_classes3/helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md
-  is a first attempt
+- Write the report following the instructions
+  `dev_scripts_helpers/repo_checks/write_report.md`
 
 ### Usage Examples
 

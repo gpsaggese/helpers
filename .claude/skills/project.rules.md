@@ -1,6 +1,10 @@
-- This file contains the conventions for the docs that plan and track a project: the
-  doc set, the PRD, the design docs, the plan, the progress log, and the decisions
-  log
+- This file contains the conventions for the docs that plan and track a project:
+  - The doc set
+  - The PRD
+  - The design docs
+  - The plan
+  - The progress log
+  - The decisions log
 - The conventions are the same for any project in any repo
   - Rules specific to one repo (e.g., fork flow, naming) live in the docs of that
     repo
