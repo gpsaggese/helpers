@@ -12,7 +12,7 @@
   - `07-progress.md`
   - `08-how_we_work.md`
 - The docs of every project use the fixed slot numbers of
-  [`docs/planning/all.plan_work.how_to_guide.md`](/docs/planning/all.plan_work.how_to_guide.md#name-the-docs-with-a-slot-number)
+  [`.claude/skills/project.rules.md`](/.claude/skills/project.rules.md#name-the-docs-with-a-slot-number)
   - A missing doc leaves its slot empty
   - `README.md` and the docs that are not in the doc set have no number
 - The docs are found by file name: the content was not checked against

@@ -130,50 +130,20 @@
 
 ## Plan Documents
 
-- The place of the docs, the doc set, what each doc answers, and its cluster are
-  defined in `.claude/skills/project.rules.md` sections
-  _"Keep All the Docs in One Dir"_, _"Use One Doc per Question"_, and
-  _"Name the Docs with a Slot Number"_
-- The plan and the specs are defined in `.claude/skills/project.rules.md` sections
-  _"Keep One Plan"_ and _"Write a Spec for a Complex PR"_
-
-## Organize the Docs of a Project
-
 - **Goal**: a newcomer finds the right doc without asking
-- Write `docs/README.md` as the index of the docs
-  - E.g., `research/Noesis/docs/README.md`
-  - Follow `.claude/skills/project.rules.md` section _"Write an Index in
-    docs/README.md"_
-- Write the onboarding doc, the glossary, and the design docs as described in
-  `.claude/skills/project.rules.md` section _"Project Docs"_
+- All the docs of a project live in its `docs/` dir
+  - E.g., `research/Noesis/docs/`
+- The doc set, the slot numbers, the formats, the index in `docs/README.md`, and the
+  links to requirements and decisions are defined in
+  [`project.rules.md`](/.claude/skills/project.rules.md)
+  - Start with `04-plan.md`, `07-progress.md`, and `08-how_we_work.md`
+  - Add the other docs only when the project needs them
 - Write a README for each executable and for each dir, so that a newcomer knows how
   to run the code
   - See [Document the Executables](#document-the-executables)
-- Create a C4 diagram of the system following `.claude/skills/C4.rules.md`
-  - E.g., `research/Estimate_academic_paper_quality/docs/02-design.architecture.md`
-  - Put a short refresher of the C4 levels before the first diagram: Context,
-    Container, Component, and Code, each with a one-line definition
-  - Write it once, in `02-design.architecture.md`, and say which levels the doc
-    draws
-- Make every reference to a file in a doc clickable
-  - E.g., a path like `research/Estimate_academic_paper_quality/docs/01-prd.md`
-  - Follow `.claude/skills/project.rules.md` section
-    _"Make File References Clickable"_
-
-- Write every requirement and every decision as an H3, so that other docs link it
-  - Requirement in `01-prd.md`: `` ### `R3` (Bibliographic source) ``
-  - Decision in `03-decisions.md`:
-    `` ### `D7` (The pipeline computes the base name with a public helper) ``
-  - Use the same style for both: the id in code, then the title in parentheses
-  - Refer to it with a link to its header, never with a bare id
-    - E.g.,
-      ```text
-      [`R3`](/research/Estimate_academic_paper_quality/docs/01-prd.md#r3-bibliographic-source)
-      [`D7`](/research/Estimate_academic_paper_quality/docs/03-decisions.md#d7-the-pipeline-computes-the-base-name-with-a-public-helper)
-      ```
-  - The ids are stable: never reuse them and never renumber them
-  - Follow `.claude/skills/project.rules.md` section
-    _"Link Requirements and Decisions"_
+- Draw the C4 diagram of the system as in
+  [`C4.rules.md`](/.claude/skills/C4.rules.md)
+  - `/architecture.write_design` does it
 
 ## The Loop
 
@@ -233,47 +203,31 @@
 
 - **Goal**: one canonical file that says what to build and in which order, so that
   anyone (human or agent) can pick the next PR without asking
-- Create the file `04-plan.md` in the `docs/` dir of the project
+- The file is `04-plan.md` in the `docs/` dir of the project
   - E.g., `research/Noesis/docs/04-plan.md`
-  - Draft it with `/project.create_plan`
-- Steps to create it:
-  1. Write the problem and the goal, and point to the background (paper, PRD,
-     architecture doc)
-  2. List the components, the candidate solutions, and their open questions
-  3. Split the work into versions, where each version can be run and demoed
-  4. Write the PR entries of the next version in detail, and file GitHub issues
-     only for them
-     - See _"Structure the Plan File"_ in `.claude/skills/project.rules.md`
-  5. Review the plan before executing it
-     - See `/auto_task.criticize`
+  - Draft it with `/project.create_plan`, see [Plan](#plan)
+- The plan says the goal, the components, the versions (each one can be run and
+  demoed), and the PRs of each version
+  - Write the PRs of the next version in detail, and file GitHub issues only for them
+  - The structure, the PR entries, and the way to change the plan are in
+    [`project.rules.md`](/.claude/skills/project.rules.md) section _"Plan File"_
+- Review the plan before executing it
 - To break a complex feature into a PR plan with specs for the complex PRs, see
   `/auto_task.create_plan_for_feature`
-
-### Rules for the Plan
-
-- The structure of the file, the format of a PR entry, the naming and checking of
-  PRs, and how to change the plan are in `.claude/skills/project.rules.md` section
-  _"Plan File"_
-- Copy the template `.claude/templates/project_plan.template.md`
 
 ## Keep a Progress Log
 
 - **Goal**: one file that records everything done, including decisions
   - A new person sees what happened and why without asking
-- Create the file `07-progress.md` next to the plan
+- The file is `07-progress.md`, next to the plan
   - E.g., `research/Noesis/docs/07-progress.md`
-  - Copy the template `.claude/templates/project_progress.template.md`
-  - The structure and the rules of the log are in `.claude/skills/project.rules.md`
-    section _"Progress Log"_
-- Update the log in the PR that finishes the task
-  - Draft the update with `/project.update_progress`
-
-### Record Decisions
-
+- Update the log in the PR that finishes the task, see
+  [Update Docs and Close GH Issue](#update-docs-and-close-gh-issue)
 - Record every non-obvious choice in `03-decisions.md`
   - E.g., `research/Noesis/docs/03-decisions.md`
-  - The format is in `.claude/skills/project.rules.md` section _"Decisions Log"_
-  - Copy the template `.claude/templates/project_decisions.template.md`
+- The formats of the two logs are in
+  [`project.rules.md`](/.claude/skills/project.rules.md) sections _"Progress Log"_
+  and _"Decisions Log"_
 
 ## How to Document Research
 
@@ -294,11 +248,12 @@
 
 ## Write a Project Meta-Doc
 
-- Create the file `08-how_we_work.md` in the `docs/` dir of the project
+- **Goal**: a newcomer reads one file and knows how the team works on the project
+- The file is `08-how_we_work.md` in the `docs/` dir of the project
   - E.g., `research/Noesis/docs/08-how_we_work.md`
-- Copy the template `.claude/templates/project_how_we_work.template.md`
-  - The goal, the content, and when to update it are in
-    `.claude/skills/project.rules.md` section _"Write the Meta-Doc"_
+  - The content and when to update it are in
+    [`project.rules.md`](/.claude/skills/project.rules.md) section
+    _"Write the Meta-Doc"_
 
 // TODO(gp): Does it belong here?
 - Treat a bulleted task list in an issue or in a review comment as work to do
@@ -553,14 +508,11 @@
 
 # Software Project Documents
 
-// TODO(ai_gp): Move to all.plan_work.reference.md?
-
-- **Goal**: map each generic document of a software project to the file that stores
-  it
-  - Paths are relative to the `docs/` dir of the project, unless stated otherwise
-  - Start with `04-plan.md`, `07-progress.md`, and `08-how_we_work.md`
-    - Add the other files only when needed
-  - Clusters and formats: `.claude/skills/project.rules.md`
+- The list of the documents of a software project, with the question that each one
+  answers and its slot number, is in
+  [`project.rules.md`](/.claude/skills/project.rules.md) section
+  _"Use One Doc per Question"_
+  - The naming rules are in section _"Name the Docs with a Slot Number"_
 
 // TODO(ai_gp): Make a mermaid graph
 - Flow of the files:
@@ -571,95 +523,6 @@
                                         |
                                         +--> PR merged --> 07-progress.md, 03-decisions.md
   ```
-
-## Name the Docs with a Slot Number
-
-- **Goal**: `ls docs/` lists the docs in the order a person reads them
-- Name a doc `<slot>-<role>.md`
-  - `-` splits the slot from the role
-  - `.` inside the role splits its parts, e.g., `design.architecture`
-  - `.` inside the slot marks a child of the slot doc, e.g., `02.1-design.gateway.md`
-- A kind of doc has the same slot in every project:
-
-  | Slot   | File                           |
-  | :----- | :----------------------------- |
-  | `01`   | `01-prd.md`                    |
-  | `02`   | `02-design.architecture.md`    |
-  | `02.N` | `02.<N>-design.<component>.md` |
-  | `03`   | `03-decisions.md`              |
-  | `04`   | `04-plan.md`                   |
-  | `05`   | `05-tasks.md`                  |
-  | `07`   | `07-progress.md`               |
-  | `08`   | `08-how_we_work.md`            |
-  | `09`   | `09-onboarding.md`             |
-  | `10`   | `10-glossary.md`               |
-
-- Skip the slot of a missing doc: do not shift the other docs
-  - E.g., a project with no plan has `03-decisions.md` and `07-progress.md`
-- Number the component designs `02.1`, `02.2`, ... in pipeline order
-  - Pipeline order is the order in which the data flows through the system
-- Do not number `README.md`, `idea.md`, or a doc that is not in the table
-  - E.g., a marketing plan, a demo guide, or the files in `findings/`
-- The full rules are in `.claude/skills/project.rules.md` section
-  _"Name the Docs with a Slot Number"_
-
-## Product
-
-- **`idea.md`**: vision / one-pager
-  - Location: `<project>/idea.md`, not in `docs/`
-  - Content: problem, opportunity, why the project exists, findings from users
-- **`01-prd.md`**: PRD (Product Requirements Document)
-  - Content: users, goals, success metrics, scope, non-goals, user stories
-  - Format: one H3 per requirement, `` ### `R<N>` (<Title>) ``
-- **`04-plan.md`**: roadmap
-  - Content: versions and milestones over time
-
-## Design
-
-- **`02-design.architecture.md`**: technical spec / design doc (RFC) of the whole
-  system
-  - Content: architecture, components, data flow, alternatives, risks
-  - Add a C4 diagram, see `.claude/skills/C4.rules.md`
-  - Open the diagram section with a short refresher of the C4 levels (Context,
-    Container, Component, Code)
-- **`02.<N>-design.<component>.md`**: one doc per component
-  - E.g., API spec, data model / schema, UX/UI designs, security and privacy review
-  - Content depends on the component: endpoint contracts, entities and migrations,
-    wireframes, threat model
-- **`03-decisions.md`**: ADRs (Architecture Decision Records)
-  - Content: context, decision, consequences
-  - Format: one H3 per decision, `` ### `D<N>` (<Decision title>) ``
-
-## Execution
-
-- **`04-plan.md`**: implementation plan
-  - Content: ordered, testable PR entries with dependencies and complexity
-- **`05-tasks.md`**: queue of PRs for `auto_task`
-  - Written by `/auto_task.create_plan_for_feature` from `04-plan.md`
-  - Holds the spec of each complex PR: design, unit test plan, risks and limitations
-  - The test plan and the risks of a PR live here: no separate file
-- **`07-progress.md`**: progress log
-  - Content: dated record of what was done, decisions made, blockers, next steps
-- **GitHub issues**: owners, blockers, known issues
-  - See
-    [`docs/work_organization/all.use_github.how_to_guide.md`](/docs/work_organization/all.use_github.how_to_guide.md)
-
-## Onboarding and Index
-
-- **`README.md`** (project root): what the project is, how to install, run, and
-  contribute
-- **`docs/README.md`**: index of all the docs, one row per file
-- **`08-how_we_work.md`**: how the team works on the project
-- **`09-onboarding.md`**: setup, run the tests, run the code, first task
-- **`10-glossary.md`**: meaning of the terms used in the code and docs
-
-## Shipping and Operations
-
-- **No standard file yet**: add a doc when the project needs it
-  - Changelog / release notes: user-facing changes in each version
-  - Deployment guide: environments, configuration, CI/CD, secrets handling
-  - Runbook: how to operate, monitor, and fix common production problems
-  - Postmortem: incident summary, root cause, impact, follow-up actions
 
 # Resources
 

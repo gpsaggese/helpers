@@ -28,6 +28,9 @@
     - Under `## Overview`: `Repo`, `Problem`, `Info`, `Solution`
     - Under a PR: `PR<NUM>: <Section>`, so that each header is unique
 - Do not use level 4 headers: use list items
+  - Exception: the `Plan` header that `/auto_task.create_plan_for_feature` adds next
+    to the specs has a level one deeper than the header that contains it, e.g.,
+    `#### Plan` inside a `###` section
 - Keep only the goal and the dependencies of each PR in `### Solution`
   - Put the changes of a PR in `### PR<NUM>: Changes`
 

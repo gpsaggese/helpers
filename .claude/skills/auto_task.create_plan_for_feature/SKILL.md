@@ -77,6 +77,12 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
   Headers"
 - Fill in the `### Repo` checklist per `.claude/skills/auto_task.rules.md` section
   "Multi-Repo Issues, Branches, and PRs"
+- When you add the plan to a file that already holds the specs, put it under its own
+  `Plan` header, next to the specs
+  - Give the header a level one deeper than the header that contains it
+    - E.g., `#### Plan` inside a `###` section
+  - This is the one case where a level 4 header is allowed, see
+    `.claude/skills/auto_task.rules.md` section "Use One File with Headers"
 - Write bullets per `.claude/skills/markdown.rules.md` and
   `.claude/skills/text.rules.md`, with minimal text
 - Do not change any code: only propose the plan and specs
@@ -133,6 +139,8 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
 - [ ] The plan and all the specs are in one file, with no `spec.*.md` file
 - [ ] The headers follow `.claude/skills/auto_task.rules.md` section "Use One File
       with Headers"
+- [ ] A plan added to a file that already holds the specs sits under a `Plan` header
+      one level deeper than the header that contains it
 - [ ] Every spec section in `.claude/templates/specs.template.md` is filled in or
       marked "Not applicable"
 - [ ] No spec contains full implementation code, only interfaces/illustrative

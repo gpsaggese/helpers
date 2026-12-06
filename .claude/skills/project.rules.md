@@ -42,6 +42,16 @@
 - Start with `04-plan.md`, `07-progress.md`, and `08-how_we_work.md`
   - Add the others only when needed
 - Point to another doc instead of repeating it
+- Keep these docs outside the table, with no slot number:
+  - `idea.md`, in the root of the project: the problem, the opportunity, why the
+    project exists, and the findings from users
+  - `README.md`, in the root of the project: what the project is, and how to install,
+    run, and contribute
+  - A doc that the project needs, e.g.:
+    - A changelog or release notes: the user-facing changes in each version
+    - A deployment guide: environments, configuration, CI/CD, and secrets handling
+    - A runbook: how to operate, monitor, and fix common production problems
+    - A postmortem: the incident summary, root cause, impact, and follow-up actions
 
 ## Name the Docs with a Slot Number
 

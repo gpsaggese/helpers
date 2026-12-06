@@ -37,7 +37,7 @@
        a step "apply the rules at this phase"
      - Leave one sentence in the guide: "Design and plan follow
        `.claude/skills/architecture.rules.md`"
-  3. Make `project.rules.md` the single owner of the doc formats
+  3. [x] Make `project.rules.md` the single owner of the doc formats
      - Delete from the guide: slot table, "Organize the Docs", "Rules for the
        Plan", "Record Decisions", "Software Project Documents"
      - Move the `/project.*` commands next to the phase that uses them
