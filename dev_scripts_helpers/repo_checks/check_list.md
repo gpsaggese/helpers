@@ -12,6 +12,7 @@
   - **How**: code|llm|agent
   - **Current how**: <how it's current implemented>
   - **Implementation**: <where the implentation lives>
+  - **Fix**: <how to fix a failure of the check>
   ```
 - `CHK<group>.<item>`: checks of the same group share `<group>`
 - **Description**: the full statement of the check
@@ -48,6 +49,10 @@
   - A path, plus the line `(--action <ACTION>)` for a script with actions
   - `n/a` if no home is chosen
   - See `## Scripts and Actions` in `docs/02.1-design.checks.md`
+- **Fix**: how the author fixes a failure of the check
+  - The commands to run, or the edit to make
+  - The skill that applies the fix, if one exists
+  - A fix never rewrites the history of a shared branch
 
 ##  Placeholders
   - `<N>`: issue number
@@ -67,6 +72,10 @@
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, run by an agent
 - **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
   (`--action title_is_branch`)
+- **Fix**:
+  - If the branch name is correct, rename the PR with
+    `gh pr edit <PR_NUM> --title "<NEW_TITLE>"`
+  - If the branch name is wrong, push the branch under the new name and open a new PR
 
 ### `CHK1.2`: The title matches `UmdTask<N>_<SHORT_TITLE>`
 
@@ -79,6 +88,10 @@
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, run by an agent
 - **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
   (`--action title_pattern`)
+- **Fix**: Remove the spaces, `&`, `-`, and the final period from the title, and keep
+  only letters, digits, and `_`
+  - Rename the PR with `gh pr edit <PR_NUM> --title "<NEW_TITLE>"`
+  - If the branch name is wrong, push the branch under the new name and open a new PR
 - No spaces, `&`, `-`, or final period in `<SHORT_TITLE>`
 
 ### `CHK1.3`: The title matches the class pattern
@@ -92,6 +105,10 @@
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, run by an agent
 - **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
   (`--action title_class_pattern`)
+- **Fix**: Write the title as `UmdTask<N>_<CLASS>_<TERM><YEAR>_<PROJECT_TITLE>`,
+  e.g., `UmdTask645_DATA605_Spring2026_Redis_cache`
+  - Rename the PR with `gh pr edit <PR_NUM> --title "<NEW_TITLE>"`
+  - If the branch name is wrong, push the branch under the new name and open a new PR
 - An optional `_<N>` suffix is allowed
 - `<CLASS>` is `DATA605` or `MSML610`
 - `<TERM>` is `Spring` or `Fall`
@@ -108,6 +125,8 @@
 - **Current how**: None
 - **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
   (`--action issue_exists`)
+- **Fix**: Fix the issue number in the title, or create the issue and rename the PR
+  with its number
 
 ### `CHK2.2`: Issue title is equal to the project tag
 
@@ -118,6 +137,8 @@
 - **Current how**: None
 - **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
   (`--action issue_title`)
+- **Fix**: Rename the issue to the project tag with
+  `gh issue edit <N> --title "<PROJECT_TAG>"`
 - The project tag is the PR title without the `UmdTask<N>_` prefix and without the
   `_<N>` suffix
 
@@ -131,6 +152,8 @@
 - **Current how**: None
 - **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
   (`--action body_first_line`)
+- **Fix**: Edit the PR body: write `Closes #<N>` or `Related to #<N>` as the first
+  line, with the `<N>` of the title
 
 ### `CHK2.4`: The body has the required sections
 
@@ -146,6 +169,8 @@
 - **Current how**: None
 - **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
   (`--action body_sections`)
+- **Fix**: Add the missing sections to the body, following the template
+  `.claude/templates/github_pr_description.template.md`
 - **Rule**: `policies/pr_process.how_to_guide.md`, `## 9. Open the PR`
 
 ### `CHK2.5`: Last body line is the Claude Code statement
@@ -158,6 +183,8 @@
 - **Current how**: None
 - **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
   (`--action body_last_line`)
+- **Fix**: Review every change, then add the statement as the last line of the body,
+  as written in the rule below
 - **Rule**: `policies/pr_process.how_to_guide.md`, `## 9. Open the PR`
 
 ## CHK3: PR Assignment and Commits
@@ -171,6 +198,8 @@
 - **Current how**: None
 - **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
   (`--action assignee`)
+- **Fix**: Assign the PR to its author with
+  `gh pr edit <PR_NUM> --add-assignee <AUTHOR>`
 - **Rule**: `class_project/README.md`, `### Create a Pull Request (PR)`
 
 ### `CHK3.2`: Reviewers include TAs and `gpsaggese`
@@ -182,6 +211,8 @@
 - **Current how**: None
 - **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
   (`--action reviewers`)
+- **Fix**: Request the missing reviewers with
+  `gh pr edit <PR_NUM> --add-reviewer <LOGIN>`
 - **Rule**: `class_project/README.md`, `### Create a Pull Request (PR)`
 
 ### `CHK3.3`: Every commit of the branch has a valid author email
@@ -195,6 +226,11 @@
   committer and not on the commits of the branch
 - **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
   (`--action commit_emails`)
+- **Fix**: Set a valid email with `git config user.email <EMAIL>`, then rewrite the
+  author of the bad commits
+  - Run `git rebase <BASE> --exec 'git commit --amend --reset-author --no-edit'`
+  - Push with `git push --force-with-lease`: it rewrites the history, so do it only
+    on a branch that the author owns
 
 ## CHK4: PR Scope
 
@@ -208,6 +244,10 @@
 - **Current how**: Manual step CHK2 of the skill
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, run by an agent
 - **Implementation**: `class_project/check_project_dir.py`
+- **Fix**: Move each misplaced file under `<PROJECT_PATH>` with
+  `git mv <OLD_PATH> <NEW_PATH>`
+  - If the file is unrelated to the project, remove it from the PR or move it to its
+    own PR
 - Examples of a failure
   - A MSML610 PR with files in `class_project/data605/`
   - A wrong term or year
@@ -222,6 +262,8 @@
 - **How**: code
 - **Current how**: None
 - **Implementation**: `class_project/check_project_dir.py`
+- **Fix**: Rename the project dir to the head branch name, or to the name without the
+  `_<N>` suffix, with `git mv`
 
 ### `CHK4.3`: The project dir exists in the PR
 
@@ -231,6 +273,8 @@
 - **How**: code
 - **Current how**: None
 - **Implementation**: `class_project/check_project_dir.py`
+- **Fix**: Add the project files under `<PROJECT_PATH>`, or fix the dir name if the
+  files are in another dir
 - CHK4.1 passes on a PR with no project file, so this check reports it
 - CHK12.x is `N/A` when the dir does not exist
 
@@ -245,6 +289,7 @@
 - **Current how**: None
 - **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
   (`--action not_draft`)
+- **Fix**: Mark the PR as ready for review with `gh pr ready <PR_NUM>`
 
 ### `CHK5.2`: The PR has no conflict with its base branch
 
@@ -255,6 +300,8 @@
 - **Current how**: None
 - **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
   (`--action mergeable`)
+- **Fix**: Merge the base branch into the PR branch, resolve the conflicts, and push
+  - The skill `.claude/skills/git.merge_conflicts/SKILL.md` resolves them
 
 ### `CHK5.3`: The GitHub CI checks of the PR pass
 
@@ -265,6 +312,9 @@
 - **Current how**: None
 - **Implementation**: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
   (`--action ci_passes`)
+- **Fix**: Open the failing CI check, fix the cause, and push
+  - The skill `.claude/skills/github_pr.pass_ci_tests/SKILL.md` monitors the checks
+    and fixes the failures
 - **Related**: `helpers_root/.claude/skills/github_pr.pass_ci_tests/SKILL.md` fixes
   the failures, an `agent` job that is not part of the check
 
@@ -283,6 +333,8 @@
 - **Current how**: None
 - **Implementation**: prompt in
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK6
+- **Fix**: Edit the body to remove each claim that the diff does not support, or add
+  the missing change to the PR
 
 ### `CHK6.2`: The diff does what the linked issue asks
 
@@ -293,6 +345,8 @@
 - **Current how**: None
 - **Implementation**: prompt in
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK6
+- **Fix**: Implement the missing part of the issue, or explain in the body why the
+  issue is not fully solved
 
 ### `CHK6.3`: The PR is one logical change
 
@@ -303,6 +357,9 @@
 - **Current how**: None
 - **Implementation**: prompt in
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK6
+- **Fix**: Move the unrelated files and edits to their own PR
+  - The skill `.claude/skills/github_pr.split_branch/SKILL.md` splits a branch into
+    small PRs
 - **Related**: `helpers_root/.claude/skills/github_pr.describe/SKILL.md` scores the
   complexity and the quality of a PR, with no pass or fail
 
@@ -322,6 +379,13 @@
   - Linter `helpers_root/linters/amp_check_file_size.py`: default limit is 500KB
 - **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
   (`--action file_size`)
+- **Fix**: Remove the file in a new commit and ignore it
+  - Run `git rm --cached <PATH>` and add a pattern to `.gitignore`
+  - Data or model file: replace it with a download step or a link, and keep only a
+    sample under 512KB if the code needs one
+  - Notebook: clear the outputs with
+    `jupyter nbconvert --clear-output --inplace <PATH>`
+  - Never force push: the removal goes in a new commit
 
 ### `CHK7.2`: No binary file is checked in
 
@@ -333,6 +397,11 @@
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, run by an agent
 - **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
   (`--action binary_files`)
+- **Fix**: Remove the file in a new commit and ignore it
+  - Run `git rm --cached <PATH>` and add a pattern to `.gitignore`
+  - Image or PDF for the docs: link it, or regenerate it from code
+  - Data or model file: replace it with a download step or a link
+  - Never force push: the removal goes in a new commit
 - A file is binary if it has any of
   - A `-` for both line counts in the `git diff --numstat` output
   - A NUL byte in the first 8KB
@@ -362,6 +431,8 @@
   (`check_tmp_log_files()`): only `tmp.*` and `*.log`
 - **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
   (`--action junk_files`)
+- **Fix**: Remove the file with `git rm --cached <PATH>` and add a pattern to
+  `.gitignore`
 
 ### `CHK8.2`: No change of a submodule pointer
 
@@ -373,6 +444,8 @@
 - **Current how**: None
 - **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
   (`--action submodule_pointer`)
+- **Fix**: Restore the pointer with `git checkout <BASE> -- <SUBMODULE>` and commit
+  - Keep the change only if it is intended, and say so in the PR body
 
 ### `CHK8.3`: No key or token in the code or in the commits
 
@@ -386,6 +459,9 @@
   (`check_gitleaks()`): scans the staged changes in Docker
 - **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
   (`--action gitleaks`)
+- **Fix**: Revoke and rotate the key or token, since it stays in the history of the
+  commits
+  - Remove it from the code and read it from an environment variable
 - **Fallback**: `gitleaks` is missing, so the result is `unknown`, and an `agent`
   may read the diff for secrets
 - The scan range is `<MERGE_BASE>..<HEAD_SHA>`
@@ -406,6 +482,8 @@
   - Linter `helpers_root/linters/amp_check_merge_conflict.py`
 - **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
   (`--action merge_conflict_markers`)
+- **Fix**: Resolve the conflict: keep the right side, remove the markers, and commit
+  - The skill `.claude/skills/git.merge_conflicts/SKILL.md` resolves them
 - The markers are `<<<<<<< `, `||||||| `, `>>>>>>> `, or a line equal to `=======`
 
 ### `CHK9.2`: Every `.py` file compiles
@@ -418,6 +496,7 @@
   (`check_python_compile()`): writes `__pycache__/` in the tree
 - **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
   (`--action python_compile`)
+- **Fix**: Fix the syntax error at the reported line
 
 ### `CHK9.3`: `ruff check` reports nothing on `.py` files
 
@@ -429,6 +508,8 @@
   (`check_ruff_format()`): runs `ruff check --fix`, which rewrites the files
 - **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
   (`--action ruff_check`)
+- **Fix**: Run `ruff check --fix <FILES>`, review the changes, and fix by hand what
+  is left
 
 ### `CHK9.4`: `ruff format --check` reports nothing on `.py` files
 
@@ -441,6 +522,7 @@
   (`check_ruff_format()`): runs `ruff format`, which rewrites the files
 - **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
   (`--action ruff_format`)
+- **Fix**: Run `ruff format <FILES>`
 
 ### `CHK9.5`: Type checker `pyright` reports nothing on `.py` files
 
@@ -450,6 +532,9 @@
 - **How**: code
 - **Current how**: `linters2/lint.py` (`--action pyright`)
 - **Implementation**: `linters2/lint.py` (`--action pyright`)
+- **Fix**: Fix each reported type error
+  - The skill `.claude/skills/coding.fix_pyright/SKILL.md` runs `pyright` and fixes
+    them
 
 ## CHK10: Style and Consistency
 
@@ -463,6 +548,9 @@
 - **How**: code
 - **Current how**: Linter `helpers_root/linters/amp_check_filename.py`
 - **Implementation**: `helpers_root/linters/amp_check_filename.py`
+- **Fix**: Rename the file with `git mv`, and update its references
+  - The skill `.claude/skills/coding.rename/SKILL.md` renames a file and its
+    references
 
 ### `CHK10.2`: A Python executable has a shebang
 
@@ -473,6 +561,8 @@
 - **How**: code
 - **Current how**: Linter `helpers_root/linters/amp_check_shebang.py`
 - **Implementation**: `helpers_root/linters/amp_check_shebang.py`
+- **Fix**: Add the shebang to the executable Python file
+  - If the file is not a script, remove the shebang or `chmod -x` the file
 
 ### `CHK10.3`: Imports follow the repo standard
 
@@ -482,6 +572,9 @@
 - **How**: code
 - **Current how**: Linter `helpers_root/linters/amp_check_import.py`
 - **Implementation**: `helpers_root/linters/amp_check_import.py`
+- **Fix**: Replace `from X import Y` with `import X as <ABBREV>`
+  - The skill `.claude/skills/coding.fix_from_imports/SKILL.md` updates the usages
+    too
 
 ### `CHK10.4`: Every notebook is in sync with its paired `.py` file
 
@@ -494,6 +587,8 @@
     `process_jupytext.py`
   - `linters2/lint.py` (`--action sync_jupytext`)
 - **Implementation**: `helpers_root/linters/amp_processjupytext.py`
+- **Fix**: Sync the notebook and its paired `.py` file with
+  `jupytext --sync <NOTEBOOK>`, and commit both
 
 ### `CHK10.5`: Every `TODO` has the standard format
 
@@ -504,6 +599,7 @@
 - **Current how**: Linter
   `helpers_root/linters/amp_warn_incorrectly_formatted_todo.py`
 - **Implementation**: `helpers_root/linters/amp_warn_incorrectly_formatted_todo.py`
+- **Fix**: Rewrite each `TODO` as `TODO(<ASSIGNEE>): <TASK>`
 
 ### `CHK10.6`: Markdown has a valid TOC and valid headers
 
@@ -517,6 +613,8 @@
   - Linter `helpers_root/linters/amp_lint_md.py`: a wrapper of `lint_text.py`, not
     checked to be read-only
 - **Implementation**: `helpers_root/linters/amp_check_md_toc_headers.py`
+- **Fix**: Fix the headers so that they start at level 1 and do not skip a level,
+  then run `lint_text.py` on the file to update the TOC
 
 ### `CHK10.7`: Every URL in a text file is reachable
 
@@ -527,6 +625,7 @@
 - **Current how**: Script
   `helpers_root/dev_scripts_helpers/documentation/check_links.py`
 - **Implementation**: `helpers_root/dev_scripts_helpers/documentation/check_links.py`
+- **Fix**: Replace the dead URL with a working or archived one, or remove it
 
 ## CHK11: Conventions by File Type
 
@@ -546,6 +645,8 @@
 - **Current how**: None
 - **Implementation**: prompt in
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK11
+- **Fix**: Fix each finding at the cited line, following the rule file
+  - The `coding.*` skills fix one rule each, e.g., `coding.fix_docstring`
 
 ### `CHK11.2`: `test_*.py` files follow the testing rules
 
@@ -556,6 +657,8 @@
 - **Current how**: None
 - **Implementation**: prompt in
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK11
+- **Fix**: Fix each finding at the cited line, following the rule file
+  - The skill `.claude/skills/testing.fix_unit_tests/SKILL.md` applies the rules
 
 ### `CHK11.3`: Notebooks follow the notebook rules
 
@@ -566,6 +669,8 @@
 - **Current how**: None
 - **Implementation**: prompt in
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK11
+- **Fix**: Fix each finding at the cited line, following the rule file
+  - The `notebook.*` skills fix one rule each, e.g., `notebook.format_md_cells`
 
 ### `CHK11.4`: `.md` files follow the markdown and text rules
 
@@ -577,6 +682,9 @@
 - **Current how**: None
 - **Implementation**: prompt in
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK11
+- **Fix**: Fix each finding at the cited line, following the rule files
+  - The skill `.claude/skills/markdown.fix_bullet_points/SKILL.md` converts text to
+    bullet points
 
 ### `CHK11.5`: `.sh` files follow the bash rules
 
@@ -587,6 +695,7 @@
 - **Current how**: None
 - **Implementation**: prompt in
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK11
+- **Fix**: Fix each finding at the cited line, following the rule file
 
 ### `CHK11.6`: Python CLI scripts follow the script rules
 
@@ -597,6 +706,7 @@
 - **Current how**: None
 - **Implementation**: prompt in
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK11
+- **Fix**: Fix each finding at the cited line, following the rule file
 
 ### `CHK11.7`: The tutorial follows its rules
 
@@ -608,6 +718,9 @@
 - **Current how**: None
 - **Implementation**: prompt in
   `helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md`, step CHK11
+- **Fix**: Fix each finding at the cited line, following the rule file
+  - The skill `.claude/skills/tutorial_in_60_mins.format/SKILL.md` formats a tutorial
+    dir
 
 ## CHK12: Class Project Layout
 
@@ -623,6 +736,8 @@
 - **Current how**: `class_project/create_project.py` (`_compare_docker_files()`):
   private, so it needs a public wrapper `compare_docker_files()`
 - **Implementation**: `class_project/check_project_layout.py`
+- **Fix**: Copy the files that differ or are missing from
+  `class_project/project_template` to `<PROJECT_PATH>`
 - `docker_name.sh` differs by design (it sets `IMAGE_NAME`), so it is not a finding
 - Any other differing file is not a finding
 
@@ -634,6 +749,7 @@
 - **How**: code
 - **Current how**: None
 - **Implementation**: `class_project/check_project_layout.py`
+- **Fix**: Move the code of the project to `<NAME>_utils.py`
 
 ### `CHK12.3`: The API and example notebooks exist
 
@@ -644,6 +760,10 @@
 - **How**: code
 - **Current how**: None
 - **Implementation**: `class_project/check_project_layout.py`
+- **Fix**: Create the notebooks from the templates
+  `.claude/templates/API_notebook.template.ipynb` and
+  `.claude/templates/notebook.template.ipynb`
+  - Pair each notebook with a `.py` file with `jupytext`
 
 ### `CHK12.4`: The file `README.md` exists
 
@@ -653,6 +773,8 @@
 - **How**: code
 - **Current how**: None
 - **Implementation**: `class_project/check_project_layout.py`
+- **Fix**: Add a `README.md` to the project dir
+  - The skill `.claude/skills/readme_dir.create/SKILL.md` writes it
 
 ### `CHK12.5`: The file `test/test_<NAME>_utils.py` exists
 
@@ -662,6 +784,8 @@
 - **How**: code
 - **Current how**: None
 - **Implementation**: `class_project/check_project_layout.py`
+- **Fix**: Add the unit tests in `test/test_<NAME>_utils.py`
+  - The skill `.claude/skills/testing.write_unit_tests/SKILL.md` writes them
 
 ## CHK13: Tests
 
@@ -675,6 +799,9 @@
 - **How**: code, runs `pytest` in Docker and reads the exit code
 - **Current how**: None
 - **Implementation**: n/a
+- **Fix**: Fix the failing tests
+  - The skill `.claude/skills/github_pr.pass_local_tests/SKILL.md` runs the tests and
+    fixes the failures
 - **Related**: `helpers_root/.claude/skills/github_pr.pass_local_tests/SKILL.md`
   fixes the failures, an `agent` job that is not part of the check
 

@@ -1,7 +1,8 @@
 # TODOs
 
-- [ ] Merge and remove skills from .claude/skills/github_pr.cosmetic_check/SKILL.md
-- [ ] Add **Fix** to dev_scripts_helpers/repo_checks/check_list.md
+- [x] Merge and remove skills from .claude/skills/github_pr.cosmetic_check/SKILL.md
+- [ ] Add **Fix** to dev_scripts_helpers/repo_checks/check_list.md with an
+  explanation of how the check can be fixed
 - [ ] Add to dev_scripts_helpers/repo_checks/check_list.md a table like 
 
 | Action                   | Check    | What it checks                           |
@@ -10,8 +11,13 @@
 
 # Flow
 
+- These docs describe the tools that automate the review of a PR and of a chunk of
+  code (GitHub issue `HelpersTask1451`)
+
 - We want the flow to run locally (to fix code on the fly) and as reviewer
   (on the PR or on the checked out code)
+  - The same check works on a PR (`--branch`) and on a dir (`--all_files`, `--files`,
+    `--from_file`)
   - `linters2/lint.py` is purely cosmetic and checks code independently of a PR
   - This flow is semantic
 
@@ -26,16 +32,13 @@
   - `dev_scripts_helpers/repo_checks/check_list.md`
   - Some checks are deterministic (i.e., code), some LLM
 
-  - The same check works on a PR (`--branch`) and on a dir (`--all_files`, `--files`,
-    `--from_file`)
-
-- check_pr.py
+- `check_code.py`
   - `--pr_only`: check only the checks that can be done with PR
   - `--dir` the dir to operate on
   - `--files` the files to process (same interface as `lint.py`)
 
-- One can give the checks to a single agent or use the script `pr_check.py`
-  - `pr_check.py` accepts a dir and a set of files
+- One can give the checks to a single agent or use the script `check_code.py`
+  - `check_code.py` accepts a dir and a set of files
 
 - Each check returns
   - `PASS`, `FAIL` or `N/A`
