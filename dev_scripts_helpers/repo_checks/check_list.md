@@ -822,3 +822,52 @@
 | CHK11 | Code  | Conventions by file type    | agent |
 | CHK12 | Code  | Class project layout        | code  |
 | CHK13 | Code  | Tests                       | code  |
+
+# Actions
+
+- One action is one check, run with `--action <ACTION>`
+  - See `## Scripts and Actions` in `docs/02.1-design.checks.md`
+- The scripts that run the checks with `How: code` of this list
+  - `check_code.py`: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
+    - Flags: `--dir <DIR>` and one selector (`--files`, `--from_file`,
+      `--all_files`, `--branch`)
+  - `gh_check_pr.py`: `helpers_root/dev_scripts_helpers/github/gh_check_pr.py`
+    - Flags: `--dir <DIR>` only, with no selector
+    - The PR is the one of the branch checked out in `--dir`
+  - `lint.py`: `linters2/lint.py`
+
+| Action                   | Check     | Script           | What it checks                              |
+| :----------------------- | :-------- | :--------------- | :------------------------------------------ |
+| `title_is_branch`        | `CHK1.1`  | `gh_check_pr.py` | title equal to the head branch              |
+| `title_pattern`          | `CHK1.2`  | `gh_check_pr.py` | title matches `UmdTask<N>_<SHORT_TITLE>`    |
+| `title_class_pattern`    | `CHK1.3`  | `gh_check_pr.py` | class PR: title matches the class pattern   |
+| `issue_exists`           | `CHK2.1`  | `gh_check_pr.py` | the issue `<N>` exists                      |
+| `issue_title`            | `CHK2.2`  | `gh_check_pr.py` | class PR: issue title is the project tag    |
+| `body_first_line`        | `CHK2.3`  | `gh_check_pr.py` | first line is `Closes #<N>` or `Related to` |
+| `body_sections`          | `CHK2.4`  | `gh_check_pr.py` | the five sections are in the body           |
+| `body_last_line`         | `CHK2.5`  | `gh_check_pr.py` | last line is the Claude Code statement      |
+| `assignee`               | `CHK3.1`  | `gh_check_pr.py` | class PR: assigned to the author            |
+| `reviewers`              | `CHK3.2`  | `gh_check_pr.py` | class PR: TAs and `gpsaggese` are reviewers |
+| `commit_emails`          | `CHK3.3`  | `gh_check_pr.py` | every commit has a valid author email       |
+| `not_draft`              | `CHK5.1`  | `gh_check_pr.py` | the PR is not a draft                       |
+| `mergeable`              | `CHK5.2`  | `gh_check_pr.py` | no conflict with the base branch            |
+| `ci_passes`              | `CHK5.3`  | `gh_check_pr.py` | the GitHub CI checks pass                   |
+| `file_size`              | `CHK7.1`  | `check_code.py`  | no file over `--max_size_kb` (512)          |
+| `binary_files`           | `CHK7.2`  | `check_code.py`  | no binary file                              |
+| `junk_files`             | `CHK8.1`  | `check_code.py`  | no `tmp.*`, `*.log`, `.env`, and so on      |
+| `submodule_pointer`      | `CHK8.2`  | `check_code.py`  | no change of a submodule pointer            |
+| `gitleaks`               | `CHK8.3`  | `check_code.py`  | no secret in the files or the commits       |
+| `merge_conflict_markers` | `CHK9.1`  | `check_code.py`  | no conflict marker in a text file           |
+| `python_compile`         | `CHK9.2`  | `check_code.py`  | every `.py` file compiles                   |
+| `ruff_check`             | `CHK9.3`  | `check_code.py`  | `ruff check` is clean, read-only            |
+| `ruff_format`            | `CHK9.4`  | `check_code.py`  | `ruff format --check` is clean              |
+| `pyright`                | `CHK9.5`  | `lint.py`        | `pyright` is clean                          |
+| `sync_jupytext`          | `CHK10.4` | `lint.py`        | notebook is in sync with its `.py` file     |
+
+## Checks Without an Action
+
+- `CHK4.1` to `CHK4.3`: `class_project/check_project_dir.py`
+- `CHK12.1` to `CHK12.5`: `class_project/check_project_layout.py`
+- `CHK10.1` to `CHK10.3` and `CHK10.5` to `CHK10.7`: the existing linters
+- `CHK6` and `CHK11`: steps of the skill, run by an `agent`
+- `CHK13.1`: no implementation yet

@@ -1,9 +1,9 @@
 # TODOs
 
 - [x] Merge and remove skills from .claude/skills/github_pr.cosmetic_check/SKILL.md
-- [ ] Add **Fix** to dev_scripts_helpers/repo_checks/check_list.md with an
+- [x] Add **Fix** to dev_scripts_helpers/repo_checks/check_list.md with an
   explanation of how the check can be fixed
-- [ ] Add to dev_scripts_helpers/repo_checks/check_list.md a table like 
+- [x] Add to dev_scripts_helpers/repo_checks/check_list.md a table like 
 
 | Action                   | Check    | What it checks                           |
 | :----------------------- | :------- | :--------------------------------------- |
@@ -44,6 +44,9 @@
   - `PASS`, `FAIL` or `N/A`
   - Why
   - Fix
+
+- `--config` passes a config setting all potential parameters, disabling checks
+  - E.g., `--max_size_kb`
 
 - /Users/saggese/src/umd_classes3/helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md
   is a first attempt
