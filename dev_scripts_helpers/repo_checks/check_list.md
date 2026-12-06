@@ -28,15 +28,6 @@
     - A touched path starts with `class_project/data605/` or
       `class_project/msml610/`
   - A `class_only` check on another PR gives `N/A`
-- **Files**: the files that a check reads, for a PR
-  - Only the changes of the PR: the diff from `<MERGE_BASE>` to `<HEAD_SHA>`, so
-    not the changes that landed in the base after the PR started
-  - No rename detection (`--no-renames`)
-  - Added and modified files, for the checks on file content
-  - All touched paths, deleted ones included, for the checks on paths (CHK4.1)
-- **Verdict**: `PASS`, `FAIL`, or `N/A`
-  - `unknown` if a tool or a field is not available, e.g., `gitleaks` is missing
-  - Never guess a value
 - **How**: how the check must run, with three values
   - `code`: a deterministic script, no LLM
   - `llm`: one prompt, with the input prepared by a script and no tool access
@@ -831,52 +822,63 @@
   - `check_code.py`: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
   - `lint.py`: `linters2/lint.py`
 
-// TODO(gp): Update the column Script
-
-// TODO(ai_gp): Merge this table in the next one, listing the checks one by one
-| Check                  | Run by                                                          | Status  |
-| :--------------------- | :-------------------------------------------------------------- | :------ |
-| `CHK4.1` to `CHK4.3`   |                                                                 | planned |
-| `CHK6.1` to `CHK6.3`   |                                                                 | planned |
-| `CHK10.1`              | `helpers_root/linters/amp_check_filename.py`                    | exists  |
-| `CHK10.2`              | `helpers_root/linters/amp_check_shebang.py`                     | exists  |
-| `CHK10.3`              | `helpers_root/linters/amp_check_import.py`                      | exists  |
-| `CHK10.5`              | `helpers_root/linters/amp_warn_incorrectly_formatted_todo.py`   | exists  |
-| `CHK10.6`              | `helpers_root/linters/amp_check_md_toc_headers.py`              | exists  |
-| `CHK10.7`              | `helpers_root/dev_scripts_helpers/documentation/check_links.py` | exists  |
-| `CHK11.1` to `CHK11.7` |                                                                 | planned |
-| `CHK12.1` to `CHK12.5` |                                                                 | planned |
-| `CHK13.1`              | none                                                            | n/a     |
+// TODO(ai_gp): Update the column Script, using only the basename check_code.py, amp_check_md_toc_headers.py`
 
 - Status:
   - `elsewhere` if another script, Git hook, linter, or CI already runs the check
   - `not implemented` otherwise
   - No action is in `check_code.py` yet.
+  - `none` in `Action` or `Script` if no action or script runs the check
 
-| Action                   | Check     | Script          | What it checks                              | Status          |
-| :----------------------- | :-------- | :-------------- | :------------------------------------------ | :-------------- |
-| `title_is_branch`        | `CHK1.1`  | `check_code.py` | title equal to the head branch              | not implemented |
-| `title_pattern`          | `CHK1.2`  | `check_code.py` | title matches `UmdTask<N>_<SHORT_TITLE>`    | not implemented |
-| `title_class_pattern`    | `CHK1.3`  | `check_code.py` | class PR: title matches the class pattern   | not implemented |
-| `issue_exists`           | `CHK2.1`  | `check_code.py` | the issue `<N>` exists                      | not implemented |
-| `issue_title`            | `CHK2.2`  | `check_code.py` | class PR: issue title is the project tag    | not implemented |
-| `body_first_line`        | `CHK2.3`  | `check_code.py` | first line is `Closes #<N>` or `Related to` | not implemented |
-| `body_sections`          | `CHK2.4`  | `check_code.py` | the five sections are in the body           | not implemented |
-| `body_last_line`         | `CHK2.5`  | `check_code.py` | last line is the Claude Code statement      | not implemented |
-| `assignee`               | `CHK3.1`  | `check_code.py` | class PR: assigned to the author            | not implemented |
-| `reviewers`              | `CHK3.2`  | `check_code.py` | class PR: TAs and `gpsaggese` are reviewers | not implemented |
-| `commit_emails`          | `CHK3.3`  | `check_code.py` | every commit has a valid author email       | elsewhere       |
-| `not_draft`              | `CHK5.1`  | `check_code.py` | the PR is not a draft                       | not implemented |
-| `mergeable`              | `CHK5.2`  | `check_code.py` | no conflict with the base branch            | not implemented |
-| `ci_passes`              | `CHK5.3`  | `check_code.py` | the GitHub CI checks pass                   | not implemented |
-| `file_size`              | `CHK7.1`  | `check_code.py` | no file over `--max_size_kb` (512)          | elsewhere       |
-| `binary_files`           | `CHK7.2`  | `check_code.py` | no binary file                              | not implemented |
-| `junk_files`             | `CHK8.1`  | `check_code.py` | no `tmp.*`, `*.log`, `.env`, and so on      | elsewhere       |
-| `submodule_pointer`      | `CHK8.2`  | `check_code.py` | no change of a submodule pointer            | not implemented |
-| `gitleaks`               | `CHK8.3`  | `check_code.py` | no secret in the files or the commits       | elsewhere       |
-| `merge_conflict_markers` | `CHK9.1`  | `check_code.py` | no conflict marker in a text file           | elsewhere       |
-| `python_compile`         | `CHK9.2`  | `check_code.py` | every `.py` file compiles                   | elsewhere       |
-| `ruff_check`             | `CHK9.3`  | `check_code.py` | `ruff check` is clean, read-only            | elsewhere       |
-| `ruff_format`            | `CHK9.4`  | `check_code.py` | `ruff format --check` is clean              | elsewhere       |
-| `pyright`                | `CHK9.5`  | `lint.py`       | `pyright` is clean                          | elsewhere       |
-| `sync_jupytext`          | `CHK10.4` | `lint.py`       | notebook is in sync with its `.py` file     | elsewhere       |
+| Check     | Action                   | Script                                                          | What it checks                                   | Status          |
+| :-------- | :----------------------- | :-------------------------------------------------------------- | :----------------------------------------------- | :-------------- |
+| `CHK1.1`  | `title_is_branch`        | `check_code.py`                                                 | title equal to the head branch                   | not implemented |
+| `CHK1.2`  | `title_pattern`          | `check_code.py`                                                 | title matches `UmdTask<N>_<SHORT_TITLE>`         | not implemented |
+| `CHK1.3`  | `title_class_pattern`    | `check_code.py`                                                 | class PR: title matches the class pattern        | not implemented |
+| `CHK2.1`  | `issue_exists`           | `check_code.py`                                                 | the issue `<N>` exists                           | not implemented |
+| `CHK2.2`  | `issue_title`            | `check_code.py`                                                 | class PR: issue title is the project tag         | not implemented |
+| `CHK2.3`  | `body_first_line`        | `check_code.py`                                                 | first line is `Closes #<N>` or `Related to`      | not implemented |
+| `CHK2.4`  | `body_sections`          | `check_code.py`                                                 | the five sections are in the body                | not implemented |
+| `CHK2.5`  | `body_last_line`         | `check_code.py`                                                 | last line is the Claude Code statement           | not implemented |
+| `CHK3.1`  | `assignee`               | `check_code.py`                                                 | class PR: assigned to the author                 | not implemented |
+| `CHK3.2`  | `reviewers`              | `check_code.py`                                                 | class PR: TAs and `gpsaggese` are reviewers      | not implemented |
+| `CHK3.3`  | `commit_emails`          | `check_code.py`                                                 | every commit has a valid author email            | elsewhere       |
+| `CHK4.1`  | none                     | none                                                            | All paths are under `<PROJECT_PATH>`             | not implemented |
+| `CHK4.2`  | none                     | none                                                            | `<PROJECT_DIR>` is the branch name               | not implemented |
+| `CHK4.3`  | none                     | none                                                            | The project dir exists in the PR                 | not implemented |
+| `CHK5.1`  | `not_draft`              | `check_code.py`                                                 | the PR is not a draft                            | not implemented |
+| `CHK5.2`  | `mergeable`              | `check_code.py`                                                 | no conflict with the base branch                 | not implemented |
+| `CHK5.3`  | `ci_passes`              | `check_code.py`                                                 | the GitHub CI checks pass                        | not implemented |
+| `CHK6.1`  | none                     | none                                                            | The PR body describes only what the diff does    | not implemented |
+| `CHK6.2`  | none                     | none                                                            | The diff does what the linked issue asks         | not implemented |
+| `CHK6.3`  | none                     | none                                                            | The PR is one logical change                     | not implemented |
+| `CHK7.1`  | `file_size`              | `check_code.py`                                                 | no file over `--max_size_kb` (512)               | elsewhere       |
+| `CHK7.2`  | `binary_files`           | `check_code.py`                                                 | no binary file                                   | not implemented |
+| `CHK8.1`  | `junk_files`             | `check_code.py`                                                 | no `tmp.*`, `*.log`, `.env`, and so on           | elsewhere       |
+| `CHK8.2`  | `submodule_pointer`      | `check_code.py`                                                 | no change of a submodule pointer                 | not implemented |
+| `CHK8.3`  | `gitleaks`               | `check_code.py`                                                 | no secret in the files or the commits            | elsewhere       |
+| `CHK9.1`  | `merge_conflict_markers` | `check_code.py`                                                 | no conflict marker in a text file                | elsewhere       |
+| `CHK9.2`  | `python_compile`         | `check_code.py`                                                 | every `.py` file compiles                        | elsewhere       |
+| `CHK9.3`  | `ruff_check`             | `check_code.py`                                                 | `ruff check` is clean, read-only                 | elsewhere       |
+| `CHK9.4`  | `ruff_format`            | `check_code.py`                                                 | `ruff format --check` is clean                   | elsewhere       |
+| `CHK9.5`  | `pyright`                | `lint.py`                                                       | `pyright` is clean                               | elsewhere       |
+| `CHK10.1` | none                     | `helpers_root/linters/amp_check_filename.py`                    | File names follow the repo standard              | elsewhere       |
+| `CHK10.2` | none                     | `helpers_root/linters/amp_check_shebang.py`                     | A Python executable has a shebang                | elsewhere       |
+| `CHK10.3` | none                     | `helpers_root/linters/amp_check_import.py`                      | Imports follow the repo standard                 | elsewhere       |
+| `CHK10.4` | `sync_jupytext`          | `lint.py`                                                       | notebook is in sync with its `.py` file          | elsewhere       |
+| `CHK10.5` | none                     | `helpers_root/linters/amp_warn_incorrectly_formatted_todo.py`   | Every `TODO` has the standard format             | elsewhere       |
+| `CHK10.6` | none                     | `helpers_root/linters/amp_check_md_toc_headers.py`              | Markdown has a valid TOC and valid headers       | elsewhere       |
+| `CHK10.7` | none                     | `helpers_root/dev_scripts_helpers/documentation/check_links.py` | Every URL in a text file is reachable            | elsewhere       |
+| `CHK11.1` | none                     | none                                                            | `.py` files follow the coding rules              | not implemented |
+| `CHK11.2` | none                     | none                                                            | `test_*.py` files follow the testing rules       | not implemented |
+| `CHK11.3` | none                     | none                                                            | Notebooks follow the notebook rules              | not implemented |
+| `CHK11.4` | none                     | none                                                            | `.md` files follow the markdown and text rules   | not implemented |
+| `CHK11.5` | none                     | none                                                            | `.sh` files follow the bash rules                | not implemented |
+| `CHK11.6` | none                     | none                                                            | Python CLI scripts follow the script rules       | not implemented |
+| `CHK11.7` | none                     | none                                                            | The tutorial follows its rules                   | not implemented |
+| `CHK12.1` | none                     | none                                                            | Docker files and requirements equal the template | not implemented |
+| `CHK12.2` | none                     | none                                                            | The file `<NAME>_utils.py` exists                | not implemented |
+| `CHK12.3` | none                     | none                                                            | The API and example notebooks exist              | not implemented |
+| `CHK12.4` | none                     | none                                                            | The file `README.md` exists                      | not implemented |
+| `CHK12.5` | none                     | none                                                            | The file `test/test_<NAME>_utils.py` exists      | not implemented |
+| `CHK13.1` | none                     | none                                                            | The local unit tests of the changed code pass    | not implemented |
