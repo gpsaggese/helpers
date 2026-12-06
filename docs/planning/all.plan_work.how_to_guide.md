@@ -418,7 +418,7 @@
   - The PR author should be able to explain every line of the code
 
 ## Test 
-- **Goal**: make sure
+- **Goal**: make sure the code is properly tested
 - **Commands**:
   ```text
   # Write code and tests, as needed.

@@ -1,5 +1,7 @@
 # TODOs
 
+- [ ] Run the flow in docs/planning/all.plan_work.how_to_guide.md
+
 - [x] Merge and remove skills from .claude/skills/github_pr.cosmetic_check/SKILL.md
 - [x] Add **Fix** to dev_scripts_helpers/repo_checks/check_list.md with an
   explanation of how the check can be fixed
