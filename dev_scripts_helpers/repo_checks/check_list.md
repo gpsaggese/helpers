@@ -22,6 +22,20 @@
 - **PR type**: which PRs the check applies to
   - `class_only`: only class PRs, i.e., for DATA605 and MSML610
   - `all`: all PRs
+  - A PR is a "class PR" if any of these holds:
+    - The title or the head branch contains `DATA605` or `MSML610`, in any case
+    - A touched path starts with `class_project/data605/` or
+      `class_project/msml610/`
+  - A `class_only` check on another PR gives `N/A`
+- **Files**: the files that a check reads, for a PR
+  - Only the changes of the PR: the diff from `<MERGE_BASE>` to `<HEAD_SHA>`, so
+    not the changes that landed in the base after the PR started
+  - No rename detection (`--no-renames`)
+  - Added and modified files, for the checks on file content
+  - All touched paths, deleted ones included, for the checks on paths (CHK4.1)
+- **Verdict**: `PASS`, `FAIL`, or `N/A`
+  - `unknown` if a tool or a field is not available, e.g., `gitleaks` is missing
+  - Never guess a value
 - **How**: how the check must run, with three values
   - `code`: a deterministic script, no LLM
   - `llm`: one prompt, with the input prepared by a script and no tool access
@@ -209,9 +223,20 @@
 - **Current how**: None
 - **Implementation**: `class_project/check_project_dir.py`
 
+### `CHK4.3`: The project dir exists in the PR
+
+- **Description**: The project dir `<PROJECT_PATH>` exists and has at least one file
+- **Needs**: PR
+- **PR type**: class_only
+- **How**: code
+- **Current how**: None
+- **Implementation**: `class_project/check_project_dir.py`
+- CHK4.1 passes on a PR with no project file, so this check reports it
+- CHK12.x is `N/A` when the dir does not exist
+
 ## CHK5: PR Status
 
-### `CHK5.1`: The PR is not a draft (`isDraft` is false)
+### `CHK5.1`: The PR is not a draft
 
 - **Description**: The PR is not a draft (`isDraft` is false)
 - **Needs**: PR
@@ -309,9 +334,16 @@
 - **Implementation**: `helpers_root/dev_scripts_helpers/repo_checks/check_code.py`
   (`--action binary_files`)
 - A file is binary if it has any of
+  - A `-` for both line counts in the `git diff --numstat` output
   - A NUL byte in the first 8KB
-  - A binary extension, e.g., `png`, `pdf`, `pkl`, `parquet`, `zip`
   - The name `.DS_Store`
+  - A binary extension, from this list:
+    `png`, `jpg`, `jpeg`, `gif`, `bmp`, `ico`, `webp`, `pdf`, `zip`, `tar`, `gz`,
+    `tgz`, `bz2`, `7z`, `rar`, `pkl`, `pickle`, `npy`, `npz`, `parquet`, `feather`,
+    `h5`, `hdf5`, `db`, `sqlite`, `sqlite3`, `pt`, `pth`, `onnx`, `ckpt`,
+    `safetensors`, `so`, `dylib`, `dll`, `exe`, `pyc`, `mp3`, `mp4`, `mov`, `wav`,
+    `xlsx`, `docx`, `pptx`, `ttf`, `woff`
+- Report only the failing files, since a PR can have hundreds of files
 
 ## CHK8: Junk and Secrets
 
@@ -356,6 +388,9 @@
   (`--action gitleaks`)
 - **Fallback**: `gitleaks` is missing, so the result is `unknown`, and an `agent`
   may read the diff for secrets
+- The scan range is `<MERGE_BASE>..<HEAD_SHA>`
+- The scan uses the rules of the current Git client, never the rules of the PR
+- The report names the rule and the file, never the secret
 
 ## CHK9: Code Validity
 
@@ -588,6 +623,8 @@
 - **Current how**: `class_project/create_project.py` (`_compare_docker_files()`):
   private, so it needs a public wrapper `compare_docker_files()`
 - **Implementation**: `class_project/check_project_layout.py`
+- `docker_name.sh` differs by design (it sets `IMAGE_NAME`), so it is not a finding
+- Any other differing file is not a finding
 
 ### `CHK12.2`: The file `<NAME>_utils.py` exists
 

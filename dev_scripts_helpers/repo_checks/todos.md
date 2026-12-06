@@ -1,3 +1,13 @@
+# TODOs
+
+- [ ] Merge and remove skills from .claude/skills/github_pr.cosmetic_check/SKILL.md
+- [ ] Add **Fix** to dev_scripts_helpers/repo_checks/check_list.md
+- [ ] Add to dev_scripts_helpers/repo_checks/check_list.md a table like 
+
+| Action                   | Check    | What it checks                           |
+| :----------------------- | :------- | :--------------------------------------- |
+| `file_size`              | `CHK7.1` | no file over `--max_size_kb` (512)       |
+
 # Flow
 
 - We want the flow to run locally (to fix code on the fly) and as reviewer
@@ -16,16 +26,24 @@
   - `dev_scripts_helpers/repo_checks/check_list.md`
   - Some checks are deterministic (i.e., code), some LLM
 
+  - The same check works on a PR (`--branch`) and on a dir (`--all_files`, `--files`,
+    `--from_file`)
+
 - check_pr.py
   - `--pr_only`: check only the checks that can be done with PR
+  - `--dir` the dir to operate on
+  - `--files` the files to process (same interface as `lint.py`)
 
 - One can give the checks to a single agent or use the script `pr_check.py`
   - `pr_check.py` accepts a dir and a set of files
 
-- Each check returns PASS, FAIL or N/A, with a Why and a Fix
+- Each check returns
+  - `PASS`, `FAIL` or `N/A`
+  - Why
+  - Fix
 
 - /Users/saggese/src/umd_classes3/helpers_root/.claude/skills/github_pr.cosmetic_check/SKILL.md
-
+  is a first attempt
 
 - Design for deterministic checks: repo_checks/docs/
   CHK13
@@ -38,8 +56,11 @@
   auto_task flow), plan-github.cosmetic_check_PR.md, and a new entry in
   docs/planning/project_list.md. The check scripts are not written yet.
 
+# Summarize PR
+`/github.describe_pr_for_review`
+
 # PR review
-/github.describe_pr_for_review
+
 - Each file should have lint_text.py run
 - Markdown should have bullet points
 - Use the standard way of tracking work
@@ -47,5 +68,3 @@
 - The inputs / outputs should be read / written to the Google Drive
 
 # Gdocs review
-
-# Summarize PR
