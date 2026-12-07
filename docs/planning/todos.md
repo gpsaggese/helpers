@@ -46,7 +46,7 @@
      `open_md.py`) to a new `all.review_pr.how_to_guide.md`
      - Fill the empty "Review and Merge" workflow with `/code-review` and
        `/github_pr.describe`
-  5. Cut the guide to the human flow
+  5. [x] Cut the guide to the human flow
      - Order: Summary, Planning Hierarchy, Where to Record Each Thing, Capture an
        Idea, From Idea to Merged PR, the phases, Resources
      - Target: about 250 lines, down from 728
@@ -58,11 +58,6 @@
      - Update `project.rules.md:404` and `project_how_we_work.template.md:56`, which
        cite "Where to Record Each Thing"
      - Run `/skill.check_refs`
-  7. Resolve the `TODO(ai_gp)` markers in the guide
-     - The slot table moves out in step 3, so the "move to reference" TODO goes away
-     - Make the file-flow diagram in step 5, or drop it
-- Open question: keep "Where to Record Each Thing" in the guide (human view) and
-  make `project.rules.md` point to it, or move it to the rules?
 
 ### [ ] Rename project to sw_project
 

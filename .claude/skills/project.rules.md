@@ -410,9 +410,10 @@
 
 - Change a module: update its design doc, or the README of its component
 - Make a decision: add it to `03-decisions.md`
-- End a meeting or a Slack thread: within one day, copy the decisions and the tasks
-  to their place, see "Where to Record Each Thing" in
-  `docs/planning/all.plan_work.how_to_guide.md`
+- End a meeting or a Slack thread: within one day, copy what matters to its place
+  - Add a dated entry to the Google Doc of the project
+  - Open a PR to update `03-decisions.md` and `04-plan.md`, if they changed
+  - File a GitHub issue for each new task
 - Finish a task: tick it in `04-plan.md` and add a row to the history of
   `07-progress.md`
 - Change the scope or the order of the work: edit the plan and log why
@@ -430,3 +431,5 @@
   `.claude/templates/github_pr_description.template.md`
 - Link each non-obvious choice to its entry in `03-decisions.md`
 - Link the plan or spec section that the PR closes
+- Cite the tag `ARCH<N>.<M>` of each architectural choice, per
+  `.claude/skills/architecture.rules.md`

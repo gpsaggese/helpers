@@ -14,6 +14,7 @@ Requests
 - Add a `_<N>` suffix for the next branch of the same issue
   (`HelpersTask1273_Get_Mac_tests_to_pass_4`)
 - Skills find the issue of a branch from the `Task<NUM>` token, so keep it intact
+- Write the issue number in the branch name, the commits, and the PR
 
 ## Name PRs After the Issue
 
@@ -36,6 +37,14 @@ Requests
 - Use only letters, digits, and `_`
   - **Bad**: `Fix tests & lint (macOS)`
   - **Good**: `HelpersTask123_Fix_tests_and_lint_on_macOS`
+
+## Keep PRs Reviewable
+
+- Put one component or one milestone task in each PR
+- Respect the size cap in `docs/coding/all.submit_code_for_review.how_to_guide.md`
+  section _"Stick to Smaller Prs"_
+- Split a big PR with `/github_pr.split_branch`, following the template
+  `.claude/templates/github_pr_split_plan.template.md`
 
 ## Describe the PR With the Template
 

@@ -146,3 +146,9 @@
 - Add `--dry_run` to see the commands first and `--no_build` to skip the Docker build
 - Stop Jupyter Lab with Ctrl+C and remove the worktree with
   `git worktree remove <worktree_dir>`
+
+## Write the Review Comments
+
+- Quote the tag of the rule in a comment about the architecture
+  - E.g., "Split this function: `ARCH1.1`"
+  - The tags are in `.claude/skills/architecture.rules.md`

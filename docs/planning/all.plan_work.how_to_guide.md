@@ -2,24 +2,23 @@
 
 ## Summary
 
-- This document describes how we plan and track the work of a software project:
+- This document describes how we plan and track the work of a software project in
+  four phases:
   - **Define**: what to build and how
-    - Write one end-to-end plan that says what to build and in which order
   - **Plan**: in which order
+    - Write one end-to-end plan that says what to build and in which order
   - **Build**: one reviewed PR at a time
     - Execute the plan one small, reviewable PR at a time
   - **Close**: update the docs
     - Keep a log of everything done, including decisions
 
 - This document gives the order of the steps and the points where a human decides
-  - The formats of the docs live in `.claude/skills/project.rules.md`
-  - The skeletons to copy live in `.claude/templates/project_*.template.md`
+  - The details of each step live in the skills and in the rules that they follow
+  - This document points to them instead of repeating them, see
+    [Resources](#resources)
 - The process is the same for any project in any repo
   - Rules specific to one repo (e.g., fork flow, naming) live in the docs of that
     repo
-  - This is "how we do things": other projects follow the same process
-- This document points to the existing docs instead of repeating them
-  - See [Resources](#resources)
 
 ## Planning Hierarchy
 
@@ -67,10 +66,9 @@
 | Tasks, with owner and ETA                   | GitHub issues             |
 | Research, research decisions, meeting notes | Google Doc of the project |
 
-- After each meeting or Slack thread, within one day:
-  - Add a dated entry to the Google Doc
-  - Open a PR to update `03-decisions.md` and `04-plan.md`, if they changed
-  - File a GitHub issue for each new task
+- After each meeting or Slack thread, copy what matters to its place within one day,
+  see `.claude/skills/project.rules.md` section _"Map Each Event to the Doc to
+  Update"_
 
 ## Capture an Idea
 
@@ -85,16 +83,12 @@
   4. An idea becomes a feature or a tool that can be implemented with this
      flow
 - Why use a Gdoc:
-  - We keep track of work that could be done
-  - Planning is simpler: someone who is blocked can open the Gdoc and choose a
-    project
+  - Someone who is blocked can open the Gdoc and choose a project
   - People are notified of the change and see the text in suggestion mode
-  - A Gdoc is quick to edit and has low friction
-  - An idea is abstract and unstructured, so it is easier to edit in a Gdoc than
-    in a GitHub issue
-- Alternatives to a Gdoc:
-  - A shared planning note in the repo
-  - A clearly marked exploratory issue
+  - An idea is abstract and unstructured, so it is easier to edit in a Gdoc than in a
+    GitHub issue
+- Alternatives to a Gdoc: a shared planning note in the repo, or a clearly marked
+  exploratory issue
 
 ## From Idea to Merged PR
 
@@ -108,6 +102,7 @@
 - Each phase ends with a human gate
   - An agent never crosses a gate alone
   - Run a skill, read its output, fix it, and only then move on
+- The commands and the gates of each phase are in [Workflows](#workflows)
 
 - Diagram of the flow:
   ```mermaid
@@ -128,48 +123,23 @@
     L -->|next version| E
   ```
 
-## Plan Documents
-
-- **Goal**: a newcomer finds the right doc without asking
-- All the docs of a project live in its `docs/` dir
-  - E.g., `research/Noesis/docs/`
-- The doc set, the slot numbers, the formats, the index in `docs/README.md`, and the
-  links to requirements and decisions are defined in
-  [`project.rules.md`](/.claude/skills/project.rules.md)
-  - Start with `04-plan.md`, `07-progress.md`, and `08-how_we_work.md`
-  - Add the other docs only when the project needs them
-- Write a README for each executable and for each dir, so that a newcomer knows how
-  to run the code
-  - See [Document the Executables](#document-the-executables)
-- Draw the C4 diagram of the system as in
-  [`C4.rules.md`](/.claude/skills/C4.rules.md)
-  - `/architecture.write_design` does it
-
 ## The Loop
 
 - Every change follows the same loop:
   1. Pick a task from the plan (or propose one for approval and inclusion in the
      plan)
   2. Plan before code: write a short design and get a teammate's OK
-     - What changes, which files, which interfaces, which tests, which choices are
-       still open
-     - Put a non-trivial design in the GitHub issue
   3. Open a GitHub issue, see _"Naming an Issue"_ in
      [`docs/work_organization/all.use_github.how_to_guide.md`](/docs/work_organization/all.use_github.how_to_guide.md#naming-an-issue)
-     - Write the issue number down: it goes in the branch name, the commits, and the
-       PR
-     - Point to the section of the plan or of the spec in the issue, do not copy it
-       (DRY)
   4. Branch, code, test, commit, open the PR, and address the review
-     - Follow the rest of the document and workflows
+     - Follow the [Workflows](#workflows)
   5. Merge, then update the plan and the log, see
      [Keep Docs in Sync](#keep-docs-in-sync)
-- Keep PRs reviewable
-  - One component or one milestone task per PR
-  - Respect the size cap in
-    [`docs/coding/all.submit_code_for_review.how_to_guide.md`](/docs/coding/all.submit_code_for_review.how_to_guide.md#stick-to-smaller-prs)
-  - Use the template `.claude/templates/github_pr_split_plan.template.md` to
-    split a big PR
+- The rules for each step:
+  - **Issue**: `.claude/skills/github_issue.rules.md` section
+    _"Point to the Plan, Do Not Copy It"_
+  - **Branch and PR**: `.claude/skills/github_pr.rules.md` sections
+    _"Name Branches After the Issue"_ and _"Keep PRs Reviewable"_
 - Delegate a task list to an AI agent with the `auto_task` flow
   - See
     [`docs/tools/ai/all.auto_task.how_to_guide.md`](/docs/tools/ai/all.auto_task.how_to_guide.md)
@@ -180,24 +150,12 @@
   that the code of different projects is organized in the same way
 - The rules live in `.claude/skills/architecture.rules.md`
   - Each rule has a tag `ARCH<N>.<M>`, e.g., `ARCH3.2`
-  - Do not copy the text of a rule into a doc (DRY)
 - The skills apply the rules, so you do not need to remember them
-  - `/architecture.write_design` checks the design against them
-  - `/auto_task.create_plan_for_feature` cuts the PRs along them
+  - `/architecture.write_design`: see its section _"Apply the Architecture Rules"_
+  - `/auto_task.create_plan_for_feature`: see its section _"Decompose into PRs"_
   - Code written by an agent follows them through `.claude/rules.md`
-- Cite the tag in the design docs, the plan, the specs, the PR description, and the
-  review comments
-  - E.g., "Split this function: `ARCH1.1`"
+- Cite the tag in a design doc, a spec, a PR description, and a review comment
 - Record a departure from a rule as a decision in `03-decisions.md`
-  - Cite the tag that the decision departs from
-- E.g., `research/Estimate_academic_paper_quality` follows the rules:
-  - The stages are selected with `hselect_action`: `ARCH3.2`
-    - See `research/Estimate_academic_paper_quality/estimate_paper_quality.py`
-  - The dataclasses are in a module that imports no other module of the project:
-    `ARCH1.3`, `ARCH2.3`
-    - See `research/Estimate_academic_paper_quality/epq_types.py`
-  - A unit test checks that each module imports only the allowed modules: `ARCH1.3`
-    - See `research/Estimate_academic_paper_quality/test/test_epq_import_graph.py`
 
 ## Create an End-to-End Plan
 
@@ -206,11 +164,8 @@
 - The file is `04-plan.md` in the `docs/` dir of the project
   - E.g., `research/Noesis/docs/04-plan.md`
   - Draft it with `/project.create_plan`, see [Plan](#plan)
-- The plan says the goal, the components, the versions (each one can be run and
-  demoed), and the PRs of each version
-  - Write the PRs of the next version in detail, and file GitHub issues only for them
-  - The structure, the PR entries, and the way to change the plan are in
-    [`project.rules.md`](/.claude/skills/project.rules.md) section _"Plan File"_
+- The structure, the PR entries, and the way to change the plan are in
+  [`project.rules.md`](/.claude/skills/project.rules.md) section _"Plan File"_
 - Review the plan before executing it
 - To break a complex feature into a PR plan with specs for the complex PRs, see
   `/auto_task.create_plan_for_feature`
@@ -254,13 +209,6 @@
   - The content and when to update it are in
     [`project.rules.md`](/.claude/skills/project.rules.md) section
     _"Write the Meta-Doc"_
-
-// TODO(gp): Does it belong here?
-- Treat a bulleted task list in an issue or in a review comment as work to do
-  - Track each item in GitHub and mark it as done there
-  - Tick each box with a short link to the result, e.g.,
-    `- [x] Update the master plan: PR #123`
-  - Create a separate issue for each large item
 
 ## PR Description Template
 
@@ -326,16 +274,20 @@
   claude> /auto_task.execute_remotely_with_single_pr <project>/docs/05-tasks.md
   ```
 - Rules for the flow:
-  - Commit between two skills, so that each skill gives a separate diff to review
-    - See
-      [`docs/tools/ai/all.ai_workflows.how_to_guide.md`](/docs/tools/ai/all.ai_workflows.how_to_guide.md#coding-workflows)
-  - Run `/auto_task.criticize` before any execution skill
+  - Review the plan with `/auto_task.criticize` before any execution skill
+    - See `.claude/skills/auto_task.rules.md` section _"Review Specs Before
+      Executing"_
   - Choose the execution mode with
     [`docs/tools/ai/all.auto_task.how_to_guide.md`](/docs/tools/ai/all.auto_task.how_to_guide.md#step-3-choose-an-execution-mode)
   - Authorize the agent to commit and push only for the automated modes
     - See
       [`docs/tools/ai/all.auto_task.how_to_guide.md`](/docs/tools/ai/all.auto_task.how_to_guide.md#prerequisite-authorize-git-commits-and-pushes)
   - Let a human merge: no skill or AI should merge a PR
+    - See `.claude/skills/auto_task.rules.md` section
+      _"The User Owns Commit and Merge Decisions"_
+  - Commit between two skills, so that each skill gives a separate diff to review
+    - See
+      [`docs/tools/ai/all.ai_workflows.how_to_guide.md`](/docs/tools/ai/all.ai_workflows.how_to_guide.md#coding-workflows)
 
 - **Gates**:
   - The PR author should be able to explain every line of the code
@@ -374,29 +326,14 @@
   ```text
   # Write or update the README of one executable.
   claude> /readme_file.create <executable>
-  claude> /readme_file.create research/Estimate_academic_paper_quality/estimate_paper_quality.py
 
   # Write or update the README of a dir.
   claude> /readme_dir.create <dir>
-  claude> /readme_dir.create research/Estimate_academic_paper_quality
   ```
-- What the skills write:
-  - `/readme_file.create` writes `<executable>.README.md` next to the executable
-    - E.g., `research/Estimate_academic_paper_quality/estimate_paper_quality.py.README.md`
-    - It has usage examples, a table of the arguments, the outputs, and the
-      software architecture
-    - It adds a pointer to the README in the docstring of the executable
-  - `/readme_dir.create` writes `README.md` in the dir
-    - E.g., `research/Estimate_academic_paper_quality/README.md`
-    - It has the structure of the dir and a short description of each file,
-      executable, and workflow
-- Rules for the flow:
-  - Run `/readme_file.create` for each executable first, then `/readme_dir.create`
-    for the dir
-  - Rerun the skills in the PR that changes the arguments of an executable or adds,
-    renames, or removes a file in the dir
-  - The conventions are in `.claude/skills/readme_file.rules.md` and
-    `.claude/skills/readme_dir.rules.md`
+- What each skill writes and how: `.claude/skills/readme_file.create/SKILL.md` and
+  `.claude/skills/readme_dir.create/SKILL.md`
+- When to run them: `.claude/skills/readme_dir.rules.md` section
+  _"Scope and Naming"_
 
 - **Gates**:
   - Every argument of the executable is in its README
@@ -432,11 +369,21 @@
 
 # Software Project Documents
 
+- **Goal**: a newcomer finds the right doc without asking
+- All the docs of a project live in its `docs/` dir
+  - E.g., `research/Noesis/docs/`
 - The list of the documents of a software project, with the question that each one
   answers and its slot number, is in
   [`project.rules.md`](/.claude/skills/project.rules.md) section
   _"Use One Doc per Question"_
   - The naming rules are in section _"Name the Docs with a Slot Number"_
+  - Start with `04-plan.md`, `07-progress.md`, and `08-how_we_work.md`, and add the
+    other docs only when the project needs them
+- Write a README for each executable and for each dir, see
+  [Document the Executables](#document-the-executables)
+- Draw the C4 diagram of the system as in
+  [`C4.rules.md`](/.claude/skills/C4.rules.md)
+  - `/architecture.write_design` does it
 
 // TODO(ai_gp): Make a mermaid graph
 - Flow of the files:
@@ -475,11 +422,7 @@
 - Documenting research:
   [`docs/planning/all.document_research.how_to_guide.md`](/docs/planning/all.document_research.how_to_guide.md)
 - Rules and templates:
+  - `.claude/rules.md`: the map from a type of file to its rules and templates
   - `.claude/skills/project.rules.md`
   - `.claude/skills/architecture.rules.md`, see
     [Follow the Architecture Rules](#follow-the-architecture-rules)
-  - `.claude/templates/project_*.template.md`
-  - `.claude/templates/github_pr_description.template.md`
-  - `.claude/templates/auto_task.template.md`
-  - `.claude/templates/specs.template.md`
-  - `.claude/templates/github_pr_split_plan.template.md`
