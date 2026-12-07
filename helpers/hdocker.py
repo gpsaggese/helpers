@@ -10,6 +10,8 @@ import hashlib
 import logging
 import os
 import platform
+import re
+import shutil
 import time
 from typing import List, Optional, Tuple
 
@@ -548,6 +550,51 @@ def get_docker_base_cmd(
     return docker_cmd
 
 
+# Name of the extra CA cert file in the Docker build context.
+_EXTRA_CA_CERT_FILE_NAME = "csfy_extra_ca.crt"
+
+
+def _add_extra_ca_cert(dockerfile: str) -> str:
+    """
+    Make the image trust the CA cert in `CSFY_DOCKER_EXTRA_CA_CERT`, if set.
+
+    This is needed behind a TLS-inspecting proxy, which re-signs HTTPS traffic
+    with a CA that the base images don't trust (e.g., `apk add` and `curl`
+    fail with "certificate signed by unknown authority").
+
+    After each `FROM` line, the cert is copied into the image and appended to
+    the system CA bundle. Keeping it in `/usr/local/share/ca-certificates`
+    makes it survive `update-ca-certificates` calls in later layers.
+
+    :param dockerfile: Content of the Dockerfile
+    :return: Dockerfile trusting the extra CA cert, or `dockerfile` unchanged if
+        `CSFY_DOCKER_EXTRA_CA_CERT` is not set
+    """
+    ca_cert_path = os.environ.get("CSFY_DOCKER_EXTRA_CA_CERT", "")
+    if ca_cert_path == "":
+        return dockerfile
+    hdbg.dassert_file_exists(ca_cert_path)
+    _LOG.warning("Adding extra CA cert '%s' to the image", ca_cert_path)
+    dst = f"/usr/local/share/ca-certificates/{_EXTRA_CA_CERT_FILE_NAME}"
+    bundle = "/etc/ssl/certs/ca-certificates.crt"
+    ca_cert_lines = hprint.dedent(
+        f"""
+        COPY {_EXTRA_CA_CERT_FILE_NAME} {dst}
+        RUN mkdir -p /etc/ssl/certs && cat {dst} >> {bundle}
+        ENV SSL_CERT_FILE={bundle} REQUESTS_CA_BUNDLE={bundle} TYPST_CERT={bundle}
+        """
+    )
+    # Insert the lines after each `FROM` line, to cover multi-stage builds.
+    dockerfile = hprint.dedent(dockerfile)
+    dockerfile = re.sub(
+        r"^(FROM\s.*)$",
+        lambda m: m.group(1) + "\n" + ca_cert_lines,
+        dockerfile,
+        flags=re.MULTILINE,
+    )
+    return dockerfile
+
+
 def get_container_image_name(
     image_name: str, dockerfile: str
 ) -> Tuple[str, str]:
@@ -583,6 +630,8 @@ def get_container_image_name(
     #         _LOG.warning(
     #             "Skipping coverage addition - not a Python-based Dockerfile"
     #         )
+    # Add the extra CA cert before hashing, so that the image tag changes.
+    dockerfile = _add_extra_ca_cert(dockerfile)
     _LOG.debug("Final Dockerfile:\n%s", dockerfile)
     # Get the current architecture.
     current_arch = get_current_arch()
@@ -669,6 +718,13 @@ def build_container_image(
             hio.create_dir(build_context_dir, incremental=incremental)
         temp_dockerfile = os.path.join(build_context_dir, "Dockerfile")
         hio.to_file(temp_dockerfile, dockerfile)
+        # Copy the extra CA cert into the build context, if needed.
+        ca_cert_path = os.environ.get("CSFY_DOCKER_EXTRA_CA_CERT", "")
+        if ca_cert_path != "":
+            shutil.copyfile(
+                ca_cert_path,
+                os.path.join(build_context_dir, _EXTRA_CA_CERT_FILE_NAME),
+            )
         # Build the container.
         docker_executable = get_docker_executable(use_sudo)
         cmd = [
