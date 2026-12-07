@@ -1,4 +1,4 @@
-### [ ] Improve all.plan_work.how_to_guide.md
+### [x] Improve all.plan_work.how_to_guide.md
 
 - Make docs/planning/all.plan_work.how_to_guide.md for humans
   and move implementation details to the corresponding skills
@@ -50,7 +50,7 @@
      - Order: Summary, Planning Hierarchy, Where to Record Each Thing, Capture an
        Idea, From Idea to Merged PR, the phases, Resources
      - Target: about 250 lines, down from 728
-  6. Fix the links
+  6. [x] Fix the links
      - Keep or redirect these anchors, which other docs use:
        `#create-an-end-to-end-plan`, `#planning-hierarchy`, `#keep-docs-in-sync`,
        `#pr-description-template`, `#rules-for-the-plan`, `#keep-a-progress-log`,
@@ -61,7 +61,8 @@
 
 ### [ ] Rename project to sw_project
 
-.claude/skills/project.rules.md -> sw_project
+All the skills with topic `project` (e.g., .claude/skills/project.rules.md)
+should be renamed to use `sw_project` instead of `project`
 
 ### [ ] docs -> specs
 - Update docs/planning/all.plan_work.how_to_guide.md and corresponding skills to save
