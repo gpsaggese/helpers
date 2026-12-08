@@ -1414,9 +1414,8 @@ def docker_update_prod_task_definition(
     # TODO(Nikola): Convert `haws` part to script so it can be called via `docker_cmd`.
     import helpers.haws as haws
 
-    #
-    # TODO(Nikola): Use env var for CK profile.
-    s3fs_ = hs3.get_s3fs(aws_profile="ck")
+    # The S3 uploads use the default AWS profile.
+    s3fs_ = hs3.get_s3fs(aws_profile=None)
     super_module = not hgit.is_inside_submodule()
     # Prepare params for listing DAGs.
     root_dir = hgit.get_client_root(super_module)
@@ -1450,8 +1449,11 @@ def docker_update_prod_task_definition(
     )
     # Check if preprod tag exist in preprod task definition as precaution.
     preprod_task_definition_name = f"{task_definition}-preprod"
+    repo_config = hrecouti.get_repo_config()
+    preprod_profile = repo_config.get_aws_profile("preprod")
+    prod_profile = repo_config.get_aws_profile("prod")
     preprod_image_url = haws.get_task_definition_image_url(
-        preprod_task_definition_name
+        preprod_task_definition_name, aws_profile=preprod_profile
     )
     preprod_tag_from_image = preprod_image_url.split(":")[-1]
     msg = (
@@ -1470,13 +1472,15 @@ def docker_update_prod_task_definition(
     cmd = f"docker rmi {preprod_image_url}"
     hltltaut.run(ctx, cmd)
     # Get original prod image for potential rollback.
-    original_prod_image_url = haws.get_task_definition_image_url(task_definition)
+    original_prod_image_url = haws.get_task_definition_image_url(
+        task_definition, aws_profile=prod_profile
+    )
     # Track successful uploads for potential rollback.
     successful_uploads = []
     try:
         # Update prod task definition to the latest prod tag.
         haws.update_task_definition(
-            task_definition, new_prod_image_url, environment="prod"
+            task_definition, new_prod_image_url, aws_profile=prod_profile
         )
         # Add prod DAGs to airflow s3 bucket after all checks are passed.
         for dag_path in dag_paths:
@@ -1493,7 +1497,7 @@ def docker_update_prod_task_definition(
         _LOG.info("Rollback started!")
         # Rollback prod task definition image URL.
         haws.update_task_definition(
-            task_definition, original_prod_image_url, environment="prod"
+            task_definition, original_prod_image_url, aws_profile=prod_profile
         )
         _LOG.info(
             "Reverted prod task definition image url to `%s`!",
@@ -1503,7 +1507,7 @@ def docker_update_prod_task_definition(
         if successful_uploads:
             _LOG.warning("Starting S3 rollback!")
             # Prepare bucket resource.
-            s3 = haws.get_service_resource(aws_profile="ck", service_name="s3")
+            s3 = haws.get_service_resource(aws_profile=None, service_name="s3")
             bucket_name, _ = hs3.split_path(airflow_dags_s3_path)
             if hasattr(s3, "Bucket"):
                 bucket = s3.Bucket(bucket_name)

@@ -1188,8 +1188,7 @@ class TestCase(unittest.TestCase):
         # Assemble everything in a single path.
         import helpers.hs3 as hs3
 
-        aws_profile = "ck"
-        s3_bucket = hs3.get_s3_bucket_path_unit_test(aws_profile)
+        s3_bucket = hs3.get_s3_bucket_path_unit_test(aws_profile=None)
         scratch_dir = f"{s3_bucket}/tmp/cache.unit_test/{dir_name}.{test_path}"
         return scratch_dir
 

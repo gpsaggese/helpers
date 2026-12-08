@@ -442,3 +442,257 @@ class Test__read_yaml_file(hunitest.TestCase):
             },
         }
         self._helper(yaml_txt, expected, "repo_config")
+
+
+# #############################################################################
+# Test_s3_bucket_info
+# #############################################################################
+
+
+class Test_s3_bucket_info(hunitest.TestCase):
+    """
+    Test the optional `s3_bucket_info` section of `RepoConfig`.
+    """
+
+    def _get_repo_config(self, s3_bucket_info_txt: str) -> hrecouti.RepoConfig:
+        """
+        Return a `RepoConfig` with the given `s3_bucket_info` section.
+
+        :param s3_bucket_info_txt: the YAML lines of the section, or an empty
+            string for no section
+        """
+        yaml_txt = f"""
+        repo_info:
+          repo_name: helpers
+        {s3_bucket_info_txt}
+        """
+        yaml_txt = hprint.dedent(yaml_txt)
+        file_name = os.path.join(self.get_scratch_space(), "yaml.txt")
+        hio.to_file(file_name, yaml_txt)
+        return hrecouti.RepoConfig.from_file(file_name)
+
+    def _get_full_section(self) -> str:
+        """
+        Return a `s3_bucket_info` section with all the keys.
+        """
+        txt = """
+        s3_bucket_info:
+          unit_test_bucket_name: s3://myorg-unit-test
+          html_bucket_name: s3://myorg-html
+          html_ip: http://172.30.2.44
+          shared_configs_bucket_name:
+            prod: s3://myorg-prod-configs
+        """
+        return txt
+
+    def test1(self) -> None:
+        """
+        Test that each accessor returns the value of its key.
+        """
+        # Prepare inputs.
+        repo_config = self._get_repo_config(self._get_full_section())
+        # Run test.
+        actual = [
+            repo_config.get_unit_test_bucket_path(),
+            repo_config.get_html_bucket_path(),
+            repo_config.get_html_bucket_path_v2(),
+            repo_config.get_html_ip(),
+            repo_config.get_html_ip_v2(),
+            repo_config.get_shared_configs_bucket_name("prod"),
+            repo_config.has_html_bucket(),
+        ]
+        # Check outputs.
+        expected = [
+            "s3://myorg-unit-test",
+            "s3://myorg-html",
+            "s3://myorg-html/v2",
+            "http://172.30.2.44",
+            "http://172.30.2.44/v2",
+            "s3://myorg-prod-configs",
+            True,
+        ]
+        self.assert_equal(str(actual), str(expected))
+
+    def test2(self) -> None:
+        """
+        Test that the accessors assert with the key name when the section is
+        missing.
+        """
+        # Prepare inputs.
+        repo_config = self._get_repo_config("")
+        # Run test.
+        accessor_key_pairs = [
+            (repo_config.get_unit_test_bucket_path, "unit_test_bucket_name"),
+            (repo_config.get_html_bucket_path, "html_bucket_name"),
+            (repo_config.get_html_ip, "html_ip"),
+        ]
+        for accessor, key in accessor_key_pairs:
+            with self.assertRaises(AssertionError) as cm:
+                accessor()
+            # Check outputs.
+            self.assertIn(f"'s3_bucket_info.{key}'", str(cm.exception))
+
+    def test3(self) -> None:
+        """
+        Test that an empty key asserts with its name.
+        """
+        # Prepare inputs.
+        s3_bucket_info_txt = """
+        s3_bucket_info:
+          html_bucket_name:
+          html_ip: http://172.30.2.44
+        """
+        repo_config = self._get_repo_config(s3_bucket_info_txt)
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            repo_config.get_html_bucket_path()
+        # Check outputs.
+        self.assertIn(
+            "Can't find 's3_bucket_info.html_bucket_name'", str(cm.exception)
+        )
+        self.assertFalse(repo_config.has_html_bucket())
+
+    def test4(self) -> None:
+        """
+        Test that `get_shared_configs_bucket_name()` returns `None` with no
+        section.
+        """
+        # Prepare inputs.
+        repo_config = self._get_repo_config("")
+        # Run test.
+        actual = repo_config.get_shared_configs_bucket_name("prod")
+        # Check outputs.
+        self.assertIsNone(actual)
+
+    def test5(self) -> None:
+        """
+        Test that the commented-out section of `repo_config.yaml` is ignored by
+        the YAML reader, both by PyYAML and by the custom parser.
+        """
+        # Prepare inputs.
+        yaml_txt = """
+        repo_info:
+          repo_name: helpers
+        # s3_bucket_info:
+        #   html_bucket_name: s3://myorg-html
+        """
+        yaml_txt = hprint.dedent(yaml_txt)
+        file_name = os.path.join(self.get_scratch_space(), "yaml.txt")
+        hio.to_file(file_name, yaml_txt)
+        # Run test.
+        repo_config = hrecouti.RepoConfig.from_file(file_name)
+        custom_data = hrecouti._read_yaml_file(file_name)
+        # Check outputs.
+        self.assertFalse(repo_config.has_html_bucket())
+        self.assertNotIn("s3_bucket_info", custom_data)
+
+
+# #############################################################################
+# Test_aws_info1
+# #############################################################################
+
+
+class Test_aws_info1(hunitest.TestCase):
+    """
+    Test the optional `aws_info`, `airflow_info`, and data bucket accessors.
+    """
+
+    def _get_repo_config(self, yaml_txt: str) -> hrecouti.RepoConfig:
+        """
+        Return a `RepoConfig` from the given YAML text.
+        """
+        yaml_txt = hprint.dedent(yaml_txt)
+        file_name = os.path.join(self.get_scratch_space(), "yaml.txt")
+        hio.to_file(file_name, yaml_txt)
+        return hrecouti.RepoConfig.from_file(file_name)
+
+    def _get_full_yaml(self) -> str:
+        """
+        Return a YAML text with all the optional keys.
+        """
+        yaml_txt = """
+        aws_info:
+          profile_by_environment:
+            test: myprofile_test
+            preprod:
+            prod: myprofile_prod
+        airflow_info:
+          dags_dir:
+            test: /test/dags
+            EC2: /ec2/dags
+            K8: /k8/dags
+        s3_bucket_info:
+          data_bucket_name:
+            test: myorg-data-test
+            preprod: myorg-data.preprod
+            prod: myorg-data
+        """
+        return yaml_txt
+
+    def test1(self) -> None:
+        """
+        Test that each accessor returns the value of its key, and that a
+        profile set to empty is the default profile.
+        """
+        # Prepare inputs.
+        repo_config = self._get_repo_config(self._get_full_yaml())
+        # Run test.
+        actual = [
+            repo_config.get_aws_profile("test"),
+            repo_config.get_aws_profile("preprod"),
+            repo_config.get_aws_profile("prod"),
+            repo_config.get_airflow_dags_dir("EC2"),
+            repo_config.get_airflow_dags_dir("test"),
+            repo_config.get_data_bucket_name("preprod"),
+        ]
+        # Check outputs.
+        expected = [
+            "myprofile_test",
+            None,
+            "myprofile_prod",
+            "/ec2/dags",
+            "/test/dags",
+            "myorg-data.preprod",
+        ]
+        self.assert_equal(str(actual), str(expected))
+
+    def test2(self) -> None:
+        """
+        Test that each accessor asserts with the key name when the key is
+        missing, with no section at all.
+        """
+        # Prepare inputs.
+        repo_config = self._get_repo_config("repo_info:\n  repo_name: helpers\n")
+        # Run test.
+        for call, key in [
+            (
+                lambda: repo_config.get_aws_profile("test"),
+                "aws_info.profile_by_environment",
+            ),
+            (
+                lambda: repo_config.get_airflow_dags_dir("EC2"),
+                "airflow_info.dags_dir",
+            ),
+            (
+                lambda: repo_config.get_data_bucket_name("test"),
+                "s3_bucket_info.data_bucket_name",
+            ),
+        ]:
+            with self.assertRaises(AssertionError) as cm:
+                call()
+            # Check outputs.
+            self.assertIn(f"'{key}'", str(cm.exception))
+
+    def test3(self) -> None:
+        """
+        Test that an environment missing from a map asserts with its name.
+        """
+        # Prepare inputs.
+        repo_config = self._get_repo_config(self._get_full_yaml())
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            repo_config.get_aws_profile("staging")
+        # Check outputs.
+        self.assertIn(
+            "'aws_info.profile_by_environment.staging'", str(cm.exception)
+        )

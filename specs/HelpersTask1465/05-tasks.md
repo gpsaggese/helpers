@@ -496,3 +496,172 @@
 - Migration note: the removed packages; an including repo that needs one adds it to
   its own image
 - Docs: none, unless a doc lists the packages of the image
+
+# [ ] Cleanup v0.4: Optional Cloud Services
+
+## Overview
+
+### Repo
+
+- [ ] helpers (https://github.com/gpsaggese/helpers)
+
+### Problem
+
+- `helpers` still holds the values of one company: the `cryptokaizen-*` buckets in
+  `repo_config.yaml` and `hs3.py`, the AWS profiles `ck`/`csfy` in 13 places, the
+  Airflow dirs of Causify, the `HELPERS_AWS_*` env vars, and an AWS CLI in the
+  image
+- Goal: `repo_config.yaml` of `helpers` has no S3 bucket and no ECR registry, no
+  company cloud value is hardcoded, the AWS library reads the standard AWS env vars
+  and profiles, and the including repo picks the services
+- Roadmap: `v0.4` of
+  [`04-plan.md`](/specs/HelpersTask1465/04-plan.md#v04-optional-cloud-services)
+- Decisions:
+  [`D9`](/specs/HelpersTask1465/03-decisions.md#d9-the-kept-aws-library-reads-the-standard-aws-env-vars),
+  [`D22`](/specs/HelpersTask1465/03-decisions.md#d22-keep-helpers-cloud-agnostic-with-optional-cloud-services),
+  [`D25`](/specs/HelpersTask1465/03-decisions.md#d25-do-not-install-the-aws-cli-in-the-image),
+  [`D46`](/specs/HelpersTask1465/03-decisions.md#d46-use-the-default-aws-profile-and-read-the-profiles-of-an-environment-from-repo_configyaml)-[`D50`](/specs/HelpersTask1465/03-decisions.md#d50-pass-the-aws-env-vars-to-the-container-only-when-they-are-set)
+- The PRs merge as one stack, on top of the `v0.3` code
+  (`HelpersTask1465_v0.4_specs`, based on `HelpersTask1465_v0.3_specs`, which has
+  the whole `v0.3` stack)
+
+### Info
+
+- **Type**: refactoring
+- **Reason of the problem**: the AWS code was written for the Causify accounts
+  (`ck` for test and preprod, `csfy` for prod)
+- **Confidence in the fix**: high for `PR_A1`, `PR_A6`; medium for `PR_A5`,
+  `PR_A3` (breaking for the including repos, and no AWS account to test against)
+- **Fix complexity**: low (`PR_A1`) to medium (`PR_A5`, `PR_A3`, `PR_A6`)
+- **Verification plan**:
+  - After each PR: the fast and slow tests pass with no AWS credentials, and
+    `invoke --list` works in a shell with no `AWS_*` env var
+  - After `PR_A3`: the plan greps return only the `D37` paths
+    ```bash
+    > git grep -l -E '[0-9]{12}\.dkr\.ecr|s3://cryptokaizen' -- . ':!specs'
+    > git grep -n -E "[\"']ck[\"']|[\"']csfy[\"']|cryptokaizen" -- '*.py' '*.sh'
+    > git grep -l HELPERS_AWS_ -- . ':!specs'
+    ```
+  - After `PR_A6`: `which aws` fails in the new image, and the fast and slow tests
+    pass on it, on `arm64` and `amd64`
+
+### Solution
+
+- [ ] PR_A1: Remove `s3_bucket_info` from the `repo_config.yaml` of `helpers`; the
+      accessors assert with the key name, and the coverage upload skips with no
+      bucket
+  - Depends on: nothing (`v0.3` stack)
+- [ ] PR_A5: Read the standard `AWS_*` env vars and `HELPERS_S3_BUCKET` instead of
+      `HELPERS_AWS_*`, in the code, the container, the workflows, and the docs
+  - Depends on: PR_A1
+- [ ] PR_A3: Default to the AWS profile of the user, and read the profiles, the
+      Airflow dirs, and the stage buckets from `repo_config.yaml`
+  - Depends on: PR_A5 (the standard env vars, so that no profile works in CI)
+- [ ] PR_A6: Remove the AWS CLI from the image; the code that runs `aws` fails
+      with a clear message
+  - Depends on: PR_A3 (the stack order of `D49`; no code dependency)
+
+## PR_A1: Make the S3 Buckets Optional in repo_config.yaml
+
+### PR_A1: Spec
+
+- Design, test plan, and risks:
+  [`06-spec.PR_A1.md`](/specs/HelpersTask1465/06-spec.PR_A1.md)
+
+### PR_A1: Changes
+
+- `repo_config.yaml`: remove `s3_bucket_info`; add it commented out, one comment
+  per key
+- `repo_config_utils.py`: `_get_s3_bucket_info_value(key)` asserts with
+  `s3_bucket_info.<key>`; the 7 accessors use it; add `has_html_bucket()`;
+  `get_shared_configs_bucket_name()` returns `None` with no section
+- `lib_tasks_pytest.py`: `run_coverage_report()` skips the S3 upload, with a
+  warning, when `has_html_bucket()` is false
+- Tests: `test_repo_config_utils.py`, `test_lib_tasks_pytest.py`
+- Docs: `s3_bucket_info` as optional in the example of
+  `all.create_a_super_repo_with_helpers.how_to_guide.md`
+- Migration note: `helpers` has no buckets; an including repo sets its own
+
+## PR_A5: Use the Standard AWS Env Vars in the AWS Library
+
+### PR_A5: Spec
+
+- Design, test plan, and risks:
+  [`06-spec.PR_A5.md`](/specs/HelpersTask1465/06-spec.PR_A5.md)
+
+### PR_A5: Changes
+
+- One commit per area, as in `D33`
+- Python: `hs3.py` (no profile prefix, `_AWS_ENV_VARS`, `HELPERS_S3_BUCKET`),
+  `hserver.has_aws_access()`, `henv.py`, `lib_tasks_docker.py` (compose env
+  with bare names, passed only when set on the host, per `D50`),
+  `lib_tasks_pytest.py` (no `sudo aws configure set`), `hmoto.py`,
+  `hunit_test_purification.py`, `hunit_test_utils.py`, and the tests and goldens
+- Shell: `thin_client_utils.sh` (`configure_specific_project()` sets no company
+  value; remove `set_up_docker_aws()` and its call in `entrypoint.sh`)
+- Workflows: the 5 workflows pass the `AWS_*` of `configure-aws-credentials` as
+  they are, gate on `vars.AWS_DEFAULT_REGION`, read the secrets `AWS_*`, and pass
+  `HELPERS_S3_BUCKET`; `set_secrets_and_variables.py` with neutral placeholders
+- Docs: the 5 docs of the spec
+- Migration note: the mapping `HELPERS_AWS_*` -> `AWS_*`,
+  `HELPERS_AWS_S3_BUCKET` -> `HELPERS_S3_BUCKET`, for env vars, GitHub secrets, and
+  variables, and the ECS task template
+- Ask the maintainer to delete the old AWS secrets and variables of the repo
+
+## PR_A3: Remove the Company Values from the ECS and Airflow Tasks
+
+### PR_A3: Spec
+
+- Design, test plan, and risks:
+  [`06-spec.PR_A3.md`](/specs/HelpersTask1465/06-spec.PR_A3.md)
+
+### PR_A3: Changes
+
+- `aws_profile: Optional[str] = None` instead of `ck` in `haws`, `hs3`,
+  `hsecrets`, `hcache_simple`, and the 6 task and tool callers; the ECS task role
+  for any profile inside ECS
+- `haws`: `aws_profile` instead of `environment` in the task definition functions;
+  remove `AWS_PROFILE`
+- `repo_config_utils.py`: `get_aws_profile()`, `get_airflow_dags_dir()`,
+  `get_data_bucket_name()`, for the new optional keys
+  `aws_info.profile_by_environment`, `airflow_info.dags_dir`,
+  `s3_bucket_info.data_bucket_name`
+- `hs3`: the unit test and stage buckets from `repo_config.yaml`; no Tokyo hack
+- `lib_tasks_aws.py`, `lib_tasks_docker_release.py`: profiles and DAG dirs from
+  `repo_config.yaml`; fix the call with no environment at
+  `lib_tasks_docker_release.py:1473`
+- `_docker_login_ecr()`: no profile, region from the ECR URL
+- Tests: `test_repo_config_utils.py`, `test_hs3.py`, `test_haws.py`, new
+  `test_lib_tasks_aws.py`, `test_lib_tasks_docker_release.py`
+- Docs: the commented-out keys in `repo_config.yaml`, the super-repo example,
+  `all.hcache_simple.explanation.md`
+- Migration note: set `AWS_PROFILE` for the old `ck` default; pass a profile to the
+  `haws` task definition functions; set the 3 new keys
+
+## PR_A6: Remove the AWS CLI from the Image
+
+### PR_A6: Changes
+
+- No spec: a deletion and one check repeated at each caller, per
+  [`D25`](/specs/HelpersTask1465/03-decisions.md#d25-do-not-install-the-aws-cli-in-the-image)
+- Delete `devops/docker_build/os_packages/install_os_aws_cli.sh` and its line of
+  `os_packages.txt`
+- Before each `aws` command, assert `hsystem.check_exec("aws")` with one message,
+  e.g., "The AWS CLI is not installed: the including repo installs it in its
+  image"
+  - `hs3.copy_file_to_s3()` (`aws s3 cp`), `hs3.copy_data_from_s3_to_local_dir()`
+    (`aws s3 sync`), `lib_tasks_docker._get_aws_cli_version()`,
+    `lib_tasks_pytest._publish_html_coverage_report_on_s3()`,
+    `publish_notebook.py` (`open` action)
+- `thin_client/build.py:91-97`: log the AWS CLI version when it is installed, and
+  do not fail when it is missing (the host needs no AWS CLI, `R8`)
+- Tests: a function that runs `aws` raises the message when `check_exec()` is
+  false (mock `check_exec`)
+- Rebuild the image as `helpers-2.3.0` and run the fast and slow tests on it; push
+  `:dev-2.3.0` only after the user says so
+- Docs: `install_os_aws_cli.sh` in `all.devops_docker.reference.md`; the
+  onboarding docs say to install the AWS CLI on the host to use `aws`
+- Write the `I2` reason of `D25`, which the decision says is still to write: ask
+  the maintainer
+- Migration note: the image has no `aws`; an including repo that needs it installs
+  it in its own image

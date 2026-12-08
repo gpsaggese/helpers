@@ -126,7 +126,10 @@
 - **Why**: a user configures AWS once for every tool, and no company prefix is
   needed, per [`R9`](/specs/HelpersTask1465/01-prd.md#r9-optional-aws-library)
 - **Alternatives**: rename `CSFY_AWS_*` to `HELPERS_AWS_*`
-- **Status**: proposed
+- **Status**: accepted (2026-12-03), with the profile of
+  [`D46`](#d46-use-the-default-aws-profile-and-read-the-profiles-of-an-environment-from-repo_configyaml)
+  and the bucket of
+  [`D47`](#d47-replace-helpers_aws_s3_bucket-with-helpers_s3_bucket)
 
 ### `D10` (Rename the company env vars with the HELPERS prefix)
 
@@ -466,6 +469,85 @@
 - **Alternatives**: `PR_U1` first, as planned before, with the implementer's `uv`
   for the first image lock
 - **Status**: accepted (2026-12-02)
+
+## Cloud Services
+
+### `D46` (Use the default AWS profile and read the profiles of an environment from repo_config.yaml)
+
+- **Decision**:
+  - The AWS library (`haws`, `hs3`, `hsecrets`, `hcache_simple`) has no hardcoded
+    profile: `aws_profile: Optional[str] = None`, and `None` uses the default chain
+    of `boto3` (`AWS_PROFILE`, else the `default` profile, else the env vars or a
+    role)
+  - The tasks that need one profile per environment (the ECS and Airflow tasks)
+    read the new key `aws_info.profile_by_environment` of `repo_config.yaml`
+  - `haws.AWS_PROFILE` (`test`/`preprod` -> `ck`, `prod` -> `csfy`) goes
+- **Why**: [`R9`](/specs/HelpersTask1465/01-prd.md#r9-optional-aws-library) and
+  [`D9`](#d9-the-kept-aws-library-reads-the-standard-aws-env-vars): a user configures
+  AWS once for every tool; the library does not depend on `repo_config.yaml`
+- **Alternatives**:
+  - A key `aws_info.default_profile` that every library default reads
+  - A required `aws_profile` argument with no default
+- **Status**: accepted (2026-12-03)
+
+### `D47` (Replace HELPERS_AWS_S3_BUCKET with HELPERS_S3_BUCKET)
+
+- **Decision**: the data bucket is the documented env var `HELPERS_S3_BUCKET`
+  - `hs3.get_s3_bucket_path()` and `hserver.has_aws_access()` read it
+  - No company value: `thin_client_utils.sh` no longer sets it
+  - The name has no `AWS_`, so it is not taken for a standard AWS env var
+- **Why**: the bucket depends on the user and on the CI (a GitHub variable
+  today), so an env var fits; AWS has no standard name for it
+- **Alternatives**:
+  - A key `s3_bucket_info.data_bucket_name` of `repo_config.yaml`
+  - Keep `HELPERS_AWS_S3_BUCKET`
+- **Status**: accepted (2026-12-03)
+
+### `D48` (Read the stage buckets of hs3 from repo_config.yaml)
+
+- **Decision**:
+  - `hs3.get_s3_bucket_path_unit_test()` returns
+    `RepoConfig.get_unit_test_bucket_path()`
+  - `hs3.get_s3_bucket_from_stage()` reads the new key
+    `s3_bucket_info.data_bucket_name` (`test`, `preprod`, `prod`), with the shape of
+    `shared_configs_bucket_name`
+  - The Tokyo hack of `get_s3_bucket_from_stage()` goes
+- **Why**: [`D22`](#d22-keep-helpers-cloud-agnostic-with-optional-cloud-services)
+  keeps the cloud code and moves the company values to `repo_config.yaml`; the
+  public functions stay (`R9`, `I8`)
+- **Alternatives**:
+  - Remove both functions, per [`D6`](#d6-make-the-code-general-or-remove-it)
+  - Keep `get_s3_bucket_path_unit_test()` and remove `get_s3_bucket_from_stage()`
+- **Status**: accepted (2026-12-03)
+
+### `D49` (Order the v0.4 stack as A1, A5, A3, A6)
+
+- **Decision**: the `v0.4` stack is `PR_A1`, `PR_A5`, `PR_A3`, `PR_A6`
+- **Why**:
+  - `PR_A5` sets the credential model (standard env vars) that `PR_A3` builds on;
+    both change `hs3`, `haws`, `hsecrets`, and the coverage upload
+  - `PR_A6` is the only PR that changes the image, so the stack has one image
+    release at its end
+- **Alternatives**:
+  - `PR_A1`, `PR_A3`, `PR_A5`, `PR_A6`, as planned before
+  - Merge `PR_A3` and `PR_A5` into one PR
+- **Status**: accepted (2026-12-03)
+
+### `D50` (Pass the AWS env vars to the container only when they are set)
+
+- **Decision**: the compose file of `helpers` lists the AWS env vars and
+  `HELPERS_S3_BUCKET` by name only, so the container gets a var only when the host
+  sets it
+  - `set_up_docker_aws()`, which unsets the empty AWS vars, goes
+- **Why**: an including repo that uses no AWS stores nothing for AWS, and its
+  container has no AWS env var (`I4`, `I5`); a repo that uses AWS sets the vars on
+  the host or in CI, with no change in `helpers`
+- **Alternatives**:
+  - `NAME=$NAME`, as today: every container gets the vars, empty when unset
+  - Pass the AWS vars only when `repo_config.yaml` has an `aws_info` section:
+    no AWS name in the compose file, but a user with only `AWS_PROFILE` gets
+    nothing
+- **Status**: accepted (2026-12-03)
 
 ## Layout and Docs
 

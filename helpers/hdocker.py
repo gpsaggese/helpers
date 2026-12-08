@@ -505,7 +505,7 @@ def get_docker_base_cmd(
     E.g.,
     ```
     docker run --rm --user $(id -u):$(id -g) \
-        -e HELPERS_AWS_PROFILE \
+        -e AWS_PROFILE \
         ...
         -e OPENAI_API_KEY
     ```

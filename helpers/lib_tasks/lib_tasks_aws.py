@@ -67,13 +67,12 @@ def release_dags_to_airflow(
     # - If it's not a test release, choose the destination based on the
     #   platform.
     if dst_airflow_dir is None:
+        repo_config = hrecouti.get_repo_config()
         if release_test is not None:
-            dst_airflow_dir = "/shared_test/airflow/dags"
+            dst_airflow_dir = repo_config.get_airflow_dags_dir("test")
         else:
-            if platform == "EC2":
-                dst_airflow_dir = "/shared_data/airflow_preprod_new/dags"
-            elif platform == "K8":
-                dst_airflow_dir = "/shared_k8s/airflow/dags"
+            if platform in ["EC2", "K8"]:
+                dst_airflow_dir = repo_config.get_airflow_dags_dir(platform)
             else:
                 raise ValueError(f"Unknown platform: {platform}")
     hdbg.dassert_dir_exists(dst_airflow_dir)
@@ -165,6 +164,17 @@ def _get_shared_configs_s3_bucket(environment: str) -> str:
     return bucket_name
 
 
+def _get_aws_profile(environment: str) -> Optional[str]:
+    """
+    Get the AWS profile of an environment from `repo_config.yaml`.
+
+    :param environment: environment to get the profile for
+    :return: AWS profile, or `None` for the default profile of the user
+    """
+    aws_profile = hrecouti.get_repo_config().get_aws_profile(environment)
+    return aws_profile
+
+
 def _get_ecs_task_definition_template(environment: str) -> Dict[str, Any]:
     """
     Get the ECS task definition template.
@@ -175,7 +185,7 @@ def _get_ecs_task_definition_template(environment: str) -> Dict[str, Any]:
     s3_path = f"{s3_bucket}/{environment}/templates/ecs/ecs_task_definition_template.json"
     hs3.dassert_is_s3_path(s3_path)
     task_definition_config = hs3.from_file(
-        s3_path, aws_profile=haws.AWS_PROFILE[environment]
+        s3_path, aws_profile=_get_aws_profile(environment)
     )
     task_definition_config = json.loads(task_definition_config)
     return task_definition_config
@@ -193,7 +203,7 @@ def _get_efs_mount_config_template(environment: str) -> Dict[str, Any]:
     )
     hs3.dassert_is_s3_path(s3_path)
     efs_config = hs3.from_file(
-        s3_path, aws_profile=haws.AWS_PROFILE[environment]
+        s3_path, aws_profile=_get_aws_profile(environment)
     )
     efs_config = json.loads(efs_config)
     return efs_config
@@ -249,7 +259,7 @@ def _set_task_definition_config(
     task_definition_config["containerDefinitions"][0]["environment"][0][
         "value"
     ] = registry_url
-    # Set environment variable `HELPERS_AWS_DEFAULT_REGION`.
+    # Set the region of the AWS env var `AWS_DEFAULT_REGION`.
     task_definition_config["containerDefinitions"][0]["environment"][1][
         "value"
     ] = region
@@ -275,9 +285,12 @@ def _register_task_definition(
     :param environment: environment to create the task definition in
     """
     task_definition_config = _get_ecs_task_definition_template(environment)
-    client = haws.get_ecs_client(haws.AWS_PROFILE[environment], region=region)
+    aws_profile = _get_aws_profile(environment)
+    client = haws.get_ecs_client(aws_profile, region=region)
     # Prevent overwriting existing task definition if it exists.
-    if haws.is_task_definition_exists(task_definition_name, region=region):
+    if haws.is_task_definition_exists(
+        task_definition_name, aws_profile=aws_profile, region=region
+    ):
         _LOG.info(
             "Task definition %s already exists in region %s",
             task_definition_name,
@@ -327,13 +340,14 @@ def aws_update_ecs_task_definition(
     :param region: region to update the task definition in
     """
     hdbg.dassert_in(region, hs3.AWS_REGIONS)
+    aws_profile = _get_aws_profile(environment)
     old_image_url = haws.get_task_definition_image_url(
-        task_definition, environment=environment, region=region
+        task_definition, aws_profile=aws_profile, region=region
     )
     # Edit container version, e.g. cmamp:prod-12a45 - > cmamp:prod-12b46`.
     new_image_url = re.sub("prod-(.+)$", f"prod-{image_tag}", old_image_url)
     haws.update_task_definition(
-        task_definition, new_image_url, region=region, environment=environment
+        task_definition, new_image_url, aws_profile=aws_profile, region=region
     )
 
 

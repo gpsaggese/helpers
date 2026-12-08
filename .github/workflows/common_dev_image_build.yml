@@ -22,15 +22,15 @@ jobs:
 
     steps:
       # Pass AWS credentials via GH secrets, only when the repo sets
-      # `HELPERS_AWS_DEFAULT_REGION`: a repo with no AWS account skips this step.
+      # `AWS_DEFAULT_REGION`: a repo with no AWS account skips this step.
       # AWS is needed in case the workflow needs to access AWS resources.
       - name: Configure AWS credentials
-        if: ${{ vars.HELPERS_AWS_DEFAULT_REGION != '' }}
+        if: ${{ vars.AWS_DEFAULT_REGION != '' }}
         uses: aws-actions/configure-aws-credentials@v1
         with:
-          aws-access-key-id: ${{ secrets.HELPERS_AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.HELPERS_AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ vars.HELPERS_AWS_DEFAULT_REGION }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_DEFAULT_REGION }}
 
       # # To optimize costs, the image is fetched from GHCR registry by default.
       # # If you prefer pulling the image from ECR, enable this.
@@ -108,10 +108,6 @@ jobs:
       # Run the dev image build and test workflow.
       - name: Run 'docker_build_test_dev_image' workflow
         env:
-          HELPERS_AWS_ACCESS_KEY_ID: ${{ env.AWS_ACCESS_KEY_ID }}
-          HELPERS_AWS_SECRET_ACCESS_KEY: ${{ env.AWS_SECRET_ACCESS_KEY }}
-          HELPERS_AWS_SESSION_TOKEN: ${{ env.AWS_SESSION_TOKEN }}
-          HELPERS_AWS_DEFAULT_REGION: ${{ env.AWS_DEFAULT_REGION }}
-          HELPERS_AWS_S3_BUCKET: ${{ vars.HELPERS_AWS_S3_BUCKET }}
+          HELPERS_S3_BUCKET: ${{ vars.HELPERS_S3_BUCKET }}
           GH_ACTION_ACCESS_TOKEN: ${{ secrets.GH_ACTION_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
         run: invoke docker_build_test_dev_image
