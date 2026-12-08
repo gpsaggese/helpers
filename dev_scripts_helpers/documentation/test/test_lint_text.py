@@ -3004,6 +3004,80 @@ class Test_replace_em_dash_with_colon(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_perform_actions_em_dash
+# #############################################################################
+
+
+class Test_perform_actions_em_dash(hunitest.TestCase):
+    """
+    Test that `_perform_actions` keeps the em-dash in the examples of
+    `.claude/skills/text.rules.md`.
+    """
+
+    @pytest.mark.skipif(
+        hserver.is_inside_docker(),
+        reason="Nested container issues",
+    )
+    def test1(self) -> None:
+        """
+        Test that the em-dash in the Bad example of "Use Only Text" is kept.
+
+        Regression test: the em-dash in this example was removed in #1443, and
+        the example became identical to the Good one.
+        """
+        # Prepare inputs.
+        txt = """
+        ## Use Only Text
+
+        - Avoid emojis and icons
+        - Avoid any decorative formatting
+          - Do not use line separator like `---`
+        - Use only basic text and ASCII
+          - **Bad**: A → B
+          - **Good**: A -> B
+        - Do not use the em-dash `—` for asides; rephrase with a colon, parentheses, or a new
+          sub-bullet
+          - **Bad**: `generation is sequential — each token needs a forward pass`
+          - **Good**: `generation is sequential: each token needs a forward pass`
+        """
+        lines = hprint.dedent(txt, remove_lead_trail_empty_lines_=True).split(
+            "\n"
+        )
+        # Save the intermediate `prettier` files in the scratch space, instead of
+        # the current dir.
+        tmp_dir = self.get_scratch_space()
+        # Prepare outputs.
+        expected = """
+        ## Use Only Text
+
+        - Avoid emojis and icons
+        - Avoid any decorative formatting
+          - Do not use line separator like `---`
+        - Use only basic text and ASCII
+          - **Bad**: A → B
+          - **Good**: A -> B
+        - Do not use the em-dash `—` for asides; rephrase with a colon, parentheses, or a new
+          sub-bullet
+          - **Bad**: `generation is sequential — each token needs a forward pass`
+          - **Good**: `generation is sequential: each token needs a forward pass`
+        """
+        expected = hprint.dedent(expected, remove_lead_trail_empty_lines_=True)
+        # Run test.
+        actual_lines = dshdllite._perform_actions(
+            lines,
+            "file.md",
+            actions=dshdllite.DEFAULT_ACTIONS,
+            width=85,
+            use_dockerized_prettier=True,
+            use_dockerized_markdown_toc=True,
+            tmp_dir=tmp_dir,
+        )
+        # Check outputs.
+        actual = "\n".join(actual_lines)
+        self.assert_equal(actual, expected)
+
+
+# #############################################################################
 # Test_smd_format
 # #############################################################################
 
