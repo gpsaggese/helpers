@@ -34,6 +34,29 @@ class Test_git_hooks_utils1(hunitest.TestCase):
         abort_on_error = False
         dsgghout.check_file_size(abort_on_error)
 
+    def test_check_file_size2(self) -> None:
+        """
+        Test `check_file_size()` passes on a large `uv.lock`.
+        """
+        # Prepare inputs.
+        abort_on_error = True
+        file_name = os.path.join(self.get_scratch_space(), "uv.lock")
+        hio.to_file(file_name, "x" * 600 * 1024)
+        # Run test.
+        dsgghout.check_file_size(abort_on_error, file_list=[file_name])
+
+    def test_check_file_size3(self) -> None:
+        """
+        Test `check_file_size()` aborts on a large file that is not exempt.
+        """
+        # Prepare inputs.
+        abort_on_error = True
+        file_name = os.path.join(self.get_scratch_space(), "data.txt")
+        hio.to_file(file_name, "x" * 600 * 1024)
+        # Run test and check output.
+        with self.assertRaises(SystemExit):
+            dsgghout.check_file_size(abort_on_error, file_list=[file_name])
+
     def test_is_tmp_log_file1(self) -> None:
         """
         Test `_is_tmp_log_file()` on matching and non-matching file names.

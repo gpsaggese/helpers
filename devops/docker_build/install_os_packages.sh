@@ -26,14 +26,6 @@ apt-get $APT_GET_OPTS install python3 python3-pip python3-venv
 echo "PYTHON VERSION="$(python3 --version)
 echo "PIP VERSION="$(pip3 --version)
 
-# - Install poetry.
-pip3 install poetry --break-system-packages
-echo "POETRY VERSION="$(poetry --version)
-
-# - Install uv.
-pip3 install uv --break-system-packages
-echo "UV VERSION="$(uv --version)
-
 # - Install gcc and build tools.
 if [[ 0 == 1 ]]; then
   apt-get install $APT_GET_OPTS build-essential

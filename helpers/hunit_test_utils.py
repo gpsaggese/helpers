@@ -476,7 +476,7 @@ def check_env_to_str(
     if skip_secrets_vars:
         # TODO(gp): Difference between amp and cmamp.
         actual = hprint.filter_text(
-            "HELPERS_AWS_|GH_ACTION_ACCESS_TOKEN", actual
+            "AWS_|HELPERS_S3_BUCKET|GH_ACTION_ACCESS_TOKEN", actual
         )
     self_.assert_equal(actual, expected, fuzzy_match=True, purify_text=True)
 

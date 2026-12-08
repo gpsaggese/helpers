@@ -36,7 +36,7 @@ if _HAS_MOTO:
             """
             Simple smoke test to verify connection to AWS.
             """
-            client = hsecret.get_secrets_client(aws_profile="ck")
+            client = hsecret.get_secrets_client(aws_profile=None)
             self.assertIsInstance(client, botocore.client.BaseClient)
 
     @pytest.mark.requires_aws

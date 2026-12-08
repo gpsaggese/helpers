@@ -126,7 +126,10 @@
 - **Why**: a user configures AWS once for every tool, and no company prefix is
   needed, per [`R9`](/specs/HelpersTask1465/01-prd.md#r9-optional-aws-library)
 - **Alternatives**: rename `CSFY_AWS_*` to `HELPERS_AWS_*`
-- **Status**: proposed
+- **Status**: accepted (2026-12-03), with the profile of
+  [`D46`](#d46-use-the-default-aws-profile-and-read-the-profiles-of-an-environment-from-repo_configyaml)
+  and the bucket of
+  [`D47`](#d47-replace-helpers_aws_s3_bucket-with-helpers_s3_bucket)
 
 ### `D10` (Rename the company env vars with the HELPERS prefix)
 
@@ -238,7 +241,8 @@
   [`R4`](/specs/HelpersTask1465/01-prd.md#r4-reproducible-image-build)
 - **Alternatives**: keep "update" as the default and commit the new lock file after
   each build
-- **Status**: proposed
+- **Status**: accepted (2026-12-02): the option updates the lock on the host, per
+  [`D38`](#d38-update-the-lock-file-of-the-image-on-the-host)
 
 ### `D14` (Keep the image dependencies apart from the root pyproject)
 
@@ -246,9 +250,23 @@
   apart from the root `pyproject.toml`
 - **Why**: a change of the lint config in the root `pyproject.toml` must not
   invalidate the Docker cache of the package install
-- **Alternatives**: one `pyproject.toml` at the root for the tools and the
-  dependencies
-- **Status**: proposed
+  - Each repo, `helpers` or an including repo, keeps the packages of its image in
+    `devops/docker_build/`, and its root `pyproject.toml` holds only tool settings
+  - The thin environment has its own project too, per
+    [`D39`](#d39-lock-the-thin-environment-with-dependency-groups)
+  - Fact (2026-12-02): the root `pyproject.toml` has only `[tool.*]` sections and
+    changed in 8 commits since 2026-06-01, against 2 for the image dependencies
+- **Alternatives**:
+  - One `pyproject.toml` at the root for the tools and the dependencies: a lint
+    edit reinstalls every package, and `uv sync` at the root would install the
+    image packages on the host
+  - The root file plus a dependency file exported for the Dockerfile: a generated
+    file to keep in sync
+  - A uv workspace with the image and the thin environment as members: one lock for
+    both, which fails on the `requests` pin of `D39`
+- **Trade-off**: two `pyproject.toml` files that look alike; a comment at the top of
+  each says what it is for
+- **Status**: accepted (2026-12-02)
 
 ### `D15` (Prefer Docker-in-Docker over sibling containers)
 
@@ -319,6 +337,217 @@
 - **Trade-off**: some code calls the `aws` command, e.g., `hs3.py`, see finding 14
   of `07-progress.md`
 - **Status**: accepted (2026-11-30)
+
+### `D38` (Update the lock file of the image on the host)
+
+- **Decision**: `docker_build_local_image --update-lock` runs `uv lock --upgrade`
+  on the host, before the build; the image build always runs `uv sync --frozen`
+  - The option replaces `--poetry-mode`, and its default is off, per
+    [`D13`](#d13-build-the-image-from-the-committed-lock-file)
+- **Why**:
+  - `uv.lock` covers every platform, so the host can write it (tested on
+    2026-12-02: a lock written on macOS installs on Ubuntu 24.04 `arm64`)
+  - The build no longer copies the lock file out of the image with
+    `invoke docker_cmd`, and the multi-arch TODO of that copy goes away
+  - `uv lock` only resolves versions: the host installs no package of the image
+- **Alternatives**:
+  - Run `uv lock` inside the image build and copy `uv.lock` out, as Poetry does today
+  - Run `uv lock` in the pinned `ghcr.io/astral-sh/uv` container
+- **Trade-off**: updating the lock needs `uv` on the host; it comes from the thin
+  environment, per [`D42`](#d42-pin-uv-in-the-project-files), so nothing is
+  installed by hand; a normal build needs no `uv`
+- **Status**: accepted (2026-12-02)
+
+### `D39` (Lock the thin environment with dependency groups)
+
+- **Decision**: replace `dev_scripts_helpers/thin_client/requirements.txt` and
+  `.github/gh_requirements.txt` with `dev_scripts_helpers/thin_client/pyproject.toml`
+  and its `uv.lock`
+  - The group `thin` holds the packages of the thin environment, and the group `gh`
+    the packages of the CI jobs
+  - `build.py` runs `uv sync --frozen --only-group thin`, and the workflows run
+    `uv sync --frozen --only-group gh`
+- **Why**:
+  - One lock gives `thin` and `gh` the same version of each shared package, so the
+    "keep in sync" comment of `requirements.txt` goes away
+  - The thin environment gets the same tool and the same reproducible install as
+    the image
+- **Alternatives**:
+  - A group `thin` in `devops/docker_build/pyproject.toml`: rejected, since one lock
+    gives one version per package for all groups, and the thin environment pins
+    `requests<=2.31.0` while the image has `requests==2.34.2` (tested on
+    2026-12-02: `uv lock` fails); it would also break
+    [`D14`](#d14-keep-the-image-dependencies-apart-from-the-root-pyproject)
+  - Keep the two `requirements.txt` files
+- **Status**: accepted (2026-12-02)
+
+### `D40` (The first uv lock keeps the versions of the current image)
+
+- **Decision**: `PR_U1` writes the first `uv.lock` with the versions of
+  `pip_list.txt` as constraints, so the new image installs the same versions as the
+  current one
+  - The next release that runs `--update-lock` upgrades the versions on purpose
+- **Why**: `PR_U1` changes the tool and not the versions, so a test failure points
+  to the tool; tested on 2026-12-02: the constrained lock pins the 170 versions of
+  `pip_list.txt` with no mismatch
+- **Alternatives**: resolve to the latest versions in `PR_U1`
+- **Status**: accepted (2026-12-02)
+
+### `D41` (Drop pip_list.txt)
+
+- **Decision**: delete `devops/docker_build/pip_list.txt`; the release flow stages
+  only `uv.lock` and `changelog.txt`
+- **Why**: `uv.lock` pins every version, so a second list can only drift
+- **Alternatives**: keep it as a `uv pip freeze` snapshot of the image
+- **Status**: accepted (2026-12-02)
+
+### `D42` (Pin uv in the project files)
+
+- **Decision**: one version of `uv` everywhere, installed with no global install
+  - The group `thin` of the thin environment lists `uv==<X.Y.Z>`, so its lock pins
+    `uv`
+  - `build.py` creates the venv with `python3 -m venv`, installs that `uv` with the
+    `pip` of the venv, and runs `<venv>/bin/uv sync --frozen --only-group thin`
+  - Both `pyproject.toml` files set `[tool.uv] required-version = "==<X.Y.Z>"`, the
+    image installs that version, and CI installs it with `astral-sh/setup-uv`
+    and `version-file` pointing at the thin env `pyproject.toml` (2026-12-03)
+- **Why**:
+  - A developer still needs only `python3`, as today; `uv lock` of
+    [`D38`](#d38-update-the-lock-file-of-the-image-on-the-host) uses the `uv` of the
+    thin environment, which is on `PATH`
+  - `uv lock` on the host and `uv sync` in the image read the same lock format, per
+    [`R4`](/specs/HelpersTask1465/01-prd.md#r4-reproducible-image-build)
+  - Tested on 2026-12-02: in a new venv with no `uv` on `PATH`, `pip install
+    uv==0.11.24` then `<venv>/bin/uv sync --frozen --only-group thin` installs the
+    group, and keeps `uv` when the group lists it; `uv` refuses a project whose
+    `required-version` does not match
+- **Alternatives**:
+  - Install `uv` on the host by hand (`brew install uv`): one more prerequisite, and
+    the versions can differ
+  - Run `uv lock` in the pinned `ghcr.io/astral-sh/uv` container: covers the image
+    lock, not the thin environment
+  - Commit a `requirements.txt` from `uv export` and install with `pip`: a second
+    file to keep in sync
+- **Status**: accepted (2026-12-02)
+
+### `D43` (Drop docker-compose v1 from the thin environment)
+
+- **Decision**: the thin environment no longer installs the Python package
+  `docker-compose` (Compose v1), nor the `pyyaml == 5.3.1` pin that `build.py` adds
+  for it; `PR_D5` stays in `v0.5`
+- **Why**:
+  - The invoke tasks already run `docker compose`, the plugin
+    (`lib_tasks_docker.py:1187`), so no code of the host calls Compose v1
+  - Compose v1 needs `PyYAML<6`, which does not build on Python 3.13 (tested on
+    2026-12-02), and it is the only reason for the pin (HelpersTask377)
+  - The standalone `docker-compose` inside the image is `PR_D5`
+- **Alternatives**:
+  - Also move `PR_D5` into `v0.3`
+  - Keep Compose v1 and limit the thin environment to Python 3.12
+- **Status**: accepted (2026-12-02)
+
+### `D44` (Clean the image dependencies in their own PR)
+
+- **Decision**: `PR_U1` moves the dependencies as they are, except the duplicate
+  `pygithub` entry; the new `PR_U3` removes the unused packages and the old pins
+- **Why**: a tool change and package removals in one PR make a failure hard to
+  trace
+- **Alternatives**: fix the dependencies in `PR_U1`, or in `v0.5`
+- **Status**: accepted (2026-12-02)
+
+### `D45` (Build the thin environment before the image)
+
+- **Decision**: the `v0.3` stack is `PR_U2`, `PR_U1`, `PR_U3`
+  - `PR_U1` takes the test of the Poetry grep and the docs of the image packages
+    from `PR_U2`
+- **Why**:
+  - `PR_U2` needs nothing of `PR_U1`: no code of the host runs `poetry`
+  - The thin environment of `PR_U2` installs the pinned `uv`, which
+    `--update-lock` of `PR_U1` runs, per
+    [`D42`](#d42-pin-uv-in-the-project-files)
+  - The less complex PR goes first: `PR_U2` is medium, `PR_U1` high
+- **Alternatives**: `PR_U1` first, as planned before, with the implementer's `uv`
+  for the first image lock
+- **Status**: accepted (2026-12-02)
+
+## Cloud Services
+
+### `D46` (Use the default AWS profile and read the profiles of an environment from repo_config.yaml)
+
+- **Decision**:
+  - The AWS library (`haws`, `hs3`, `hsecrets`, `hcache_simple`) has no hardcoded
+    profile: `aws_profile: Optional[str] = None`, and `None` uses the default chain
+    of `boto3` (`AWS_PROFILE`, else the `default` profile, else the env vars or a
+    role)
+  - The tasks that need one profile per environment (the ECS and Airflow tasks)
+    read the new key `aws_info.profile_by_environment` of `repo_config.yaml`
+  - `haws.AWS_PROFILE` (`test`/`preprod` -> `ck`, `prod` -> `csfy`) goes
+- **Why**: [`R9`](/specs/HelpersTask1465/01-prd.md#r9-optional-aws-library) and
+  [`D9`](#d9-the-kept-aws-library-reads-the-standard-aws-env-vars): a user configures
+  AWS once for every tool; the library does not depend on `repo_config.yaml`
+- **Alternatives**:
+  - A key `aws_info.default_profile` that every library default reads
+  - A required `aws_profile` argument with no default
+- **Status**: accepted (2026-12-03)
+
+### `D47` (Replace HELPERS_AWS_S3_BUCKET with HELPERS_S3_BUCKET)
+
+- **Decision**: the data bucket is the documented env var `HELPERS_S3_BUCKET`
+  - `hs3.get_s3_bucket_path()` and `hserver.has_aws_access()` read it
+  - No company value: `thin_client_utils.sh` no longer sets it
+  - The name has no `AWS_`, so it is not taken for a standard AWS env var
+- **Why**: the bucket depends on the user and on the CI (a GitHub variable
+  today), so an env var fits; AWS has no standard name for it
+- **Alternatives**:
+  - A key `s3_bucket_info.data_bucket_name` of `repo_config.yaml`
+  - Keep `HELPERS_AWS_S3_BUCKET`
+- **Status**: accepted (2026-12-03)
+
+### `D48` (Read the stage buckets of hs3 from repo_config.yaml)
+
+- **Decision**:
+  - `hs3.get_s3_bucket_path_unit_test()` returns
+    `RepoConfig.get_unit_test_bucket_path()`
+  - `hs3.get_s3_bucket_from_stage()` reads the new key
+    `s3_bucket_info.data_bucket_name` (`test`, `preprod`, `prod`), with the shape of
+    `shared_configs_bucket_name`
+  - The Tokyo hack of `get_s3_bucket_from_stage()` goes
+- **Why**: [`D22`](#d22-keep-helpers-cloud-agnostic-with-optional-cloud-services)
+  keeps the cloud code and moves the company values to `repo_config.yaml`; the
+  public functions stay (`R9`, `I8`)
+- **Alternatives**:
+  - Remove both functions, per [`D6`](#d6-make-the-code-general-or-remove-it)
+  - Keep `get_s3_bucket_path_unit_test()` and remove `get_s3_bucket_from_stage()`
+- **Status**: accepted (2026-12-03)
+
+### `D49` (Order the v0.4 stack as A1, A5, A3, A6)
+
+- **Decision**: the `v0.4` stack is `PR_A1`, `PR_A5`, `PR_A3`, `PR_A6`
+- **Why**:
+  - `PR_A5` sets the credential model (standard env vars) that `PR_A3` builds on;
+    both change `hs3`, `haws`, `hsecrets`, and the coverage upload
+  - `PR_A6` is the only PR that changes the image, so the stack has one image
+    release at its end
+- **Alternatives**:
+  - `PR_A1`, `PR_A3`, `PR_A5`, `PR_A6`, as planned before
+  - Merge `PR_A3` and `PR_A5` into one PR
+- **Status**: accepted (2026-12-03)
+
+### `D50` (Pass the AWS env vars to the container only when they are set)
+
+- **Decision**: the compose file of `helpers` lists the AWS env vars and
+  `HELPERS_S3_BUCKET` by name only, so the container gets a var only when the host
+  sets it
+  - `set_up_docker_aws()`, which unsets the empty AWS vars, goes
+- **Why**: an including repo that uses no AWS stores nothing for AWS, and its
+  container has no AWS env var (`I4`, `I5`); a repo that uses AWS sets the vars on
+  the host or in CI, with no change in `helpers`
+- **Alternatives**:
+  - `NAME=$NAME`, as today: every container gets the vars, empty when unset
+  - Pass the AWS vars only when `repo_config.yaml` has an `aws_info` section:
+    no AWS name in the compose file, but a user with only `AWS_PROFILE` gets
+    nothing
+- **Status**: accepted (2026-12-03)
 
 ## Layout and Docs
 

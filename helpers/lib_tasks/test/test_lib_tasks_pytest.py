@@ -4,6 +4,7 @@ import re
 import unittest.mock as umock
 from typing import List
 
+import invoke
 import pytest
 
 import helpers.hdbg as hdbg
@@ -15,6 +16,7 @@ import helpers.hsystem as hsystem
 import helpers.hunit_test as hunitest
 import helpers.lib_tasks.lib_tasks_pytest as hltltapy
 import helpers.lib_tasks.test.test_lib_tasks as httestlib
+import helpers.repo_config_utils as hrecouti
 
 _LOG = logging.getLogger(__name__)
 
@@ -899,3 +901,62 @@ class Test_pytest_repro_end_to_end(hunitest.TestCase):
         file_name = f"{self.get_input_dir()}/log.txt"
         cmd = f"invoke pytest_repro --file-name='{file_name}' --show-stacktrace"
         self.helper(cmd)
+
+
+# #############################################################################
+# Test_run_coverage_report_html_bucket1
+# #############################################################################
+
+
+class Test_run_coverage_report_html_bucket1(hunitest.TestCase):
+    """
+    Test that `run_coverage_report()` publishes the HTML report only when the
+    repo has an HTML bucket.
+    """
+
+    def _run_coverage_report(self, s3_bucket_info: dict) -> int:
+        """
+        Run the coverage report with the given `s3_bucket_info` section.
+
+        The tests and the Docker commands are mocked: only the publishing is
+        checked.
+
+        :param s3_bucket_info: the `s3_bucket_info` section of the repo config
+        :return: the number of times the HTML report is published
+        """
+        repo_config = hrecouti.RepoConfig({"s3_bucket_info": s3_bucket_info})
+        with (
+            umock.patch.object(
+                hltltapy.hrecouti, "get_repo_config", return_value=repo_config
+            ),
+            umock.patch.object(hltltapy.hltltaut, "run"),
+            umock.patch.object(hltltapy.hsystem, "system"),
+            umock.patch.object(hltltapy.hdbg, "dassert_file_exists"),
+            umock.patch.object(
+                hltltapy, "_publish_html_coverage_report_on_s3"
+            ) as publish_mock,
+        ):
+            hltltapy.run_coverage_report(
+                invoke.Context(), ".", publish_html_on_s3=True
+            )
+        return publish_mock.call_count
+
+    def test1(self) -> None:
+        """
+        Test that the report is not published with no `html_bucket_name`.
+        """
+        # Run test.
+        actual = self._run_coverage_report({})
+        # Check outputs.
+        self.assertEqual(actual, 0)
+
+    def test2(self) -> None:
+        """
+        Test that the report is published with an `html_bucket_name`.
+        """
+        # Run test.
+        actual = self._run_coverage_report(
+            {"html_bucket_name": "s3://myorg-html"}
+        )
+        # Check outputs.
+        self.assertEqual(actual, 1)

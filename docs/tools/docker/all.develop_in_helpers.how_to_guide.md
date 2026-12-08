@@ -6,8 +6,8 @@
   * [Pull docker images from ECR](#pull-docker-images-from-ecr)
   * [Build and release a new image (only for maintainers)](#build-and-release-a-new-image-only-for-maintainers)
   * [Let people know](#let-people-know)
-- [Poetry](#poetry)
-  * [Poetry usage examples](#poetry-usage-examples)
+- [uv](#uv)
+  * [uv usage examples](#uv-usage-examples)
 
 <!-- tocstop -->
 
@@ -112,48 +112,42 @@
 - Send a message on Slack letting people (especially developers) know that a new
   version of the container has been released
 
-# Poetry
+# uv
 
-- This repo uses [poetry](https://python-poetry.org/) for package management
-- Use `poetry` to
+- This repo uses [uv](https://docs.astral.sh/uv/) for the Python packages of the
+  image
+- Use `uv` to
   - Help resolve dependencies
-  - Hard-code all package versions (in `poetry.lock`) to get reproducible builds
+  - Hard-code all package versions (in `devops/docker_build/uv.lock`) to get
+    reproducible builds
   - Avoid the need for manually updating requirements files
-  - Allow an easy distinction between prod & dev dependencies
+- The image build runs `uv sync --frozen`: it never resolves the versions again,
+  and it fails if `uv.lock` does not match `pyproject.toml`
+- `uv` comes with the thin environment, pinned in `[tool.uv] required-version`
 
-## Poetry usage examples
-
-- To create a new virtual env (or reactivate it after it's created):
-
-  ```shell
-  > poetry shell
-  ```
-
-- To install the requirements locally:
-
-  ```shell
-  > poetry install
-  ```
+## uv usage examples
 
 - To add a new production dependency or upgrade the dependency:
   - Edit the `devops/docker_build/pyproject.toml` with the updated version of
     the package or the addition of a new dependency
+  - Update the lock on the host: it changes only what `pyproject.toml` asks for
+    ```bash
+    > uv lock --directory devops/docker_build
+    ```
   - Build a new local image
 
     ```bash
     > i docker_build_local_image --version ${version}
     ```
-    - By default, it runs with `--poetry-mode="update"`, which updates `poetry`
-      and upgrades all packages to the latest versions
-    - Alternatively, run with the flag `--poetry-mode="no_update"` in order to
-      install packages from the current `poetry.lock` file without upgrading.
-      This is useful when the goal is to remove / add / update only a single
-      package without updating everything
+    - By default, it installs the packages of the current `uv.lock` file
+      without upgrading
+    - Alternatively, run with the flag `--update-lock` to upgrade all packages
+      to the latest versions with `uv lock --upgrade` before the build
   - Bash into the container to check the version of the package
 
     ```bash
     > i docker_bash --stage local --version ${version}
-    docker > pip freeze | grep <package name>
+    docker > uv pip list --python /venv/bin/python | grep <package name>
     ```
   - Run the regressions on the new image and do the release only after the
     regressions are green
@@ -165,10 +159,9 @@
     ```
 
 - To update the Python version inside the container:
-  - Update the Python version inside `devops/docker_build/pyproject.toml`
-  - If the version mismatch occurs, follow this hacky approach:
-    - Login into the current image
-    - Install the specific Python version in it
-    - Update poetry inside the container, so that the `pyproject.toml` and
-      `poetry.lock` files are in sync with the latest Python version
-    - Build a local image with `i docker_build_local_image --version ${version}`
+  - The image uses the `python3` of the OS of `dev.Dockerfile` (e.g., Ubuntu
+    24.04 has Python 3.12), and `uv` never downloads another one
+  - Update the base image of `dev.Dockerfile` and `requires-python` of
+    `devops/docker_build/pyproject.toml`, then run
+    `uv lock --directory devops/docker_build`
+  - Build a local image with `i docker_build_local_image --version ${version}`

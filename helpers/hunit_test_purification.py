@@ -247,7 +247,7 @@ def purify_from_env_vars(txt: str) -> str:
     :return: text with environment variable values replaced
     """
     for env_var in [
-        "HELPERS_AWS_S3_BUCKET",
+        "HELPERS_S3_BUCKET",
     ]:
         if env_var in os.environ:
             val = os.environ[env_var]
@@ -459,7 +459,7 @@ def purify_docker_cmd(txt: str) -> str:
 
     E.g.,
     ```
-    docker run --rm --user $(id -u):$(id -g) -e HELPERS_AWS_PROFILE --workdir ...
+    docker run --rm --user $(id -u):$(id -g) -e AWS_PROFILE --workdir ...
     ```
     and
     ```

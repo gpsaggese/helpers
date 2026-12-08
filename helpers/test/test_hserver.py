@@ -374,8 +374,8 @@ class Test_has_aws_access1(hunitest.TestCase):
         """
         # Prepare inputs.
         env_vars = {
-            "HELPERS_AWS_S3_BUCKET": "",
-            "HELPERS_AWS_ACCESS_KEY_ID": "",
+            "HELPERS_S3_BUCKET": "",
+            "AWS_ACCESS_KEY_ID": "",
             "AWS_PROFILE": "",
         }
         env_vars.update(env)
@@ -397,7 +397,7 @@ class Test_has_aws_access1(hunitest.TestCase):
         """
         Test that there is no access without a bucket, even with credentials.
         """
-        env = {"HELPERS_AWS_ACCESS_KEY_ID": "key_id"}
+        env = {"AWS_ACCESS_KEY_ID": "key_id"}
         self.helper(env, True, False)
 
     def test2(self) -> None:
@@ -405,8 +405,8 @@ class Test_has_aws_access1(hunitest.TestCase):
         Test that a bucket and an access key give access.
         """
         env = {
-            "HELPERS_AWS_S3_BUCKET": "bucket",
-            "HELPERS_AWS_ACCESS_KEY_ID": "key_id",
+            "HELPERS_S3_BUCKET": "bucket",
+            "AWS_ACCESS_KEY_ID": "key_id",
         }
         self.helper(env, False, True)
 
@@ -414,28 +414,28 @@ class Test_has_aws_access1(hunitest.TestCase):
         """
         Test that a bucket and a profile give access.
         """
-        env = {"HELPERS_AWS_S3_BUCKET": "bucket", "AWS_PROFILE": "profile"}
+        env = {"HELPERS_S3_BUCKET": "bucket", "AWS_PROFILE": "profile"}
         self.helper(env, False, True)
 
     def test4(self) -> None:
         """
         Test that a bucket and a credentials file give access.
         """
-        env = {"HELPERS_AWS_S3_BUCKET": "bucket"}
+        env = {"HELPERS_S3_BUCKET": "bucket"}
         self.helper(env, True, True)
 
     def test5(self) -> None:
         """
         Test that a bucket without credentials gives no access.
         """
-        env = {"HELPERS_AWS_S3_BUCKET": "bucket"}
+        env = {"HELPERS_S3_BUCKET": "bucket"}
         self.helper(env, False, False)
 
     def test6(self) -> None:
         """
         Test the CI of a repo with no AWS account: the bucket var is empty.
         """
-        env = {"HELPERS_CI": "true", "HELPERS_AWS_S3_BUCKET": ""}
+        env = {"HELPERS_CI": "true", "HELPERS_S3_BUCKET": ""}
         self.helper(env, False, False)
 
 

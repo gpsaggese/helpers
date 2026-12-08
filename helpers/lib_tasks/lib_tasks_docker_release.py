@@ -7,6 +7,7 @@ import helpers.lib_tasks.lib_tasks_docker_release as hltltdore
 import datetime
 import logging
 import os
+import shutil
 from operator import attrgetter
 from typing import Any, Optional
 
@@ -418,13 +419,35 @@ def _docker_rollback_image(
         _LOG.warning("Skipping pushing %s image to ECR, as requested", stage)
 
 
+def _update_image_lock(ctx, container_dir_name: str) -> None:
+    """
+    Update `uv.lock` of the dev image to the latest versions allowed.
+
+    The lock is written on the host with the `uv` of the thin environment, and
+    the image build installs it with `uv sync --frozen`.
+
+    :param ctx: invoke context
+    :param container_dir_name: directory where the Dockerfile is located
+    """
+    hdbg.dassert_is_not(
+        shutil.which("uv"),
+        None,
+        "uv is not installed: build the thin environment with "
+        "`dev_scripts_helpers/thin_client/build.py` and run `source setenv.sh`",
+    )
+    lock_dir = os.path.join(container_dir_name, "devops", "docker_build")
+    hdbg.dassert_dir_exists(lock_dir)
+    cmd = f"uv lock --upgrade --directory {lock_dir}"
+    hltltaut.run(ctx, cmd)
+
+
 @task
 def docker_build_local_image(  # type: ignore
     ctx,
     version,
     cache=True,
     base_image="",
-    poetry_mode="update",
+    update_lock=False,
     container_dir_name=".",
     just_do_it=False,
     multi_arch="",
@@ -440,12 +463,10 @@ def docker_build_local_image(  # type: ignore
         E.g., `*****.dkr.ecr.us-east-1.amazonaws.com/amp`.
         For base_image, we use "" as default instead None since `invoke` can
         only infer a single type.
-    :param poetry_mode:
-        - `update`: run `poetry lock` to update the packages
-        - `no_update`: it uses the current `poetry.lock` file, if it is valid
-           according to the constraints. This is useful when the goal is to
-           remove / add / update only a single package without updating
-           everything
+    :param update_lock: run `uv lock --upgrade` on the host before the build,
+        to update `devops/docker_build/uv.lock` to the latest versions allowed
+        by `pyproject.toml`; by default the build installs the committed
+        `uv.lock` as it is
     :param container_dir_name: directory where the Dockerfile is located
     :param just_do_it: execute the action ignoring the checks
     :param multi_arch:
@@ -456,11 +477,6 @@ def docker_build_local_image(  # type: ignore
         be disabled to speed up the build process
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
-    # For poetry_mode="update", the `poetry.lock` file is updated and saved as
-    # `/install/poetry.lock.out` to the container.
-    # For poetry_mode="no_update", the `poetry.lock` file from the repo is used,
-    # and it's passed as `/install/poetry.lock.in` to the container.
-    hdbg.dassert_in(poetry_mode, ("update", "no_update"))
     if just_do_it:
         _LOG.warning("Skipping subsequent version check")
     else:
@@ -468,6 +484,8 @@ def docker_build_local_image(  # type: ignore
             version, container_dir_name=container_dir_name
         )
     dev_version = _get_dev_version(version, container_dir_name)
+    if update_lock:
+        _update_image_lock(ctx, container_dir_name)
     # Prepare `.dockerignore`.
     docker_ignore = "devops/docker_build/dockerignore.dev"
     _prepare_docker_ignore(ctx, docker_ignore)
@@ -482,7 +500,6 @@ def docker_build_local_image(  # type: ignore
     build_args = [
         ("HELPERS_CONTAINER_VERSION", dev_version),
         ("INSTALL_DIND", True),
-        ("POETRY_MODE", poetry_mode),
         ("CLEAN_UP_INSTALLATION", cleanup_installation),
     ]
     build_args = " ".join(f"--build-arg {k}={v}" for k, v in build_args)
@@ -514,31 +531,6 @@ def docker_build_local_image(  # type: ignore
             --file {dockerfile} \
             -
         """
-        hltltaut.run(ctx, cmd)
-    # Retrieve the package files, if present.
-    if poetry_mode == "update":
-        # TODO(gp): Not sure it works properly for multi-arch build, since on
-        # different platforms the generated poetry.lock might be different.
-        # TODO(gp): For some reason we can't use more than one bash command in
-        # docker_cmd.
-        cmd = "cp -f /install/poetry.lock.out /install/pip_list.txt ."
-        opts = [
-            "--stage local",
-            f"--version {version}",
-            f"--cmd '{cmd}'",
-        ]
-        if base_image:
-            # Use the image just built, not the default image of the repo.
-            opts.append(f"--base-image {base_image}")
-        opts.append("--skip-pull")
-        cmd = "invoke docker_cmd " + " ".join(opts)
-        hltltaut.run(ctx, cmd)
-        # The destination dir is always in the same relative position.
-        dst_dir = "./devops/docker_build"
-        hdbg.dassert_dir_exists(dst_dir)
-        cmd = f"cp -f poetry.lock.out {dst_dir}/poetry.lock"
-        hltltaut.run(ctx, cmd)
-        cmd = f"cp -f pip_list.txt {dst_dir}/pip_list.txt"
         hltltaut.run(ctx, cmd)
     # Check image and report stats.
     _list_image(ctx, image_local)
@@ -584,7 +576,7 @@ def docker_release_dev_image(  # type: ignore
     slow_tests=True,
     superslow_tests=False,
     push_to_repo=True,
-    poetry_mode="update",
+    update_lock=False,
     container_dir_name=".",
 ):
     """
@@ -607,7 +599,7 @@ def docker_release_dev_image(  # type: ignore
     :param slow_tests: run slow tests, unless all tests skipped
     :param superslow_tests: run superslow tests, unless all tests skipped
     :param push_to_repo: push the image to the repo_short_name
-    :param poetry_mode: same as
+    :param update_lock: same as `docker_build_local_image()`
     :param container_dir_name: directory where the Dockerfile is located
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
@@ -616,7 +608,7 @@ def docker_release_dev_image(  # type: ignore
         ctx,
         version,
         cache=cache,
-        poetry_mode=poetry_mode,
+        update_lock=update_lock,
         container_dir_name=container_dir_name,
     )
     # Run resolve after `docker_build_local_image` so that a proper check
@@ -702,7 +694,7 @@ def docker_release_multi_build_dev_image(  # type: ignore
     ctx,
     version,
     cache=True,
-    poetry_mode="update",
+    update_lock=False,
     skip_tests=False,
     fast_tests=True,
     slow_tests=True,
@@ -723,7 +715,7 @@ def docker_release_multi_build_dev_image(  # type: ignore
     :param slow_tests: run slow tests, unless all tests skipped
     :param superslow_tests: run superslow tests, unless all tests
         skipped
-    :param poetry_mode: update package dependencies using poetry
+    :param update_lock: same as `docker_build_local_image()`
     :param target_registries: comma separated list of the registries of
         `repo_config.yaml` to push the image to (e.g., "ghcr,ecr"); empty for
         all the registries. See `docker_login()` for details.
@@ -740,7 +732,7 @@ def docker_release_multi_build_dev_image(  # type: ignore
         ctx,
         version,
         cache=cache,
-        poetry_mode=poetry_mode,
+        update_lock=update_lock,
         container_dir_name=container_dir_name,
         multi_arch="linux/amd64,linux/arm64",
     )
@@ -1422,9 +1414,8 @@ def docker_update_prod_task_definition(
     # TODO(Nikola): Convert `haws` part to script so it can be called via `docker_cmd`.
     import helpers.haws as haws
 
-    #
-    # TODO(Nikola): Use env var for CK profile.
-    s3fs_ = hs3.get_s3fs(aws_profile="ck")
+    # The S3 uploads use the default AWS profile.
+    s3fs_ = hs3.get_s3fs(aws_profile=None)
     super_module = not hgit.is_inside_submodule()
     # Prepare params for listing DAGs.
     root_dir = hgit.get_client_root(super_module)
@@ -1458,8 +1449,11 @@ def docker_update_prod_task_definition(
     )
     # Check if preprod tag exist in preprod task definition as precaution.
     preprod_task_definition_name = f"{task_definition}-preprod"
+    repo_config = hrecouti.get_repo_config()
+    preprod_profile = repo_config.get_aws_profile("preprod")
+    prod_profile = repo_config.get_aws_profile("prod")
     preprod_image_url = haws.get_task_definition_image_url(
-        preprod_task_definition_name
+        preprod_task_definition_name, aws_profile=preprod_profile
     )
     preprod_tag_from_image = preprod_image_url.split(":")[-1]
     msg = (
@@ -1478,13 +1472,15 @@ def docker_update_prod_task_definition(
     cmd = f"docker rmi {preprod_image_url}"
     hltltaut.run(ctx, cmd)
     # Get original prod image for potential rollback.
-    original_prod_image_url = haws.get_task_definition_image_url(task_definition)
+    original_prod_image_url = haws.get_task_definition_image_url(
+        task_definition, aws_profile=prod_profile
+    )
     # Track successful uploads for potential rollback.
     successful_uploads = []
     try:
         # Update prod task definition to the latest prod tag.
         haws.update_task_definition(
-            task_definition, new_prod_image_url, environment="prod"
+            task_definition, new_prod_image_url, aws_profile=prod_profile
         )
         # Add prod DAGs to airflow s3 bucket after all checks are passed.
         for dag_path in dag_paths:
@@ -1501,7 +1497,7 @@ def docker_update_prod_task_definition(
         _LOG.info("Rollback started!")
         # Rollback prod task definition image URL.
         haws.update_task_definition(
-            task_definition, original_prod_image_url, environment="prod"
+            task_definition, original_prod_image_url, aws_profile=prod_profile
         )
         _LOG.info(
             "Reverted prod task definition image url to `%s`!",
@@ -1511,7 +1507,7 @@ def docker_update_prod_task_definition(
         if successful_uploads:
             _LOG.warning("Starting S3 rollback!")
             # Prepare bucket resource.
-            s3 = haws.get_service_resource(aws_profile="ck", service_name="s3")
+            s3 = haws.get_service_resource(aws_profile=None, service_name="s3")
             bucket_name, _ = hs3.split_path(airflow_dags_s3_path)
             if hasattr(s3, "Bucket"):
                 bucket = s3.Bucket(bucket_name)
@@ -1641,7 +1637,7 @@ def docker_build_test_dev_image(  # type: ignore
     4) Build image locally with the bumped version number
     5) Run tests (fast, slow, superslow)
     6) Add changelog entry for the release
-    7) Stage poetry.lock and pip_list.txt files
+    7) Stage the `uv.lock` and `changelog.txt` files
     8) Commit changes with versioned message
     9) Push changes
     10) Create PR
@@ -1685,7 +1681,7 @@ def docker_build_test_dev_image(  # type: ignore
         ctx,
         version=version,
         cache=True,
-        poetry_mode="update",
+        update_lock=True,
         container_dir_name=container_dir_name,
     )
     # 5) Run tests.
@@ -1730,8 +1726,7 @@ def docker_build_test_dev_image(  # type: ignore
         cmd = "sudo chmod -R 777 .git/objects/"
         hltltaut.run(ctx, cmd)
     files_to_stage = [
-        "devops/docker_build/poetry.lock",
-        "devops/docker_build/pip_list.txt",
+        "devops/docker_build/uv.lock",
         "changelog.txt",
     ]
     for file_path in files_to_stage:
@@ -1744,9 +1739,9 @@ def docker_build_test_dev_image(  # type: ignore
             _LOG.warning("File not found, skipping: %s", full_path)
     # 8) Commit changes.
     _LOG.info("Step 8: Committing changes")
-    commit_message = f"Poetry output from the v{version} build"
-    # --no-verify to skip pre-commit checks since the `poetry.lock` file is
-    # too big and the `check_file_size` is failed.
+    commit_message = f"uv lock from the v{version} build"
+    # --no-verify to skip the pre-commit checks, since the commit holds only the
+    # generated `uv.lock` and the changelog entry.
     cmd = f'git commit -m "{commit_message}" --no-verify'
     hltltaut.run(ctx, cmd)
     # 9) Push changes.

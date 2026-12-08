@@ -104,6 +104,9 @@
     > ./dev_scripts_helpers/thin_client/build.py
     ```
 
+- The build needs only `python3` (3.11 or newer) on the host: it installs the
+  pinned `uv` inside the thin environment, so you do not install `uv` yourself
+
 - While building the thin environment, the
   [GitHub CLI](https://github.com/cli/cli/) will also be installed system-wide
 
@@ -400,13 +403,13 @@
   tests, e.g.,
 
   ```bash
-  WARNING: The HELPERS_AWS_ACCESS_KEY_ID variable is not set. Defaulting to a blank string.
-  WARNING: The HELPERS_AWS_DEFAULT_REGION variable is not set. Defaulting to a blank string.
-  WARNING: The HELPERS_AWS_SECRET_ACCESS_KEY variable is not set. Defaulting to a blank string.
+  WARNING: The AWS_ACCESS_KEY_ID variable is not set. Defaulting to a blank string.
+  WARNING: The AWS_DEFAULT_REGION variable is not set. Defaulting to a blank string.
+  WARNING: The AWS_SECRET_ACCESS_KEY variable is not set. Defaulting to a blank string.
   WARNING: The HELPERS_FORCE_TEST_FAIL variable is not set. Defaulting to a blank string.
-  WARNING: The HELPERS_AWS_ACCESS_KEY_ID variable is not set. Defaulting to a blank string.
-  WARNING: The HELPERS_AWS_DEFAULT_REGION variable is not set. Defaulting to a blank string.
-  WARNING: The HELPERS_AWS_SECRET_ACCESS_KEY variable is not set. Defaulting to a blank string.
+  WARNING: The AWS_ACCESS_KEY_ID variable is not set. Defaulting to a blank string.
+  WARNING: The AWS_DEFAULT_REGION variable is not set. Defaulting to a blank string.
+  WARNING: The AWS_SECRET_ACCESS_KEY variable is not set. Defaulting to a blank string.
   WARNING: The HELPERS_TELEGRAM_TOKEN variable is not set. Defaulting to a blank string.
   -----------------------------------------------------------------------------
   This code is not in sync with the container:

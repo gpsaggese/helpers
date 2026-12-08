@@ -16,29 +16,26 @@
 - We have 3 sources of package requirements in the project:
 
   1. The thin environment to run `invoke` targets outside the container
-     - [/dev_scripts/client_setup/requirements.txt](/dev_scripts/client_setup/requirements.txt)
-     - This is managed with `pip`
+     - The group `thin` of
+       [/dev_scripts_helpers/thin_client/pyproject.toml](/dev_scripts_helpers/thin_client/pyproject.toml)
+     - This is managed with `uv` and pinned by
+       `dev_scripts_helpers/thin_client/uv.lock`
   2. GitHub requirements used for GitHub Actions specifically
-     - [/.github/gh_requirements.txt](/.github/gh_requirements.txt)
-     - This is managed with `pip`
+     - The group `gh` of the same `pyproject.toml`, pinned by the same `uv.lock`
   3. Requirements necessary for the container:
      - [/devops/docker_build/pyproject.toml](/devops/docker_build/pyproject.toml)
-     - This is managed with `poetry`
 
 - We want to keep the thin environment as "thin" as possible (i.e., with fewer
   dependencies)
-- The thin environment and GitHub requirements have to be in sync
-  - The only difference is that the GitHub requirements have some limitations
-    due to the GitHub Actions environment
-  - TODO(Vlad): Still not clear what exact difference between the two
-    requirements files
+- The groups `thin` and `gh` share one lock, so a package in both groups has
+  the same version in both
 
 - This document provides a step-by-step guide for adding or make any changes in
   the requirements file of both the thin env and GitHub
 
 ## Change in Requirements File
 
-- Some reasons for updating/changing the `requirements.txt` file are:
+- Some reasons for updating/changing the groups of `pyproject.toml` are:
   - A new feature requires a new package outside the container, e.g., a new or
     updated `invoke` target
   - Upgrading the package version since the current one is outdated
@@ -66,9 +63,13 @@ Example:
 
 ## Update Requirements File
 
-- Update both the requirements file if relevant
-  [/dev_scripts/client_setup/requirements.txt](/dev_scripts/client_setup/requirements.txt)
-  and [/.github/gh_requirements.txt](/.github/gh_requirements.txt)
+- Update the group `thin`, the group `gh`, or both, in
+  [/dev_scripts_helpers/thin_client/pyproject.toml](/dev_scripts_helpers/thin_client/pyproject.toml)
+- Update the lock and commit both files:
+  ```bash
+  > uv lock --project dev_scripts_helpers/thin_client
+  ```
+  - `uv` is the pinned one of the thin environment, on `PATH` after `setenv.sh`
   - This file should be changed in every repository that includes `helpers`
 - After adding the new requirements the build team will run all the tests
   locally as well as on GitHub
@@ -90,8 +91,8 @@ unused packages from the thin environment.
 
 You need to update the thin environment by running:
 
-> cd ~/src/cmamp1
-> dev_scripts/client_setup/build.sh
+> cd ~/src/helpers1
+> dev_scripts_helpers/thin_client/build.py
 ```
 
 Last review: GP on 2024-05-07

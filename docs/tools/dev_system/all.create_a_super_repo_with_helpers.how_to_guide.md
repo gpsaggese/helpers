@@ -153,6 +153,10 @@
     container_registry_info:
       # Registry name -> base path; the first one is the default.
       ghcr: ghcr.io/myorg
+    # Optional: set only the S3 buckets that the repo uses.
+    s3_bucket_info:
+      html_bucket_name: s3://myorg-html
+      html_ip: http://<IP>
     ...
     runnable_dir_info:
       use_helpers_as_nested_module: 1
@@ -161,6 +165,12 @@
     ```
     - `docker_image_name` and the first registry of `container_registry_info`
       give the image of the repo, e.g., `ghcr.io/myorg/cmamp:dev`
+    - `s3_bucket_info` is optional: `helpers` sets no bucket. The task that needs
+      a key fails with its name, e.g., `s3_bucket_info.html_bucket_name`
+      - `html_bucket_name` and `html_ip`: publishing the HTML coverage report and
+        the notebooks
+      - `unit_test_bucket_name`: the unit tests that use S3 data
+      - `shared_configs_bucket_name`: the shared configs per environment
   - `tasks.py`: the `invoke` tasks available in this container
     - This can be modified if needed
 
@@ -204,7 +214,7 @@
   > DST_SUFFIX="xyz"
   > DST_DIR="dev_scripts_${DST_SUFFIX}/thin_client"; echo $DST_DIR
   > mkdir -p $DST_DIR
-  > cp -r $SRC_DIR/{build.py,requirements.txt,setenv.sh,tmux.py} $DST_DIR
+  > cp -r $SRC_DIR/{build.py,pyproject.toml,uv.lock,setenv.sh,tmux.py} $DST_DIR
   ```
 
 - The resulting `dev_scripts_{dir_name}` should look like:
@@ -212,13 +222,19 @@
   ```bash
   > ls -1 $DST_DIR
   build.py
-  requirements.txt
+  pyproject.toml
   setenv.sh
   tmux.py
+  uv.lock
   ```
 
+- `build.py` installs the group `thin` of `pyproject.toml` from `uv.lock`, so
+  copy the three files together
+  - To add a package, add it to the group `thin` and run
+    `uv lock --project $DST_DIR`
+
 - If we don't need to create a new thin env, then you can delete the files
-  `dev_scripts_{dir_name}/thin_client/build.py` and `requirements.txt`
+  `dev_scripts_{dir_name}/thin_client/build.py`, `pyproject.toml`, and `uv.lock`
 
 ## Build and Test the Thin Environment
 

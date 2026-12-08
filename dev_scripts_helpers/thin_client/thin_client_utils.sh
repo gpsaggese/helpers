@@ -259,22 +259,6 @@ print_env_signature() {
 # #############################################################################
 
 
-print_pip_package_ver() {
-    # """
-    # Print the version of key Python and Docker tools (invoke, poetry,
-    # docker-compose, docker).
-    # """
-    INVOKE_VER=$(invoke --version)
-    echo "# invoke=${INVOKE_VER}"
-    POETRY_VER=$(poetry --version)
-    echo "# poetry=${POETRY_VER}"
-    DOCKER_COMPOSE_VER=$(docker-compose --version)
-    echo "# docker-compose=${DOCKER_COMPOSE_VER}"
-    DOCKER_VER=$(docker --version)
-    echo "# docker=${DOCKER_VER}"
-}
-
-
 activate_venv() {
     # """
     # Activate the Python virtual environment for the client.
@@ -437,20 +421,12 @@ set_pythonpath() {
 
 configure_specific_project() {
     # """
-    # Configure environment variables specific to the project (AWS, ECR, etc.).
+    # Configure environment variables specific to the project.
     #
-    # Sets AWS profile, ECR base path (private vs public depending on host),
-    # S3 bucket, dev server IPs, and Alembic config path.
+    # The project sets no company value: the AWS env vars and profiles come
+    # from the user's environment and `~/.aws`.
     # """
     echo "# configure_specific_project()"
-    # AWS profiles which are propagated to Docker.
-    export HELPERS_AWS_PROFILE="ck"
-
-    # These variables are propagated to Docker.
-    export HELPERS_AWS_S3_BUCKET="cryptokaizen-data"
-
-    export DEV1="172.30.2.136"
-    export DEV2="172.30.2.128"
 
     # Print some specific env vars.
     printenv | egrep "HELPERS_|AWS_" | sort
@@ -553,32 +529,6 @@ set_up_docker_git() {
     fi;
     git config --global --add safe.directory /src
     git rev-parse --show-toplevel
-}
-
-
-set_up_docker_aws() {
-    # """
-    # Configure AWS CLI profile inside the Docker container.
-    #
-    # Unsets empty AWS credential variables and configures the 'am' profile.
-    # """
-    echo "# set_up_docker_aws()"
-    if [[ $HELPERS_AWS_ACCESS_KEY_ID == "" ]]; then
-        unset HELPERS_AWS_ACCESS_KEY_ID
-    else
-        echo "HELPERS_AWS_ACCESS_KEY_ID='$HELPERS_AWS_ACCESS_KEY_ID'"
-    fi;
-    if [[ $HELPERS_AWS_SECRET_ACCESS_KEY == "" ]]; then
-        unset HELPERS_AWS_SECRET_ACCESS_KEY
-    else
-        echo "HELPERS_AWS_SECRET_ACCESS_KEY='***'"
-    fi;
-    if [[ $HELPERS_AWS_DEFAULT_REGION == "" ]]; then
-        unset HELPERS_AWS_DEFAULT_REGION
-    else
-        echo "HELPERS_AWS_DEFAULT_REGION='$HELPERS_AWS_DEFAULT_REGION'"
-    fi;
-    aws configure --profile am list || true
 }
 
 

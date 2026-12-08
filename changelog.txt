@@ -1,3 +1,33 @@
+# helpers-2.3.0
+- 2026-12-03
+- Do not install the AWS CLI: `install_os_aws_cli.sh` is commented out in
+  `os_packages.txt`; the code that runs `aws` asserts when it is missing
+  (HelpersTask1504)
+- Use the standard AWS env vars (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
+  `AWS_SESSION_TOKEN`, `AWS_DEFAULT_REGION`) and `HELPERS_S3_BUCKET`, passed to
+  the container only when set on the host
+- Make the AWS profiles, S3 buckets, and Airflow DAG dir optional keys of
+  `repo_config.yaml`; the default AWS profile is the boto3 default chain
+
+# helpers-2.2.0
+- 2026-12-03
+- Remove the unused Python packages `pydocstyle` and `SQLAlchemy`
+  (HelpersTask1499)
+- Unpin `libcst` (0.3.13 -> 1.9.0), `PyGithub` (1.53 -> 2.10.0),
+  `more_itertools` (8.14.0 -> 11.2.1)
+- Upgrade the other packages with `--update-lock` (`boto3`, `botocore`,
+  `tornado`, `xmltodict`)
+
+# helpers-2.1.0
+- 2026-12-03
+- Install the Python packages with `uv sync --frozen` from
+  `devops/docker_build/uv.lock` instead of Poetry; `uv` 0.13.12 is pinned
+  (HelpersTask1499)
+- `--poetry-mode` -> `--update-lock` (default off) in the build tasks; the
+  build arg `POETRY_MODE`, `poetry.lock`, `poetry.toml`, and `pip_list.txt` are
+  gone
+- Same Python packages as `helpers-2.0.0`
+
 # helpers-2.0.0
 - 2026-12-03
 - Rename the company env vars -> `HELPERS_*` (e.g.,
