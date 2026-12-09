@@ -5,8 +5,8 @@
 
 ## 1. What the Project Is (5 Minutes)
 
-- Read the goal of [`01-prd.md`](/<project>/docs/01-prd.md) and the roadmap of
-  [`04-plan.md`](/<project>/docs/04-plan.md)
+- Read the goal of [`01-prd.md`](/<SPECS_DIR>/01-prd.md) and the roadmap of
+  [`04-plan.md`](/<SPECS_DIR>/04-plan.md)
 - <One-line summary of what the project does>
 
 ## 2. Access You Need

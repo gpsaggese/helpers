@@ -2,8 +2,8 @@
 
 - All the docs of <project>, tracked in <link to the GitHub issue or project>
 - Where to start:
-  - [`09-onboarding.md`](/<project>/docs/09-onboarding.md) to set up and run the code
-  - [`02-design.architecture.md`](/<project>/docs/02-design.architecture.md) for how
+  - [`09-onboarding.md`](/<SPECS_DIR>/09-onboarding.md) to set up and run the code
+  - [`02-design.architecture.md`](/<SPECS_DIR>/02-design.architecture.md) for how
     the code is built
 - The README of each component lives next to its code, e.g.,
   [`<component>/README.md`](/<project>/<component>/README.md)

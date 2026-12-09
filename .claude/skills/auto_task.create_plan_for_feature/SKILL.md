@@ -16,8 +16,8 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
 
 - `<FEATURE_DESCRIPTION>`: one of:
   - The feature/component description
-  - In a project `docs/` dir, the plan `04-plan.md` and a version, e.g.,
-    `<project>/docs/04-plan.md v0.1`
+  - In a project specs dir, the plan `04-plan.md` and a version, e.g.,
+    `specs/<ISSUE_NAME>/04-plan.md v0.1`
 - `<PLAN_FILE>`: optional, an existing plan file to extend
 
 # When to Use This Skill
@@ -33,7 +33,7 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
 
 - Read the related code and the existing code in the target directory
 - If the user references a roadmap file (e.g., `plan.<TOPIC>.md` or
-  `docs/04-plan.md` per `.claude/skills/sw_project.rules.md`), read it for the
+  `<SPECS_DIR>/04-plan.md` per `.claude/skills/sw_project.rules.md`), read it for the
   exact PR scope
   - Use the plan ids (e.g., `PR_M10`) for the `PR<NUM>` bullets and headers, per
     `.claude/skills/sw_project.rules.md` section "Name the PRs"
@@ -76,10 +76,10 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
 - Create or update the plan file following
   `.claude/templates/auto_task.template.md`
   - If the user passes `<PLAN_FILE>`, use it
-  - In a project `docs/` dir, use the task file of the version,
+  - In a project specs dir, use the task file of the version,
     `05-tasks.v<X.Y>.md`, following the template
     `docs/planning/template/05-tasks.v0.1.md`
-    - E.g., `<project>/docs/05-tasks.v0.1.md` for `v0.1`
+    - E.g., `specs/<ISSUE_NAME>/05-tasks.v0.1.md` for `v0.1`
   - Otherwise, use `auto_task.create_plan_for_feature.<INPUT_REF>.md` in the
     current dir
     - `<INPUT_REF>` comes from `<FEATURE_DESCRIPTION>`, as in
@@ -105,7 +105,7 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
   `## PR<NUM>: <Title>` block of the plan file
   - Put `PR<NUM>: Scope` before `PR<NUM>: Changes`, and the other sections after it
   - Do not create separate `spec.*.md` files
-- In a project `docs/` dir, read `04-plan.md`, per
+- In a project specs dir, read `04-plan.md`, per
   `.claude/skills/sw_project.rules.md` section "Write a Spec for a Complex PR"
 - Describe the architecture only. Do not implement any code
   - Short illustrative snippets (interface, schema, signature) are fine
@@ -144,9 +144,9 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
 
 # Verification
 
-- [ ] Without `<PLAN_FILE>` or a project `docs/` dir, the output file is
+- [ ] Without `<PLAN_FILE>` or a project specs dir, the output file is
       `auto_task.create_plan_for_feature.<INPUT_REF>.md` in the current dir
-- [ ] In a project `docs/` dir, the output file is `05-tasks.v<X.Y>.md` of the
+- [ ] In a project specs dir, the output file is `05-tasks.v<X.Y>.md` of the
       version, with at most 10 PRs
 - [ ] The plan follows `.claude/templates/auto_task.template.md`
 - [ ] Every `PR<NUM>` bullet states a standalone goal and explicit dependencies

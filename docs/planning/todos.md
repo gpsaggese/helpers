@@ -105,12 +105,29 @@ should be renamed to use `sw_project` instead of `project`
   - Kept the old name only where it is the subject of the rename: the body of this
     task and the example task in `todo.execute_next/SKILL.md`
 
-### [ ] Rename /coding.todoai_gp to /todo.ai_gp
+### [x] Rename /coding.todoai_gp to /todo.ai_gp
 
 This skills should execute any TODO(ai_gp) in a file following the correct rules set
 based on rules.md
 
-### [ ] docs -> specs
+- **Notes**:
+  - Renamed `coding.todoai_gp` to `todo.ai_gp`
+  - Decision (user): also renamed the companion skill `coding.annotate_with_todoai`
+    to `todo.annotate_with_ai`
+  - Added to `todo.ai_gp` the step "Determine the Rules to Apply": read
+    `.claude/rules.md`, select the rules files for the type of `<FILE>`, follow the
+    skill that covers each TODO (e.g., `coding.rename`, `git.move`), and apply the
+    rule named in `TODO(ai_gp): Apply <RULE>`
+  - Updated the references in `docs/tools/ai/all.ai_workflows.how_to_guide.md`,
+    `dev_scripts_helpers/ai/README.md`, and `github_pr.get_ready_to_merge`
+  - Updated the references in the including `umd_classes` repo:
+    `website/blog_publishing.how_to_guide.md`, `book_map.md` (rows moved to keep
+    the table sorted), and `Lesson08.01_Documenting_Code.smd`
+  - Kept the old names in the recorded Claude session logs used as test inputs
+    (`dev_scripts_helpers/ai/test/**/sample_cc_log.txt`) and in the title of this
+    task
+
+### [x] docs -> specs
 - Update docs/planning/all.plan_work.how_to_guide.md and corresponding skills to save
   the planning docs in a dir based on the Issue name under specs like
   specs/HelpersTask1451_Implement_tools_to_automate_PR_review
@@ -118,7 +135,26 @@ based on rules.md
 - It is also ok to save them close to their code if it's like a class project or a
   separated software module
 
-### [ ] Rename
+- **Notes**:
+  - `sw_project.rules.md` section "Keep All the Docs in One Dir": the default specs
+    dir is `specs/<ISSUE_NAME>/` in the repo root, with `<ISSUE_NAME>` the branch
+    name without the trailing `_<N>`; a self-contained project (class project,
+    separate module) uses `<project>/specs/`; older projects keep `<project>/docs/`
+  - Decision (user): the near-code dir is `<project>/specs/`, not `<project>/docs/`
+  - Decision (user): renamed `<DOCS_DIR>` to `<SPECS_DIR>` in `sw_project.write_prd`,
+    `sw_project.create_plan`, `sw_project.update_progress`,
+    `architecture.write_design`, `auto_task.create_plan_for_feature`, and
+    `auto_task.rules.md`; renamed the header "Write an Index in docs/README.md" to
+    "Write an Index in the README of the Specs Dir"
+  - Updated `all.plan_work.how_to_guide.md` (commands, examples now use
+    `specs/HelpersTask1465/`), `project_list.md`, and the links in
+    `docs/planning/template/*.md` (`/<project>/docs/` -> `/<SPECS_DIR>/`)
+  - Decision (user): left `specs/HelpersTask1465/` unrenamed
+  - Not changed: `docs.add_content` (its `<DOCS_DIR>` is the repo `docs/`), the
+    Noesis docs, and the historical log
+    `research/Estimate_academic_paper_quality/log.md`
+
+### [.] Rename
 
 /architecture.write_design -> /sw_project.write_design
 

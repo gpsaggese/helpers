@@ -11,7 +11,7 @@
 ### Problem
 
 - <Problem statement and goal>
-- Plan: [`04-plan.md`](/<project>/docs/04-plan.md), version `<vX.Y>`
+- Plan: [`04-plan.md`](/<SPECS_DIR>/04-plan.md), version `<vX.Y>`
 - Version `<vX.Y>`: <the sentence of the version in the roadmap of `04-plan.md`>
 
 ### Info

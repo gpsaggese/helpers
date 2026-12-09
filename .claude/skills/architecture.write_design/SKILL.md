@@ -1,19 +1,20 @@
 ---
 description: Write the design docs of a project from its PRD, before the code
 model: opus
-argument-hint: "<PRD> [<DOCS_DIR>] [--only_plan]"
+argument-hint: "<PRD> [<SPECS_DIR>] [--only_plan]"
 ---
 
 # Goal
 
-- Given a PRD (Product Requirement Document), write `docs/02-design.architecture.md` and
-  `docs/02.<N>-design.<component>.md` per component
+- Given a PRD (Product Requirement Document), write
+  `<SPECS_DIR>/02-design.architecture.md` and
+  `<SPECS_DIR>/02.<N>-design.<component>.md` per component
 - Design before the code exists: do not write code
 
 ## Input
 
-- `<PRD>`: the PRD file, e.g., `docs/01-prd.md`
-- `<DOCS_DIR>`: the `docs/` dir of the project, optional
+- `<PRD>`: the PRD file, e.g., `specs/<ISSUE_NAME>/01-prd.md`
+- `<SPECS_DIR>`: the specs dir of the project, optional
   - If missing, use the dir of `<PRD>`
 
 # Plan Only (`--only_plan`)
@@ -28,7 +29,7 @@ argument-hint: "<PRD> [<DOCS_DIR>] [--only_plan]"
 
 ## Read the Inputs
 
-- Read `<PRD>` and the existing docs in `<DOCS_DIR>`
+- Read `<PRD>` and the existing docs in `<SPECS_DIR>`
 - Read the existing code and docs that the design must fit
 - Read `.claude/skills/architecture.rules.md` and `.claude/skills/C4.rules.md`
 
@@ -70,7 +71,7 @@ argument-hint: "<PRD> [<DOCS_DIR>] [--only_plan]"
 
 ## Write the Overview
 
-- Create `<DOCS_DIR>/02-design.architecture.md`
+- Create `<SPECS_DIR>/02-design.architecture.md`
 - Follow the template `docs/planning/template/02-design.architecture.md`
 - Show the context and containers with a PlantUML C4 diagram, per
   `.claude/skills/C4.rules.md`
@@ -80,10 +81,10 @@ argument-hint: "<PRD> [<DOCS_DIR>] [--only_plan]"
 
 ## Write One Doc per Component
 
-- Create `<DOCS_DIR>/02.<N>-design.<component>.md` for each component
+- Create `<SPECS_DIR>/02.<N>-design.<component>.md` for each component
 - Follow `.claude/skills/sw_project.rules.md` section "Write a Design Doc" and the
   template `docs/planning/template/02.1-design.component.md`
-- Record each non-obvious choice in `<DOCS_DIR>/03-decisions.md`, following the
+- Record each non-obvious choice in `<SPECS_DIR>/03-decisions.md`, following the
   template `docs/planning/template/03-decisions.md`
   - Create the file if it does not exist
 - Link each decision from the design docs that follow it, per
@@ -91,7 +92,7 @@ argument-hint: "<PRD> [<DOCS_DIR>] [--only_plan]"
 
 ## Update the Index
 
-- Add a row for each new doc to `<DOCS_DIR>/README.md`, if the file exists
+- Add a row for each new doc to `<SPECS_DIR>/README.md`, if the file exists
   - Follow the template `docs/planning/template/README.md`
 
 # Conventions

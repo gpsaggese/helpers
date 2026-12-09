@@ -4,7 +4,10 @@
 
 - This document lists the projects in this repo that follow
   [`docs/planning/all.plan_work.how_to_guide.md`](/docs/planning/all.plan_work.how_to_guide.md)
-- A project is in the list if its `docs/` dir has at least one doc of the doc set
+- A project is in the list if its specs dir has at least one doc of the doc set
+  - The specs dir is `specs/<ISSUE_NAME>/` or `<project>/specs/`, per
+    [`.claude/skills/sw_project.rules.md`](/.claude/skills/sw_project.rules.md#keep-all-the-docs-in-one-dir)
+  - Older projects use `<project>/docs/`
   - `01-prd.md`
   - `02-design.architecture.md` and `02.<N>-design.<component>.md`
   - `03-decisions.md`
@@ -32,8 +35,8 @@
   - The cleanup of the `helpers` repo
   - Has the PRD, the architecture design, the decisions log, the plan, the progress
     log, the meta-doc, the onboarding doc, and the glossary
-  - The dir is the `docs/` dir of the project, since the project changes the whole
-    repo
+  - The dir is the default specs dir `specs/<ISSUE_NAME>/`, since the project
+    changes the whole repo
   - Index of the docs:
     [`helpers_root/specs/HelpersTask1465/README.md`](/helpers_root/specs/HelpersTask1465/README.md)
 
@@ -60,7 +63,7 @@
 
 - Every path in the first column is relative to the repo root
 - Every project keeps its docs in its `docs/` dir
-  - Except `helpers_root/specs/HelpersTask1465/`, which is the docs dir of its
+  - Except `helpers_root/specs/HelpersTask1465/`, which is the specs dir of its
     project
 
   | Project                                                                                                             | `01-prd.md` | `02*-design.*.md` | `03-decisions.md` | `04-plan.md` | `07-progress.md` | `08-how_we_work.md` | `README.md` |

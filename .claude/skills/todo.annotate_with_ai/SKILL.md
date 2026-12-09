@@ -35,7 +35,7 @@ argument-hint: "<FILE>"
 
 ## Ask User to Continue
 - Ask the user to commit and then ask to continue
-- If the user says to continue, run the skill `/coding.todoai_gp` on `<FILE>`
+- If the user says to continue, run the skill `/todo.ai_gp` on `<FILE>`
 
 # Verification
 - [ ] Confirm every violation of `<RULES>` in `<FILE>` is caught and annotated

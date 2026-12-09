@@ -13,8 +13,8 @@
   it, per `.claude/skills/skill.rules.md` section `## Generated File Provenance`
   - A comment does not render and does not add an item to the task list
 - It has one `## PR<NUM>: <Title>` section per PR
-- When the plan comes from a project `docs/04-plan.md`, label each PR with its plan
-  id (e.g., `PR_M10`) instead of a running number, per
+- When the plan comes from a project `<SPECS_DIR>/04-plan.md`, label each PR with its
+  plan id (e.g., `PR_M10`) instead of a running number, per
   `.claude/skills/sw_project.rules.md` section "Name the PRs"
 
 ## Use One File with Headers

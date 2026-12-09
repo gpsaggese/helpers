@@ -1,7 +1,7 @@
 ---
 description: Update the plan, the log, and the decisions after a PR is merged
 model: sonnet
-argument-hint: "<PR_ID>... [<PR_NUM>] [<DOCS_DIR>]"
+argument-hint: "<PR_ID>... [<PR_NUM>] [<SPECS_DIR>]"
 ---
 
 # Goal
@@ -16,8 +16,9 @@ argument-hint: "<PR_ID>... [<PR_NUM>] [<DOCS_DIR>]"
 - `<PR_NUM>`: The GitHub PR number, optional
   - If missing, find the merged PR with `gh pr list --state merged --search
     "<PR_ID>"`
-- `<DOCS_DIR>`: The project `docs/` dir, optional
-  - If missing, use `docs/` in the current dir
+- `<SPECS_DIR>`: The specs dir of the project, optional
+  - If missing, use `specs/<ISSUE_NAME>/` in the root of the repo, per
+    `.claude/skills/sw_project.rules.md` section "Keep All the Docs in One Dir"
 
 # Workflow
 
@@ -28,7 +29,7 @@ argument-hint: "<PR_ID>... [<PR_NUM>] [<DOCS_DIR>]"
 
 ## Update the Plan
 
-- Tick `[x]` the PR in the roadmap and in its entry in `<DOCS_DIR>/04-plan.md`
+- Tick `[x]` the PR in the roadmap and in its entry in `<SPECS_DIR>/04-plan.md`
 - For a partly done PR, mark it `[.]` and write its status in its entry
 - Add the notes under each entry per `.claude/skills/plan.rules.md` section
   "Keep the Plan Updated"
@@ -36,7 +37,7 @@ argument-hint: "<PR_ID>... [<PR_NUM>] [<DOCS_DIR>]"
 
 ## Update the Log
 
-- Add the entry to `<DOCS_DIR>/07-progress.md`, after the older ones
+- Add the entry to `<SPECS_DIR>/07-progress.md`, after the older ones
   - Use a History row, or one section per PR when a row is too short
   - Follow `.claude/skills/sw_project.rules.md` section "Write the Log" and the
     template `docs/planning/template/07-progress.md`
@@ -48,7 +49,7 @@ argument-hint: "<PR_ID>... [<PR_NUM>] [<DOCS_DIR>]"
 ## Record the Decisions
 
 - For each decision in the PR description's "Decisions" section, add an entry to
-  `<DOCS_DIR>/03-decisions.md`
+  `<SPECS_DIR>/03-decisions.md`
   - Follow `docs/planning/template/03-decisions.md`
 - Add a one-line pointer to the decision in the log entry
   - Make the pointer a link to the
@@ -63,8 +64,8 @@ argument-hint: "<PR_ID>... [<PR_NUM>] [<DOCS_DIR>]"
 - Apply the event map in `.claude/skills/sw_project.rules.md` section "Map Each Event
   to the Doc to Update"
 - Update the design doc of each changed module
-- Update `<DOCS_DIR>/README.md` if a doc was added, renamed, or removed
-- Add new terms to `<DOCS_DIR>/10-glossary.md`, if the file exists
+- Update `<SPECS_DIR>/README.md` if a doc was added, renamed, or removed
+- Add new terms to `<SPECS_DIR>/10-glossary.md`, if the file exists
 
 # Conventions
 
@@ -84,5 +85,5 @@ argument-hint: "<PR_ID>... [<PR_NUM>] [<DOCS_DIR>]"
 - [ ] Each processed item of the plan has its status and its notes
 - [ ] The log entry has the PR link, the dates in UTC, and the testing evidence
 - [ ] Every decision of the PR is in `03-decisions.md`
-- [ ] `<DOCS_DIR>/README.md` lists every doc in the dir
+- [ ] `<SPECS_DIR>/README.md` lists every doc in the dir
 - [ ] No past row of the history was changed

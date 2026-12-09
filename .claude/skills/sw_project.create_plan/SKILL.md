@@ -1,27 +1,28 @@
 ---
 description: Write the end-to-end plan of a project from its design docs
 model: opus
-argument-hint: "<DESIGN> [<DOCS_DIR>]"
+argument-hint: "<DESIGN> [<SPECS_DIR>]"
 ---
 
 # Goal
 
-- Given the PRD and design docs, write `docs/04-plan.md`: what to build, in which
-  order, as versions and PRs
+- Given the PRD and design docs, write `<SPECS_DIR>/04-plan.md`: what to build, in
+  which order, as versions and PRs
 - Do not implement code and do not create GitHub issues
 
 ## Input
 
-- `<DESIGN>`: the design overview, e.g., `docs/02-design.architecture.md`
-- `<DOCS_DIR>`: the `docs/` dir of the project, optional
+- `<DESIGN>`: the design overview, e.g.,
+  `specs/<ISSUE_NAME>/02-design.architecture.md`
+- `<SPECS_DIR>`: the specs dir of the project, optional
   - If missing, use the dir of `<DESIGN>`
 
 # Workflow
 
 ## Read the Inputs
 
-- Read `<DESIGN>`, the other `02*-design.*.md` files, and `<DOCS_DIR>/01-prd.md`
-- If `<DOCS_DIR>/04-plan.md` exists, extend it instead of replacing it
+- Read `<DESIGN>`, the other `02*-design.*.md` files, and `<SPECS_DIR>/01-prd.md`
+- If `<SPECS_DIR>/04-plan.md` exists, extend it instead of replacing it
 
 ## Ask If the Design Is Unclear
 
@@ -53,13 +54,13 @@ argument-hint: "<DESIGN> [<DOCS_DIR>]"
 
 ## Write the Plan File
 
-- Create `<DOCS_DIR>/04-plan.md`
+- Create `<SPECS_DIR>/04-plan.md`
 - Follow `.claude/skills/sw_project.rules.md` section "Plan File"
 - Follow the template `docs/planning/template/04-plan.md`
 - Follow `.claude/skills/markdown.rules.md` and `.claude/skills/text.rules.md` when
   writing text
 - Add the execution part only if the user says several people work in parallel
-- If `<DOCS_DIR>/07-progress.md` does not exist, create it from
+- If `<SPECS_DIR>/07-progress.md` does not exist, create it from
   `docs/planning/template/07-progress.md`
 - Do not create the task files `05-tasks.v<X.Y>.md`:
   `/auto_task.create_plan_for_feature` creates the file of a version when its work
@@ -67,7 +68,7 @@ argument-hint: "<DESIGN> [<DOCS_DIR>]"
 
 ## Update the Index
 
-- Add a row for each new doc to `<DOCS_DIR>/README.md`, if the file exists
+- Add a row for each new doc to `<SPECS_DIR>/README.md`, if the file exists
 
 # Conventions
 

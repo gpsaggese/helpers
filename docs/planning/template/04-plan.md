@@ -43,7 +43,7 @@
 ## v0.1: <Title>
 
 - **Goal**: <the sentence of `v0.1` in the roadmap>
-- **Tasks**: [`05-tasks.v0.1.md`](/<project>/docs/05-tasks.v0.1.md)
+- **Tasks**: [`05-tasks.v0.1.md`](/<SPECS_DIR>/05-tasks.v0.1.md)
 
 ### `PR_A1`: [ ] <Title>
 

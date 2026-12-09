@@ -13,13 +13,22 @@
 
 ## Keep All the Docs in One Dir
 
-- Put all the docs of a project in the `docs/` dir of the project
-  - E.g., `research/Noesis/docs/`
+- Put all the docs of a project in one specs dir, called `<SPECS_DIR>` in the skills
+- By default, use `specs/<ISSUE_NAME>/` in the root of the repo
+  - `<ISSUE_NAME>` is the name of the GitHub issue of the project, as in the branch
+    name, without the trailing `_<N>`
+  - E.g., the branch `HelpersTask1451_Implement_tools_to_automate_PR_review_1` gives
+    `specs/HelpersTask1451_Implement_tools_to_automate_PR_review/`
+  - Use it when the project changes code spread across the repo
+- Use `<project>/specs/` next to the code when the project is self-contained, e.g.,
+  a class project or a separate software module
+  - E.g., `class_project/msml610/Fall2026/projects/<project>/specs/`
+- Older projects keep their docs in `<project>/docs/`, e.g., `research/Noesis/docs/`
 - Name a file after its role, not after its project: the dir already names the
   project
   - **Bad**: `plan.noesis.md`
   - **Good**: `04-plan.md`
-- Keep all the files at the top level of `docs/`: no `plans/` or `specs/` subdirs
+- Keep all the files at the top level of `<SPECS_DIR>`: no `plans/` subdirs
 - Put only raw data in a subdir, e.g., `findings/`
 
 ## Use One Doc per Question
@@ -45,7 +54,7 @@
     `docs/planning/template/02.1-design.component.md`
   - The task file of a version starts from
     `docs/planning/template/05-tasks.v0.1.md`
-  - `docs/planning/template/README.md` is the template of `docs/README.md`
+  - `docs/planning/template/README.md` is the template of `<SPECS_DIR>/README.md`
 - Start with `04-plan.md`, `07-progress.md`, and `08-how_we_work.md`
   - Add the others only when needed
 - Point to another doc instead of repeating it
@@ -62,7 +71,7 @@
 
 ## Name the Docs with a Slot Number
 
-- **Goal**: `ls docs/` lists the docs in the order a person reads them
+- **Goal**: `ls <SPECS_DIR>` lists the docs in the order a person reads them
 - Name a doc `<slot>-<role>.md`
   - Use `-` between the slot and the role
   - Use `.` inside the role, e.g., `design.architecture`
@@ -76,7 +85,7 @@
   - Slot `06` is not used: the specs live in the `05-tasks.v<X.Y>.md` files
 - Write one task file per version, with the version in the role, e.g.,
   `05-tasks.v0.1.md`, `05-tasks.v0.2.md`
-  - `ls docs/` lists the task files in version order
+  - `ls <SPECS_DIR>` lists the task files in version order
 - Skip the slot of a missing doc: do not shift the other docs
   - E.g., a project with no plan has `03-decisions.md` and `07-progress.md`, and no
     `04-plan.md`
@@ -89,8 +98,8 @@
   - When you add a component in the middle, renumber the later ones and fix the links
     in the same PR, e.g., with `/git.move`
 - Do not number:
-  - `README.md`, the index of `docs/`
-  - `idea.md`, which sits in the root of the project, not in `docs/`
+  - `README.md`, the index of `<SPECS_DIR>`
+  - `idea.md`, which sits in the root of the project, not in `<SPECS_DIR>`
   - Any doc that is not in the table, e.g., a marketing plan, a demo guide, a notes
     file, or the files in `findings/`
 - Never change the slot of a kind of doc: every link to the doc breaks when its
@@ -98,7 +107,7 @@
 
 ## Group the Docs in Clusters
 
-- Use these clusters to describe the docs in `docs/README.md`:
+- Use these clusters to describe the docs in `<SPECS_DIR>/README.md`:
   - **Onboarding**: what a newcomer reads first
     - E.g., `08-how_we_work.md`, `09-onboarding.md`, `10-glossary.md`
   - **Design**: how the code is built
@@ -109,13 +118,13 @@
     - E.g., `01-prd.md`, `03-decisions.md`
   - **Notes**: working notes and open TODOs
 - The slot gives the order of the docs, not the cluster: list the docs in
-  `docs/README.md` in slot order, then the unnumbered docs
+  `<SPECS_DIR>/README.md` in slot order, then the unnumbered docs
 
-## Write an Index in docs/README.md
+## Write an Index in the README of the Specs Dir
 
-- Write `docs/README.md` as the index of the docs
-  - E.g., `research/Noesis/docs/README.md`
-- Structure of `docs/README.md`:
+- Write `<SPECS_DIR>/README.md` as the index of the docs
+  - E.g., `specs/HelpersTask1465/README.md`
+- Structure of `<SPECS_DIR>/README.md`:
   - `# Docs`
     - What the docs cover
     - Where to start, e.g., `09-onboarding.md`, then `02-design.architecture.md`
@@ -220,14 +229,14 @@
 ## Make File References Clickable
 
 - Write every reference to a file in a project doc as a link, not as plain code
-  - E.g., a path like
-    `research/Estimate_academic_paper_quality/docs/02-design.architecture.md`
+  - E.g., a path like `specs/HelpersTask1465/02-design.architecture.md`
   - E.g., a requirement reference like
-    ``[`R3`](/docs/01-prd.md#r3-bibliographic-source)``: link it to its header in the
-    PRD, see "Link Requirements and Decisions"
+    ``[`R3`](/specs/HelpersTask1465/01-prd.md#r3-images-in-the-repo-owner-registry)``:
+    link it to its header in the PRD, see "Link Requirements and Decisions"
 - Pick the link type with the switch `--link_type`, with the values:
   - `local`: a repo-root link to the file in the working tree (default)
-    - E.g., ``[`docs/01-prd.md`](/docs/01-prd.md)``
+    - E.g.,
+      ``[`specs/HelpersTask1465/01-prd.md`](/specs/HelpersTask1465/01-prd.md)``
   - `branch`: a GitHub URL to the file on the current branch
     - Get the URL with `to_github.py --input <path>`
   - `master`: a GitHub URL to the file on `master`
@@ -444,8 +453,8 @@
   `07-progress.md`
 - Change the scope or the order of the work: edit the plan and log why
 - Change the way the team works: edit `08-how_we_work.md`
-- Add, rename, or remove a doc: update the table in `docs/README.md` and the docs
-  that point to it
+- Add, rename, or remove a doc: update the table in `<SPECS_DIR>/README.md` and the
+  docs that point to it
 - Add a term used in the code or docs: add it to `10-glossary.md`
 - Change the setup or the way to run the code: edit `09-onboarding.md`
 

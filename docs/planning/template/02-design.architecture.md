@@ -5,8 +5,8 @@
 ## Goal
 
 - <What the whole system does and for whom>
-- **Requirements**: [`01-prd.md`](/<project>/docs/01-prd.md)
-- **Decisions**: [`03-decisions.md`](/<project>/docs/03-decisions.md)
+- **Requirements**: [`01-prd.md`](/<SPECS_DIR>/01-prd.md)
+- **Decisions**: [`03-decisions.md`](/<SPECS_DIR>/03-decisions.md)
 
 ## Design Invariants
 
@@ -48,13 +48,13 @@ Rel(c1, c2, "<Relationship>")
 
 | Component     | Design doc                                                                | Responsibility |
 | :------------ | :------------------------------------------------------------------------ | :------------- |
-| `<component>` | [`02.<N>-design.<component>.md`](/<project>/docs/02.<N>-design.<component>.md) | <One line>     |
+| `<component>` | [`02.<N>-design.<component>.md`](/<SPECS_DIR>/02.<N>-design.<component>.md) | <One line>     |
 
 ## Requirements to Components
 
 | Requirement                                                           | Component     |
 | :-------------------------------------------------------------------- | :------------ |
-| [`R<N>`](/<project>/docs/01-prd.md#r<n>-<short-description>)          | `<component>` |
+| [`R<N>`](/<SPECS_DIR>/01-prd.md#r<n>-<short-description>)             | `<component>` |
 
 ## Files
 

@@ -167,8 +167,9 @@
 
 - **Goal**: one canonical file that says what to build and in which order, so that
   anyone (human or agent) can pick the next PR without asking
-- The file is `04-plan.md` in the `docs/` dir of the project
-  - E.g., `research/Noesis/docs/04-plan.md`
+- The file is `04-plan.md` in the specs dir of the project, see
+  [Software Project Documents](#software-project-documents)
+  - E.g., `specs/HelpersTask1465/04-plan.md`
   - Draft it with `/sw_project.create_plan`, see [Plan](#plan)
 - The structure, the PR entries, and the way to change the plan are in
   [`sw_project.rules.md`](/.claude/skills/sw_project.rules.md) section _"Plan File"_
@@ -187,11 +188,11 @@
 - **Goal**: one file that records everything done, including decisions
   - A new person sees what happened and why without asking
 - The file is `07-progress.md`, next to the plan
-  - E.g., `research/Noesis/docs/07-progress.md`
+  - E.g., `specs/HelpersTask1465/07-progress.md`
 - Update the log in the PR that finishes the task, see
   [Update Docs and Close GH Issue](#update-docs-and-close-gh-issue)
 - Record every non-obvious choice in `03-decisions.md`
-  - E.g., `research/Noesis/docs/03-decisions.md`
+  - E.g., `specs/HelpersTask1465/03-decisions.md`
 - The formats of the two logs are in
   [`sw_project.rules.md`](/.claude/skills/sw_project.rules.md) sections
   _"Progress Log"_ and _"Decisions Log"_
@@ -216,8 +217,8 @@
 ## Write a Project Meta-Doc
 
 - **Goal**: a newcomer reads one file and knows how the team works on the project
-- The file is `08-how_we_work.md` in the `docs/` dir of the project
-  - E.g., `research/Noesis/docs/08-how_we_work.md`
+- The file is `08-how_we_work.md` in the specs dir of the project
+  - E.g., `specs/HelpersTask1465/08-how_we_work.md`
   - The content and when to update it are in
     [`sw_project.rules.md`](/.claude/skills/sw_project.rules.md) section
     _"Write the Meta-Doc"_
@@ -233,12 +234,16 @@
   or in the contribution guide of the repo
 
 # Examples
-- The `Noesis` project in the `umd_classes` repo follows this process
+- The `HelpersTask1465` project in the `helpers` repo follows this process
+  - `specs/HelpersTask1465/README.md`: index of all the docs of the project
+  - `specs/HelpersTask1465/04-plan.md`: end-to-end plan
+  - `specs/HelpersTask1465/07-progress.md`: log of what was done
+  - `specs/HelpersTask1465/03-decisions.md`: log of why it is built this way
+  - `specs/HelpersTask1465/08-how_we_work.md`: what the project adds to this
+    process
+- The `Noesis` project in the `umd_classes` repo follows this process, with the
+  older dir name `docs/` instead of `specs/`
   - `research/Noesis/docs/README.md`: index of all the docs of the project
-  - `research/Noesis/docs/04-plan.md`: end-to-end plan
-  - `research/Noesis/docs/07-progress.md`: log of what was done
-  - `research/Noesis/docs/03-decisions.md`: log of why it is built this way
-  - `research/Noesis/docs/08-how_we_work.md`: what `Noesis` adds to this process
 
 - The list of the projects following this approach is
   `docs/planning/project_list.md`
@@ -252,9 +257,9 @@
   ```text
   claude> /research_idea.format <project>/idea.md
   claude> /sw_project.write_prd <project>/idea.md
-  claude> /text.criticize <project>/docs/01-prd.md
-  claude> /architecture.write_design <project>/docs/01-prd.md
-  claude> /text.criticize <project>/docs/02-design.architecture.md
+  claude> /text.criticize <SPECS_DIR>/01-prd.md
+  claude> /architecture.write_design <SPECS_DIR>/01-prd.md
+  claude> /text.criticize <SPECS_DIR>/02-design.architecture.md
   ```
 - **Gates**:
   - Pick the idea
@@ -266,12 +271,12 @@
 - **Goal**: decide in which order to build it
 - **Commands**:
   ```text
-  claude> /sw_project.create_plan <project>/docs/02-design.architecture.md
-  claude> /auto_task.criticize <project>/docs/04-plan.md
+  claude> /sw_project.create_plan <SPECS_DIR>/02-design.architecture.md
+  claude> /auto_task.criticize <SPECS_DIR>/04-plan.md
 
   # Once per version, when its work starts (e.g., `v0.1`).
-  claude> /auto_task.create_plan_for_feature <project>/docs/04-plan.md v0.1
-  claude> /auto_task.criticize <project>/docs/05-tasks.v0.1.md
+  claude> /auto_task.create_plan_for_feature <SPECS_DIR>/04-plan.md v0.1
+  claude> /auto_task.criticize <SPECS_DIR>/05-tasks.v0.1.md
   ```
 - **Gates**:
   - Teammate OK on `04-plan.md`
@@ -285,9 +290,9 @@
 - **Commands**:
   ```text
   # Choose one execution mode.
-  claude> /auto_task.execute_interactively <project>/docs/05-tasks.v0.1.md
-  claude> /auto_task.execute_with_stacked_prs <project>/docs/05-tasks.v0.1.md
-  claude> /auto_task.execute_remotely_with_single_pr <project>/docs/05-tasks.v0.1.md
+  claude> /auto_task.execute_interactively <SPECS_DIR>/05-tasks.v0.1.md
+  claude> /auto_task.execute_with_stacked_prs <SPECS_DIR>/05-tasks.v0.1.md
+  claude> /auto_task.execute_remotely_with_single_pr <SPECS_DIR>/05-tasks.v0.1.md
   ```
 - Rules for the flow:
   - Review the plan with `/auto_task.criticize` before any execution skill
@@ -386,8 +391,15 @@
 # Software Project Documents
 
 - **Goal**: a newcomer finds the right doc without asking
-- All the docs of a project live in its `docs/` dir
-  - E.g., `research/Noesis/docs/`
+- All the docs of a project live in one specs dir, `<SPECS_DIR>`
+  - By default, `specs/<ISSUE_NAME>/` in the root of the repo, where
+    `<ISSUE_NAME>` is the branch name without the trailing `_<N>`
+    - E.g., the branch `HelpersTask1451_Implement_tools_to_automate_PR_review_1`
+      gives `specs/HelpersTask1451_Implement_tools_to_automate_PR_review/`
+  - `<project>/specs/`, next to the code, for a self-contained project, e.g., a class
+    project or a separate software module
+  - See [`sw_project.rules.md`](/.claude/skills/sw_project.rules.md) section
+    _"Keep All the Docs in One Dir"_
 - The list of the documents of a software project, with the question that each one
   answers and its slot number, is in
   [`sw_project.rules.md`](/.claude/skills/sw_project.rules.md) section
@@ -398,7 +410,7 @@
 - The template of each doc is in
   [`docs/planning/template/`](/docs/planning/template/), with the same name as the
   doc
-  - Copy it into the `docs/` dir of the project and replace each `<...>` placeholder
+  - Copy it into the specs dir of the project and replace each `<...>` placeholder
   - The skills follow the same templates
 
 | Doc                            | Written by                                         | Template                                                                                    |
