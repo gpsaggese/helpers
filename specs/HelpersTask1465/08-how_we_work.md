@@ -62,7 +62,7 @@
   - For a PR that changes paths, links, or the dev system, run the fast tests also
     inside an including repo (`I7`)
 - In the same PR, tick the PR in `04-plan.md` and add a row to `07-progress.md`
-  - Draft the update with `/project.update_progress <PR id>`
+  - Draft the update with `/sw_project.update_progress <PR id>`
 
 ## AI Rule
 
@@ -70,7 +70,7 @@
   [`docs/tools/ai/all.ai_workflows.how_to_guide.md`](/docs/tools/ai/all.ai_workflows.how_to_guide.md)
 - An agent can run one PR of the plan from start to end
   - Write the spec first for the PRs marked "needs `06-spec.<PR id>.md`"
-  - Use `/auto_task.criticize` on the spec before the agent starts
+  - Use `/task.criticize` on the spec before the agent starts
 - Prefer running the agents on a laptop to a hosted agent platform
 - Show every change to GitHub (issue edit, comment, label) before applying it, per
   `.claude/skills/github.rules.md` "Propose Before Applying"

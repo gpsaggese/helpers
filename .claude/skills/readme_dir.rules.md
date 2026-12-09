@@ -7,6 +7,9 @@ Conventions for writing a README for a directory with executables
     `.claude/skills/readme_file.rules.md`
 - Follow the template `.claude/templates/readme_dir.template.md`
 - To write the README, use the skill `.claude/skills/readme_dir.create/SKILL.md`
+- Write the README of each executable first, then the README of the dir
+- Update the READMEs in the PR that changes the arguments of an executable, or
+  that adds, renames, or removes a file in the dir
 
 # Overall Structure
 

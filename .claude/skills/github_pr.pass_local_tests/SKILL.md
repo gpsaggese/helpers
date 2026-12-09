@@ -34,7 +34,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [--only_plan]"
 ## Run Local Regressions
 - Run full test suite locally:
   ```bash
-  > pytest_multi_build.py --target . 2>&1 --timeout -1 | tee tmp.auto_task.pytest_multi_build.log
+  > pytest_multi_build.py --target . 2>&1 --timeout -1 | tee tmp.task.pytest_multi_build.log
   ```
 - Wait for the script to terminate
 
@@ -42,7 +42,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [--only_plan]"
 
 - Check the output of the local regressions with:
   ```bash
-  > pytest_failed_multi_build.py 2>&1 | tee tmp.auto_task.pytest_failed_multi_build.log
+  > pytest_failed_multi_build.py 2>&1 | tee tmp.task.pytest_failed_multi_build.log
   ```
 
 ## Report Status on the PR

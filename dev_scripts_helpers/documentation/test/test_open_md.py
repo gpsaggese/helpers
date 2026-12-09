@@ -1072,6 +1072,22 @@ class Test_build_render_cmd(hunitest.TestCase):
         # Run test.
         self.helper(argv, input_file, expected)
 
+    def test7(self) -> None:
+        """
+        Test `--no_style` and `--no_toc_side` are passed through.
+        """
+        # Prepare inputs.
+        argv = ["--input", "a.md", "--no_toc_side", "--no_style"]
+        input_file = "a.md"
+        # Prepare outputs.
+        expected = (
+            "/usr/bin/python /path/to/open_md.py --input a.md --mode pandoc "
+            "--backend global --link_type local --toc_depth 2 -v INFO "
+            "--no_toc_side --no_style --live_reload"
+        )
+        # Run test.
+        self.helper(argv, input_file, expected)
+
 
 # #############################################################################
 # Test_open_md_py_main
@@ -1178,6 +1194,7 @@ class Test_open_md_py_main(hunitest.TestCase):
             live_reload=False,
             link_type="local",
             toc_depth=2,
+            toc_side_file=expected_style_file,
         )
 
     def test3a(self) -> None:
@@ -1204,14 +1221,18 @@ class Test_open_md_py_main(hunitest.TestCase):
         expected_force_rebuild = False
         expected_use_sudo = False
         # Run test.
+        toc_side_file = "/some/path/github_style_toc_side.html"
         with (
             mock.patch.object(dshdopmd, "_render_with_pandoc") as mock_fn,
-            mock.patch("helpers.hgit.find_file") as mock_find_file,
+            mock.patch(
+                "helpers.hgit.find_file", return_value=toc_side_file
+            ) as mock_find_file,
             mock.patch("sys.argv", argv),
         ):
             dshdopmd._main(parser)
-        # Check outputs: `--css` wins, so `find_file()` is never called.
-        mock_find_file.assert_not_called()
+        # Check outputs: `--css` wins, so `find_file()` is only called to find
+        # the TOC sidebar style.
+        mock_find_file.assert_called_once_with("github_style_toc_side.html")
         mock_fn.assert_called_once_with(
             input_file,
             backend=expected_backend,
@@ -1222,6 +1243,7 @@ class Test_open_md_py_main(hunitest.TestCase):
             live_reload=False,
             link_type="local",
             toc_depth=2,
+            toc_side_file=toc_side_file,
         )
 
     def test3b(self) -> None:
@@ -1254,6 +1276,7 @@ class Test_open_md_py_main(hunitest.TestCase):
             live_reload=False,
             link_type="local",
             toc_depth=2,
+            toc_side_file=expected_style_file,
         )
 
     def test4(self) -> None:
@@ -1402,6 +1425,55 @@ class Test_open_md_py_main(hunitest.TestCase):
         """
         # Prepare inputs.
         argv = ["--input", "a.md", "--link_type", "remote"]
+        parser = dshdopmd._parse()
+        # Run test and check output.
+        with self.assertRaises(SystemExit):
+            parser.parse_args(argv)
+
+    def test11(self) -> None:
+        """
+        Test `--no_toc_side` doesn't pass the TOC sidebar style.
+        """
+        # Prepare inputs.
+        input_file = self._create_input_file()
+        argv = ["open_md.py", "--input", input_file, "--no_toc_side"]
+        parser = dshdopmd._parse()
+        # Run test.
+        with (
+            mock.patch.object(dshdopmd, "_render_with_pandoc") as mock_fn,
+            mock.patch("helpers.hgit.find_file", return_value="style.html"),
+            mock.patch("sys.argv", argv),
+        ):
+            dshdopmd._main(parser)
+        # Check outputs.
+        self.assertEqual(mock_fn.call_args.kwargs["toc_side_file"], "")
+
+    def test12(self) -> None:
+        """
+        Test `--no_style` renders with the default pandoc style.
+        """
+        # Prepare inputs.
+        input_file = self._create_input_file()
+        argv = ["open_md.py", "--input", input_file, "--no_style"]
+        parser = dshdopmd._parse()
+        # Run test.
+        with (
+            mock.patch.object(dshdopmd, "_render_with_pandoc") as mock_fn,
+            mock.patch("helpers.hgit.find_file") as mock_find_file,
+            mock.patch("sys.argv", argv),
+        ):
+            dshdopmd._main(parser)
+        # Check outputs: no style files are looked up or passed.
+        mock_find_file.assert_not_called()
+        self.assertEqual(mock_fn.call_args.kwargs["style_file"], "")
+        self.assertEqual(mock_fn.call_args.kwargs["toc_side_file"], "")
+
+    def test13(self) -> None:
+        """
+        Test `--css` and `--no_style` are mutually exclusive.
+        """
+        # Prepare inputs.
+        argv = ["--input", "a.md", "--css", "my_style.html", "--no_style"]
         parser = dshdopmd._parse()
         # Run test and check output.
         with self.assertRaises(SystemExit):
@@ -1685,12 +1757,16 @@ class Test_toc_in_pandoc_cmd(hunitest.TestCase):
     Test the TOC options in the pandoc command of `pandoc` and `pdf` modes.
     """
 
-    def helper(self, mode: str, toc_depth: int) -> str:
+    def helper(
+        self, mode: str, toc_depth: int, *, toc_side_file: str = ""
+    ) -> str:
         """
         Render a file with a mocked pandoc and return the pandoc command.
 
         :param mode: `pandoc` or `pdf`
         :param toc_depth: depth of the TOC passed to the render function
+        :param toc_side_file: HTML snippet for the TOC sidebar (`pandoc` mode
+            only)
         :return: pandoc command
         """
         scratch_dir = self.get_scratch_space()
@@ -1720,7 +1796,15 @@ class Test_toc_in_pandoc_cmd(hunitest.TestCase):
                 ) as mock_system,
                 mock.patch.object(dshdopmd, "_open_file"),
             ):
-                render(input_file, backend="global", toc_depth=toc_depth)
+                if mode == "pandoc":
+                    render(
+                        input_file,
+                        backend="global",
+                        toc_depth=toc_depth,
+                        toc_side_file=toc_side_file,
+                    )
+                else:
+                    render(input_file, backend="global", toc_depth=toc_depth)
         finally:
             os.chdir(cwd)
         return mock_system.call_args[0][0]
@@ -1752,3 +1836,28 @@ class Test_toc_in_pandoc_cmd(hunitest.TestCase):
         """
         actual = self.helper("pdf", 0)
         self.assertNotIn("--toc", actual)
+
+    def test5(self) -> None:
+        """
+        Test `pandoc` mode includes the TOC sidebar style with a TOC.
+        """
+        toc_side_file = os.path.join(self.get_scratch_space(), "toc_side.html")
+        hio.to_file(toc_side_file, "<style></style>")
+        actual = self.helper("pandoc", 2, toc_side_file=toc_side_file)
+        self.assertIn(f"--include-in-header={toc_side_file}", actual)
+
+    def test6(self) -> None:
+        """
+        Test `pandoc` mode doesn't include the TOC sidebar style without a TOC.
+        """
+        toc_side_file = os.path.join(self.get_scratch_space(), "toc_side.html")
+        hio.to_file(toc_side_file, "<style></style>")
+        actual = self.helper("pandoc", 0, toc_side_file=toc_side_file)
+        self.assertNotIn("--include-in-header", actual)
+
+    def test7(self) -> None:
+        """
+        Test `pandoc` mode doesn't include the TOC sidebar style when disabled.
+        """
+        actual = self.helper("pandoc", 2)
+        self.assertNotIn("--include-in-header", actual)

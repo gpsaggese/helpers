@@ -442,6 +442,7 @@ def _render_with_pandoc(
     live_reload: bool = False,
     link_type: str = _DEFAULT_LINK_TYPE,
     toc_depth: int = 0,
+    toc_side_file: str = "",
 ) -> None:
     """
     Render markdown with pandoc to HTML and open in browser.
@@ -451,8 +452,8 @@ def _render_with_pandoc(
     :param force_rebuild: Force rebuild Docker image (for dockerized only)
     :param use_sudo: Use sudo for Docker (for dockerized only)
     :param style_file: path to an HTML snippet (e.g., a `<style>` block) injected
-        into the `<head>` via pandoc's `--include-in-header`; None means use
-        pandoc's bare default styling
+        into the `<head>` via pandoc's `--include-in-header`; None or an empty
+        string means use pandoc's bare default styling
     :param skip_open: don't open the rendered output (used for `--daemon` watch
         re-runs, where the first run already opened it)
     :param live_reload: make the HTML reload itself in the browser when it is
@@ -461,6 +462,10 @@ def _render_with_pandoc(
         `_encode_links()`
     :param toc_depth: depth of the table of contents added by pandoc, 0 for no
         table of contents
+    :param toc_side_file: path to an HTML snippet that moves the table of
+        contents to a sidebar on the left, injected after `style_file`; an
+        empty string means leave the table of contents at the top of the page
+        (no effect without a table of contents)
     """
     _LOG.info("Rendering with pandoc (backend=%s): '%s'", backend, input_file)
     # Validate input file exists.
@@ -477,11 +482,14 @@ def _render_with_pandoc(
     toc_opts = f"--toc --toc-depth={toc_depth} " if toc_depth > 0 else ""
     # Add the optional style/header-include and matching syntax highlighting.
     style_opts = ""
-    if style_file is not None:
+    if style_file:
         hdbg.dassert_file_exists(style_file)
         style_opts = (
-            f"--highlight-style=pygments --include-in-header={style_file}"
+            f"--highlight-style=pygments --include-in-header={style_file} "
         )
+    if toc_depth > 0 and toc_side_file:
+        hdbg.dassert_file_exists(toc_side_file)
+        style_opts += f"--include-in-header={toc_side_file} "
     if backend == "global":
         # Run pandoc to HTML.
         cmd = (
@@ -738,6 +746,10 @@ def _build_render_cmd(args: argparse.Namespace, input_file: str) -> str:
         cmd.append("--toc")
     if args.no_toc:
         cmd.append("--no_toc")
+    if args.no_toc_side:
+        cmd.append("--no_toc_side")
+    if args.no_style:
+        cmd.append("--no_style")
     if args.css:
         cmd.append(f"--css {shlex.quote(args.css)}")
     if args.dockerized_force_rebuild:
@@ -752,7 +764,10 @@ def _build_render_cmd(args: argparse.Namespace, input_file: str) -> str:
 
 
 def _render_file(
-    args: argparse.Namespace, input_file: str, style_file: str
+    args: argparse.Namespace,
+    input_file: str,
+    style_file: str,
+    toc_side_file: str,
 ) -> None:
     """
     Render a single file according to the selected mode.
@@ -760,6 +775,8 @@ def _render_file(
     :param args: parsed command line arguments
     :param input_file: file to render
     :param style_file: HTML snippet to include in the header (pandoc mode only)
+    :param toc_side_file: HTML snippet moving the TOC to a left sidebar, empty
+        string to keep the TOC on top (pandoc mode only)
     """
     if args.mode == "github":
         _open_on_github(input_file)
@@ -774,6 +791,7 @@ def _render_file(
             live_reload=args.live_reload,
             link_type=args.link_type,
             toc_depth=_get_toc_depth(args, input_file),
+            toc_side_file=toc_side_file,
         )
     elif args.mode == "pdf":
         _render_with_pdf(
@@ -849,13 +867,20 @@ def _parse() -> argparse.ArgumentParser:
         help="(pandoc and pdf modes only) Don't add a table of contents",
     )
     parser.add_argument(
+        "--no_toc_side",
+        action="store_true",
+        help="(pandoc mode only) Keep the table of contents at the top of the "
+        "page instead of in a sidebar on the left",
+    )
+    parser.add_argument(
         "--toc_depth",
         type=int,
         default=_DEFAULT_TOC_DEPTH,
         help="(pandoc and pdf modes only) Depth of the table of contents, "
         "from 1 to 6",
     )
-    parser.add_argument(
+    style_group = parser.add_mutually_exclusive_group()
+    style_group.add_argument(
         "--css",
         type=str,
         default=None,
@@ -863,6 +888,13 @@ def _parse() -> argparse.ArgumentParser:
         "`<style>` block) to inject into the output via pandoc's "
         "--include-in-header, overriding the default GitHub-like style "
         "(bigger font, yellowish verbatim, wider layout)",
+    )
+    style_group.add_argument(
+        "--no_style",
+        action="store_true",
+        help="(pandoc mode only) Render with the default pandoc style, without "
+        "the GitHub-like style, the colored headers, the header links, and the "
+        "TOC sidebar",
     )
     hdaemon.add_daemon_arg(
         parser,
@@ -923,10 +955,13 @@ def _main(parser: argparse.ArgumentParser) -> None:
     # Resolve the style/header-include: explicit --css wins, otherwise
     # default to the bundled GitHub-like style.
     style_file = ""
-    if args.mode == "pandoc":
+    toc_side_file = ""
+    if args.mode == "pandoc" and not args.no_style:
         style_file = args.css or hgit.find_file("github_style.html")
+        if not args.no_toc_side:
+            toc_side_file = hgit.find_file("github_style_toc_side.html")
     for input_file in files:
-        _render_file(args, input_file, style_file)
+        _render_file(args, input_file, style_file, toc_side_file)
 
 
 if __name__ == "__main__":
