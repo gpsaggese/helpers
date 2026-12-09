@@ -48,8 +48,9 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
   - A comment needs the link of a task that does not exist
 - Apply the other writes of the same task
 - If a due date is in the past:
-  - Use today
-  - Note the change
+  - Write it as in the plan, and do not use today: see
+    `.claude/skills/asana.rules.md` `## Late Tasks`
+  - Note that the task is late
 - If the task is completed:
   - Apply the writes
   - Note that it is completed
@@ -60,7 +61,8 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
   Updated"
 - Right after each task, add these notes under each of its items in `<PLAN_FILE>`:
   ```markdown
-  - [x] [<TASK_NAME>](<TASK_URL>)
+  - [x] <TASK_NAME>
+    - <TASK_URL>
     - **Executed**: <YYYY-MM-DD>, <WRITES>, <SUBTASK_LINKS>
     - **Decision**: <NON_OBVIOUS_CHOICE>, since <REASON>
     - **Not executed**: <WRITE>, since <REASON>
@@ -118,7 +120,8 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 
 - Group the items by Asana task:
   - A new task includes its sub-tasks and comments
-  - An existing task includes all the items that link to it, from every section
+  - An existing task includes all the items whose URL is the one of the task, from
+    every section
 - Order the tasks:
   - New tasks first, in plan order, since later comments can link to them
   - Then existing tasks, in order of first appearance
@@ -144,7 +147,7 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 - For a task that tracks an email contact, search for new emails, as in
   `.claude/skills/asana.rules.md` `## Search for a Contact`
   - Show a new email that changes the plan
-- If a due date is in the past, show it and propose today
+- If a due date is in the past, show it, and keep it: the task is late
 - Find the GIDs of:
   - The section
   - The `Status` option
@@ -222,13 +225,13 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 ### Apply the Changes
 
 - Mark the items of the task `[.]` in `<PLAN_FILE>`
-- Write only what the preview shows, in this order:
-  - Create the task with `create_tasks`
-  - Create its sub-tasks with `create_tasks` and `parent`, in plan order
-  - Add the email comments, oldest first
-  - Set the fields of the task and of its parent task with `update_tasks`
-  - Add the other comments, with the `TODO:` comment last
+- Write only what the preview shows, in the order of
+  `.claude/skills/asana.rules.md` `## Apply Order`
+  - Create a task and its sub-tasks with `create_tasks` and `parent`
+  - Set the fields with `update_tasks`
 - Add the comments one at a time, to keep the order
+- Copy an email from the `message` ID and the mailbox of its `**Email**` line, with
+  `get_message` and `acting_email=<MAILBOX>`
 - A sub-task takes the assignee of its parent, unless the plan names another person
 - Asana plain text does not render markdown links: write `[<TEXT>](<URL>)` as
   `<TEXT>: <URL>`
@@ -244,7 +247,7 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
   ```
 - In `<PLAN_FILE>`:
   - Mark each item and add its notes, as in `# Execution Notes`
-  - Turn the name of a new task into a link to the task
+  - Add the URL of a new task as the first nested bullet of its item
 - Move to the next task
 
 ## Handle Errors
@@ -264,6 +267,8 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
   - The tasks that were skipped or not applied, with the reason
   - The actions to do by hand
   - The open points of `Needs Decision`
+- If the user asks for the ack email of a created task, follow
+  `.claude/skills/asana.rules.md` `## Ack Email to the Team`
 
 # Constraints
 

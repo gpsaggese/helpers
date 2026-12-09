@@ -100,6 +100,7 @@
 
 - The ack email gives the team the link of the Asana task of an email
 - Create it only as a draft, when the user asks for it
+  - Create it after `asana.apply_tasks` created the task, since it needs the link
 - Never send it
 - Reply to our forward of the email to the team
   - These rules replace the vendor rules of `## Draft Replies`
@@ -135,6 +136,16 @@
   window, from any sender
   - Include the older messages of the same topic, and mark them in the plan
 
+## Email Window
+
+- A project sweep reads the emails from `<SINCE>`
+  - Default: 7 days before today
+  - A skill can set another default, e.g., all the intro emails
+- A search for the contact of a task has no start date
+  - The status of a task depends on the last message of the thread
+- A message is new if it is not copied yet, as in `## Already Copied`
+  - Whatever its date, do not copy it again if it is already copied
+
 ## Large Results
 
 - Superhuman `get_thread` returns raw HTML, which can be very large, e.g., because
@@ -153,6 +164,9 @@
     - Google Docs
     - Google Drive
     - GitHub
+- A notification from GitHub only links a message to a project
+  - Do not create a task for a technical activity, e.g., a PR review or an issue
+    discussion, since GitHub tracks it
 - Skip a message if it is:
   - A newsletter or marketing mail
   - An Asana notification, since the content is already in Asana
@@ -202,6 +216,13 @@
 - Label the parts of a split comment `(1/2)`, `(2/2)`, with the marker on the first
   part only
 
+## Already Copied
+
+- A message is already copied if a comment of the task has one of:
+  - Its marker `[gmail:<MESSAGE_ID>]`
+  - The same sender, date, and body, since a person can copy an email by hand
+- Give an already copied message the outcome `Skip`
+
 # Matching Emails to Tasks
 
 ## Outcomes
@@ -246,11 +267,14 @@
     - Our internal forward
     - The follow-up of the vendor
   - One contact with two topics gives two tasks
+    - Exception: a lead has one task, with one sub-task per topic: see
+      `## Lead Task`
 - "Tasks for the emails for `<PERSON>`" means tasks about the emails of that
   person: the assignee is who must act on our side
 - Put in the notes the deadline of the email and the current decision
 - Task fields:
-  - **Name**: imperative phrase under 80 characters
+  - **Name**: imperative phrase under 80 characters, with no date or time
+    - Put the date in the due date, and the time in the notes
     - For a task about a person, follow `## Task Name of a Person`
   - **Notes**: short bullets on what and why, with no link to the email thread
   - **Sub-tasks**: follow `## Sub-tasks`
@@ -276,18 +300,32 @@
 - Give each sub-task a due date:
   - A sub-task that tracks an email contact: follow `## Due Date`
   - An event, a deadline, or a dependency: follow `## Time to Execute`
-  - Otherwise: inherit the due date of the parent task
-- Invariant: every open sub-task has a due date
-  - A sub-task without a date, that the rules above do not date, inherits the due
-    date of its parent task, also if the sub-task exists already
-  - If the parent task has no date, take the one of the nearest task above it
-  - If no task above it has a date, or the inherited date is in the past, use
-    today
-  - Set the dates of the sub-tasks before you compute the one of the parent task
+  - Otherwise: the sub-task gets the due date of its parent task, as below
+- The parent task takes the latest due date of its sub-tasks, since it is done when
+  the last sub-task is done
+  - Count only the sub-tasks that have a date
+  - Exception: keep a due date of the parent that is in the past, also if it is
+    earlier than that date: never move it forward, see `## Late Tasks`
+- A parent task with a due date gives the same due date to each of its sub-tasks
+  that has none
+  - Give the date that the parent has after the rule above
+  - Do it also if the sub-task exists already
+  - Give also a date in the past, since it shows that the task is late: see
+    `## Late Tasks`
+  - If the parent task has no date, and none of its sub-tasks has one, take the
+    date of the nearest task above it
+  - If no task above it has a date, use today
+  - The parent task then takes the same date as its sub-tasks
+- Invariant: every open sub-task has a due date, and the due date of a parent task
+  is the latest due date of its open sub-tasks, except for a late parent task
+- Order of the dates:
+  - From the deepest level up, set each parent task from its sub-tasks that have a
+    date
+  - Then, from the top level down, give the date of each parent task to its
+    sub-tasks that have none
 - Assign each sub-task to the assignee of the parent task, unless the email names
   another person
   - A review sub-task goes to the reviewer: see `# Task Review`
-- The parent task takes the earliest due date of its sub-tasks
 
 ## Task Name of a Person
 
@@ -305,6 +343,33 @@
   under `Needs Decision`
 - Do not add it if the name already has the company or the organization, e.g.,
   `Connect with Acme`, `Connect to MIT`
+
+## Lead Task
+
+- An **intro email** introduces a person to another person
+  - It is sent or received by one of the mailboxes
+  - E.g., the subject has `Intro`, or the body says one of:
+    - "I want to introduce you to"
+    - "meet <NAME>"
+    - "connecting you with"
+- A **lead** is the external contact of an intro email
+  - One lead has one task, also with several threads
+  - If the lead has two or more topics, create one sub-task per topic, as in
+    `## Sub-tasks`, not one task per topic
+- Match a lead to a task by email address, then by name, then by affiliation
+  - If two or more tasks fit, the outcome is `Decide`
+- For a new lead task:
+  - **Name**: follow `## Task Name of a Person`, with the verb of the project naming
+    style, e.g., `Connect with`
+  - **Notes**: who made the intro, on what date, and why, with no link to the email
+    thread
+  - **Section**: the section that holds similar leads, or the default one
+  - **Assignee**: propose the person on our side who must act next
+    - This replaces the assignee rule of `## Create a New Task`
+    - If it is not clear, list the lead under `Needs Decision`
+- If an existing lead task has another assignee, keep it and put the change under
+  `Suggested Field Changes`
+- Set the status, the due date, and the `TODO:` comment as in `# Task Status`
 
 ## Changes to Existing Tasks
 
@@ -364,19 +429,30 @@
 
 - Set the due date from the status of the task:
   - `6. NeedAction`: today
-    - Write a later hard deadline in the task notes, or in the name of a task
-      that is not a sub-task
+    - Write a later hard deadline in the task notes, as in `## Time to Execute`
   - `5. WaitForMeeting`: the date of the meeting
   - `4. WaitOnResponse`: 7 calendar days after we sent the last email
     - 3 calendar days if that email is an intro
     - If the user gives another interval, use it
-    - If that date is in the past, use today
-- A parent task takes the earliest due date of its sub-tasks
+    - If that date is in the past, use it, since the task is late: see
+      `## Late Tasks`
+- A parent task takes the latest due date of its sub-tasks, as in `## Sub-tasks`
 - Put each status and due date change in the plan under `Suggested Field Changes`
   - Show:
     - The old value
     - The new value
     - The reason
+
+## Late Tasks
+
+- A due date in the past shows that the task is late, and we want to track it
+- Never move a due date in the past forward, e.g., to today
+  - Keep it, also if a status or another rule gives a later date
+  - Change it only to an earlier date, e.g., the latest due date of the sub-tasks,
+    if it is earlier
+- Never replace a date from the rules of this file that is in the past with today:
+  use the date
+- Do not report a due date in the past as a violation
 
 ## Time to Execute
 
@@ -390,7 +466,8 @@
   - Preparation for an event: before the date of the event
   - A thing that needs an event or another task first: after it, with time to do
     the work
-- If the date from these rules is in the past, use today
+- If the date from these rules is in the past, use it, since the task is late: see
+  `## Late Tasks`
 - Write the hard deadline in the task notes as `Deadline: <YYYY-MM-DD>`
 - Apply these rules to tasks and sub-tasks, also without an email contact
 
@@ -439,12 +516,14 @@
 
 - Write every change to Asana in a plan before it happens
 - Follow `## Plan Format` and the template `.claude/templates/asana_plan.template.md`
-- Name the file `asana.<ACTION>.<INPUT_REF>.md`, in the root of the repo
+- Name the file `asana.<ACTION>.<INPUT_REF>.md`, in the current dir
   - `<INPUT_REF>` comes from the input of the action, as in
     `.claude/skills/skill.rules.md` `### Name the Output File`
   - Without an input, the name is `asana.<ACTION>.md`
+  - If the file has `Status: pending approval`, ask the user before you replace it
 - If the user asks for a proposal, write the plan and stop
-- Link every task to update with its Asana URL
+- Write the Asana URL of every task to update as the first nested bullet of its
+  item, as in `### Field Change Format`
   - Use the `permalink_url` field of the task when available
   - Otherwise use `https://app.asana.com/0/<PROJECT_GID>/<TASK_GID>`
 - Keep the plan short
@@ -487,8 +566,14 @@
 
 ### Field Change Format
 
-- Link the task, and write one item per task:
-  `[<TASK_NAME>](<TASK_URL>): <FIELD> <OLD> -> <NEW>, since <REASON>`
+- Write one item per task, with the name of the task, then the URL of the task and
+  the change as nested bullets
+  ```markdown
+  - [ ] <TASK_NAME>
+    - <TASK_URL>
+    - <FIELD> <OLD> -> <NEW>, since <REASON>
+  ```
+- Write the URL as plain text, not as a markdown link
 - For two or more changes to one task, write one nested bullet per change
 - To add sub-tasks, write `add <N> sub-tasks`, then the sub-tasks in the format
   of `### New Task Format`
@@ -517,8 +602,9 @@
 
 ## Suggested Field Changes
 
-- [ ] [Sign up for the conference](<TASK_URL>): due 2026-12-01 -> 2026-12-05,
-  since it is overdue and the new tasks depend on it
+- [ ] Sign up for the conference
+  - <TASK_URL>
+  - due 2026-12-20 -> 2026-12-05, since the new tasks depend on it
 ```
 
 ## Approval Gate
@@ -537,9 +623,29 @@
 - Add the comments of one task one at a time, to keep the order
 - After you apply the plan, tick the items and add the task links
 
+## Apply Order
+
+- For each task, write in this order:
+  - Create the task, if it is new
+  - Create its sub-tasks, in plan order
+  - Add the email comments, oldest first
+  - Set the fields of the task and of its parent task
+  - Add the other comments, with the `TODO:` comment last
+- Create the new tasks of a plan before the comments that link to them
+
 ## Privacy
 
 - The plan and the emails contain private data
   - Keep the plan out of commits, also if `.gitignore` does not exclude it
   - Copy emails only to the Asana project that matches them
 - Follow also the privacy limits of `prompts/config.md`
+
+# Checks
+
+- Apply to every skill that reads emails or writes to Asana
+- [ ] No Asana write call happened before the approval
+- [ ] No email was sent, labeled, archived, or trashed, and no draft was created
+      unless the user asked for it
+- [ ] Every copied email starts with the marker `[gmail:<MESSAGE_ID>]`
+- [ ] A second run adds no duplicate task, sub-task, or comment
+- [ ] The plan file is not committed

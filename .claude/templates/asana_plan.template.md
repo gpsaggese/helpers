@@ -12,8 +12,10 @@
 
 ## Comments on Existing Tasks
 
-- [ ] [<TASK_NAME>](<TASK_URL>)
-  - **Email**: <DATE>, <FROM>, "<SUBJECT>" (thread `<THREAD_ID>`)
+- [ ] <TASK_NAME>
+  - <TASK_URL>
+  - **Email**: <MAILBOX>, <DATE>, <FROM>, "<SUBJECT>" (thread `<THREAD_ID>`,
+    message `<MESSAGE_ID>`)
   - **Action**: copy the email as a comment
 
 ## New Tasks
@@ -33,7 +35,8 @@
 
 ## Suggested Field Changes
 
-- [ ] [<TASK_NAME>](<TASK_URL>):
+- [ ] <TASK_NAME>
+  - <TASK_URL>
   - <FIELD> <OLD> -> <NEW>, since <REASON>
   - **Source**: <DATE>, <FROM>, "<SUBJECT>" (thread `<THREAD_ID>`)
   - Comment: `TODO: <ACTION>`

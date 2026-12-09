@@ -8,6 +8,12 @@
 - Asana complements GitHub:
   - GitHub tracks the technical work
   - Asana tracks the non-technical work and the high-level view of a project
+- People update Asana by hand, in real time
+  - The Claude skills catch up with the emails every few days, and lint the board
+  - See [`all.asana_ai_workflows.how_to_guide.md`](/docs/work_organization/all.asana_ai_workflows.how_to_guide.md)
+- The conventions in [Task Conventions](#task-conventions) are the same for people
+  and for the skills
+  - If this guide and `.claude/skills/asana.rules.md` disagree, the rules win
 
 ## What Goes in Asana
 
@@ -78,9 +84,11 @@
   - E.g., a PR, a GitHub issue, an Asana task
 - If the work cannot be done now, track the request before replying
   - Create a scratch Asana task (or a GitHub issue) to collect the requests
-  - Paste the text of each request, one per bullet or checkbox
+  - In Asana, paste the text of each request in one sub-task
+    - Do not write a checklist in the notes
+  - In a GitHub issue, use one checkbox per request
   - Reply with the link to the scratch task
-  - Check off each request when done
+  - Complete each sub-task (or check off each request) when done
 - See "Acknowledge a request with a link" in
   [`all.team_collaboration.how_to_guide.md`](/docs/work_organization/all.team_collaboration.how_to_guide.md)
 
@@ -91,7 +99,8 @@
     late)
 - Do not add dates to the task title
   - E.g., use `Contact Acme`, not `Contact Acme - 2026-11-16`
-- Do not tag the task with dates or status
+- Do not put the status in the title or in a tag
+  - Use the `Status` field: see [Task Conventions](#task-conventions)
 - Set the due date to the next time something needs to be done
   - E.g., after you email a lead, wait 1 week and set the due date to 1 week from
     now to contact them again
@@ -99,17 +108,50 @@
 - Add all the emails related to the task to the task
   - Paste the text of the email, instead of a screenshot, so that Asana search
     finds it
+  - Use the layout of [Post an Email](#post-an-email)
   - Add a screenshot only when the text is not enough (e.g., an image, a table, or
-    a layout that matters)
+    a layout that matters), and also paste the text
+  - Do not link to the email thread, since the team cannot open your mailbox
+  - Copy an email only to the Asana project that matches it
+
+## Task Conventions
+
+- Name: an imperative phrase under 80 characters, with no date or time
+  - For a task about a person: `<VERB> <FULL_NAME> (<COMPANY>)`
+    - E.g., `Connect with Jane Doe (Acme)`
+  - Put the date in the due date, and the time in the notes
+- Status: set the `Status` field of each task that tracks a person
+  - `6. NeedAction`: we must do something next. Due date: today
+  - `5. WaitForMeeting`: a meeting is scheduled. Due date: the meeting
+  - `4. WaitOnResponse`: we wait for the other person. Due date: 7 days after our
+    last email, 3 days after an intro
+- `TODO` comment: a task in `6. NeedAction` has a comment `TODO: <ACTION>`
+  - Start with a verb and name the person
+  - Add a new comment when the action changes, instead of editing the old one
+- Due date: the day to do the work, not the last possible day
+  - A deadline to submit a document: 7 days before
+  - Any other deadline: 2 days before
+  - Write the hard deadline in the notes as `Deadline: <YYYY-MM-DD>`
+- Sub-tasks: create one per thing to do, when there are two or more
+  - Do not write a checklist in the notes
+  - Every open sub-task has a due date
+  - By default, it has the assignee of the parent
+  - The parent takes the earliest due date of its sub-tasks
+- Review: when the work is done, create one `Review <DELIVERABLE>` sub-task per
+  reviewer, assigned to the reviewer
+  - Do not complete a task until its review sub-tasks are complete
+- Do not complete a task that has an open sub-task
 
 ## Track Leads
 
-- Use one Asana task to track each lead
+- A lead is the external contact of an intro email
+- Use one Asana task to track each lead, whatever the number of threads
+  - If the lead has two or more topics, create one sub-task per topic
 - Post all the emails of the lead thread in the task
   - Post one email per comment
   - Post the emails in chronological order, oldest first, when possible
-  - Include the sender, the date, and the text of each email
   - Paste the text, not a screenshot, so that search works
+  - Use the layout of [Post an Email](#post-an-email)
 - The goal is to track what was said, what was answered, and what is still open
   - Anyone can read the task and understand the status of the lead without
     opening the mailbox
@@ -117,6 +159,31 @@
   - Post each new email when it arrives
   - Post your own replies too
   - Do not summarize or merge several emails in one comment
+
+## Post an Email
+
+- Post one email per comment, with this layout:
+  ```text
+  [gmail:<MESSAGE_ID>] Email copied from Gmail
+  From: <FROM>
+  To: <TO>
+  Cc: <CC>
+  Date: <DATE>
+  Subject: <SUBJECT>
+
+  <BODY>
+
+  Attachments (not copied): <NAMES>
+  ```
+- Keep the first line, so that a run of the skills skips the email instead of
+  copying it again
+  - If you do not have the message ID, start the comment with `From:`: the skills
+    then skip the email when the sender, date, and body match
+- Remove the quoted history of earlier messages (lines starting with `>` and the
+  `On <DATE>, <NAME> wrote:` block), since each earlier message has its own
+  comment
+- Omit the `Cc` and `Attachments` lines when empty
+- Do not upload the attachments: list their names
 
 ## Receive Asana Notifications
 
@@ -158,6 +225,9 @@
   [`all.project_lead.how_to_guide.md`](/docs/work_organization/all.project_lead.how_to_guide.md)
 - Issues, PRs, and labels in GitHub:
   [`all.use_github.how_to_guide.md`](/docs/work_organization/all.use_github.how_to_guide.md)
+- Claude skills that sync Asana with email:
+  [`all.asana_ai_workflows.how_to_guide.md`](/docs/work_organization/all.asana_ai_workflows.how_to_guide.md)
+- Rules that the skills follow, which win over this guide: `.claude/skills/asana.rules.md`
 - Asana analytics code and API access:
   [`all.asana_utils.how_to_guide.md`](/docs/work_organization/all.asana_utils.how_to_guide.md)
 - Asana notification emails:
