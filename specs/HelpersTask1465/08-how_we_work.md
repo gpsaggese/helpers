@@ -62,7 +62,7 @@
   - For a PR that changes paths, links, or the dev system, run the fast tests also
     inside an including repo (`I7`)
 - In the same PR, tick the PR in `04-plan.md` and add a row to `07-progress.md`
-  - Draft the update with `/project.update_progress <PR id>`
+  - Draft the update with `/sw_project.update_progress <PR id>`
 
 ## AI Rule
 

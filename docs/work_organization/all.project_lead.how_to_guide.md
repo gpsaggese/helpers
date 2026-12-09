@@ -46,7 +46,7 @@
     for how we use Asana to track projects
 - Name the PRs of the master plan by component
   - E.g., `PR_S11`, see "Name the PRs" in
-    [`project.rules.md`](/.claude/skills/project.rules.md#name-the-prs)
+    [`sw_project.rules.md`](/.claude/skills/sw_project.rules.md#name-the-prs)
 - Update the plan and the progress log after every merged PR
 
 ### Assign the Work

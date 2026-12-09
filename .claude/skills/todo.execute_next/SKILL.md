@@ -1,0 +1,183 @@
+---
+description: Execute the first open task of a TODO file and track its status marker
+model: sonnet
+argument-hint: "<FILE> [--only_plan] [--no_confirm]"
+---
+
+# Goal
+
+- Select the first open task in the TODO file `<FILE>`, confirm it with the user,
+  and execute it
+- Track the status of the task in `<FILE>`: `[.]` in progress, `[x]` done, `[F]`
+  failed
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
+  Plan with `--only_plan`"
+- Write the plan to `todo.execute_next.<INPUT_REF>.md`, then stop without
+  executing the skill
+  - Leave `<FILE>` unchanged, including the marker of the selected task
+
+# No Confirm (`--no_confirm`)
+
+- With `--no_confirm`, follow `.claude/skills/plan.rules.md` section "Skip
+  Confirmations with `--no_confirm`"
+- If the selected task has an unclear point, leave its marker `[ ]`, add the open
+  questions as notes under the task, report them, and stop
+
+# Input Format
+
+- `<FILE>` is a markdown file with one task per header, with a marker before the
+  title
+  ```markdown
+  ### [ ] Expand the flow to have milestones for features
+
+  - One milestone per file
+  - Then a set of PRs can be generated for milestone
+
+  ### [ ] Rename project to sw_project
+
+  All the skills with topic `project` should be renamed to use `sw_project`
+  instead of `project`
+  ```
+- A task is a header of any level whose text starts with a marker `[<C>]`
+  - A header without a marker (e.g., `# BACKLOG`, `## Unit tests (BACKLOG)`) groups
+    tasks and is not a task
+  - Ignore the headers inside fenced code blocks
+- The body of a task is the text from the line after its header to the line before
+  the next header of the same or a higher level
+- The markers follow `.claude/skills/plan.rules.md` section "Mark the Status"
+  - `[ ]`: not started
+  - `[.]`: in progress, or done only in part
+  - `[x]`: done and verified
+  - `[F]`: failed
+
+# Workflow
+
+## Select the Task
+
+- Read `<FILE>` and list its tasks in file order
+- Select the first task marked `[ ]` or `[.]`
+  - A `[.]` task was started by an earlier run: read its notes and do only what is
+    not done
+  - Skip the tasks marked `[x]` and `[F]`
+- If no task is open, report it and stop
+
+## Confirm the Task
+
+- Print the header line and the full body of the selected task, verbatim
+- Read the files, dirs, skills, and code that the task names, to understand it
+- List the unclear points of the task, e.g.,
+  - The scope: which files, dirs, or repos to change
+  - A choice between two or more ways to do the task
+  - A name, a path, or a value that the task does not give
+  - A term with more than one meaning
+- Ask the user one question for each unclear point
+  - Do not guess an answer
+- Print the summary of the changes that you will make, in a few bullets
+- Ask the user to confirm the task before you change any file
+- If the task needs more than one PR, propose to split it into smaller tasks and
+  ask the user how to continue
+  - E.g., `.claude/skills/auto_task.create_plan_for_feature/SKILL.md` breaks a
+    feature into a sequence of PRs
+- If the user rejects the task, leave its marker unchanged and stop
+
+## Execute the Task
+
+- Mark the task `[.]` in `<FILE>` before you change any other file
+- Execute the task
+  - For each file type that you change, follow the conventions in
+    `.claude/rules.md`
+  - If a skill covers the task, follow it
+    - E.g., `.claude/skills/coding.rename/SKILL.md` to rename an object,
+      `.claude/skills/git.move/SKILL.md` to move a file
+  - Do not change the other tasks of `<FILE>`
+- Add the notes under the task, per `.claude/skills/plan.rules.md` section "Add
+  Notes Under the Task"
+  - Append the notes at the end of the task body, as nested bullets under a
+    `- **Notes**:` bullet
+  - Do not rewrite the title or the body of the task
+
+## Verify the Result
+
+- Check that each point of the task body is done
+- Run the unit tests of the code that you changed
+- Run `pre-commit.py` on the changed files and fix every reported error
+- Grep the repo for the renamed, moved, or deleted objects, to confirm that no
+  reference is left
+
+## Mark the Result
+
+- Set the final marker of the task in `<FILE>`
+  - `[x]`: every point of the task is done and verified
+  - `[.]`: the task is done only in part: add a note with what is missing
+  - `[F]`: the task cannot be done: add a note with the reason
+- Print a report with
+  - The title and the final marker of the task
+  - The changed files
+  - The title of the next open task in `<FILE>`, if any
+
+# Conventions
+
+- Follow `.claude/skills/todo.rules.md` for the structure of a TODO file
+- Follow `.claude/skills/plan.rules.md` section "Keep the Plan Updated" for the
+  markers and the notes
+
+# Constraints
+
+- Execute only one task per run
+- Update the marker in `<FILE>` at each change of status, not at the end of the run
+- Do not commit, push, or create a PR, unless the user asks
+- Do not delete a task from `<FILE>`
+
+# Examples
+
+- **Bad** (the summary is far from the task, and the marker says nothing about
+  the result)
+  ```markdown
+  ### [ ] Rename project to sw_project
+
+  All the skills with topic `project` should be renamed to use `sw_project`
+
+  ### [ ] Expand the flow to have milestones for features
+
+  Result: renamed all the skills
+  ```
+- **Good** (the marker is `[x]` and the notes are under the task)
+  ```markdown
+  ### [x] Rename project to sw_project
+
+  All the skills with topic `project` should be renamed to use `sw_project`
+
+  - **Notes**:
+    - Renamed the skills, the rules file, and the templates of topic `project`
+    - Updated the references in `.claude/rules.md` and `docs/`
+
+  ### [ ] Expand the flow to have milestones for features
+  ```
+- **Good** (the marker is `[F]` and the note gives the reason)
+  ```markdown
+  ### [F] Rename project to sw_project
+
+  All the skills with topic `project` should be renamed to use `sw_project`
+
+  - **Notes**:
+    - Failed: `sw_project` is already a topic in `.claude/skills/`, so the rename
+      merges two topics. Decide how to merge them, then reset the marker to `[ ]`
+  ```
+
+# Verification
+
+- [ ] `--only_plan` (check only this item): the plan is in
+      `todo.execute_next.<INPUT_REF>.md` in the current dir, has the `Generated by`
+      line, `<FILE>` is unchanged, and nothing was executed
+- [ ] `--no_confirm`: no question was asked, and each skipped action has a reason
+- [ ] The selected task is the first task of `<FILE>` marked `[ ]` or `[.]`
+- [ ] The user confirmed the task before any file changed (unless `--no_confirm`)
+- [ ] Each processed item of the plan has its status and its notes
+- [ ] The final marker of the task is `[x]`, `[.]`, or `[F]`, and matches the
+      result
+- [ ] The markers, titles, and bodies of the other tasks in `<FILE>` are unchanged
+- [ ] The unit tests and `pre-commit.py` pass on the changed files
+- [ ] No commit was made

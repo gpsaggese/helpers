@@ -67,7 +67,7 @@
 | Research, research decisions, meeting notes | Google Doc of the project |
 
 - After each meeting or Slack thread, copy what matters to its place within one day,
-  see `.claude/skills/project.rules.md` section _"Map Each Event to the Doc to
+  see `.claude/skills/sw_project.rules.md` section _"Map Each Event to the Doc to
   Update"_
 
 ## Capture an Idea
@@ -163,9 +163,9 @@
   anyone (human or agent) can pick the next PR without asking
 - The file is `04-plan.md` in the `docs/` dir of the project
   - E.g., `research/Noesis/docs/04-plan.md`
-  - Draft it with `/project.create_plan`, see [Plan](#plan)
+  - Draft it with `/sw_project.create_plan`, see [Plan](#plan)
 - The structure, the PR entries, and the way to change the plan are in
-  [`project.rules.md`](/.claude/skills/project.rules.md) section _"Plan File"_
+  [`sw_project.rules.md`](/.claude/skills/sw_project.rules.md) section _"Plan File"_
 - Review the plan before executing it
 - To break a complex feature into a PR plan with specs for the complex PRs, see
   `/auto_task.create_plan_for_feature`
@@ -181,8 +181,8 @@
 - Record every non-obvious choice in `03-decisions.md`
   - E.g., `research/Noesis/docs/03-decisions.md`
 - The formats of the two logs are in
-  [`project.rules.md`](/.claude/skills/project.rules.md) sections _"Progress Log"_
-  and _"Decisions Log"_
+  [`sw_project.rules.md`](/.claude/skills/sw_project.rules.md) sections
+  _"Progress Log"_ and _"Decisions Log"_
 
 ## How to Document Research
 
@@ -197,9 +197,9 @@
 ## Keep Docs in Sync
 
 - Update the docs in the PR that finishes the task
-  - Run `/project.update_progress` to draft the updates
+  - Run `/sw_project.update_progress` to draft the updates
 - The map from an event (e.g., a decision, a finished task) to the doc to update is
-  in `.claude/skills/project.rules.md` section _"Keep Docs in Sync"_
+  in `.claude/skills/sw_project.rules.md` section _"Keep Docs in Sync"_
 
 ## Write a Project Meta-Doc
 
@@ -207,13 +207,13 @@
 - The file is `08-how_we_work.md` in the `docs/` dir of the project
   - E.g., `research/Noesis/docs/08-how_we_work.md`
   - The content and when to update it are in
-    [`project.rules.md`](/.claude/skills/project.rules.md) section
+    [`sw_project.rules.md`](/.claude/skills/sw_project.rules.md) section
     _"Write the Meta-Doc"_
 
 ## PR Description Template
 
 - Write the description of every PR as described in
-  `.claude/skills/project.rules.md` section _"PR Description"_
+  `.claude/skills/sw_project.rules.md` section _"PR Description"_
   - `/github_pr.write_title_and_description` writes a draft of it in
     `github_pr.write_title_and_description.<INPUT_REF>.description.md`
 - Link the PR to its issue as described in _"Filing Process"_ in
@@ -239,7 +239,7 @@
 - **Commands**:
   ```text
   claude> /research_idea.format <project>/idea.md
-  claude> /project.write_prd <project>/idea.md
+  claude> /sw_project.write_prd <project>/idea.md
   claude> /text.criticize <project>/docs/01-prd.md
   claude> /architecture.write_design <project>/docs/01-prd.md
   claude> /text.criticize <project>/docs/02-design.architecture.md
@@ -254,7 +254,7 @@
 - **Goal**: decide in which order to build it
 - **Commands**:
   ```text
-  claude> /project.create_plan <project>/docs/02-design.architecture.md
+  claude> /sw_project.create_plan <project>/docs/02-design.architecture.md
   claude> /auto_task.criticize <project>/docs/04-plan.md
   claude> /auto_task.create_plan_for_feature <project>/docs/04-plan.md PR_A1
   claude> /auto_task.criticize <project>/docs/05-tasks.md
@@ -346,7 +346,7 @@
   - Make merging PRs automatically close related and connected to the GH Issue
 - **Commands**:
   ```text
-  claude> /project.update_progress PR_A1
+  claude> /sw_project.update_progress PR_A1
   ```
 - **Gates**: check the log in `04-plan.md`, `07-progress.md`, and `03-decisions.md`
 
@@ -374,11 +374,31 @@
   - E.g., `research/Noesis/docs/`
 - The list of the documents of a software project, with the question that each one
   answers and its slot number, is in
-  [`project.rules.md`](/.claude/skills/project.rules.md) section
+  [`sw_project.rules.md`](/.claude/skills/sw_project.rules.md) section
   _"Use One Doc per Question"_
   - The naming rules are in section _"Name the Docs with a Slot Number"_
   - Start with `04-plan.md`, `07-progress.md`, and `08-how_we_work.md`, and add the
     other docs only when the project needs them
+- The template of each doc is in
+  [`docs/planning/template/`](/docs/planning/template/), with the same name as the
+  doc
+  - Copy it into the `docs/` dir of the project and replace each `<...>` placeholder
+  - The skills follow the same templates
+
+| Doc                            | Written by                                         | Template                                                                                    |
+| :----------------------------- | :------------------------------------------------- | :------------------------------------------------------------------------------------------ |
+| `idea.md`                      | `/research_idea.format`                            | [`research_idea.template.md`](/.claude/templates/research_idea.template.md)                 |
+| `README.md`                    | `/architecture.write_design`, by hand              | [`README.md`](/docs/planning/template/README.md)                                            |
+| `01-prd.md`                    | `/sw_project.write_prd`                            | [`01-prd.md`](/docs/planning/template/01-prd.md)                                            |
+| `02-design.architecture.md`    | `/architecture.write_design`                       | [`02-design.architecture.md`](/docs/planning/template/02-design.architecture.md)            |
+| `02.<N>-design.<component>.md` | `/architecture.write_design`                       | [`02.1-design.component.md`](/docs/planning/template/02.1-design.component.md)              |
+| `03-decisions.md`              | `/architecture.write_design`, `/sw_project.update_progress` | [`03-decisions.md`](/docs/planning/template/03-decisions.md)                       |
+| `04-plan.md`                   | `/sw_project.create_plan`                          | [`04-plan.md`](/docs/planning/template/04-plan.md)                                          |
+| `05-tasks.md`                  | `/auto_task.create_plan_for_feature`               | [`05-tasks.md`](/docs/planning/template/05-tasks.md)                                        |
+| `07-progress.md`               | `/sw_project.create_plan`, `/sw_project.update_progress` | [`07-progress.md`](/docs/planning/template/07-progress.md)                            |
+| `08-how_we_work.md`            | By hand                                            | [`08-how_we_work.md`](/docs/planning/template/08-how_we_work.md)                            |
+| `09-onboarding.md`             | By hand                                            | [`09-onboarding.md`](/docs/planning/template/09-onboarding.md)                              |
+| `10-glossary.md`               | By hand                                            | [`10-glossary.md`](/docs/planning/template/10-glossary.md)                                  |
 - Write a README for each executable and for each dir, see
   [Document the Executables](#document-the-executables)
 - Draw the C4 diagram of the system as in
@@ -423,6 +443,6 @@
   [`docs/planning/all.document_research.how_to_guide.md`](/docs/planning/all.document_research.how_to_guide.md)
 - Rules and templates:
   - `.claude/rules.md`: the map from a type of file to its rules and templates
-  - `.claude/skills/project.rules.md`
+  - `.claude/skills/sw_project.rules.md`
   - `.claude/skills/architecture.rules.md`, see
     [Follow the Architecture Rules](#follow-the-architecture-rules)

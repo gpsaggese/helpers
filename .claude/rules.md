@@ -97,17 +97,17 @@ Based on the files that you need to operate, read and follow the corresponding r
   - `docs/02*-design.*.md`
   - `docs/03-decisions.md`
   - `docs/04-plan.md`
+  - `docs/05-tasks.md`
   - `docs/07-progress.md`
   - `docs/08-how_we_work.md`
+  - `docs/09-onboarding.md`
+  - `docs/10-glossary.md`
   - `docs/README.md`
   you MUST follow:
-  - The rules `.claude/skills/project.rules.md`
-  - For a PRD: the template `.claude/templates/project_prd.template.md`
-  - For a design doc: the template `.claude/templates/project_design.template.md`
-  - For the plan: the template `.claude/templates/project_plan.template.md`
-  - For the progress log: the template `.claude/templates/project_progress.template.md`
-  - For the decisions log: the template `.claude/templates/project_decisions.template.md`
-  - For the meta-doc: the template `.claude/templates/project_how_we_work.template.md`
+  - The rules `.claude/skills/sw_project.rules.md`
+  - The template with the same name in `docs/planning/template/`
+    - E.g., `docs/planning/template/04-plan.md` for `docs/04-plan.md`
+    - For a component design doc: `docs/planning/template/02.1-design.component.md`
 
 ## GitHub PR Description
 

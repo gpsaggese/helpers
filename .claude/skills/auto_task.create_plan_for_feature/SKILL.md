@@ -29,10 +29,10 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
 
 - Read the related code and the existing code in the target directory
 - If the user references a roadmap file (e.g., `plan.<TOPIC>.md` or
-  `docs/04-plan.md` per `.claude/skills/project.rules.md`), read it for the exact PR
-  scope
+  `docs/04-plan.md` per `.claude/skills/sw_project.rules.md`), read it for the
+  exact PR scope
   - Use the plan ids (e.g., `PR_M10`) for the `PR<NUM>` bullets and headers, per
-    `.claude/skills/project.rules.md` section "Name the PRs"
+    `.claude/skills/sw_project.rules.md` section "Name the PRs"
 - Read the architecture doc of the target directory, if one exists
 - If the problem or solution is unclear, follow `.claude/skills/auto_task.rules.md`
   section "Ask for Clarification Before Executing an Unclear Plan" before
@@ -67,7 +67,8 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
 - Create or update the plan file following
   `.claude/templates/auto_task.template.md`
   - If the user passes `<PLAN_FILE>`, use it
-  - In a project `docs/` dir, use `05-tasks.md`
+  - In a project `docs/` dir, use `05-tasks.md`, following the template
+    `docs/planning/template/05-tasks.md`
   - Otherwise, use `auto_task.create_plan_for_feature.<INPUT_REF>.md` in the
     current dir
     - `<INPUT_REF>` comes from `<FEATURE_DESCRIPTION>`, as in
@@ -94,7 +95,7 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
   - Put `PR<NUM>: Scope` before `PR<NUM>: Changes`, and the other sections after it
   - Do not create separate `spec.*.md` files
 - In a project `docs/` dir, read `04-plan.md`, per
-  `.claude/skills/project.rules.md` section "Write a Spec for a Complex PR"
+  `.claude/skills/sw_project.rules.md` section "Write a Spec for a Complex PR"
 - Describe the architecture only. Do not implement any code
   - Short illustrative snippets (interface, schema, signature) are fine
 - Distinguish facts (from reading existing code) from decisions

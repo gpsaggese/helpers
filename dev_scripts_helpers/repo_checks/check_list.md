@@ -834,7 +834,7 @@
 ### `CHK12.6`: The project tracks its work in `docs/07-progress.md`
 
 - **Description**: The file `docs/07-progress.md` exists in `<PROJECT_PATH>`, as the
-  standard progress log of `.claude/skills/project.rules.md`
+  standard progress log of `.claude/skills/sw_project.rules.md`
 - **Needs**: branch
 - **PR type**: class_only
 - **How**: code
@@ -842,7 +842,7 @@
 - **Implementation**: `class_project/check_project_layout.py`
 - **Fix**: Add the file `docs/07-progress.md` to the project dir, and log the work
   of the PR in its history
-  - Follow the template `.claude/templates/project_progress.template.md`
+  - Follow the template `docs/planning/template/07-progress.md`
 - Only the file name is checked, not its content
 
 ## CHK13: Tests

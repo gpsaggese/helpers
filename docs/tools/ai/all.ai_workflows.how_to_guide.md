@@ -605,8 +605,8 @@
 - These workflows use skills of other topics and have their own guide
   - The guide owns the order of steps: this section only points to it
 - Plan a project and take a task from idea to merged PR
-  (`architecture.write_design`, `project.write_prd`, `project.create_plan`,
-  `project.update_progress`, `research_idea.format`)
+  (`architecture.write_design`, `sw_project.write_prd`, `sw_project.create_plan`,
+  `sw_project.update_progress`, `research_idea.format`)
   - [`docs/planning/all.plan_work.how_to_guide.md`](/docs/planning/all.plan_work.how_to_guide.md)
 - Do a task with Claude Code and open the PR (`github_pr.write_title_and_description`,
   `github_pr.pass_local_tests`, `github_pr.pass_ci_tests`,

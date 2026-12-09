@@ -12,11 +12,11 @@
   - `07-progress.md`
   - `08-how_we_work.md`
 - The docs of every project use the fixed slot numbers of
-  [`.claude/skills/project.rules.md`](/.claude/skills/project.rules.md#name-the-docs-with-a-slot-number)
+  [`.claude/skills/sw_project.rules.md`](/.claude/skills/sw_project.rules.md#name-the-docs-with-a-slot-number)
   - A missing doc leaves its slot empty
   - `README.md` and the docs that are not in the doc set have no number
 - The docs are found by file name: the content was not checked against
-  `.claude/skills/project.rules.md`
+  `.claude/skills/sw_project.rules.md`
 - Add a row in the same PR that adds a project or a doc to a project
 
 ## Projects

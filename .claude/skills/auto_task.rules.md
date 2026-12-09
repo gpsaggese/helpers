@@ -15,7 +15,7 @@
 - It has one `## PR<NUM>: <Title>` section per PR
 - When the plan comes from a project `docs/04-plan.md`, label each PR with its plan
   id (e.g., `PR_M10`) instead of a running number, per
-  `.claude/skills/project.rules.md` section "Name the PRs"
+  `.claude/skills/sw_project.rules.md` section "Name the PRs"
 
 ## Use One File with Headers
 

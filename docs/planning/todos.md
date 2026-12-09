@@ -12,7 +12,7 @@
     - The guide says `hselect_action` is `ARCH2.3`: the rules say `ARCH3.2`
     - The guide cites `ARCH5.x`, `ARCH6.x`, `ARCH7.x`, `ARCH8.x`: the rules stop at
       `ARCH4.1`
-  - **Duplicated with `project.rules.md`**
+  - **Duplicated with `sw_project.rules.md`**
     - "Software Project Documents" > "Name the Docs with a Slot Number": the slot
       table and the numbering rules
     - "Organize the Docs of a Project": index, clickable refs, `R<N>` / `D<N>`
@@ -20,8 +20,8 @@
     - "Rules for the Plan" and "Create an End-to-End Plan" steps: plan structure
     - "Keep a Progress Log", "Record Decisions", "Write a Project Meta-Doc", "Keep
       Docs in Sync", "PR Description Template": each re-states a rule section
-    - "Where to Record Each Thing": `project.rules.md` points back to it, so the
-      owner is unclear
+    - "Where to Record Each Thing": `sw_project.rules.md` points back to it, so
+      the owner is unclear
   - **Duplicated with `auto_task` docs**: "Build" rules (commit between skills,
     `/auto_task.criticize` first, human merges)
   - **Not duplicated, keep**: "Planning Hierarchy", "Capture an Idea", "From Idea to
@@ -37,10 +37,10 @@
        a step "apply the rules at this phase"
      - Leave one sentence in the guide: "Design and plan follow
        `.claude/skills/architecture.rules.md`"
-  3. [x] Make `project.rules.md` the single owner of the doc formats
+  3. [x] Make `sw_project.rules.md` the single owner of the doc formats
      - Delete from the guide: slot table, "Organize the Docs", "Rules for the
        Plan", "Record Decisions", "Software Project Documents"
-     - Move the `/project.*` commands next to the phase that uses them
+     - Move the `/sw_project.*` commands next to the phase that uses them
      - Keep one pointer per topic
   4. [x] Move the review recipes (`publish_notebook.py`, `open_notebook_from_branch.py`,
      `open_md.py`) to a new `all.review_pr.how_to_guide.md`
@@ -55,14 +55,41 @@
        `#create-an-end-to-end-plan`, `#planning-hierarchy`, `#keep-docs-in-sync`,
        `#pr-description-template`, `#rules-for-the-plan`, `#keep-a-progress-log`,
        `#write-a-project-meta-doc`, `#name-the-docs-with-a-slot-number`
-     - Update `project.rules.md:404` and `project_how_we_work.template.md:56`, which
-       cite "Where to Record Each Thing"
+     - Update `sw_project.rules.md:404` and
+       `docs/planning/template/08-how_we_work.md:56`, which cite "Where to Record Each
+       Thing"
      - Run `/skill.check_refs`
 
-### [ ] Rename project to sw_project
+### [ ] Expand the flow to have milestones for features
+
+- Expand docs/planning/all.plan_work.how_to_guide.md and associated skills
+  to 
+  - Create one milestone per file
+  - Then one can generate a set of PRs for milestone with /sw_project.create_plan 
+    and /auto_task.create_plan_for_feature
+  - In terms of complexity a milestone should correspond to no more than 10 ~PRs
+
+### [x] Rename project to sw_project
 
 All the skills with topic `project` (e.g., .claude/skills/project.rules.md)
 should be renamed to use `sw_project` instead of `project`
+
+- **Notes**:
+  - Renamed `project.rules.md`, the skills `project.{create_plan,update_progress,
+    write_prd}`, and the templates `project_*.template.md` to `sw_project`
+    - The templates then moved to `docs/planning/template/<NN>-<doc>.md`
+  - Updated the references in `.claude/`, `docs/`, `specs/`, and
+    `dev_scripts_helpers/`
+  - Updated the references in the other tasks of this file
+  - Updated the references in the including `umd_classes` repo, e.g.,
+    `book_AI_Software_Engineering/` and `research/`
+  - Kept the old name only where it is the subject of the rename: the body of this
+    task and the example task in `todo.execute_next/SKILL.md`
+
+### [ ] Rename /coding.todoai_gp to /todo.ai_gp
+
+This skills should execute any TODO(ai_gp) in a file following the correct rules set
+based on rules.md
 
 ### [ ] docs -> specs
 - Update docs/planning/all.plan_work.how_to_guide.md and corresponding skills to save
@@ -72,15 +99,17 @@ should be renamed to use `sw_project` instead of `project`
 - It is also ok to save them close to their code if it's like a class project or a
   separated software module
 
-### [ ] Limit description in PR description
-
-The description in needs to be at most ...
-
-github_pr_description.template.md
-
 ### [ ] Rename
 
 /architecture.write_design -> /sw_project.write_design
+
+### [ ] Limit description in PR description
+
+- When there is a long description, checklists, etc, there should be first
+  an executive summary with at most 5 nested bullet points
+  in github_pr_description.template.md
+
+- Where should we make this change
 
 ### [ ] Rename autotask skills
 

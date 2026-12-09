@@ -38,8 +38,8 @@ argument-hint: "<PR_ID>... [<PR_NUM>] [<DOCS_DIR>]"
 
 - Add the entry to `<DOCS_DIR>/07-progress.md`, after the older ones
   - Use a History row, or one section per PR when a row is too short
-  - Follow `.claude/skills/project.rules.md` section "Write the Log" and the
-    template `.claude/templates/project_progress.template.md`
+  - Follow `.claude/skills/sw_project.rules.md` section "Write the Log" and the
+    template `docs/planning/template/07-progress.md`
 - Take from the PR: the issue, the author, the UTC dates, the testing evidence,
   and the failing checks that the PR did not cause
 - Update "Status", "Built", and "Next"
@@ -49,18 +49,18 @@ argument-hint: "<PR_ID>... [<PR_NUM>] [<DOCS_DIR>]"
 
 - For each decision in the PR description's "Decisions" section, add an entry to
   `<DOCS_DIR>/03-decisions.md`
-  - Follow `.claude/templates/project_decisions.template.md`
+  - Follow `docs/planning/template/03-decisions.md`
 - Add a one-line pointer to the decision in the log entry
   - Make the pointer a link to the
     ```
     ### `D<N>` (<Decision title>)
     ```
-    header in `03-decisions.md`, per `.claude/skills/project.rules.md` section
+    header in `03-decisions.md`, per `.claude/skills/sw_project.rules.md` section
     "Link Requirements and Decisions"
 
 ## Sync the Other Docs
 
-- Apply the event map in `.claude/skills/project.rules.md` section "Map Each Event
+- Apply the event map in `.claude/skills/sw_project.rules.md` section "Map Each Event
   to the Doc to Update"
 - Update the design doc of each changed module
 - Update `<DOCS_DIR>/README.md` if a doc was added, renamed, or removed
@@ -68,7 +68,7 @@ argument-hint: "<PR_ID>... [<PR_NUM>] [<DOCS_DIR>]"
 
 # Conventions
 
-- Follow `.claude/skills/project.rules.md` for project docs
+- Follow `.claude/skills/sw_project.rules.md` for project docs
 - Follow `.claude/skills/markdown.rules.md` and `.claude/skills/text.rules.md`
 
 # Constraints

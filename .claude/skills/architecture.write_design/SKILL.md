@@ -71,31 +71,32 @@ argument-hint: "<PRD> [<DOCS_DIR>] [--only_plan]"
 ## Write the Overview
 
 - Create `<DOCS_DIR>/02-design.architecture.md`
-- Follow the template `.claude/templates/project_design.template.md`
+- Follow the template `docs/planning/template/02-design.architecture.md`
 - Show the context and containers with a PlantUML C4 diagram, per
   `.claude/skills/C4.rules.md`
 - Map each requirement `R<N>` of the PRD to its component
-  - Link each `R<N>` to its H3 in the PRD, per `.claude/skills/project.rules.md`
+  - Link each `R<N>` to its H3 in the PRD, per `.claude/skills/sw_project.rules.md`
     section "Link Requirements and Decisions"
 
 ## Write One Doc per Component
 
 - Create `<DOCS_DIR>/02.<N>-design.<component>.md` for each component
-- Follow `.claude/skills/project.rules.md` section "Write a Design Doc" and the
-  template `.claude/templates/project_design.template.md`
+- Follow `.claude/skills/sw_project.rules.md` section "Write a Design Doc" and the
+  template `docs/planning/template/02.1-design.component.md`
 - Record each non-obvious choice in `<DOCS_DIR>/03-decisions.md`, following the
-  template `.claude/templates/project_decisions.template.md`
+  template `docs/planning/template/03-decisions.md`
   - Create the file if it does not exist
 - Link each decision from the design docs that follow it, per
-  `.claude/skills/project.rules.md` section "Link Requirements and Decisions"
+  `.claude/skills/sw_project.rules.md` section "Link Requirements and Decisions"
 
 ## Update the Index
 
 - Add a row for each new doc to `<DOCS_DIR>/README.md`, if the file exists
+  - Follow the template `docs/planning/template/README.md`
 
 # Conventions
 
-- Follow `.claude/skills/project.rules.md` for the docs of a project
+- Follow `.claude/skills/sw_project.rules.md` for the docs of a project
 - Follow `.claude/skills/architecture.rules.md` for layering and interfaces
 - Follow `.claude/skills/markdown.rules.md` and `.claude/skills/text.rules.md`
 - Say in each file that you create how it was generated, with this line right

@@ -19,7 +19,7 @@
 
 - All the docs sit at the top level of `docs/`
 - Their names start with the slot number that gives the reading order, see
-  [Name the Docs with a Slot Number](/.claude/skills/project.rules.md#name-the-docs-with-a-slot-number)
+  [Name the Docs with a Slot Number](/.claude/skills/sw_project.rules.md#name-the-docs-with-a-slot-number)
 - The slots `01`, `04`, `06`, `07`, and `08` are empty: the docs do not exist yet
 
 ## Description of Files
