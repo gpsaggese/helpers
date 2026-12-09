@@ -46,16 +46,16 @@ Based on the files that you need to operate, read and follow the corresponding r
 - For writing an AI task instruction file you MUST follow the patterns in the
   template `.claude/templates/ai.instruction_template.md`
 
-## Auto Task
+## Task
 
-- For writing or reviewing an `auto_task` plan (GitHub issue problem / solution) you
+- For writing or reviewing a `task` plan (GitHub issue problem / solution) you
   MUST follow:
-  - The rules `.claude/skills/auto_task.rules.md`
-  - The template `.claude/templates/auto_task.template.md`
-- For writing the spec sections of one complex PR inside an `auto_task` plan you
+  - The rules `.claude/skills/task.rules.md`
+  - The template `.claude/templates/task.template.md`
+- For writing the spec sections of one complex PR inside a `task` plan you
   MUST follow the template `.claude/templates/specs.template.md`
 - For executing a sequence of ready tasks as a stack of branches and PRs you MUST
-  follow `.claude/skills/auto_task.execute_with_stacked_prs/SKILL.md`
+  follow `.claude/skills/task.execute_with_stacked_prs/SKILL.md`
 
 ## Asana
 
@@ -102,17 +102,18 @@ Based on the files that you need to operate, read and follow the corresponding r
   - `docs/02*-design.*.md`
   - `docs/03-decisions.md`
   - `docs/04-plan.md`
+  - `docs/05-tasks.v<X.Y>.md`
   - `docs/07-progress.md`
   - `docs/08-how_we_work.md`
+  - `docs/09-onboarding.md`
+  - `docs/10-glossary.md`
   - `docs/README.md`
   you MUST follow:
-  - The rules `.claude/skills/project.rules.md`
-  - For a PRD: the template `.claude/templates/project_prd.template.md`
-  - For a design doc: the template `.claude/templates/project_design.template.md`
-  - For the plan: the template `.claude/templates/project_plan.template.md`
-  - For the progress log: the template `.claude/templates/project_progress.template.md`
-  - For the decisions log: the template `.claude/templates/project_decisions.template.md`
-  - For the meta-doc: the template `.claude/templates/project_how_we_work.template.md`
+  - The rules `.claude/skills/sw_project.rules.md`
+  - The template with the same name in `docs/planning/template/`
+    - E.g., `docs/planning/template/04-plan.md` for `docs/04-plan.md`
+    - For a component design doc: `docs/planning/template/02.1-design.component.md`
+    - For the task file of a version: `docs/planning/template/05-tasks.v0.1.md`
 
 ## GitHub PR Description
 

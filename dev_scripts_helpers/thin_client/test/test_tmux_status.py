@@ -49,7 +49,13 @@ class Test_get_program_name(hunitest.TestCase):
 
 
 class Test_classify_pane(hunitest.TestCase):
-    def helper(self, fg_args: str, screen: str, expected: str) -> None:
+    def helper(
+        self,
+        fg_args: str,
+        screen: str,
+        expected: str,
+        expected_rc: str = "",
+    ) -> None:
         """
         Check the status of a pane with a shell and an optional program.
 
@@ -57,6 +63,7 @@ class Test_classify_pane(hunitest.TestCase):
             for an idle shell
         :param screen: text visible in the pane
         :param expected: expected `program|state|detail`
+        :param expected_rc: expected last return code, empty if unknown
         """
         # Prepare inputs.
         pane = dsthctmst._Pane(
@@ -71,7 +78,7 @@ class Test_classify_pane(hunitest.TestCase):
         status = dsthctmst._classify_pane(pane, processes, lines)
         # Check outputs.
         actual = "|".join(status)
-        self.assert_equal(actual, expected)
+        self.assert_equal(actual, f"{expected}|{expected_rc}")
 
     def test1(self) -> None:
         """
@@ -81,8 +88,7 @@ class Test_classify_pane(hunitest.TestCase):
         user ==> RC: 1 <== ~/src
         >
         """
-        expected = "|-|last command RC=1"
-        self.helper("", screen, expected)
+        self.helper("", screen, "|-|", expected_rc="1")
 
     def test2(self) -> None:
         """
@@ -235,6 +241,59 @@ class Test_classify_pane(hunitest.TestCase):
         Test a shell started from the shell of the pane.
         """
         self.helper("bash", "text", "|-|")
+
+    def test14(self) -> None:
+        """
+        Test an idle shell whose prompt shows a successful command.
+        """
+        screen = """
+        user ==> RC: 0 <== ~/src
+        >
+        """
+        self.helper("", screen, "|-|", expected_rc="0")
+
+    def test15(self) -> None:
+        """
+        Test that the return code is unknown when the prompt does not show it.
+        """
+        screen = """
+        user ~/src
+        >
+        """
+        self.helper("", screen, "|-|")
+
+    def test16(self) -> None:
+        """
+        Test that a running program hides the return code of the shell.
+        """
+        screen = """
+        user ==> RC: 1 <== ~/src
+        > sleep 10
+        """
+        self.helper("sleep 10", screen, "sleep|running|> sleep 10")
+
+    def test17(self) -> None:
+        """
+        Test a dead pane reporting the exit status stored by `tmux`.
+        """
+        # Prepare inputs.
+        pane = dsthctmst._Pane(
+            "%1",
+            "s",
+            "0",
+            "0",
+            "",
+            10,
+            "/dev/ttys001",
+            True,
+            "",
+            dead_status="2",
+        )
+        # Run test.
+        status = dsthctmst._classify_pane(pane, [], [])
+        # Check outputs.
+        actual = "|".join(status)
+        self.assert_equal(actual, "|dead||2")
 
 
 # #############################################################################
@@ -508,3 +567,23 @@ class Test_format_table(hunitest.TestCase):
         actual = dsthctmst._format_table(rows, use_color=False)
         # Check outputs.
         self.assert_equal(actual, expected, dedent=True)
+
+    def test3(self) -> None:
+        """
+        Test that only a known non-zero return code is highlighted.
+        """
+        # Prepare inputs.
+        rows = [
+            ("STATE", "RC"),
+            ("-", "1"),
+            ("-", "0"),
+            ("-", "-"),
+        ]
+        # Run test.
+        actual = dsthctmst._format_table(
+            rows, use_color=True, use_tabulate=False
+        )
+        # Check outputs.
+        failure = hprint.color_highlight("1 ", "red")
+        expected = f"STATE  RC\n-      {failure}\n-      0\n-      -"
+        self.assertEqual(actual, expected)

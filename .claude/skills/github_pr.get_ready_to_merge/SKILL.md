@@ -61,7 +61,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [--only_plan]"
 
 ## Resolve the Added TODOs
 
-- For each file that `cc_lint.py` annotated, use `/coding.todoai_gp` to implement
+- For each file that `cc_lint.py` annotated, use `/todo.ai_gp` to implement
   its `TODO(ai_gp)` items
 - Commit the fixes (see "Never Commit Junk Files")
 

@@ -71,8 +71,10 @@ by mistake.
 | `--link_type`                | str  | `local`   | Encoding of repo-root links: `local`, `branch`, or `master`                |
 | `--toc`                      | flag | false     | Always add a TOC, even if the file has a `<!-- toc -->` marker             |
 | `--no_toc`                   | flag | false     | Never add a TOC                                                            |
+| `--no_toc_side`              | flag | false     | Keep the TOC at the top instead of in a left sidebar (`pandoc` mode)       |
 | `--toc_depth`                | int  | 2         | Depth of the TOC, from 1 to 6                                              |
 | `--css`                      | str  | none      | HTML snippet for the header, replacing the bundled GitHub-like style       |
+| `--no_style`                 | flag | false     | Render with the default pandoc style, no bundled style or TOC sidebar      |
 | `--daemon`                   | flag | false     | Watch the files and re-render on every change                              |
 | `--skip_open`                | flag | false     | Do not open the output (set by `--daemon` for re-runs)                     |
 | `--live_reload`              | flag | false     | Make the HTML reload itself when re-rendered (set by `--daemon`)           |
@@ -87,7 +89,11 @@ Constraints:
 - `--toc_depth` must be between 1 and 6
 - `--toc`, `--no_toc`, and `--toc_depth` have an effect in the `pandoc` and `pdf`
   modes only
-- `--css` applies to the `pandoc` mode only
+- `--css`, `--no_style`, and `--no_toc_side` apply to the `pandoc` mode only
+- `--css` and `--no_style` are mutually exclusive
+- In `pandoc` mode the TOC is a fixed sidebar on the left, styled by
+  `github_style_toc_side.html`; it is included also with `--css`, and it falls
+  back to a TOC on top on screens narrower than 900px
 - `--link_type` is ignored by `--mode github`
 - Outside `--mode github`, the selected files must have distinct basenames,
   because the outputs are named after the basename

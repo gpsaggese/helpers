@@ -68,6 +68,10 @@
   ```
 - To turn a problem description into a task, in the PR description format and in
   the right file, use `.claude/skills/todo.add/SKILL.md`
+- The marker of a task follows `.claude/skills/plan.rules.md` section "Mark the
+  Status": `[ ]` not started, `[.]` in progress, `[x]` done, `[F]` failed
+- To execute the first task marked `[ ]` of a TODO file, use
+  `.claude/skills/todo.execute_next/SKILL.md`
 
 ## Component TODOs
 

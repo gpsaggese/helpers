@@ -141,6 +141,12 @@ This document contains all the rules that must be followed when writing markdown
   - Use for questions and hypothetical scenarios
   - Use for terms being defined or emphasized
   - Use for "what if" scenarios
+  - Use for the title of a section of a file: keep the double quotes and add italic
+    around them
+    - **Bad**: `` section "Keep One Plan" of `sw_project.rules.md` ``
+    - **Good**: `` section _"Keep One Plan"_ of `sw_project.rules.md` ``
+    - Keep the title on one line when wrapping the text, so that the italic
+      markers stay together
 - Keep the split clean: reserve **bold** for labels/key terms, use _italic_ for
   emphasized or contrasted terms inside a bullet
   - **Bad**: `**Composition** vs. **Comparison**` (both bolded mid-bullet)

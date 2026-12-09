@@ -765,3 +765,14 @@ Conventions for software architecture and code organization
       data = download(args.url)
       ...
   ```
+
+# Example in the Repo
+
+- `research/Estimate_academic_paper_quality` follows the rules:
+  - The stages are selected with `hselect_action`: `ARCH3.2`
+    - See `research/Estimate_academic_paper_quality/estimate_paper_quality.py`
+  - The dataclasses are in a module that imports no other module of the project:
+    `ARCH1.3`, `ARCH2.3`
+    - See `research/Estimate_academic_paper_quality/epq_types.py`
+  - A unit test checks that each module imports only the allowed modules: `ARCH1.3`
+    - See `research/Estimate_academic_paper_quality/test/test_epq_import_graph.py`

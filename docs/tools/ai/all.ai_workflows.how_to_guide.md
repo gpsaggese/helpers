@@ -26,7 +26,7 @@
 - Current topics include:
   - `architecture`: Architecture and design documentation, including project design
     docs
-  - `auto_task`: Automated task definitions and workflows
+  - `task`: Automated task definitions and workflows
   - `bash`: Bash scripting and shell commands
   - `blog`: Blog post creation and formatting
   - `book`: Book table of contents review
@@ -143,7 +143,7 @@
   `slides.template.md`, `github_pr_split_plan.template.md`,
   `github_pr_description.template.md`, `book_map.template.md`,
   `graphviz.template.md`, `tikz.template.md`, `typst.template.typ`,
-  `auto_task.template.md`, `specs.template.md`, `research_idea.template.md`,
+  `task.template.md`, `specs.template.md`, `research_idea.template.md`,
   `related_python_packages.template.md`, `tutorial_specs.template.md`, and the
   `project_*.template.md` family for the
   docs of a project
@@ -327,8 +327,8 @@
 
 | Skill                            | Use when                                        |
 | :------------------------------- | :---------------------------------------------- |
-| `coding.todoai_gp`               | Implement the `TODO(ai_gp)` items in a file     |
-| `coding.annotate_with_todoai`    | Add a `TODO(ai_gp)` for each rule violation     |
+| `todo.ai_gp`                     | Implement the `TODO(ai_gp)` items in a file     |
+| `todo.annotate_with_ai`          | Add a `TODO(ai_gp)` for each rule violation     |
 | `coding.reorg_functions`         | Reorder the functions in a file                 |
 | `coding.make_function_private`   | Prefix private functions with an underscore     |
 | `coding.factor_common_code`      | Remove duplicated code, mostly in test files    |
@@ -367,7 +367,7 @@
 - List the pending TODOs with `rig --todo`
 - Run the skill on the file
   ```text
-  claude> /coding.todoai_gp <file>
+  claude> /todo.ai_gp <file>
   ```
   - It fixes also the other instances of the same TODO in the file
   - It removes a TODO only if it was implemented
@@ -375,7 +375,7 @@
 - Review the diff and run the unit tests of the file
 - To fix a single TODO, pass the `rig --todo` output line instead of the file
   ```text
-  claude> /coding.todoai_gp <file>:<line>:# TODO(ai_gp): ...
+  claude> /todo.ai_gp <file>:<line>:# TODO(ai_gp): ...
   ```
 
 ### Let the Rules Write the TODOs, Then Implement Them
@@ -386,12 +386,12 @@
   ```bash
   > cc_lint.py --files "<file>" --add_todos --mode one_shot_with_cc
   ```
-  - Alternatively, run `/coding.annotate_with_todoai <file>`
+  - Alternatively, run `/todo.annotate_with_ai <file>`
     - It annotates the file, asks you to commit, and then runs
-      `/coding.todoai_gp` after you confirm
+      `/todo.ai_gp` after you confirm
     - Test files also get the `testing.rules.md` rules
 - Read the TODOs and delete the ones you disagree with
-- Commit, then implement the remaining ones with `/coding.todoai_gp <file>`
+- Commit, then implement the remaining ones with `/todo.ai_gp <file>`
 
 ### Clean Up a Python File With a Sequence of Skills
 
@@ -430,7 +430,7 @@
 - Before the first skill
   - Make the unit tests run, so that every later step can be checked
   - Run the notebooks and save their output, to compare against later
-  - Implement the `TODO(ai_gp)` items first with `/coding.todoai_gp`
+  - Implement the `TODO(ai_gp)` items first with `/todo.ai_gp`
 - After each skill
   - Run the unit tests and the notebooks, and check that the output is the same
     as before
@@ -438,7 +438,7 @@
     specialized dasserts in the causal success utils"
 - When a rule does not fit the code, do not force it
   - Leave the `TODO(ai_gp)` in place with a comment on why, as
-    `/coding.todoai_gp` says
+    `/todo.ai_gp` says
   - List these exceptions in the doc of the project, so that reviewers see them
     in one place
 - Check the tests themselves before and after rewriting them
@@ -605,8 +605,8 @@
 - These workflows use skills of other topics and have their own guide
   - The guide owns the order of steps: this section only points to it
 - Plan a project and take a task from idea to merged PR
-  (`architecture.write_design`, `project.write_prd`, `project.create_plan`,
-  `project.update_progress`, `research_idea.format`)
+  (`sw_project.write_design`, `sw_project.write_prd`, `sw_project.create_plan`,
+  `sw_project.update_progress`, `research_idea.format`)
   - [`docs/planning/all.plan_work.how_to_guide.md`](/docs/planning/all.plan_work.how_to_guide.md)
 - Do a task with Claude Code and open the PR (`github_pr.write_title_and_description`,
   `github_pr.pass_local_tests`, `github_pr.pass_ci_tests`,
@@ -615,8 +615,8 @@
   - Without Claude Code, or to split a PR into child PRs
     (`github_pr.create_child`):
     [`docs/tools/git/all.manual_flow.how_to_guide.md`](/docs/tools/git/all.manual_flow.how_to_guide.md)
-- Delegate a task list to agents (`auto_task.*`)
-  - [`docs/tools/ai/all.auto_task.how_to_guide.md`](/docs/tools/ai/all.auto_task.how_to_guide.md)
+- Delegate a task list to agents (`task.*`)
+  - [`docs/tools/ai/all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md)
 - Review code with LLMs (`llm_transform.py`, `ai_review.py`, `inject_todos.py`)
   - [`docs/tools/ai/all.ai_review.how_to_guide.md`](/docs/tools/ai/all.ai_review.how_to_guide.md)
 - Decide where a new fact goes and add it (`docs.add_content`, `rules.add`,
@@ -633,7 +633,7 @@
     project
   - [`docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md`](/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md):
     Do a task with Claude Code, from picking the task to a PR
-  - [`docs/tools/ai/all.auto_task.how_to_guide.md`](/docs/tools/ai/all.auto_task.how_to_guide.md):
+  - [`docs/tools/ai/all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md):
     Delegate a task list to agents, from GitHub issue to merged PR
   - [`docs/tools/ai/all.ai_review.how_to_guide.md`](/docs/tools/ai/all.ai_review.how_to_guide.md):
     Review flows with LLMs (`llm_transform.py`, `ai_review.py`, `inject_todos.py`)

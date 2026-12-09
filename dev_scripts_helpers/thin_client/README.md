@@ -129,6 +129,9 @@ This directory has no subdirectories.
   `vim`, empty for an idle shell)
 - Infers the state of each pane from its processes and last output:
   `running` (blue), `blocked` on the user (red), `done` (green), `dead`, or `-`
+- Reports the last return code of each pane in the `RC` column, when it is
+  known: read from the shell prompt (`RC: N`) for an idle shell, or from tmux
+  for a dead pane, and `-` otherwise. A non-zero code is shown in red
 - Renames the windows to match their programs (e.g., `cc.run`, `cc.blocked`, or
   `cc.done` for Claude Code, empty for an idle shell without a user-chosen
   name), unless `--no_update` is passed
