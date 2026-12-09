@@ -49,8 +49,8 @@ Propose a plan on how to use the current scripts to achieve this
   - 65 rows have empty `Article_tag` and `Article_url`
   - At `--limit 10` the backlog takes ~138 runs. Cost is printed per run
 - Gaps
-  - `update_bookmarks_from_raindrop.py` and `pre_process_bookmarks.py` have no
-    `--dry_run`
+  - `update_bookmarks_from_raindrop.py` and `pre_process_bookmarks.py` had no
+    `--dry_run`. Fixed in the follow-up below
   - Only one viewing destination per call. Fine: iCloud only is what we need
   - Non-HN bookmarks are skipped. They are in the backlog of `todos.md`
 
@@ -72,7 +72,7 @@ Propose a plan on how to use the current scripts to achieve this
     - `--limit`, default 10. Passed to `process_bookmarks.py`
     - `--dest_type`, default `obsidian`. `--dest_dir` is passed through
     - `--model`, passed to `pre_process_bookmarks.py` and `process_bookmarks.py`
-    - `--dry_run`: print the commands. Run only the `report` action
+    - `--dry_run`: print the command of every phase. Run none (see the follow-up)
   - Fail fast, before any phase runs
     - `RAINDROP_API_TOKEN` and `OPENROUTER_KEY` are set (only when needed)
     - The CSV exists
@@ -81,8 +81,8 @@ Propose a plan on how to use the current scripts to achieve this
     - New rows added, rows tagged, rows processed, rows skipped, run cost, rows
       copied to iCloud
 - [x] Add unit tests `test/test_sync_bookmarks.py`
-  - No mocks. Run the driver with `--dry_run` and check the generated commands with
-    `check_string()`
+  - No network and no LLM. Capture the generated commands with
+    `hunteuti.capture_sys_calls()` and compare them with `assert_sys_calls()`
   - Test the argument parsing and the action selection
   - Test the env var pre-check
 - [x] Replace `update_bookmarks.sh`
@@ -118,8 +118,7 @@ Propose a plan on how to use the current scripts to achieve this
   - Default: `sync_bookmarks.py` runs `update_raindrop`, `tag`, and `process`
     with `--limit 10` and `--dest_type obsidian` (iCloud)
   - Checks the tokens first, forwards `-v`, and logs how the CSV changed
-- Added `test/test_sync_bookmarks.py` with 21 tests. They pass, with
-  `process_bookmarks` tests (45 in total)
+- Added `test/test_sync_bookmarks.py` with 20 tests. They pass
   - They capture the commands, so no Raindrop or LLM call is made
 - Ran `sync_bookmarks.py --dry_run` on the real CSV. It changed nothing
 - Removed `update_bookmarks.sh`, replaced by the driver
@@ -131,8 +130,6 @@ Propose a plan on how to use the current scripts to achieve this
 - A real run that calls Raindrop and the LLM. It needs the tokens and spends money
   - Run `sync_bookmarks.py --limit 3` by hand to check Obsidian
 - Non-HN bookmarks (399 rows now). They stay `Done=skipped`. See `todos.md`
-- `--dry_run` does not run the Raindrop update and the tagging, since those
-  scripts have no `--dry_run`. Their commands are only printed
 - No cost total in the final log. `process_bookmarks.py` logs it in its own output
 - The raw download cache is relative to the current dir
   (`--output_dir` of `process_bookmarks.py`). Run from the same dir or pass

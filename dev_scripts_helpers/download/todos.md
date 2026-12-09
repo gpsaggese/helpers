@@ -6,6 +6,10 @@
 - Done: `sync_bookmarks.py` runs the whole CSV flow with a single command
   (Raindrop update, tagging, summaries, copy to iCloud), replacing the draft
   `update_bookmarks.sh`
+- Done: `--dry_run` in `sync_bookmarks.py` (prints every command, one framed header
+  per phase), `update_bookmarks_from_raindrop.py`, and `pre_process_bookmarks.py`
+- Todo: `--dry_run` in `podcast_dl.py` and `process_one_off_gsheet_links.py`
+- Todo: first real run by hand, `sync_bookmarks.py --limit 3`, then check Obsidian
 
 dev_scripts_helpers/download/update_bookmarks.sh
 
