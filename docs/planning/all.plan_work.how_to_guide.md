@@ -146,9 +146,9 @@
     _"Point to the Plan, Do Not Copy It"_
   - **Branch and PR**: `.claude/skills/github_pr.rules.md` sections
     _"Name Branches After the Issue"_ and _"Keep PRs Reviewable"_
-- Delegate a task list to an AI agent with the `auto_task` flow
+- Delegate a task list to an AI agent with the `task` flow
   - See
-    [`docs/tools/ai/all.auto_task.how_to_guide.md`](/docs/tools/ai/all.auto_task.how_to_guide.md)
+    [`docs/tools/ai/all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md)
 
 ## Follow the Architecture Rules
 
@@ -158,7 +158,7 @@
   - Each rule has a tag `ARCH<N>.<M>`, e.g., `ARCH3.2`
 - The skills apply the rules, so you do not need to remember them
   - `/sw_project.write_design`: see its section _"Apply the Architecture Rules"_
-  - `/auto_task.create_plan_for_feature`: see its section _"Decompose into PRs"_
+  - `/task.create_plan_for_feature`: see its section _"Decompose into PRs"_
   - Code written by an agent follows them through `.claude/rules.md`
 - Cite the tag in a design doc, a spec, a PR description, and a review comment
 - Record a departure from a rule as a decision in `03-decisions.md`
@@ -180,7 +180,7 @@
     _"Define Each Version"_
 - Review the plan before executing it
 - When the work on a version starts, break it into PRs with specs for the complex
-  PRs with `/auto_task.create_plan_for_feature`
+  PRs with `/task.create_plan_for_feature`
   - It writes one task file per version, e.g., `05-tasks.v0.1.md` for `v0.1`
 
 ## Keep a Progress Log
@@ -272,11 +272,11 @@
 - **Commands**:
   ```text
   claude> /sw_project.create_plan <SPECS_DIR>/02-design.architecture.md
-  claude> /auto_task.criticize <SPECS_DIR>/04-plan.md
+  claude> /task.criticize <SPECS_DIR>/04-plan.md
 
   # Once per version, when its work starts (e.g., `v0.1`).
-  claude> /auto_task.create_plan_for_feature <SPECS_DIR>/04-plan.md v0.1
-  claude> /auto_task.criticize <SPECS_DIR>/05-tasks.v0.1.md
+  claude> /task.create_plan_for_feature <SPECS_DIR>/04-plan.md v0.1
+  claude> /task.criticize <SPECS_DIR>/05-tasks.v0.1.md
   ```
 - **Gates**:
   - Teammate OK on `04-plan.md`
@@ -290,21 +290,21 @@
 - **Commands**:
   ```text
   # Choose one execution mode.
-  claude> /auto_task.execute_interactively <SPECS_DIR>/05-tasks.v0.1.md
-  claude> /auto_task.execute_with_stacked_prs <SPECS_DIR>/05-tasks.v0.1.md
-  claude> /auto_task.execute_remotely_with_single_pr <SPECS_DIR>/05-tasks.v0.1.md
+  claude> /task.execute_interactively <SPECS_DIR>/05-tasks.v0.1.md
+  claude> /task.execute_with_stacked_prs <SPECS_DIR>/05-tasks.v0.1.md
+  claude> /task.execute_remotely_with_single_pr <SPECS_DIR>/05-tasks.v0.1.md
   ```
 - Rules for the flow:
-  - Review the plan with `/auto_task.criticize` before any execution skill
-    - See `.claude/skills/auto_task.rules.md` section _"Review Specs Before
+  - Review the plan with `/task.criticize` before any execution skill
+    - See `.claude/skills/task.rules.md` section _"Review Specs Before
       Executing"_
   - Choose the execution mode with
-    [`docs/tools/ai/all.auto_task.how_to_guide.md`](/docs/tools/ai/all.auto_task.how_to_guide.md#step-3-choose-an-execution-mode)
+    [`docs/tools/ai/all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md#step-3-choose-an-execution-mode)
   - Authorize the agent to commit and push only for the automated modes
     - See
-      [`docs/tools/ai/all.auto_task.how_to_guide.md`](/docs/tools/ai/all.auto_task.how_to_guide.md#prerequisite-authorize-git-commits-and-pushes)
+      [`docs/tools/ai/all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md#prerequisite-authorize-git-commits-and-pushes)
   - Let a human merge: no skill or AI should merge a PR
-    - See `.claude/skills/auto_task.rules.md` section
+    - See `.claude/skills/task.rules.md` section
       _"The User Owns Commit and Merge Decisions"_
   - Commit between two skills, so that each skill gives a separate diff to review
     - See
@@ -330,7 +330,7 @@
   claude> /github_pr.split_branch
 
   # After review comments.
-  claude> /auto_task.restack
+  claude> /task.restack
   ```
 - **Gates**:
   - The new code is tested at least 80%
@@ -413,36 +413,81 @@
   - Copy it into the specs dir of the project and replace each `<...>` placeholder
   - The skills follow the same templates
 
-| Doc                            | Written by                                         | Template                                                                                    |
-| :----------------------------- | :------------------------------------------------- | :------------------------------------------------------------------------------------------ |
-| `idea.md`                      | `/research_idea.format`                            | [`research_idea.template.md`](/.claude/templates/research_idea.template.md)                 |
-| `README.md`                    | `/sw_project.write_design`, by hand                | [`README.md`](/docs/planning/template/README.md)                                            |
-| `01-prd.md`                    | `/sw_project.write_prd`                            | [`01-prd.md`](/docs/planning/template/01-prd.md)                                            |
-| `02-design.architecture.md`    | `/sw_project.write_design`                         | [`02-design.architecture.md`](/docs/planning/template/02-design.architecture.md)            |
-| `02.<N>-design.<component>.md` | `/sw_project.write_design`                         | [`02.1-design.component.md`](/docs/planning/template/02.1-design.component.md)              |
-| `03-decisions.md`              | `/sw_project.write_design`, `/sw_project.update_progress`   | [`03-decisions.md`](/docs/planning/template/03-decisions.md)                       |
-| `04-plan.md`                   | `/sw_project.create_plan`                          | [`04-plan.md`](/docs/planning/template/04-plan.md)                                          |
-| `05-tasks.v<X.Y>.md`           | `/auto_task.create_plan_for_feature`               | [`05-tasks.v0.1.md`](/docs/planning/template/05-tasks.v0.1.md)                              |
-| `07-progress.md`               | `/sw_project.create_plan`, `/sw_project.update_progress` | [`07-progress.md`](/docs/planning/template/07-progress.md)                            |
-| `08-how_we_work.md`            | By hand                                            | [`08-how_we_work.md`](/docs/planning/template/08-how_we_work.md)                            |
-| `09-onboarding.md`             | By hand                                            | [`09-onboarding.md`](/docs/planning/template/09-onboarding.md)                              |
-| `10-glossary.md`               | By hand                                            | [`10-glossary.md`](/docs/planning/template/10-glossary.md)                                  |
+| Doc                            | Written by                                                | Template                                                                         |
+| :----------------------------- | :-------------------------------------------------------- | :------------------------------------------------------------------------------- |
+| `idea.md`                      | `/research_idea.format`                                   | [`research_idea.template.md`](/.claude/templates/research_idea.template.md)      |
+| `README.md`                    | `/sw_project.write_design`, by hand                       | [`README.md`](/docs/planning/template/README.md)                                 |
+| `01-prd.md`                    | `/sw_project.write_prd`                                   | [`01-prd.md`](/docs/planning/template/01-prd.md)                                 |
+| `02-design.architecture.md`    | `/sw_project.write_design`                                | [`02-design.architecture.md`](/docs/planning/template/02-design.architecture.md) |
+| `02.<N>-design.<component>.md` | `/sw_project.write_design`                                | [`02.1-design.component.md`](/docs/planning/template/02.1-design.component.md)   |
+| `03-decisions.md`              | `/sw_project.write_design`, `/sw_project.update_progress` | [`03-decisions.md`](/docs/planning/template/03-decisions.md)                     |
+| `04-plan.md`                   | `/sw_project.create_plan`                                 | [`04-plan.md`](/docs/planning/template/04-plan.md)                               |
+| `05-tasks.v<X.Y>.md`           | `/task.create_plan_for_feature`                           | [`05-tasks.v0.1.md`](/docs/planning/template/05-tasks.v0.1.md)                   |
+| `07-progress.md`               | `/sw_project.create_plan`, `/sw_project.update_progress`  | [`07-progress.md`](/docs/planning/template/07-progress.md)                       |
+| `08-how_we_work.md`            | By hand                                                   | [`08-how_we_work.md`](/docs/planning/template/08-how_we_work.md)                 |
+| `09-onboarding.md`             | By hand                                                   | [`09-onboarding.md`](/docs/planning/template/09-onboarding.md)                   |
+| `10-glossary.md`               | By hand                                                   | [`10-glossary.md`](/docs/planning/template/10-glossary.md)                       |
 - Write a README for each executable and for each dir, see
   [Document the Executables](#document-the-executables)
 - Draw the C4 diagram of the system as in
   [`C4.rules.md`](/.claude/skills/C4.rules.md)
   - `/sw_project.write_design` does it
 
-// TODO(ai_gp): Create a dot or mermaid flow that shows the files and how they are
-// generated from the scripts
-- Flow of the files:
-  ```text
-  idea.md -> 01-prd.md -> 02-design.architecture.md -> 02.<N>-design.<component>.md
-                                                                  |
-                         05-tasks.v<X.Y>.md <- 04-plan.md <-------+
-                                        |
-                                        +--> PR merged --> 07-progress.md, 03-decisions.md
+- Flow of the files, with the skill that writes each one on its arrow:
+  ```graphviz
+  digraph PlanWorkFiles {
+      bgcolor="transparent";
+      pad="0.15";
+      splines=spline;
+      nodesep=0.5;
+      ranksep=0.45;
+      rankdir=TB;
+
+      node [shape=box,
+            style="rounded,filled",
+            penwidth=1.8,
+            fontname="Helvetica",
+            fontsize=12,
+            margin="0.22,0.14",
+            height=0.50];
+
+      edge [color="#A3B1C0",
+            penwidth=1.3,
+            arrowhead=vee,
+            arrowsize=0.75,
+            fontname="Helvetica",
+            fontsize=10,
+            fontcolor="#7B8794"];
+
+      // Green: docs. Orange: the PR merge that updates the logs.
+      Raw       [label="Raw idea", fillcolor="#FFFFFF", color="#9AA9B8", fontcolor="#243B53"];
+      Idea      [label="idea.md", fillcolor="#A9DDB0", color="#4F9A5C", fontcolor="#1F4E2E"];
+      Prd       [label="01-prd.md", fillcolor="#A9DDB0", color="#4F9A5C", fontcolor="#1F4E2E"];
+      Arch      [label="02-design.architecture.md", fillcolor="#A9DDB0", color="#4F9A5C", fontcolor="#1F4E2E"];
+      Component [label="02.<N>-design.<component>.md", fillcolor="#A9DDB0", color="#4F9A5C", fontcolor="#1F4E2E"];
+      Plan      [label="04-plan.md", fillcolor="#A9DDB0", color="#4F9A5C", fontcolor="#1F4E2E"];
+      Tasks     [label="05-tasks.v<X.Y>.md", fillcolor="#A9DDB0", color="#4F9A5C", fontcolor="#1F4E2E"];
+      Merged    [label="PR merged", fillcolor="#FFC98A", color="#D98E2B", fontcolor="#6B4517"];
+      Progress  [label="07-progress.md", fillcolor="#A9DDB0", color="#4F9A5C", fontcolor="#1F4E2E"];
+      Decisions [label="03-decisions.md", fillcolor="#A9DDB0", color="#4F9A5C", fontcolor="#1F4E2E"];
+
+      Raw -> Idea [label="  /research_idea.format"];
+      Idea -> Prd [label="  /sw_project.write_prd"];
+      Prd -> Arch [label="  /sw_project.write_design"];
+      Arch -> Component [label="  /sw_project.write_design"];
+      Component -> Plan [label="  /sw_project.create_plan"];
+      Plan -> Tasks [label="  /task.create_plan_for_feature"];
+      Tasks -> Merged [label="  Execute one PR at a time"];
+      Merged -> Progress [label="  /sw_project.update_progress"];
+      Merged -> Decisions [label="  /sw_project.update_progress"];
+      Arch -> Decisions [label="  /sw_project.write_design", style=dashed, constraint=false];
+      Plan -> Progress [label="  /sw_project.create_plan", style=dashed, constraint=false];
+
+      { rank=same; Progress; Decisions; }
+  }
   ```
+  label=fig:plan-work-files
+  caption=The files of the plan-work process and the skill that writes each one: docs are green, and the PR merge that updates the logs is orange.
 
 # Resources
 
@@ -459,7 +504,7 @@
 - Doing a task with Claude Code, from task to PR:
   [`docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md`](/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md)
 - Delegating tasks to AI agents:
-  [`docs/tools/ai/all.auto_task.how_to_guide.md`](/docs/tools/ai/all.auto_task.how_to_guide.md)
+  [`docs/tools/ai/all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md)
 - Claude skills and rules:
   [`docs/tools/ai/all.ai_workflows.how_to_guide.md`](/docs/tools/ai/all.ai_workflows.how_to_guide.md)
 - Organizing your work (roles, blockers, communication):

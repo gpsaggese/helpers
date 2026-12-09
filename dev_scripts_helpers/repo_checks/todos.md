@@ -18,16 +18,16 @@ claude> /text.criticize $P/docs/02-design.architecture.md
 ## 2. Plan
 
 claude> /sw_project.create_plan $P/docs/02-design.architecture.md   # new docs/04-plan.md
-claude> /auto_task.criticize $P/docs/04-plan.md
-claude> /auto_task.create_plan_for_feature $P/docs/04-plan.md PR_A1   # regenerates 05-tasks.md
-claude> /auto_task.criticize $P/docs/05-tasks.md
+claude> /task.criticize $P/docs/04-plan.md
+claude> /task.create_plan_for_feature $P/docs/04-plan.md PR_A1   # regenerates 05-tasks.md
+claude> /task.criticize $P/docs/05-tasks.md
 - 05-tasks.md already exists. Check its git diff so the PR1 to PR5 specs are not lost.
 - Gates: a teammate OKs 04-plan.md, and you confirm 05-tasks.md.
 
 ## 3. Build
 
-- PR1 (repo_check_utils.py, selectors, git queries) blocks PR2 to PR4. Run it with /auto_task.execute_interactively.
-- Run PR2 to PR4 with /auto_task.execute_with_stacked_prs.
+- PR1 (repo_check_utils.py, selectors, git queries) blocks PR2 to PR4. Run it with /task.execute_interactively.
+- Run PR2 to PR4 with /task.execute_with_stacked_prs.
 - PR3 to PR5 also touch class_project/, which is the umd_classes repo. A stack cannot span repos, so split those into their own PRs.
 - You commit between skills. I never commit or merge.
 

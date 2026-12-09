@@ -70,7 +70,7 @@
   [`docs/tools/ai/all.ai_workflows.how_to_guide.md`](/docs/tools/ai/all.ai_workflows.how_to_guide.md)
 - An agent can run one PR of the plan from start to end
   - Write the spec first for the PRs marked "needs `06-spec.<PR id>.md`"
-  - Use `/auto_task.criticize` on the spec before the agent starts
+  - Use `/task.criticize` on the spec before the agent starts
 - Prefer running the agents on a laptop to a hosted agent platform
 - Show every change to GitHub (issue edit, comment, label) before applying it, per
   `.claude/skills/github.rules.md` "Propose Before Applying"

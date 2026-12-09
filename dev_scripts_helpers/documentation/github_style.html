@@ -3,7 +3,7 @@
     color-scheme: light;
   }
   html {
-    font-size: 18px;
+    font-size: 16.5px;
   }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
@@ -21,18 +21,23 @@
     margin-top: 28px;
     margin-bottom: 18px;
   }
+  /* One color per header level; the underline of h1 and h2 matches it. */
   h1 {
     font-size: 2.2em;
     padding-bottom: 0.3em;
-    border-bottom: 1px solid #d1d9e0;
+    color: #1f2328;
+    border-bottom: 4px solid #1f2328;
   }
   h2 {
     font-size: 1.7em;
     padding-bottom: 0.3em;
-    border-bottom: 1px solid #d1d9e0;
+    color: #0550ae;
+    border-bottom: 3px solid #0550ae;
   }
-  h3 { font-size: 1.35em; }
-  h4 { font-size: 1.15em; }
+  h3 { font-size: 1.35em; color: #8250df; }
+  h4 { font-size: 1.15em; color: #bc4c00; }
+  h5 { color: #cf222e; }
+  h6 { color: #57606a; }
   p, ul, ol, blockquote, table, pre {
     margin-top: 0;
     margin-bottom: 18px;
@@ -41,6 +46,10 @@
     padding-left: 2.2em;
   }
   li + li { margin-top: 0.3em; }
+  /* Tight lists: no extra space around nested lists and in loose items. */
+  li > ul, li > ol { margin-top: 0.3em; margin-bottom: 0; }
+  li > p { margin-top: 0; margin-bottom: 0; }
+  li > p + p { margin-top: 0.5em; }
   a { color: #0969da; text-decoration: none; }
   a:hover { text-decoration: underline; }
 
@@ -100,7 +109,34 @@
 
   hr {
     border: 0;
-    border-top: 1px solid #d1d9e0;
+    border-top: 3px solid #d1d9e0;
     margin: 28px 0;
   }
+  /* Link to the header itself, shown when hovering over the header. */
+  .header-link {
+    margin-left: 0.4em;
+    font-weight: 400;
+    color: #8c959f;
+    opacity: 0;
+  }
+  h1:hover .header-link, h2:hover .header-link, h3:hover .header-link,
+  h4:hover .header-link, h5:hover .header-link, h6:hover .header-link,
+  .header-link:focus {
+    opacity: 1;
+  }
 </style>
+<script>
+  // Append a clickable `#` link to every header with an id, so that the link to
+  // a section can be clicked and copied from the address bar.
+  document.addEventListener("DOMContentLoaded", function () {
+    var selector = "h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]";
+    document.querySelectorAll(selector).forEach(function (header) {
+      var link = document.createElement("a");
+      link.className = "header-link";
+      link.href = "#" + header.id;
+      link.title = "Link to this section";
+      link.textContent = "#";
+      header.appendChild(link);
+    });
+  });
+</script>

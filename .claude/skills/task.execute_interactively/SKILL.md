@@ -9,8 +9,8 @@ argument-hint: "<FILE> [--commits] [--only_plan]"
 - Execute an ordered list of well-specified, sequential tasks `<FILE>` by
   alternating agent execution, human review, and commit
 - Create the GH issue and the first branch for `<FILE>` before the loop: one GH issue
-  covers the whole list (see `.claude/skills/auto_task.rules.md`)
-- Follow `.claude/skills/auto_task.rules.md` for how tasks are queued, specified,
+  covers the whole list (see `.claude/skills/task.rules.md`)
+- Follow `.claude/skills/task.rules.md` for how tasks are queued, specified,
   and named
 
 ## Input
@@ -32,12 +32,12 @@ argument-hint: "<FILE> [--commits] [--only_plan]"
 
 # When to Use This Skill
 
-- Follow `.claude/skills/auto_task.rules.md` section "Ask for Clarification Before
+- Follow `.claude/skills/task.rules.md` section "Ask for Clarification Before
   Executing an Unclear Plan" when a task's spec is unclear or incomplete
 
 # Conventions
 
-- Follow `.claude/skills/auto_task.rules.md` for queue, spec, naming, and
+- Follow `.claude/skills/task.rules.md` for queue, spec, naming, and
   coding/testing conventions
 
 # Constraints
@@ -51,26 +51,26 @@ argument-hint: "<FILE> [--commits] [--only_plan]"
 
 ## Create Only the Plan (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/auto_task.rules.md` section
+- With `--only_plan`, follow `.claude/skills/task.rules.md` section
   "Create Only a Plan with `--only_plan`"
-- Write the plan to `auto_task.execute_interactively.<INPUT_REF>.md`,
+- Write the plan to `task.execute_interactively.<INPUT_REF>.md`,
   then stop: skip all the following sections of this workflow
   - The branches and PRs in the plan follow the mode, with or without
     `--commits`
 
 ## Confirm the Task List
 
-- Read `<FILE>` and follow `.claude/skills/auto_task.rules.md` section "Confirm the
+- Read `<FILE>` and follow `.claude/skills/task.rules.md` section "Confirm the
   Task List Before Executing" for the format and the problem/solution check
 - Make sure each task is clear. Add a plan of 5 markdown bullets to each task, in a
   `### PR<NUM>: Execution Plan` section
 - If the order or a dependency is unclear, follow the "Ask for Clarification Before
-  Executing an Unclear Plan" section of `.claude/skills/auto_task.rules.md` before
+  Executing an Unclear Plan" section of `.claude/skills/task.rules.md` before
   starting
 
 ## Create the Issue and the First Branch
 
-- Follow `.claude/skills/auto_task.rules.md` section "One GitHub Issue Is the Unit
+- Follow `.claude/skills/task.rules.md` section "One GitHub Issue Is the Unit
   of Work": one GH issue covers the whole task list in `<FILE>`
 - Create the issue and branch (`<RepoPrefix>Task<IssueNum>_<Description>`) in one
   shot with `git_create_issue_and_branch.py`. Unlike `invoke gh_issue_create` and
@@ -95,7 +95,7 @@ argument-hint: "<FILE> [--commits] [--only_plan]"
   - `--no_create_pr`: a PR needs a commit ahead of `master`. Open it after the first
     task's commit (see "Wait for User to Confirm")
 - In stacked PRs mode, if the task list changes a submodule, follow
-  `.claude/skills/auto_task.execute_with_stacked_prs/SKILL.md` sections "Pick the
+  `.claude/skills/task.execute_with_stacked_prs/SKILL.md` sections "Pick the
   Repo That Stacks" and "Conventions" to choose which repo stacks
 - `git add` (do not commit) `<FILE>` on the new branch, so its plan is tracked from
   the start, per `@.claude/task_instructions.md`
@@ -106,7 +106,7 @@ argument-hint: "<FILE> [--commits] [--only_plan]"
 
 - Execute each task following `@.claude/task_instructions.md`
 - Keep `<FILE>` updated, with status and notes, per
-  `.claude/skills/auto_task.rules.md` section "Track Task Status"
+  `.claude/skills/task.rules.md` section "Track Task Status"
 
 ### Verify Each Task
 
@@ -120,7 +120,7 @@ argument-hint: "<FILE> [--commits] [--only_plan]"
   - Make at least one commit per task. Do not fold two tasks into one commit
   - Include the status update of `<FILE>` in the commit of the task
 - Push the commit, then follow the section of the current mode below
-- If a task spans several repos (see `.claude/skills/auto_task.rules.md`
+- If a task spans several repos (see `.claude/skills/task.rules.md`
   "Multi-Repo Issues, Branches, and PRs"), open a draft PR in each affected repo,
   then refresh the issue's companion PR links:
 
@@ -148,12 +148,12 @@ argument-hint: "<FILE> [--commits] [--only_plan]"
       --no-only-branch-from-master --no-create-pr
   ```
 
-  - See `.claude/skills/auto_task.execute_with_stacked_prs/SKILL.md` section "Stack
+  - See `.claude/skills/task.execute_with_stacked_prs/SKILL.md` section "Stack
     Each Following Branch (`_<ID>`)" for the reasons of these options
 - If the user changes a branch lower in the stack, propagate the change with
-  `.claude/skills/auto_task.restack/SKILL.md`
+  `.claude/skills/task.restack/SKILL.md`
 - The user merges the PRs bottom-up, as in
-  `.claude/skills/auto_task.execute_with_stacked_prs/SKILL.md` section "How the Stack
+  `.claude/skills/task.execute_with_stacked_prs/SKILL.md` section "How the Stack
   Gets Merged"
 
 ### Commits Mode
@@ -165,10 +165,10 @@ argument-hint: "<FILE> [--commits] [--only_plan]"
 # Verification
 
 - [ ] `--only_plan` (check only this item): the only new file is
-      `auto_task.execute_interactively.<INPUT_REF>.md` in the current dir, with the
+      `task.execute_interactively.<INPUT_REF>.md` in the current dir, with the
       `Generated by` line, and nothing was executed
 - [ ] One GH issue covers `<FILE>`, and branches are named per
-      `.claude/skills/auto_task.rules.md`
+      `.claude/skills/task.rules.md`
 - [ ] Stacked PRs mode: each task has one branch `<BASE>_<ID>` and one PR, whose base
       is the previous branch (`master` for `<BASE>_1`)
 - [ ] Commits mode: there is one branch and one PR, with at least one commit per task

@@ -10,7 +10,7 @@
   - Rules specific to one repo (e.g., who reviews, branch prefix, fork flow) live
     in the docs of that repo
 - To delegate a whole task list to agents, see
-  [`all.auto_task.how_to_guide.md`](/docs/tools/ai/all.auto_task.how_to_guide.md)
+  [`all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md)
 
 ## 1. Get Ready
 
@@ -161,4 +161,4 @@
 - Git branches, worktrees, and commit messages:
   [`all.git.how_to_guide.md`](/docs/tools/git/all.git.how_to_guide.md)
 - Delegate a task list to agents:
-  [`all.auto_task.how_to_guide.md`](/docs/tools/ai/all.auto_task.how_to_guide.md)
+  [`all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md)

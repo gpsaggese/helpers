@@ -42,7 +42,7 @@
   | `02.N` | `02.<N>-design.<component>.md` | How one component is built                          | Design     |
   | `03`   | `03-decisions.md`              | Why it is built this way                            | Specs      |
   | `04`   | `04-plan.md`                   | What to build, in which order, who does it, by when | Plans      |
-  | `05`   | `05-tasks.v<X.Y>.md`           | Which PRs the `auto_task` flow runs for a version   | Plans      |
+  | `05`   | `05-tasks.v<X.Y>.md`           | Which PRs the `task` flow runs for a version   | Plans      |
   | `07`   | `07-progress.md`               | What is done, learned, next                         | Plans      |
   | `08`   | `08-how_we_work.md`            | How the team works on it                            | Onboarding |
   | `09`   | `09-onboarding.md`             | How to set up, run, and test it                     | Onboarding |

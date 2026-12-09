@@ -24,9 +24,9 @@
 
 ## Description of Files
 
-| File                       | Description                                                                          | Cluster |
-| :------------------------- | :----------------------------------------------------------------------------------- | :------ |
-| `02-design.architecture.md` | Design of the scripts: selectors, queries to git, flags, output, tests, pre-commit hook | Design  |
-| `02.1-design.checks.md`    | Every check of a PR and of a chunk of code, `CHK1` to `CHK13`, and how to implement each | Design  |
-| `03-decisions.md`          | Why the scripts are built this way, with the alternatives, `D1` to `D13`             | Specs   |
-| `05-tasks.md`              | Queue of the PRs that the `auto_task` flow runs, `PR1` to `PR5`                      | Plans   |
+| File                        | Description                                                                              | Cluster |
+| :-------------------------- | :--------------------------------------------------------------------------------------- | :------ |
+| `02-design.architecture.md` | Design of the scripts: selectors, queries to git, flags, output, tests, pre-commit hook  | Design  |
+| `02.1-design.checks.md`     | Every check of a PR and of a chunk of code, `CHK1` to `CHK13`, and how to implement each | Design  |
+| `03-decisions.md`           | Why the scripts are built this way, with the alternatives, `D1` to `D13`                 | Specs   |
+| `05-tasks.md`               | Queue of the PRs that the `task` flow runs, `PR1` to `PR5`                               | Plans   |

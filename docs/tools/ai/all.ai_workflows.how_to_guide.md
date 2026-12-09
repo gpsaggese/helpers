@@ -26,7 +26,7 @@
 - Current topics include:
   - `architecture`: Architecture and design documentation, including project design
     docs
-  - `auto_task`: Automated task definitions and workflows
+  - `task`: Automated task definitions and workflows
   - `bash`: Bash scripting and shell commands
   - `blog`: Blog post creation and formatting
   - `book`: Book table of contents review
@@ -143,7 +143,7 @@
   `slides.template.md`, `github_pr_split_plan.template.md`,
   `github_pr_description.template.md`, `book_map.template.md`,
   `graphviz.template.md`, `tikz.template.md`, `typst.template.typ`,
-  `auto_task.template.md`, `specs.template.md`, `research_idea.template.md`,
+  `task.template.md`, `specs.template.md`, `research_idea.template.md`,
   `related_python_packages.template.md`, `tutorial_specs.template.md`, and the
   `project_*.template.md` family for the
   docs of a project
@@ -615,8 +615,8 @@
   - Without Claude Code, or to split a PR into child PRs
     (`github_pr.create_child`):
     [`docs/tools/git/all.manual_flow.how_to_guide.md`](/docs/tools/git/all.manual_flow.how_to_guide.md)
-- Delegate a task list to agents (`auto_task.*`)
-  - [`docs/tools/ai/all.auto_task.how_to_guide.md`](/docs/tools/ai/all.auto_task.how_to_guide.md)
+- Delegate a task list to agents (`task.*`)
+  - [`docs/tools/ai/all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md)
 - Review code with LLMs (`llm_transform.py`, `ai_review.py`, `inject_todos.py`)
   - [`docs/tools/ai/all.ai_review.how_to_guide.md`](/docs/tools/ai/all.ai_review.how_to_guide.md)
 - Decide where a new fact goes and add it (`docs.add_content`, `rules.add`,
@@ -633,7 +633,7 @@
     project
   - [`docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md`](/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md):
     Do a task with Claude Code, from picking the task to a PR
-  - [`docs/tools/ai/all.auto_task.how_to_guide.md`](/docs/tools/ai/all.auto_task.how_to_guide.md):
+  - [`docs/tools/ai/all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md):
     Delegate a task list to agents, from GitHub issue to merged PR
   - [`docs/tools/ai/all.ai_review.how_to_guide.md`](/docs/tools/ai/all.ai_review.how_to_guide.md):
     Review flows with LLMs (`llm_transform.py`, `ai_review.py`, `inject_todos.py`)

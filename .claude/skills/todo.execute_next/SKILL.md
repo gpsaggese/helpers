@@ -83,7 +83,7 @@ argument-hint: "<FILE> [--only_plan] [--no_confirm]"
 - Ask the user to confirm the task before you change any file
 - If the task needs more than one PR, propose to split it into smaller tasks and
   ask the user how to continue
-  - E.g., `.claude/skills/auto_task.create_plan_for_feature/SKILL.md` breaks a
+  - E.g., `.claude/skills/task.create_plan_for_feature/SKILL.md` breaks a
     feature into a sequence of PRs
 - If the user rejects the task, reset its marker to `[ ]` and stop
 

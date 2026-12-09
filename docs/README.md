@@ -117,7 +117,7 @@ with active review tracking and executable documentation validation.
     topic. Holds the guide on evaluating external tools.
   - `docs/tools/ai/`
     - AI-assisted work with Claude Code: skills and rules hub, creating a PR with
-      Claude Code, `auto_task`, AI review flows, and code review tools.
+      Claude Code, `task`, AI review flows, and code review tools.
   - `docs/tools/codebase/`
     - Codebase hygiene: clean-up scripts, import checks, and how to organize
       imports and packages.

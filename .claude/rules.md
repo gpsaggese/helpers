@@ -46,16 +46,16 @@ Based on the files that you need to operate, read and follow the corresponding r
 - For writing an AI task instruction file you MUST follow the patterns in the
   template `.claude/templates/ai.instruction_template.md`
 
-## Auto Task
+## Task
 
-- For writing or reviewing an `auto_task` plan (GitHub issue problem / solution) you
+- For writing or reviewing a `task` plan (GitHub issue problem / solution) you
   MUST follow:
-  - The rules `.claude/skills/auto_task.rules.md`
-  - The template `.claude/templates/auto_task.template.md`
-- For writing the spec sections of one complex PR inside an `auto_task` plan you
+  - The rules `.claude/skills/task.rules.md`
+  - The template `.claude/templates/task.template.md`
+- For writing the spec sections of one complex PR inside a `task` plan you
   MUST follow the template `.claude/templates/specs.template.md`
 - For executing a sequence of ready tasks as a stack of branches and PRs you MUST
-  follow `.claude/skills/auto_task.execute_with_stacked_prs/SKILL.md`
+  follow `.claude/skills/task.execute_with_stacked_prs/SKILL.md`
 
 ## Asana
 

@@ -49,7 +49,7 @@ argument-hint: "<DESIGN> [<SPECS_DIR>]"
   `.claude/skills/sw_project.rules.md` section "Name the PRs"
 - Mark each PR that needs a spec. It gets one later in the task file of its
   version, `05-tasks.v<X.Y>.md`, with
-  `.claude/skills/auto_task.create_plan_for_feature/SKILL.md`
+  `.claude/skills/task.create_plan_for_feature/SKILL.md`
 - Order PRs by dependency first, then by increasing complexity
 
 ## Write the Plan File
@@ -63,7 +63,7 @@ argument-hint: "<DESIGN> [<SPECS_DIR>]"
 - If `<SPECS_DIR>/07-progress.md` does not exist, create it from
   `docs/planning/template/07-progress.md`
 - Do not create the task files `05-tasks.v<X.Y>.md`:
-  `/auto_task.create_plan_for_feature` creates the file of a version when its work
+  `/task.create_plan_for_feature` creates the file of a version when its work
   starts
 
 ## Update the Index

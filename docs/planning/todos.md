@@ -198,17 +198,32 @@ based on rules.md
     the stale flat-list example with a long description that starts with
     `## Summary`, and added a Verification item
 
-### [ ] Rename autotask skills
+### [x] Rename autotask skills
 
 -> Rename to task.
 
+- **Notes**:
+  - Decision (user): rename the whole topic, not only the skills
+    - 7 skills `auto_task.*` to `task.*`, with `git mv`
+    - `auto_task.rules.md` to `task.rules.md`, `auto_task.template.md` to
+      `task.template.md`, and `all.auto_task.how_to_guide.md` to
+      `all.task.how_to_guide.md`
+  - Decision (user): `auto_task` also became `task` in prose, e.g., "a `task` plan",
+    the `## Task` header of `.claude/rules.md`, and "What Is a Task" in the guide
+  - Updated the references in helpers (skills, rules, docs, templates, `specs/`,
+    `dev_scripts_helpers/repo_checks/`) and in the including `umd_classes` repo
+    (`book_AI_Software_Engineering/`, `website/`, `research/`, `policies/`)
+    - The output file `auto_task.restack.md` is now `task.restack.md`
+    - The tmp logs of `github_pr.pass_local_tests` are now `tmp.task.*.log`
+    - `book_map.md`: the `task.*` rows moved to keep the skill table sorted
+    - Realigned the markdown tables that changed width
+  - Kept the old name in the recorded Claude session logs used as test inputs
+    (`dev_scripts_helpers/ai/test/**/sample_cc_log.txt`) and in the notes of the
+    tasks already done in this file
+
 ### [ ] 
 
-claude> /text.criticize <project>/docs/01-prd.md
-
-Should be specific of architecture
-
-###
+### [ ]
 
 /text.criticize <project>/docs/02-design.architecture.md
 
@@ -216,7 +231,8 @@ Should be specific of architecture
 - Use the book chapter
 
 ### [ ] When committing
-Add a check asking to enable committing
+Add a check asking to enable committing and ask to enable / disable it
+
 touch /Users/saggese/src/umd_classes_worktree_1018/.claude/git_authorized
 
 rm /Users/saggese/src/umd_classes_worktree_1018/.claude/git_authorized
