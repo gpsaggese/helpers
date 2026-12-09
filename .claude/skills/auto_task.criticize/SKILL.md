@@ -6,8 +6,8 @@ argument-hint: "<FILE>|<GITHUB_ISSUE_NUM>"
 
 # Goal
 
-- The user passes a file `<FILE>` (e.g., `05-tasks.md`) or a GitHub issue number
-  `<GITHUB_ISSUE_NUM>`
+- The user passes a file `<FILE>` (e.g., `05-tasks.v0.1.md`) or a GitHub issue
+  number `<GITHUB_ISSUE_NUM>`
 - Read the content carefully. Make sure the problem and the solution are clear
   and complete
 
@@ -17,6 +17,15 @@ argument-hint: "<FILE>|<GITHUB_ISSUE_NUM>"
 
 - Read the plan (file or GitHub issue)
 - Analyze the problem and the solution
+
+## Check the Versions
+
+- If `<FILE>` is `04-plan.md` or a task file `05-tasks.v<X.Y>.md`, check that each
+  version:
+  - Has one sentence that says what it achieves
+  - Has at most 10 PRs
+- Follow `.claude/skills/sw_project.rules.md` section "Define Each Version"
+- Report each version that fails a check, and propose how to split it
 
 ## Create a Plan, If Needed
 
@@ -54,4 +63,6 @@ argument-hint: "<FILE>|<GITHUB_ISSUE_NUM>"
 - [ ] The output file is `auto_task.criticize.<INPUT_REF>.md` in the current dir
 - [ ] The problem statement is clear and unambiguous
 - [ ] The proposed solution is clear and unambiguous
+- [ ] For a project plan or task file, each version has one sentence and at most
+      10 PRs, or the output reports it
 - [ ] Any needed clarification was requested before the task moves to execution

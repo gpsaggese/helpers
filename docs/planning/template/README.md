@@ -29,7 +29,7 @@
 | `02.<N>-design.<component>.md` | <One-line description> | Design     |
 | `03-decisions.md`              | <One-line description> | Specs      |
 | `04-plan.md`                   | <One-line description> | Plans      |
-| `05-tasks.md`                  | <One-line description> | Plans      |
+| `05-tasks.v<X.Y>.md`           | <One-line description> | Plans      |
 | `07-progress.md`               | <One-line description> | Plans      |
 | `08-how_we_work.md`            | <One-line description> | Onboarding |
 | `09-onboarding.md`             | <One-line description> | Onboarding |

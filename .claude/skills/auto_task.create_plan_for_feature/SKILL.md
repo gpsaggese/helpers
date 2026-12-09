@@ -14,7 +14,11 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
 
 ## Input
 
-- The feature/component description, and optionally an existing plan file to extend
+- `<FEATURE_DESCRIPTION>`: one of:
+  - The feature/component description
+  - In a project `docs/` dir, the plan `04-plan.md` and a version, e.g.,
+    `<project>/docs/04-plan.md v0.1`
+- `<PLAN_FILE>`: optional, an existing plan file to extend
 
 # When to Use This Skill
 
@@ -33,6 +37,11 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
   exact PR scope
   - Use the plan ids (e.g., `PR_M10`) for the `PR<NUM>` bullets and headers, per
     `.claude/skills/sw_project.rules.md` section "Name the PRs"
+- If the user passes a version of `04-plan.md`, plan only the PRs of that version
+  - Use the sentence of the version in the roadmap as the goal of the plan
+  - If the version has more than 10 PRs or no sentence, stop and ask the user to
+    fix `04-plan.md`, per `.claude/skills/sw_project.rules.md` section "Define Each
+    Version"
 - Read the architecture doc of the target directory, if one exists
 - If the problem or solution is unclear, follow `.claude/skills/auto_task.rules.md`
   section "Ask for Clarification Before Executing an Unclear Plan" before
@@ -67,8 +76,10 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
 - Create or update the plan file following
   `.claude/templates/auto_task.template.md`
   - If the user passes `<PLAN_FILE>`, use it
-  - In a project `docs/` dir, use `05-tasks.md`, following the template
-    `docs/planning/template/05-tasks.md`
+  - In a project `docs/` dir, use the task file of the version,
+    `05-tasks.v<X.Y>.md`, following the template
+    `docs/planning/template/05-tasks.v0.1.md`
+    - E.g., `<project>/docs/05-tasks.v0.1.md` for `v0.1`
   - Otherwise, use `auto_task.create_plan_for_feature.<INPUT_REF>.md` in the
     current dir
     - `<INPUT_REF>` comes from `<FEATURE_DESCRIPTION>`, as in
@@ -135,6 +146,8 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
 
 - [ ] Without `<PLAN_FILE>` or a project `docs/` dir, the output file is
       `auto_task.create_plan_for_feature.<INPUT_REF>.md` in the current dir
+- [ ] In a project `docs/` dir, the output file is `05-tasks.v<X.Y>.md` of the
+      version, with at most 10 PRs
 - [ ] The plan follows `.claude/templates/auto_task.template.md`
 - [ ] Every `PR<NUM>` bullet states a standalone goal and explicit dependencies
 - [ ] The plan and all the specs are in one file, with no `spec.*.md` file

@@ -60,7 +60,7 @@
        Thing"
      - Run `/skill.check_refs`
 
-### [ ] Expand the flow to have milestones for features
+### [x] Expand the flow to have milestones for features
 
 - Expand docs/planning/all.plan_work.how_to_guide.md and associated skills
   to 
@@ -68,6 +68,25 @@
   - Then one can generate a set of PRs for milestone with /sw_project.create_plan 
     and /auto_task.create_plan_for_feature
   - In terms of complexity a milestone should correspond to no more than 10 ~PRs
+
+- **Notes**:
+  - Decision (user): no new "milestone" concept: a milestone is a version `v<X.Y>`
+    of `04-plan.md`, defined by one sentence on what it achieves, with at most 10
+    PRs
+  - Added `sw_project.rules.md` section "Define Each Version"
+  - One task file per version: `05-tasks.md` became `05-tasks.v<X.Y>.md`, and the
+    template moved to `docs/planning/template/05-tasks.v0.1.md`
+  - `/sw_project.create_plan` enforces the sentence and the 10-PR limit
+  - `/auto_task.create_plan_for_feature <project>/docs/04-plan.md v0.1` writes
+    `05-tasks.v0.1.md`
+  - `/auto_task.criticize` checks the sentence and the 10-PR limit of each version
+  - Updated the guide (hierarchy, record table, flow, Plan and Build commands), the
+    `04-plan.md` and `README.md` templates, `.claude/rules.md`, and the
+    `auto_task.execute_*` examples
+  - Not updated: the project instances that still use `05-tasks.md`
+    (`dev_scripts_helpers/repo_checks/`), and the lecture
+    `book_AI_Software_Engineering/lectures_source/Lesson11.01_Planning_Software.smd`
+    in `umd_classes`, which also still cites `06-spec.*.md`
 
 ### [x] Rename project to sw_project
 

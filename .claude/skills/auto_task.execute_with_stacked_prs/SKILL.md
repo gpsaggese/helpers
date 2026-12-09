@@ -17,7 +17,7 @@ argument-hint: "<FILE> [--only_plan]"
 ## Input
 
 - The user passes a task in the format
-  - `<FILE>`: file with the ordered task list (e.g., `05-tasks.md`)
+  - `<FILE>`: file with the ordered task list (e.g., `05-tasks.v0.1.md`)
   - `--only_plan`: write the execution plan to a file, without executing it
 
 # When to Use This Skill
@@ -97,7 +97,7 @@ argument-hint: "<FILE> [--only_plan]"
   ```
 
 - The description of the entire task is
-- Commit the file passed by the user (e.g., `05-tasks.md`)
+- Commit the file passed by the user (e.g., `05-tasks.v0.1.md`)
 - Implement task 1, run its tests, commit, push
 
 ## Stack Each Following Branch (`_<ID>`)

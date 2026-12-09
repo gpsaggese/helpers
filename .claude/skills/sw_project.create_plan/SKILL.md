@@ -33,6 +33,10 @@ argument-hint: "<DESIGN> [<DOCS_DIR>]"
 ## Split Into Versions
 
 - Split the work into versions. Each version must run and be demoable
+- Define each version with one sentence that says what it achieves
+- Give each version at most 10 PRs
+  - Split a bigger version into two versions
+- Follow `.claude/skills/sw_project.rules.md` section "Define Each Version"
 - Order versions so that each needs only the versions before it
 - Put components and their open questions in "Component Specs"
 
@@ -42,7 +46,8 @@ argument-hint: "<DESIGN> [<DOCS_DIR>]"
 - Keep later versions as a few bullets
 - Name PRs `PR_<component letter><number>`. Never reuse an id, per
   `.claude/skills/sw_project.rules.md` section "Name the PRs"
-- Mark each PR that needs a spec. It gets one later with
+- Mark each PR that needs a spec. It gets one later in the task file of its
+  version, `05-tasks.v<X.Y>.md`, with
   `.claude/skills/auto_task.create_plan_for_feature/SKILL.md`
 - Order PRs by dependency first, then by increasing complexity
 
@@ -56,6 +61,9 @@ argument-hint: "<DESIGN> [<DOCS_DIR>]"
 - Add the execution part only if the user says several people work in parallel
 - If `<DOCS_DIR>/07-progress.md` does not exist, create it from
   `docs/planning/template/07-progress.md`
+- Do not create the task files `05-tasks.v<X.Y>.md`:
+  `/auto_task.create_plan_for_feature` creates the file of a version when its work
+  starts
 
 ## Update the Index
 
@@ -82,6 +90,8 @@ argument-hint: "<DESIGN> [<DOCS_DIR>]"
 # Verification
 
 - [ ] Every version is a deliverable that a person can run or demo
+- [ ] Every version has one sentence that says what it achieves
+- [ ] Every version has at most 10 PRs
 - [ ] Every PR has a stable id and a checkbox
 - [ ] Every PRD requirement is covered by at least one PR
 - [ ] Every requirement id in the plan is a link to its H3 in the PRD

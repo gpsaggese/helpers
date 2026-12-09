@@ -12,6 +12,7 @@
 
 - <Problem statement and goal>
 - Plan: [`04-plan.md`](/<project>/docs/04-plan.md), version `<vX.Y>`
+- Version `<vX.Y>`: <the sentence of the version in the roadmap of `04-plan.md`>
 
 ### Info
 
@@ -28,6 +29,7 @@
   - Depends on: nothing
 - [ ] `PR_A2`: <Goal of the second PR>
   - Depends on: `PR_A1`
+- At most 10 PRs: split a bigger version in `04-plan.md`
 
 ## PR_A1: <Title of a Simple PR>
 

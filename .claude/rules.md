@@ -97,7 +97,7 @@ Based on the files that you need to operate, read and follow the corresponding r
   - `docs/02*-design.*.md`
   - `docs/03-decisions.md`
   - `docs/04-plan.md`
-  - `docs/05-tasks.md`
+  - `docs/05-tasks.v<X.Y>.md`
   - `docs/07-progress.md`
   - `docs/08-how_we_work.md`
   - `docs/09-onboarding.md`
@@ -108,6 +108,7 @@ Based on the files that you need to operate, read and follow the corresponding r
   - The template with the same name in `docs/planning/template/`
     - E.g., `docs/planning/template/04-plan.md` for `docs/04-plan.md`
     - For a component design doc: `docs/planning/template/02.1-design.component.md`
+    - For the task file of a version: `docs/planning/template/05-tasks.v0.1.md`
 
 ## GitHub PR Description
 

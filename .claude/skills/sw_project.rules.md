@@ -33,7 +33,7 @@
   | `02.N` | `02.<N>-design.<component>.md` | How one component is built                          | Design     |
   | `03`   | `03-decisions.md`              | Why it is built this way                            | Specs      |
   | `04`   | `04-plan.md`                   | What to build, in which order, who does it, by when | Plans      |
-  | `05`   | `05-tasks.md`                  | Which PRs the `auto_task` flow runs next            | Plans      |
+  | `05`   | `05-tasks.v<X.Y>.md`           | Which PRs the `auto_task` flow runs for a version   | Plans      |
   | `07`   | `07-progress.md`               | What is done, learned, next                         | Plans      |
   | `08`   | `08-how_we_work.md`            | How the team works on it                            | Onboarding |
   | `09`   | `09-onboarding.md`             | How to set up, run, and test it                     | Onboarding |
@@ -43,6 +43,8 @@
   - E.g., `docs/planning/template/04-plan.md` for `04-plan.md`
   - A component design doc starts from
     `docs/planning/template/02.1-design.component.md`
+  - The task file of a version starts from
+    `docs/planning/template/05-tasks.v0.1.md`
   - `docs/planning/template/README.md` is the template of `docs/README.md`
 - Start with `04-plan.md`, `07-progress.md`, and `08-how_we_work.md`
   - Add the others only when needed
@@ -71,7 +73,10 @@
   - Every project uses the same number for the same kind of doc
   - The slots follow the flow: PRD, design, decisions, plan, tasks, progress,
     onboarding
-  - Slot `06` is not used: the specs live in `05-tasks.md`
+  - Slot `06` is not used: the specs live in the `05-tasks.v<X.Y>.md` files
+- Write one task file per version, with the version in the role, e.g.,
+  `05-tasks.v0.1.md`, `05-tasks.v0.2.md`
+  - `ls docs/` lists the task files in version order
 - Skip the slot of a missing doc: do not shift the other docs
   - E.g., a project with no plan has `03-decisions.md` and `07-progress.md`, and no
     `04-plan.md`
@@ -246,10 +251,11 @@
 
 ## Write a Spec for a Complex PR
 
-- Write the spec of a complex PR as sections of its `## <PR_ID>` block in
-  `05-tasks.md`, instead of growing its entry in `04-plan.md`
+- Write the spec of a complex PR as sections of its `## <PR_ID>` block in the task
+  file of its version, `05-tasks.v<X.Y>.md`, instead of growing its entry in
+  `04-plan.md`
 - Do not create a separate file per spec
-- Follow the template `docs/planning/template/05-tasks.md` for the file and
+- Follow the template `docs/planning/template/05-tasks.v0.1.md` for the file and
   `.claude/templates/specs.template.md` for the content of each spec section
 
 ## Write the Meta-Doc
@@ -283,8 +289,8 @@
   - `## Goal`: what we build, with pointers to the background, not a copy of it
   - `## Plan Hierarchy`: how the file relates to the progress log and to the
     decisions log, and what a checked and an unchecked PR mean
-  - `## Roadmap`: one bullet per version with its deliverable, and under it a
-    checkbox list of the PR ids it needs
+  - `## Roadmap`: one bullet per version with the sentence that defines it, and
+    under it a checkbox list of the PR ids it needs, see "Define Each Version"
   - `# Component Specs`: one `## <Component>` section per component, with `### Goal`
     and `### Open Questions`
   - `# PRs`: one `## <version>: <Title>` section per version in roadmap order, then
@@ -306,6 +312,24 @@
     PR it closes
   - The critical path
 
+## Define Each Version
+
+- **Goal**: each version is a step that a person can review, run, and demo
+- Name each version `v<X.Y>`, e.g., `v0.1`
+- Define each version with one sentence that says what it achieves
+  - The sentence names the deliverable that a person can run or demo
+  - Use the same sentence in the roadmap, in the `## v<X.Y>` section of the PRs,
+    and in the task file of the version
+  - **Bad**: `` `v0.2`: Postgres work ``
+  - **Good**: `` `v0.2`: The market runs the `v0.1` scenario on Postgres and keeps
+    its state across a restart ``
+- Give each version at most 10 PRs
+  - Split a version that needs more PRs into two versions, each with its own
+    sentence
+- Write the PRs and the specs of a version in its task file `05-tasks.v<X.Y>.md`,
+  see "Name the Docs with a Slot Number"
+  - Create the task file when the work on the version starts, not before
+
 ## Name the PRs
 
 - Name each PR `PR_<component letter><number>`
@@ -313,7 +337,7 @@
 - The id is stable: never reuse it and never renumber it
 - List the PRs in roadmap order, not in id order
 - Use the plan id in the files derived from the plan
-  - **Spec**: headers `### PR_M10: <Section>` in `05-tasks.md`
+  - **Spec**: headers `### PR_M10: <Section>` in `05-tasks.v<X.Y>.md`
   - **Task list**: label the PR block `PR_M10`, not `PR1`, when the task list comes
     from `04-plan.md`
 
@@ -333,7 +357,8 @@
 
 - Check `[x]` a PR only when it is merged
   - For a partly done PR, mark it `[.]` and state the status in its entry
-- Make each version a deliverable that a person can run or demo
+- Make each version a deliverable that a person can run or demo, see "Define Each
+  Version"
 - Do not copy content that lives elsewhere (papers, PRD, architecture): point to it
 - Change the plan in a PR, like code
   - Log why it changed in the progress log

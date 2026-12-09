@@ -68,7 +68,7 @@
   ```
 - The marker of a task follows `.claude/skills/plan.rules.md` section "Mark the
   Status": `[ ]` not started, `[.]` in progress, `[x]` done, `[F]` failed
-- To execute the first open task of a TODO file, use
+- To execute the first task marked `[ ]` of a TODO file, use
   `.claude/skills/todo.execute_next/SKILL.md`
 
 ## DONE.md

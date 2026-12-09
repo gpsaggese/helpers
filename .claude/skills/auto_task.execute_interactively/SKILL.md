@@ -15,7 +15,7 @@ argument-hint: "<FILE> [--commits] [--only_plan]"
 
 ## Input
 
-- `<FILE>`: file with the ordered task list (e.g., `05-tasks.md`)
+- `<FILE>`: file with the ordered task list (e.g., `05-tasks.v0.1.md`)
 - `--commits`: execute the tasks as commits in one branch and one PR, instead of one
   PR per task
 - `--only_plan`: write the execution plan to a file, without executing it

@@ -24,7 +24,7 @@
 
 - Work flows from abstract to concrete:
   ```text
-  Idea -> Project -> Task (GitHub issue) -> PR -> Review -> Commit
+  Idea -> Project -> Version -> Task (GitHub issue) -> PR -> Review -> Commit
   ```
 - **Idea**: the abstract and unstructured starting point of a new initiative
   - E.g., _"What if we expand our current trading universe?"_
@@ -33,6 +33,11 @@
   and time constraints
   - We track it as a GitHub Project, see
     [`docs/work_organization/all.use_github.how_to_guide.md`](/docs/work_organization/all.use_github.how_to_guide.md#projects)
+- **Version**: a step of the project that a person can run or demo
+  - One sentence says what it achieves
+  - It needs at most 10 PRs
+  - E.g., _"`v0.2`: The market runs the `v0.1` scenario on Postgres and keeps its
+    state across a restart"_
 - **Task**: a specific, actionable item that is part of a project
   - We track it as a GitHub Issue, see
     [`docs/work_organization/all.use_github.how_to_guide.md`](/docs/work_organization/all.use_github.how_to_guide.md#issue)
@@ -62,6 +67,7 @@
 | :------------------------------------------ | :------------------------ |
 | Implementation decisions and their status   | `03-decisions.md`         |
 | What to build and in which order            | `04-plan.md`              |
+| PRs and specs of one version                | `05-tasks.v<X.Y>.md`      |
 | What is done and learned                    | `07-progress.md`          |
 | Tasks, with owner and ETA                   | GitHub issues             |
 | Research, research decisions, meeting notes | Google Doc of the project |
@@ -110,7 +116,7 @@
     A["Idea"] --> B["PRD"]
     B --> C["Design"]
     C --> D["04-plan.md"]
-    D --> E["05-tasks.md with specs"]
+    D --> E["05-tasks.vX.Y.md: PRs and specs of one version"]
     E --> F{"Execution mode"}
     F -->|tight loop| G["Interactive"]
     F -->|batch| H["Stacked PRs"]
@@ -166,9 +172,15 @@
   - Draft it with `/sw_project.create_plan`, see [Plan](#plan)
 - The structure, the PR entries, and the way to change the plan are in
   [`sw_project.rules.md`](/.claude/skills/sw_project.rules.md) section _"Plan File"_
+- The plan splits the work into versions `v<X.Y>`
+  - One sentence says what each version achieves
+  - Each version needs at most 10 PRs
+  - See [`sw_project.rules.md`](/.claude/skills/sw_project.rules.md) section
+    _"Define Each Version"_
 - Review the plan before executing it
-- To break a complex feature into a PR plan with specs for the complex PRs, see
-  `/auto_task.create_plan_for_feature`
+- When the work on a version starts, break it into PRs with specs for the complex
+  PRs with `/auto_task.create_plan_for_feature`
+  - It writes one task file per version, e.g., `05-tasks.v0.1.md` for `v0.1`
 
 ## Keep a Progress Log
 
@@ -256,12 +268,16 @@
   ```text
   claude> /sw_project.create_plan <project>/docs/02-design.architecture.md
   claude> /auto_task.criticize <project>/docs/04-plan.md
-  claude> /auto_task.create_plan_for_feature <project>/docs/04-plan.md PR_A1
-  claude> /auto_task.criticize <project>/docs/05-tasks.md
+
+  # Once per version, when its work starts (e.g., `v0.1`).
+  claude> /auto_task.create_plan_for_feature <project>/docs/04-plan.md v0.1
+  claude> /auto_task.criticize <project>/docs/05-tasks.v0.1.md
   ```
 - **Gates**:
   - Teammate OK on `04-plan.md`
-  - Confirm the plan and the specs in `05-tasks.md`
+    - Each version has one sentence that says what it achieves
+    - Each version has at most 10 PRs
+  - Confirm the plan and the specs in `05-tasks.v<X.Y>.md`
 
 ## Build
 
@@ -269,9 +285,9 @@
 - **Commands**:
   ```text
   # Choose one execution mode.
-  claude> /auto_task.execute_interactively <project>/docs/05-tasks.md
-  claude> /auto_task.execute_with_stacked_prs <project>/docs/05-tasks.md
-  claude> /auto_task.execute_remotely_with_single_pr <project>/docs/05-tasks.md
+  claude> /auto_task.execute_interactively <project>/docs/05-tasks.v0.1.md
+  claude> /auto_task.execute_with_stacked_prs <project>/docs/05-tasks.v0.1.md
+  claude> /auto_task.execute_remotely_with_single_pr <project>/docs/05-tasks.v0.1.md
   ```
 - Rules for the flow:
   - Review the plan with `/auto_task.criticize` before any execution skill
@@ -394,7 +410,7 @@
 | `02.<N>-design.<component>.md` | `/architecture.write_design`                       | [`02.1-design.component.md`](/docs/planning/template/02.1-design.component.md)              |
 | `03-decisions.md`              | `/architecture.write_design`, `/sw_project.update_progress` | [`03-decisions.md`](/docs/planning/template/03-decisions.md)                       |
 | `04-plan.md`                   | `/sw_project.create_plan`                          | [`04-plan.md`](/docs/planning/template/04-plan.md)                                          |
-| `05-tasks.md`                  | `/auto_task.create_plan_for_feature`               | [`05-tasks.md`](/docs/planning/template/05-tasks.md)                                        |
+| `05-tasks.v<X.Y>.md`           | `/auto_task.create_plan_for_feature`               | [`05-tasks.v0.1.md`](/docs/planning/template/05-tasks.v0.1.md)                              |
 | `07-progress.md`               | `/sw_project.create_plan`, `/sw_project.update_progress` | [`07-progress.md`](/docs/planning/template/07-progress.md)                            |
 | `08-how_we_work.md`            | By hand                                            | [`08-how_we_work.md`](/docs/planning/template/08-how_we_work.md)                            |
 | `09-onboarding.md`             | By hand                                            | [`09-onboarding.md`](/docs/planning/template/09-onboarding.md)                              |
@@ -410,7 +426,7 @@
   ```text
   idea.md -> 01-prd.md -> 02-design.architecture.md -> 02.<N>-design.<component>.md
                                                                   |
-                                05-tasks.md <- 04-plan.md <-------+
+                         05-tasks.v<X.Y>.md <- 04-plan.md <-------+
                                         |
                                         +--> PR merged --> 07-progress.md, 03-decisions.md
   ```

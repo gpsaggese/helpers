@@ -16,12 +16,14 @@
 
 ## Roadmap
 
-- `v0.1`: <deliverable that a person can run or demo>
+- `v0.1`: <one sentence on what the version achieves, as a deliverable that a
+  person can run or demo>
   - [ ] `PR_A1`
   - [ ] `PR_A2`
-- `v0.2`: <deliverable>
+- `v0.2`: <one sentence on what the version achieves>
   - [ ] `PR_B1`
 - Releases are cumulative: a version also needs the PRs of the versions before it
+- Each version has at most 10 PRs
 
 # Component Specs
 
@@ -39,6 +41,9 @@
 # PRs
 
 ## v0.1: <Title>
+
+- **Goal**: <the sentence of `v0.1` in the roadmap>
+- **Tasks**: [`05-tasks.v0.1.md`](/<project>/docs/05-tasks.v0.1.md)
 
 ### `PR_A1`: [ ] <Title>
 
