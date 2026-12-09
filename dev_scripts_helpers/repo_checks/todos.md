@@ -10,7 +10,7 @@
 [x] claude> /sw_project.write_prd $P/idea.md             # new docs/01-prd.md
 [x] claude> /text.criticize $P/docs/01-prd.md
 
-claude> /architecture.write_design $P/docs/01-prd.md   # update 02/02.1/03 in place, do not rewrite
+claude> /sw_project.write_design $P/docs/01-prd.md   # update 02/02.1/03 in place, do not rewrite
 claude> /text.criticize $P/docs/02-design.architecture.md
 - Tell write_design to keep D1 to D13 and add new decisions for the check_code.py entry point, --config, and LLM checks.
 - Gates: you approve the PRD scope and the design.

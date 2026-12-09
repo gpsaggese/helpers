@@ -157,7 +157,7 @@
 - The rules live in `.claude/skills/architecture.rules.md`
   - Each rule has a tag `ARCH<N>.<M>`, e.g., `ARCH3.2`
 - The skills apply the rules, so you do not need to remember them
-  - `/architecture.write_design`: see its section _"Apply the Architecture Rules"_
+  - `/sw_project.write_design`: see its section _"Apply the Architecture Rules"_
   - `/auto_task.create_plan_for_feature`: see its section _"Decompose into PRs"_
   - Code written by an agent follows them through `.claude/rules.md`
 - Cite the tag in a design doc, a spec, a PR description, and a review comment
@@ -258,7 +258,7 @@
   claude> /research_idea.format <project>/idea.md
   claude> /sw_project.write_prd <project>/idea.md
   claude> /text.criticize <SPECS_DIR>/01-prd.md
-  claude> /architecture.write_design <SPECS_DIR>/01-prd.md
+  claude> /sw_project.write_design <SPECS_DIR>/01-prd.md
   claude> /text.criticize <SPECS_DIR>/02-design.architecture.md
   ```
 - **Gates**:
@@ -416,11 +416,11 @@
 | Doc                            | Written by                                         | Template                                                                                    |
 | :----------------------------- | :------------------------------------------------- | :------------------------------------------------------------------------------------------ |
 | `idea.md`                      | `/research_idea.format`                            | [`research_idea.template.md`](/.claude/templates/research_idea.template.md)                 |
-| `README.md`                    | `/architecture.write_design`, by hand              | [`README.md`](/docs/planning/template/README.md)                                            |
+| `README.md`                    | `/sw_project.write_design`, by hand                | [`README.md`](/docs/planning/template/README.md)                                            |
 | `01-prd.md`                    | `/sw_project.write_prd`                            | [`01-prd.md`](/docs/planning/template/01-prd.md)                                            |
-| `02-design.architecture.md`    | `/architecture.write_design`                       | [`02-design.architecture.md`](/docs/planning/template/02-design.architecture.md)            |
-| `02.<N>-design.<component>.md` | `/architecture.write_design`                       | [`02.1-design.component.md`](/docs/planning/template/02.1-design.component.md)              |
-| `03-decisions.md`              | `/architecture.write_design`, `/sw_project.update_progress` | [`03-decisions.md`](/docs/planning/template/03-decisions.md)                       |
+| `02-design.architecture.md`    | `/sw_project.write_design`                         | [`02-design.architecture.md`](/docs/planning/template/02-design.architecture.md)            |
+| `02.<N>-design.<component>.md` | `/sw_project.write_design`                         | [`02.1-design.component.md`](/docs/planning/template/02.1-design.component.md)              |
+| `03-decisions.md`              | `/sw_project.write_design`, `/sw_project.update_progress`   | [`03-decisions.md`](/docs/planning/template/03-decisions.md)                       |
 | `04-plan.md`                   | `/sw_project.create_plan`                          | [`04-plan.md`](/docs/planning/template/04-plan.md)                                          |
 | `05-tasks.v<X.Y>.md`           | `/auto_task.create_plan_for_feature`               | [`05-tasks.v0.1.md`](/docs/planning/template/05-tasks.v0.1.md)                              |
 | `07-progress.md`               | `/sw_project.create_plan`, `/sw_project.update_progress` | [`07-progress.md`](/docs/planning/template/07-progress.md)                            |
@@ -431,9 +431,10 @@
   [Document the Executables](#document-the-executables)
 - Draw the C4 diagram of the system as in
   [`C4.rules.md`](/.claude/skills/C4.rules.md)
-  - `/architecture.write_design` does it
+  - `/sw_project.write_design` does it
 
-// TODO(ai_gp): Make a mermaid graph
+// TODO(ai_gp): Create a dot or mermaid flow that shows the files and how they are
+// generated from the scripts
 - Flow of the files:
   ```text
   idea.md -> 01-prd.md -> 02-design.architecture.md -> 02.<N>-design.<component>.md

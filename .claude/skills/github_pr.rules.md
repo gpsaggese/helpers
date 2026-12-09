@@ -54,6 +54,37 @@ Requests
   `.claude/templates/github_pr_split_plan.template.md`
 - Do not invent test counts or results: run the tests or ask the user
 
+## Start a Long Description With a Summary
+
+- Start the description with a `## Summary` section when the description is long,
+  i.e., it has
+  - More than ~30 lines
+  - A checklist, a table, or a task list
+- Use at most 5 top-level bullets, with nested bullets for the details
+  - The reviewer reads the summary first, then decides where to look
+- Omit `## Summary` in a short description: `## What` already summarizes it
+  - **Bad** (a long description starts with the details)
+    ```markdown
+    ## What
+
+    - [x] Renamed `coding.todoai_gp` to `todo.ai_gp`
+    - [x] Updated `docs/tools/ai/all.ai_workflows.how_to_guide.md`
+    - [x] Updated `dev_scripts_helpers/ai/README.md`
+    - ...
+    ```
+  - **Good**
+    ```markdown
+    ## Summary
+
+    - Move the `TODO(ai_gp)` skills to the `todo` topic
+      - `coding.todoai_gp` -> `todo.ai_gp`
+      - `coding.annotate_with_todoai` -> `todo.annotate_with_ai`
+    - Update the references in the docs, the skills, and the book map
+
+    ## What
+    ...
+    ```
+
 ## Stage Files Explicitly
 
 - Never run `git add -A` or `git add .`: it stages untracked junk (logs, `tmp.*`

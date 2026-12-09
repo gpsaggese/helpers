@@ -54,7 +54,7 @@ argument-hint: "<IDEA> [<SPECS_DIR>]"
 
 # Constraints
 
-- Do not describe the solution. That is the job of `architecture.write_design`
+- Do not describe the solution. That is the job of `sw_project.write_design`
 - Do not commit any change
 - Do not create a GitHub issue
 
