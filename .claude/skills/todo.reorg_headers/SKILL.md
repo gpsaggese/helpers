@@ -27,6 +27,10 @@ argument-hint: "(no arguments)"
 - Read `.claude/skills/todo.rules.md`
 - Read `todo_queue.md`'s `# ALL TOPICS` section; record the ordered list of
   `## <Topic>` headers. The `// <group>` comments mark group boundaries, not topics
+- Run the pass once per file: `todo_queue.md`, then each component file listed in
+  its `# COMPONENT TODOS` section. A component file has no `# ALL TOPICS`: match its
+  H2 topics against the one in `todo_queue.md`
+- Never touch the `# COMPONENT TODOS` section: it is a list of pointers, not a stage
 
 ## Reconcile the Topic Taxonomy
 

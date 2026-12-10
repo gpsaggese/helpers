@@ -6,7 +6,8 @@ argument-hint: "(no arguments)"
 
 # Goal
 
-- Find every top-level completed task (`### [x] <Title>`) in `todo_queue.md`
+- Find every top-level completed task (`### [x] <Title>`) in `todo_queue.md` and in
+  each component file listed in its `# COMPONENT TODOS` section
 - Move each into `DONE.md`, under the same `## <Topic>` headers as the
   `# ALL TOPICS` section of `todo_queue.md`
 - Leave in-progress (`[ ]`, `[.]`) tasks and nested checklist items untouched
@@ -26,7 +27,8 @@ argument-hint: "(no arguments)"
 
 ## Find Completed Tasks
 
-- Find every H3 header matching exactly `### [x] <Title>` in `todo_queue.md`
+- Find every H3 header matching exactly `### [x] <Title>` in `todo_queue.md` and in
+  each `<dir>/todos.md` listed in its `# COMPONENT TODOS` section
   - Do NOT move `### [ ]`, `### [.]`, or other markers
   - Do NOT move nested items like `- [x] ...`: they are subtask progress in a task
     that is not done
@@ -35,8 +37,8 @@ argument-hint: "(no arguments)"
 
 ## Determine the Target Topic
 
-- Use the nearest enclosing H2 header in the source file if it matches an ALL TOPICS
-  entry (case-insensitive)
+- Use the nearest enclosing H2 header in the source file, without its `(<Stage>)`
+  suffix, if it matches an ALL TOPICS entry (case-insensitive)
 - Otherwise infer the topic from the task's content against the ALL TOPICS list
 - If no entry is a plausible match, do not guess: list the task and ask the user
   which topic to use, or whether to add a new topic to `# ALL TOPICS`
