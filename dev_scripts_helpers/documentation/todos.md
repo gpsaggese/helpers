@@ -18,6 +18,45 @@
   code is not distorted
   - pandoc -t markdown?, pandoc html?
 
+## Books & Blogs (IN PROGRESS)
+
+### [.] Improve flow for Academic Articles
+
+- [x] Add a script to download an HTML file to markdown
+
+- [ ] Merge the flows if possible
+  ```
+  ./dev_scripts_helpers/documentation/summarize_chapters.py
+  ./dev_scripts_helpers/documentation/summarize_md.py
+  .claude/skills/markdown.summarize/SKILL.md
+  ```
+  - html_to_md.py + /markdown.summarize seems to work well
+  - summarize_chapters.py seems a worse version than /markdown.summarize
+  - Maybe summarize_md.py allows to summarize in one shot or chapter by chapter
+
+2023.Zanga.et.al.A_Survey_on_Causal_Discovery_Theory_and_Practice
+
+Zanga et al, "A Survey on Causal Discovery Theory and Practice" (2023)
+
+Also use arxiv link whenever possible
+
+```
+> download_academic_paper.py -i https://arxiv.org/pdf/2305.10032
+> convert_pdf_to_md.py -i 2023.Zanga.et.al.A_Survey_on_Causal_Discovery_Theory_and_Practice.pdf
+> summarize_md.py
+```
+
+/markdown.summarize
+/text.explain
+/text.extract_ideas
+
+```
+> download_academic_paper.py -i https://arxiv.org/pdf/1602.04938.pdf
+claude> /text.extract_ideas 2016.Ribeiro_et_al.Why_Should_I_Trust_You_Explaining_the_Predictions_of_Any_Classifier.pdf
+> mv 2016.Ribeiro_et_al.Why_Should_I_Trust_You_Explaining_the_Predictions_of_Any_Classifier.* "$PAPERS_ROOT_DIR"/2026
+claude> /book.incorporate_content ~/Library/CloudStorage/GoogleDrive-saggese@gmail.com/My Drive/papers/2026/2016.Ribeiro_et_al.Why_Should_I_Trust_You_Explaining_the_Predictions_of_Any_Classifier.ideas.md
+```
+
 # BACKLOG
 
 ## render_images.py (BACKLOG)
@@ -262,6 +301,14 @@ dev_scripts_helpers/documentation/notes_to_pdf.py
     create a dir with all the html connected to each other and links to file outside
   - [ ] 
 
+## preprocessing_notes.py (BACKLOG)
+
+### [ ] Fix divved text
+- Make the following blue and verbatim like `xxx`
+    ```verbatim
+    IF smell = burning THEN food_is_burning
+    ```
+
 # ICEBOX
 
 ## run_latex.py (ICEBOX)
@@ -302,3 +349,16 @@ after each first level bullet to control how the slide is generated
 ### [ ] Add more styling to slides
 
 - E.g., Convert E.g., into 👉
+
+## preprocessing_notes.py (ICEBOX)
+
+### [ ] Fix in preprocessing_notes
+
+- Use the citation in markdown format independently of typst, if possible
+  `#cite("bughin2018aifrontier")`{=typst}
+
+- Support \scriptsize or a general markdown format independently of typst, if
+  possible
+  \scriptsize -> RawInline("tex", ...) in the AST
+  instead of
+  \scriptsize `#text(size: 0.8em)[`{=typst}_Judea Pearl (2013)_`]`{=typst}
