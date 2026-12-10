@@ -11,11 +11,13 @@ argument-hint: "(no arguments)"
 # Workflow
 
 ## Find the Files to Process
-- Extract `<TIMESTAMP>` from the comment at the end of `research/ideas/README.md`,
-  e.g. `// Last update timestamp: "Aug 3 10:54"`
-- Find every `research/ideas/*.md` file modified or added after `<TIMESTAMP>`, or
-  with no row in the table yet
-- Build the list of those files, `<FILES>`
+- Find the idea files `research/ideas/*.md`, excluding `README.md` and `todos.md`
+- Build the list `<FILES>` of the idea files that
+  - Have no row in the table yet, or
+  - Changed since the last commit of `research/ideas/README.md`, e.g.,
+    ```bash
+    > git diff --name-only $(git log -1 --format=%H -- research/ideas/README.md) -- research/ideas/
+    ```
 
 ## Read the Template
 - Read `.claude/templates/research_idea.template.md` to learn what each idea file
@@ -24,13 +26,12 @@ argument-hint: "(no arguments)"
 ## Update the Table
 - For each file in `<FILES>`, add or update its row in `research/ideas/README.md`
   using the column order:
-  `| File | Links | Status | Assignee | Specs Complete | GitHub Issue | Result |`
-- Fill each column from the file content and status prefix, as well as you can
-- Sort all rows by descending `Specs Complete`
-
-## Update the Timestamp
-- Set the `// Last update timestamp: "..."` comment at the end of the file to the
-  current timestamp
+  `| File | Links | Status | Priority | Assignee | Specs Reviewed | GitHub Issue |`
+- Fill each column from the file content, as well as you can
+  - Keep the `Status` of an existing row; set `draft` for a new idea
+  - Keep the `Priority` and `Specs Reviewed` of an existing row; for a new idea,
+    leave `Priority` empty and set `Specs Reviewed` to `no`
+- Sort all rows per `.claude/skills/research_idea.rules.md` `## Table Columns`
 
 # Conventions
 - Follow `.claude/skills/research_idea.rules.md`
@@ -42,5 +43,5 @@ argument-hint: "(no arguments)"
 
 # Verification
 - [ ] Every file in `<FILES>` has a row in the table
-- [ ] Rows are sorted by descending `Specs Complete`
-- [ ] The `// Last update timestamp: "..."` comment reflects the current time
+- [ ] Rows are sorted by `Priority`, then `Specs Reviewed`, then file name
+- [ ] No `Priority` or `Specs Reviewed` value of an existing row was changed

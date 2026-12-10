@@ -16,7 +16,7 @@ argument-hint: "<FILE>"
 - Read `# Examples` in `.claude/skills/research_idea.rules.md` for a worked example
 
 ## Apply the Template
-- Map the content of `<FILE>` onto the template sections (`Status`, `Core Idea`,
+- Map the content of `<FILE>` onto the template sections (`Specs`, `Core Idea`,
   `Formalization`, `Key Examples`, `Questions`, `Research Topics`, `Next steps`,
   `Implementation plan`, `References`)
 - Remove or fill every template placeholder bullet. Fill from the idea's own content
@@ -30,11 +30,11 @@ argument-hint: "<FILE>"
 - Follow `.claude/skills/research_idea.rules.md`
 
 # Constraints
-- Keep the file name and its status prefix. Formatting does not change status
+- Keep the file name. Formatting does not change the name or the status
 - Fit text in 85 character lines, per `.claude/skills/research_idea.rules.md`
 
 # Examples
-- `research/ideas/in_progress.RL_for_pickleball.md`
+- `research/ideas/RL_for_pickleball.md`
 
 # Verification
 - [ ] `<FILE>` follows the section order of

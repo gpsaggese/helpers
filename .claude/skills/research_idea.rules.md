@@ -5,18 +5,20 @@ naming, template, and the `README.md` tracking table
 
 ## Files
 
-- Each research idea is one file `research/ideas/<STATUS>.<Idea_Name>.md`
+- Each research idea is one file `research/ideas/<Idea_Name>.md`
 - The shared template is `.claude/templates/research_idea.template.md`
 - The tracking index is `research/ideas/README.md`
 
-## Status Prefixes
+## Status
 
-- `draft.*`: early-stage, incomplete idea
-- `ready.*`: specs are complete, work has not started
-- `in_progress.*`: actively being worked on
-- `done.*`: project is completed
-- Rename the file (change the prefix) when an idea's status changes; do not add a
-  separate status field only
+- The status of an idea lives only in the `Status` column of the
+  `research/ideas/README.md` table
+  - `draft`: early-stage, incomplete idea
+  - `ready`: specs are complete and people can start working on it
+  - `in progress`: actively being worked on
+  - `done`: project is completed
+- Do not encode the status in the file name (e.g., no `draft.` prefix)
+- When an idea's status changes, update the `Status` column and keep the file name
 
 # Writing Conventions
 
@@ -46,18 +48,19 @@ naming, template, and the `README.md` tracking table
 ## Table Columns
 
 - The table in `research/ideas/README.md` uses this column order:
-  `| File | Links | Status | Assignee | Specs Complete | GitHub Issue | Result |`
-- Sort rows by descending `Specs Complete`
-
-## Update Timestamp
-
-- The end of `research/ideas/README.md` carries a comment recording when the table
-  was last regenerated, e.g. `// Last update timestamp: "Aug 3 10:54"`
-- Update this comment whenever the table changes
-- Use the comment to find which idea files changed since the last update: any file in
-  `research/ideas/*.md` modified or added after that timestamp needs a table row
+  `| File | Links | Status | Priority | Assignee | Specs Reviewed | GitHub Issue |`
+- `Priority`: `high` or empty
+  - GP assigns it to mark the ideas most interesting and relevant to the current
+    research
+- `Specs Reviewed`: `yes` or `no`
+  - `yes` only when a human has reviewed the specs and the work can start
+- Only humans set `Priority` and `Specs Reviewed`
+  - A new row gets an empty `Priority` and `Specs Reviewed` set to `no`
+  - Never change these two values in an existing row
+- Sort rows by `Priority` (`high` first), then by `Specs Reviewed` (`yes` first),
+  then by file name
 
 # Examples
 
-- `research/ideas/in_progress.RL_for_pickleball.md`: a research idea fully formatted
+- `research/ideas/RL_for_pickleball.md`: a research idea fully formatted
   per the template

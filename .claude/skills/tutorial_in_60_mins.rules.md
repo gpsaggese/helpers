@@ -232,7 +232,7 @@
 ### Class Projects Already Built
 
 - `class_project/README.md`: how the "Learn X in 60 Minutes" class projects work
-- `class_project/project_descriptions/README.md`: tracking table with the status,
+- `tutorials/README.md`: tracking table with the status,
   authors, GitHub issue, and result dir of each proposal
 - `class_project/project_descriptions/{MSML610,DATA605}/<Tool>_Project_Description.md`:
   the proposal of each tool

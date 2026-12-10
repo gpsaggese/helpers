@@ -15,7 +15,7 @@ and the `README.md` tracking table
   - Use `_` instead of spaces, e.g., `Apache_Arrow` and not `Apache Arrow`
   - Keep the suffix `_Project_Description.md` exactly
 - The shared template is `.claude/templates/tutorial_specs.template.md`
-- The tracking index is `class_project/project_descriptions/README.md`
+- The tracking index is `tutorials/README.md`
 - The work of the students lands in
   `class_project/{msml610,data605}/<Session>/projects/`, where `<Session>` is the
   class session, e.g., `Fall2026`
@@ -73,7 +73,7 @@ and the `README.md` tracking table
 - Check the previous tutorials and projects before writing the spec:
   - Look in `tutorials/` for a dir of the tool or of a related tool, and read its
     `README.md`
-  - Look in `class_project/project_descriptions/README.md` and in the `Result` dirs
+  - Look in `tutorials/README.md` and in the `Result` dirs
     `class_project/{msml610,data605}/<Session>/projects/` for earlier work on the
     tool
   - Add the pointers to the dirs and to their `README.md` in the `# Tutorial`
@@ -197,7 +197,7 @@ and the `README.md` tracking table
 
 ## Table Columns
 
-- The MSML610 table in `class_project/project_descriptions/README.md` is under the
+- The MSML610 table in `tutorials/README.md` is under the
   heading `## MSML610: Advanced Machine Learning`
 - Use this column order:
   `| Project name | Status | Authors | GitHub Issue | Result | Session |`
