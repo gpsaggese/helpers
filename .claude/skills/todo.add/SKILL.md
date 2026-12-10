@@ -1,16 +1,17 @@
 ---
-description: Turn a problem description into a task in PR description format and place it in a todos.md
+description: Turn a problem description into a task from the todo issue template and place it in a todos.md
 model: sonnet
 argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 ---
 
 # Goal
 
-- Given a free-text description of a problem from the user, write a task whose body
-  follows the PR description template, so the task becomes the description of the PR
-  that fixes it
-- Propose the file (`<dir>/todos.md` or `todo_queue.md`), the H1 stage, and the H2
-  topic where the task belongs, then add it after the user confirms
+- Given a free-text description of a problem from the user, write a task that follows
+  the template `.claude/templates/todo_issue.template.md`, so the task can become a
+  GitHub issue
+- Propose the file `<dir>/todos.md`, the H1 stage, and the H2 topic where the task
+  belongs, then add it after the user confirms
+  - The file is an existing `todos.md` or a new one next to the code
 
 # No Confirm (`--no_confirm`)
 
@@ -21,9 +22,7 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 
 - `.claude/skills/todo.rules.md`: H1 stages, `## <Topic> (<Stage>)` topics, H3 tasks,
   and section "Component TODOs"
-- `.claude/templates/github_pr_description.template.md`: the sections of the task
-  body
-- `.claude/skills/github_pr.rules.md` section "Describe the PR With the Template"
+- `.claude/templates/todo_issue.template.md`: the header and the fields of the task
 
 # Workflow
 
@@ -35,7 +34,8 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
     `notes_to_pdf.py`, `invoke gh_watch`, `hmarkdown`, `.claude/skills/blog.*`
   - **Problem**: what is wrong or missing, and how it shows (error, log, command)
   - **Wish**: what the user wants instead, if stated
-  - **Urgency**: words like "blocking", "broken", "urgent", "asap"
+  - **Urgency**: words like "blocking", "broken", "urgent", "asap", which make the
+    importance `high`
 - Keep commands, error messages, paths, and log lines verbatim
 - If the text has no subject and no problem, ask the user. Do not invent one
 
@@ -49,11 +49,10 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
     > git rev-parse --show-toplevel
     > git submodule status
     ```
-- List every task file under the roots
+- List every `todos.md` under the roots
   ```bash
   > find <ROOT> -name todos.md -not -path "*/.git/*" -not -path "*/.venv/*" \
       -not -path "*/node_modules/*"
-  > ls <ROOT>/todo_queue.md
   ```
   - Skip a copy of a file inside a nested clone of a repo already searched, e.g.,
     `umd_classes1/helpers_root/...` when `notes1/helpers_root` is a root
@@ -66,28 +65,29 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 
 ## Check for Duplicates
 
-- Compare the problem with the H3 tasks of every candidate file
-- If a task already covers it, propose to extend that task instead of adding a new
-  one, quoting its title and file
+- Compare the problem with the H3 tasks of every `todos.md`
+- If a task in a `todos.md` already covers it, propose to extend that task instead of
+  adding a new one, quoting its title and file
   - **Good**:
     `Extend ### [ ] Improve invoke git_file_version in helpers_root/dev_scripts_helpers/git/todos.md`
 
 ## Choose the Location
 
 - Pick the file with the first rule that matches
-  - A file with an H2 topic equal to the subject (e.g., `## git_file_version`)
-  - The `todos.md` in the dir of the code of the subject, or in its nearest parent
-    dir inside the same repo
-  - `todo_queue.md`, under a topic of its `# ALL TOPICS`
-    - Per `.claude/skills/todo.rules.md`, never use a topic of `todo_queue.md` that
-      already has tasks in a component `todos.md`
+  - An existing `todos.md` with an H2 topic equal to the subject (e.g.,
+    `## git_file_version`)
+  - The `todos.md` in the dir of the code of the subject
+  - The `todos.md` in the nearest parent dir of the code, inside the same repo
+    - Propose a new `todos.md` in the dir of the code as the second candidate
+  - A new `todos.md` in the dir of the code, when no dir from the code up to the repo
+    root has one
+- If the subject has no code dir (e.g., a general problem), ask the user for the dir
 - Pick the topic
   - Reuse an existing H2 topic of the file when it fits
   - Otherwise propose a new topic named after the subject (e.g., the script name),
-    and flag it as new
-    - In `todo_queue.md`, a new topic must also go in `# ALL TOPICS`: ask first
+    and flag it as new and not in `# ALL TOPICS`, so the user can add it there
 - Pick the stage
-  - `# HIGH PRIORITY` if the text signals urgency
+  - `# HIGH PRIORITY` if the importance of the task is `high`
   - `# BACKLOG` otherwise
   - Never `# IN PROGRESS`, unless the user says the work started
 - Rank up to 3 candidate locations and give a one-line reason for each
@@ -95,25 +95,28 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 
 ## Write the Task
 
-- Write the header as `### [ ] <Title>`
-  - `<Title>` is an imperative phrase under 10 words that can become the issue title,
-    e.g., `### [ ] Make notes_to_pdf.py fail on missing images`
-- Write the body with the sections of the template
-  `.claude/templates/github_pr_description.template.md`, in the same order
-  - Demote each section from `##` to `####`, since `##` is a topic and `###` a task
-    in a todo file
-  - Drop the `<!-- Generated by ... -->` line of the template
-  - Keep the template limits: bullets, at most 50 words per section
-- Fill the sections for the future PR
-  - **What**: the change to make
-  - **Why**: the problem, with the verbatim error, command, or log in a fenced block
-  - **How It Works**: the proposed approach and the files to touch, found in "Find
-    the Candidate Files"
-  - **Decisions**: the open choices, with the options
-  - **Evidence**: the tests to add and the command that proves the fix
-  - **Not in This PR**: what to leave out, to keep the PR small
-  - **Questions for Reviewers**: what the text leaves unclear
-- Write `TBD: <what is missing>` for a section that the text does not inform. Do not
+- Follow the template `.claude/templates/todo_issue.template.md`
+- Write the header as `### [ ] <Title>`, not `# [ ] <Title>` as in the template,
+  since in a todo file `#` is a stage, `##` a topic, and `###` a task
+  - `<Title>` is an imperative phrase under 10 words that can become the issue title
+  - **Bad**: `### [ ] notes_to_pdf.py problem with images`
+  - **Good**: `### [ ] Make notes_to_pdf.py fail on missing images`
+- Pick one value for each choice field, and drop the brackets
+  - **Bad**: `- **Type**: [feature|bug|improvement|cosmetic]`
+  - **Good**: `- **Type**: bug`
+  - Infer **Importance** from the urgency and the impact of the problem, and **Fix
+    complexity** from the number of files and components to change
+  - Set **Ready** to `yes` if the task has no `TBD` and can be executed without
+    asking the user, `no` otherwise
+- Fill **Description** from the input text: what the problem is, where it shows up,
+  and why it matters
+- Fill **Solution** with the proposed fix, the files to change found in "Find the
+  Candidate Files", and the test or command that proves the fix
+- Write **Description** and **Solution** in at most 2 lines each, and each line in at
+  most 85 chars, indent included
+  - Quote a short error, command, or path verbatim in backticks; do not add a fenced
+    block
+- Write `TBD: <what is missing>` for a part that the text does not inform. Do not
   invent behavior, file names, or results
 - Follow `.claude/skills/markdown.rules.md` and `.claude/skills/text.rules.md`
 
@@ -126,7 +129,7 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
     ``- Generated by `.claude/skills/todo.add/SKILL.md` ``
   - Add the section `## Location` with the ranked candidates, each as
     ```text
-    <FILE> -> # <Stage> -> ## <Topic> (<Stage>) [new topic]: <reason>
+    <FILE> [new file] -> # <Stage> -> ## <Topic> (<Stage>) [new topic]: <reason>
     ```
   - Add the section `## Task` with the task in a fenced `markdown` block
 - Print the location list and the task, then wait for the user to confirm, pick
@@ -134,15 +137,13 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 
 ## Add the Task
 
-- After the confirmation, insert the task in the chosen file
+- After the confirmation, insert the task in the chosen `todos.md`
+  - If the file is new, create it with the format of `.claude/skills/todo.rules.md`
+    section "Component TODOs": only the H1 of the stage, the H2, and the task
   - Append the task at the end of `## <Topic> (<Stage>)` under `# <Stage>`
-  - If the H2 is missing, create it
-    - In `todo_queue.md`, in the order of `# ALL TOPICS`
-    - In a `todos.md`, at the end of the H1 section
+  - If the H2 is missing, create it at the end of the H1 section
   - If the H1 is missing, create it in the order IN PROGRESS, HIGH PRIORITY, BACKLOG,
     ICEBOX
-  - In `todo_queue.md`, add a new topic to `# ALL TOPICS` only if the user approved
-    it
   - Leave a blank line before and after the task, and change no other line
 - If the file is new, run `git add <FILE>` from its repo. Do not commit
 - Do not `git add` the proposal file
@@ -150,8 +151,8 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 # Ask User
 
 - The text has no subject or no problem
+- The subject has no code dir
 - No location rule matches, or two candidates tie
-- A new topic for `todo_queue.md`
 - The proposed location and task, before any edit (skipped with `--no_confirm`)
 
 # Report
@@ -163,14 +164,17 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 
 - [ ] The output file is `todo.add.<INPUT_REF>.md` in the current dir, and it has the
       line `Generated by .claude/skills/todo.add/SKILL.md`
-- [ ] The task header is `### [ ] <Title>`, and the body has the sections of
-      `.claude/templates/github_pr_description.template.md` as `####` headers, in
-      order
+- [ ] The task header is `### [ ] <Title>`, and the body has every field of
+      `.claude/templates/todo_issue.template.md`, in order, with one value for each
+      choice field
+- [ ] **Description** and **Solution** have at most 2 lines each, and no line is
+      longer than 85 chars
+- [ ] **Ready** is `no` if the task has a `TBD`
 - [ ] Every fact in the task comes from the input text or from the repo; the unknown
       parts say `TBD`
-- [ ] The task sits under `## <Topic> (<Stage>)` under `# <Stage>`, and in
-      `todo_queue.md` the bare topic is in `# ALL TOPICS`
+- [ ] The task is in a `todos.md` under `## <Topic> (<Stage>)` under `# <Stage>`
 - [ ] No line of the target file other than the new task (and new headers) changed:
       check with `git diff <FILE>`
+- [ ] A new `todos.md` is added to git
 - [ ] No edit happened before the user confirmed, unless `--no_confirm`
 - [ ] `--no_confirm`: no question was asked, and each skipped action has a reason

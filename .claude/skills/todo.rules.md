@@ -66,8 +66,10 @@
   - ...
   - ...
   ```
-- To turn a problem description into a task, in the PR description format and in
-  the right file, use `.claude/skills/todo.add/SKILL.md`
+- Write the body of a task following the template
+  `.claude/templates/todo_issue.template.md`, with the header demoted to `###`
+- To turn a problem description into a task, placed in the right file, use
+  `.claude/skills/todo.add/SKILL.md`
 - The marker of a task follows `.claude/skills/plan.rules.md` section "Mark the
   Status": `[ ]` not started, `[.]` in progress, `[x]` done, `[F]` failed
 - To execute the first task marked `[ ]` of a TODO file, use

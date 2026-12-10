@@ -114,6 +114,19 @@ dev_scripts_helpers/repo_checks/todos.md
 
 ### [ ] Split the code from helpers_root/helpers/lib_tasks/lib_tasks_gh.py
 
+### [ ] Find and describe an author's open PRs and branches
+
+- **Type**: feature
+- **Importance**: medium
+- **Fix complexity**: medium
+- **Ready**: no
+- **Description**:
+  - No tool lists an author's open PRs and local / remote branches in `helpers`,
+    `notes`, and `umd_classes` (TBD: its GitHub repo), and their diff vs `master`
+- **Solution**:
+  - Add `github/gh_author_branches.py` + skill to list them, flag those that differ
+    from `master`, and run `/github_pr.describe` on them (TBD: branches with no PR)
+
 ## sync_gh_issue_labels.py (BACKLOG)
 
 ### [ ] Clean up documentation
