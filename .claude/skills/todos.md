@@ -1,7 +1,5 @@
 # IN PROGRESS
 
-## task (IN PROGRESS)
-
 ### [.] Add a flow to run agents on GitHub
 
 ### [.] Switch task to gh stacked PR flow
@@ -35,8 +33,6 @@ https://docs.github.com/en/pull-requests/get-started/about-stacked-prs
 - Have a mechanism to restack all the PRs by propagating the changes across the stack
 
 # BACKLOG
-
-## task (BACKLOG)
 
 ### [ ] Add a loop around the task list
 

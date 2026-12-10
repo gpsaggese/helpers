@@ -1,7 +1,5 @@
 # BACKLOG
 
-## Standardize executable CLI interfaces (BACKLOG)
-
 ### [ ] Clean up all the messy interfaces
 
     use_host_tools,

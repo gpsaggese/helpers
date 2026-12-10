@@ -1,7 +1,5 @@
 # BACKLOG
 
-## Documentation (BACKLOG)
-
 ### [ ] Reorganize / review docs/.
 docs/reorg.txt
 Use /text.merge_into
@@ -189,8 +187,6 @@ https://docs.google.com/document/d/1VvGxmBugHiIiZ5K_EX7KjZlJ-3lDyCdNAJrzUp39bSs
   - All the readme_files
 
 # ICEBOX
-
-## Documentation (ICEBOX)
 
 ### [ ] Consider splitting execs in documentation
 

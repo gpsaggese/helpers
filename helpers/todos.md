@@ -1,7 +1,5 @@
 # BACKLOG
 
-## Cache (BACKLOG)
-
 ### [ ] Add a mode --cache_mode TRACE_CACHE
 - to show the behavior of the cache (e.g., warning when there are cache hits),
   maybe different colors

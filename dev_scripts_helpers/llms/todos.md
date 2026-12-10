@@ -1,7 +1,5 @@
 # BACKLOG
 
-## llm tooling (BACKLOG)
-
 ### [ ] Add support for nitro models and reasoning in llm_cli and in cc
 
 ```

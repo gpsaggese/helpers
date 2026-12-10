@@ -1,7 +1,5 @@
 # BACKLOG
 
-## gen_book_chapters.py (BACKLOG)
-
 ### [ ] Improve Generating Book
 
 #### The old flow

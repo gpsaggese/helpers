@@ -1,7 +1,5 @@
 # BACKLOG
 
-## linters2/lint.py (BACKLOG)
-
 ### [ ] Find all the dangling links
 > find . -type l ! -exec test -e {} \; -print
 
@@ -15,8 +13,6 @@ Profile to understand what's happening
 Bigger chunks?
 
 # ICEBOX
-
-## linters2/lint.py (ICEBOX)
 
 ### [ ] Get dockerized_ty to work
 
