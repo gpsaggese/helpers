@@ -66,6 +66,8 @@
   - ...
   - ...
   ```
+- To turn a problem description into a task, in the PR description format and in
+  the right file, use `.claude/skills/todo.add/SKILL.md`
 
 ## Component TODOs
 
