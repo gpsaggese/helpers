@@ -163,6 +163,12 @@ tmp.diff.sh
 
 > invoke pytest_repro
 
+### [.] Audit of unit tests
+
+- Figure out what are the tests that are runned locally but not in the CI
+
+audit.ci_tests.md
+
 # HIGH PRIORITY
 
 ## Build system (HIGH PRIORITY)

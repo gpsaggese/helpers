@@ -255,6 +255,13 @@ dev_scripts_helpers/documentation/notes_to_pdf.py
 
 ### [ ] Use a better name than tmp.open_md.pandoc.html
 
+### [ ] Improve open_md.py
+  - [ ] Fix the options
+  - [ ] -d research/Estimate_academic_paper_quality/docs or
+    research/Estimate_academic_paper_quality/
+    create a dir with all the html connected to each other and links to file outside
+  - [ ] 
+
 # ICEBOX
 
 ## run_latex.py (ICEBOX)
