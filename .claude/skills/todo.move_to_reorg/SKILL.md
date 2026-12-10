@@ -37,8 +37,9 @@ argument-hint: "[--only_plan]"
   section. Ignore `// <group>` comment lines: they are visual grouping, not topics
 - Record the H1 stage headers in the file (e.g. `# IN PROGRESS`,
   `# HIGH PRIORITY`, `# BACKLOG`, `# ICEBOX`). These are the only valid
-  move targets: `# COMPONENT TODOS` and `# ALL TOPICS` are not
-- Record the topics listed in `# COMPONENT TODOS` and their `<dir>/todos.md` files
+  move target: `# ALL TOPICS` is not
+- Find every component `<dir>/todos.md` in the repo (see `.claude/skills/todo.rules.md`
+  section "Component TODOs") and record the topics each one holds
 
 ## Find the Tasks to Reorg
 
@@ -90,7 +91,7 @@ argument-hint: "[--only_plan]"
     - If that H2 does not exist under the target H1, create it at the end of the
       section
     - Keep tasks for the same topic together under one header
-    - If `<Topic>` is listed in `# COMPONENT TODOS`, append the block to that
+    - If `<Topic>` is held by a component `<dir>/todos.md`, append the block to that
       component file instead, under the same `## <Topic> (<Stage>)` header, and
       `git add` the file
 

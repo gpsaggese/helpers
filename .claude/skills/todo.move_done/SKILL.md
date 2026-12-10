@@ -7,7 +7,7 @@ argument-hint: "(no arguments)"
 # Goal
 
 - Find every top-level completed task (`### [x] <Title>`) in `todo_queue.md` and in
-  each component file listed in its `# COMPONENT TODOS` section
+  each component `<dir>/todos.md` found in the repo (`find . -name todos.md`)
 - Move each into `DONE.md`, under the same `## <Topic>` headers as the
   `# ALL TOPICS` section of `todo_queue.md`
 - Leave in-progress (`[ ]`, `[.]`) tasks and nested checklist items untouched
@@ -28,7 +28,7 @@ argument-hint: "(no arguments)"
 ## Find Completed Tasks
 
 - Find every H3 header matching exactly `### [x] <Title>` in `todo_queue.md` and in
-  each `<dir>/todos.md` listed in its `# COMPONENT TODOS` section
+  each component `<dir>/todos.md`
   - Do NOT move `### [ ]`, `### [.]`, or other markers
   - Do NOT move nested items like `- [x] ...`: they are subtask progress in a task
     that is not done

@@ -1,5 +1,5 @@
 ---
-description: Move the tasks of some topics from todo_queue.md into a <dir>/todos.md next to the code, leaving a pointer in the # COMPONENT TODOS section
+description: Move the tasks of some topics from todo_queue.md into a <dir>/todos.md next to the code
 model: haiku
 argument-hint: "<dir> <topic>[,<topic>...]"
 ---
@@ -9,12 +9,11 @@ argument-hint: "<dir> <topic>[,<topic>...]"
 - Move every task of the given topics, in all stages, from `todo_queue.md` into
   `<dir>/todos.md`
 - Keep the stages, topics, markers, and task bodies unchanged
-- Leave one pointer per file in the `# COMPONENT TODOS` section of `todo_queue.md`
 
 # References
 
 - `.claude/skills/todo.rules.md` section "Component TODOs": defines the format of
-  `<dir>/todos.md` and of the pointer
+  `<dir>/todos.md`
 
 # Workflow
 
@@ -45,31 +44,25 @@ argument-hint: "<dir> <topic>[,<topic>...]"
 ## Update the Queue
 
 - Cut the moved sections from `todo_queue.md`, closing the blank line gaps
-- Add or extend the pointer in the `# COMPONENT TODOS` section, placed right before
-  `# ALL TOPICS`, as one line per file
-  ```
-  - [`<dir>/todos.md`](<dir>/todos.md): <topic>, <topic>
-  ```
+- Do not add a pointer: the component files are found with `find . -name todos.md`
 - Never change `# ALL TOPICS`: the topics stay canonical there and in `DONE.md`
 
 # Ask User
 
 - A topic not in `# ALL TOPICS`
 - A `<dir>` that does not exist or is outside the repos the user works in
-- A topic already listed under a different file in `# COMPONENT TODOS`
+- A topic that already has tasks in a different component `todos.md`
 
 # Report
 
 - List each moved section as `<Topic> (<Stage>): <N> tasks -> <dir>/todos.md`
-- State the pointer line added or updated
 
 # Verification
 
 - [ ] No `## <Topic> (<Stage>)` header of a moved topic remains in `todo_queue.md`
 - [ ] Every line of the moved sections is in `<dir>/todos.md`, and no other line of
-      `todo_queue.md` changed, besides the pointer
+      `todo_queue.md` changed
 - [ ] The task count in `<dir>/todos.md` equals the count removed from the queue
 - [ ] `<dir>/todos.md` has no `# ALL TOPICS`, and every H2 is `## <Topic> (<Stage>)`
       under the H1 of that stage
-- [ ] The pointer lists exactly the topics held by the file
 - [ ] `<dir>/todos.md` is added to git

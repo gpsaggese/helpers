@@ -27,9 +27,9 @@ argument-hint: "(no arguments)"
 - Read `.claude/skills/todo.rules.md`
 - Identify the H1 stage headers in `todo_queue.md` (e.g., `# IN PROGRESS`,
   `# HIGH PRIORITY`, `# BACKLOG`, `# ICEBOX`, `# ALL TOPICS`)
-- Never touch the `# ALL TOPICS` or `# COMPONENT TODOS` sections in this skill
-- Run the skill once per file: `todo_queue.md`, then each component file listed in
-  its `# COMPONENT TODOS` section
+- Never touch the `# ALL TOPICS` section in this skill
+- Run the skill once per file: `todo_queue.md`, then each component `<dir>/todos.md`
+  found in the repo (`find . -name todos.md`)
 
 ## Phase 1: Refile Mislabeled H2 Topics
 

@@ -15,9 +15,6 @@
   # ICEBOX
   <Tasks that are low priority or not completely specified>
 
-  # COMPONENT TODOS
-  <Pointers to the `<dir>/todos.md` files that hold the tasks of a component>
-
   # ALL TOPICS
   <Contains a list of all the possible H2 topics, separated by // in mega-topics>
   ```
@@ -79,15 +76,14 @@
   - It has no `# ALL TOPICS`: the bare topic names are the ones in `todo_queue.md`
   - Completed tasks are moved to `DONE.md` by `todo.move_done`, as for
     `todo_queue.md`
-- `todo_queue.md` has a `# COMPONENT TODOS` section with one pointer per file,
-  listing the topics it holds, e.g.,
+- `todo_queue.md` has no list of the component files: to get the full list of
+  tasks, find every `todos.md` in the repo and its submodules
   ```
-  # COMPONENT TODOS
-
-  - [`dev_scripts_helpers/documentation/todos.md`](dev_scripts_helpers/documentation/todos.md): notes_to_pdf.py, lint_text.py
+  > find . -name todos.md
   ```
-- A topic listed in `# COMPONENT TODOS` has no `## <Topic> (<Stage>)` header in
+- A topic that has tasks in a component file has no `## <Topic> (<Stage>)` header in
   `todo_queue.md`: its new tasks go in the component file
+  - To find the file of a topic, search the `todos.md` files for `## <Topic> (`
 - To move the tasks of a topic into a component file, use
   `.claude/skills/todo.split_to_dirs/SKILL.md`
 

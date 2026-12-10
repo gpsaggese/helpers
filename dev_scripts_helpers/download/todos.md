@@ -5,8 +5,11 @@
 ### [.] Improve Bookmark flow
 
 - PR: `HelpersTask1354_Improve_bookmarking_flow`
+- Worktree: `~/src/helpers_worktree_1354`
+  - `~/go_helpers --index _worktree_1354`
 
 dev_scripts_helpers/download/update_bookmarks.sh
+dev_scripts_helpers/download/README.md
 
 Add the info
 
