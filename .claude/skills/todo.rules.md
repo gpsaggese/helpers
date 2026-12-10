@@ -71,5 +71,5 @@
 
 - The `DONE.md` contains all the tasks that were completed
 - It uses the same organization of H2 markdowns as in `# ALL TOPICS` in
-  `ai_task_queue.md`
+  `todo_queue.md`
 - Only tasks marked as completed can be there `### [x] <Title>`

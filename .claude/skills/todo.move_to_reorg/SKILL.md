@@ -1,12 +1,12 @@
 ---
-description: Move tasks out of ai_task_queue.md's TO REORG section into the right H1 stage and H2 topic, using an optional Priority tag, after user confirmation
+description: Move tasks out of todo_queue.md's TO REORG section into the right H1 stage and H2 topic, using an optional Priority tag, after user confirmation
 model: haiku
 argument-hint: "[--only_plan]"
 ---
 
 # Goal
 
-- Find every H3 task under `# TO REORG` in `ai_task_queue.md`
+- Find every H3 task under `# TO REORG` in `todo_queue.md`
 - For each task, find its target H1 stage (from an optional `- Priority: <Stage>`
   line in the body, default `# BACKLOG`) and its target H2 topic (from the
   `# ALL TOPICS` list)
@@ -33,10 +33,10 @@ argument-hint: "[--only_plan]"
 ## Load the Conventions
 
 - Read `.claude/skills/todo.rules.md`
-- Record the ordered `## <Topic>` headers in `ai_task_queue.md`'s `# ALL TOPICS`
+- Record the ordered `## <Topic>` headers in `todo_queue.md`'s `# ALL TOPICS`
   section. Ignore `// <group>` comment lines: they are visual grouping, not topics
 - Record the H1 stage headers in the file (e.g. `# IN PROGRESS`,
-  `# BACKLOG - HIGH PRIORITY`, `# BACKLOG`, `# ICEBOX`). These are the only valid
+  `# HIGH PRIORITY`, `# BACKLOG`, `# ICEBOX`). These are the only valid
   move targets
 
 ## Find the Tasks to Reorg
@@ -49,7 +49,7 @@ argument-hint: "[--only_plan]"
 
 - Find a `- Priority: <Stage>` line anywhere in the task body
   - Match `<Stage>` case-insensitively to an existing H1 stage (e.g. `Icebox` ->
-    `# ICEBOX`, `High Priority` -> `# BACKLOG - HIGH PRIORITY`, `Backlog` ->
+    `# ICEBOX`, `High Priority` -> `# HIGH PRIORITY`, `Backlog` ->
     `# BACKLOG`, `In Progress` -> `# IN PROGRESS`)
   - If `<Stage>` does not clearly match an H1, do not guess. List the task and ask
     the user which H1 stage to use
@@ -75,7 +75,7 @@ argument-hint: "[--only_plan]"
 - Flag any task whose stage came from the default (no `Priority:` tag). It is a
   guess, not a tag-driven placement
 - Stop and wait for explicit confirmation of the whole list, or corrections, before
-  any edit to `ai_task_queue.md`
+  any edit to `todo_queue.md`
 
 ## Execute the Moves
 

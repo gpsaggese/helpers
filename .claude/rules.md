@@ -72,7 +72,12 @@ Based on the files that you need to operate, read and follow the corresponding r
 ## TODO Files
 
 - For a TODO / task queue file organized by execution stage (e.g.,
-  `ai_task_queue.md`) you MUST follow `.claude/skills/todo.rules.md`
+  `todo_queue.md`) you MUST follow `.claude/skills/todo.rules.md`
+
+## Git
+
+- For summarizing changes as a commit message you MUST follow
+  `.claude/skills/git.rules.md`
 
 ## GitHub
 

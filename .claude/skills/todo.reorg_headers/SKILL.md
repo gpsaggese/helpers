@@ -1,13 +1,13 @@
 ---
-description: Reorganize ai_task_queue.md .md so every H2 topic matches ALL TOPICS and every H3 task sits under the right topic, keeping its H1 stage
+description: Reorganize todo_queue.md .md so every H2 topic matches ALL TOPICS and every H3 task sits under the right topic, keeping its H1 stage
 model: haiku
 argument-hint: "(no arguments)"
 ---
 
 # Goal
 
-- Align the H2 topic headers in `ai_task_queue.md` with the canonical list in
-  `ai_task_queue.md`'s `# ALL TOPICS` section
+- Align the H2 topic headers in `todo_queue.md` with the canonical list in
+  `todo_queue.md`'s `# ALL TOPICS` section
 - Fold in stray H2 topics: add them to `# ALL TOPICS` in the right place, or merge
   them into an existing topic
 - Move each H3 task under the correct H2 topic, without moving it out of its H1
@@ -25,12 +25,12 @@ argument-hint: "(no arguments)"
 ## Load the Conventions
 
 - Read `.claude/skills/todo.rules.md`
-- Read `ai_task_queue.md`'s `# ALL TOPICS` section; record the ordered list of
+- Read `todo_queue.md`'s `# ALL TOPICS` section; record the ordered list of
   `## <Topic>` headers. The `// <group>` comments mark group boundaries, not topics
 
 ## Reconcile the Topic Taxonomy
 
-- For every other H1 stage in `ai_task_queue.md` (`IN PROGRESS`, `HIGH PRIORITY`,
+- For every other H1 stage in `todo_queue.md` (`IN PROGRESS`, `HIGH PRIORITY`,
   `BACKLOG`, `ICEBOX`, ...) list its H2 headers
 - For each H2 header, check whether it matches (case-insensitively) an ALL TOPICS
   entry
@@ -80,7 +80,7 @@ argument-hint: "(no arguments)"
 
 # Verification
 
-- [ ] Every H2 header remaining in `ai_task_queue.md` (outside `# ALL TOPICS`)
+- [ ] Every H2 header remaining in `todo_queue.md` (outside `# ALL TOPICS`)
       matches an entry in `# ALL TOPICS`
 - [ ] No H2 header is left with zero H3 tasks under it
 - [ ] Every H3 task still sits under the same H1 stage/section it started in
