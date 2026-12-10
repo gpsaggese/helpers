@@ -13,11 +13,223 @@ import os
 from typing import Any, Dict, List, Optional
 
 import asana
-import asana.rest as arest
 import dateutil.parser as dateutil_parser
 import pandas as pd
+import tqdm
+
+import helpers.hdbg as hdbg
 
 _LOG = logging.getLogger(__name__)
+
+
+# #############################################################################
+# Project stats
+# #############################################################################
+
+
+# Task fields needed to compute the project stats.
+_PROJECT_TASK_FIELDS = (
+    "name,created_at,created_by.name,completed_at,completed_by.name,"
+    "assignee.name,num_subtasks"
+)
+# Story subtypes that are not an update: closing a task is counted as `closed`.
+_NON_UPDATE_STORY_SUBTYPES = ["marked_complete"]
+# Time after creating a task in which the stories of its creator (e.g., adding
+# the task to a project, assigning it) are part of filing it, not updates.
+_FILING_WINDOW = pd.Timedelta(minutes=5)
+# Metrics counted for each person.
+PROJECT_STATS_METRICS = ["filed", "assigned", "updated", "closed"]
+
+
+def _to_month(timestamp: str) -> str:
+    """
+    Convert an Asana UTC timestamp into its month.
+
+    E.g., `2026-11-24T07:57:02.080Z` -> `2026-11`
+
+    :param timestamp: ISO 8601 timestamp returned by the Asana API
+    :return: month as `YYYY-MM`
+    """
+    month = pd.Timestamp(timestamp).strftime("%Y-%m")
+    return month
+
+
+def _is_filing_story(task: Dict[str, Any], story: Dict[str, Any]) -> bool:
+    """
+    Return whether a story is part of filing a task, instead of an update.
+
+    The creator of a task often sets it up right after creating it (e.g.,
+    adding it to a project, assigning it, adding collaborators), and Asana
+    records each change as a story.
+
+    :param task: task with the fields in `_PROJECT_TASK_FIELDS`
+    :param story: story of the task with an author
+    :return: whether the creator of the task wrote the story within
+        `_FILING_WINDOW` from the creation of the task
+    """
+    is_creator = (
+        task.get("created_by") is not None
+        and story["created_by"]["name"] == task["created_by"]["name"]
+    )
+    delay = pd.Timestamp(story["created_at"]) - pd.Timestamp(task["created_at"])
+    is_filing = is_creator and delay <= _FILING_WINDOW
+    return is_filing
+
+
+def build_project_events(
+    tasks: List[Dict[str, Any]],
+    stories_by_task: Dict[str, List[Dict[str, Any]]],
+) -> pd.DataFrame:
+    """
+    Build the events of people acting on the tasks of a project.
+
+    Each event is a person acting on a task in a month (UTC):
+    - `filed`: the person created the task
+    - `assigned`: the task was assigned to the person, by anyone, including at
+      creation. A task reassigned to someone else still counts for the person
+      in the month they got it. A task whose stories don't record its
+      assignment counts for its current assignee in the month it was created
+    - `updated`: the person authored a story on the task, i.e., a comment or a
+      change (e.g., assignee, section, due date, custom field). These stories
+      are not updates:
+      - Marking the task complete, since it is counted as `closed`
+      - The stories of the creator while filing the task, see
+        `_is_filing_story()`
+      - The stories without an author (e.g., from rules and integrations)
+    - `closed`: the person marked the task complete (who closed it, not the
+      assignee). A task reopened later is not closed
+
+    A person acting many times on a task in a month is a single event.
+
+    :param tasks: tasks with the fields in `_PROJECT_TASK_FIELDS`
+    :param stories_by_task: task GID to the stories of the task, with the
+        fields `created_at`, `created_by.name`, `resource_subtype`, and
+        `assignee.name`
+    :return: events with one row per person, month, metric, and task
+        ```
+          person    month    metric task_gid
+        0  Alice  2026-11     filed      101
+        1    Bob  2026-12    closed      101
+        2    Bob  2026-11  assigned      101
+        3    Bob  2026-11   updated      101
+        ```
+    """
+    rows = []
+    for task in tasks:
+        task_gid = task["gid"]
+        # Add the person who created the task.
+        if task.get("created_by"):
+            person = task["created_by"]["name"]
+            month = _to_month(task["created_at"])
+            rows.append((person, month, "filed", task_gid))
+        # Add the person who closed the task.
+        if task.get("completed_at") and task.get("completed_by"):
+            person = task["completed_by"]["name"]
+            month = _to_month(task["completed_at"])
+            rows.append((person, month, "closed", task_gid))
+        assignees = set()
+        for story in stories_by_task[task_gid]:
+            month = _to_month(story["created_at"])
+            # Add the person the task was assigned to.
+            if story.get("resource_subtype") == "assigned" and story.get(
+                "assignee"
+            ):
+                person = story["assignee"]["name"]
+                rows.append((person, month, "assigned", task_gid))
+                assignees.add(person)
+            # Add the person who updated the task.
+            if not story.get("created_by"):
+                continue
+            if story.get("resource_subtype") in _NON_UPDATE_STORY_SUBTYPES:
+                continue
+            if _is_filing_story(task, story):
+                continue
+            person = story["created_by"]["name"]
+            rows.append((person, month, "updated", task_gid))
+        # Add the current assignee, when no story records the assignment.
+        if task.get("assignee") and task["assignee"]["name"] not in assignees:
+            person = task["assignee"]["name"]
+            month = _to_month(task["created_at"])
+            rows.append((person, month, "assigned", task_gid))
+    columns = ["person", "month", "metric", "task_gid"]
+    events = pd.DataFrame(rows, columns=columns)
+    events = events.drop_duplicates().reset_index(drop=True)
+    return events
+
+
+def find_project_gid(projects: List[Dict[str, Any]], project_name: str) -> str:
+    """
+    Find the GID of the project with a name, ignoring the case.
+
+    :param projects: projects with the fields `gid` and `name`
+    :param project_name: name of the project (e.g., `Noesis`)
+    :return: GID of the only project with the name
+    """
+    matches = [
+        project
+        for project in projects
+        if project["name"].lower() == project_name.lower()
+    ]
+    hdbg.dassert_eq(
+        len(matches),
+        1,
+        "Found %s projects named '%s', instead of 1: %s",
+        len(matches),
+        project_name,
+        matches,
+    )
+    project_gid = str(matches[0]["gid"])
+    return project_gid
+
+
+def compute_person_month_stats(
+    events: pd.DataFrame, metric: str
+) -> pd.DataFrame:
+    """
+    Count the tasks of a metric per person and month.
+
+    :param events: events from `build_project_events()`
+    :param metric: metric in `PROJECT_STATS_METRICS` (e.g., `filed`)
+    :return: number of tasks per person (rows) and month (columns), with a
+        `total` column for the entire period
+        ```
+        month   2026-11  2026-12  total
+        person
+        Alice         2        1      2
+        ```
+        `total` counts distinct tasks, so it can be less than the sum of the
+        months (e.g., a task updated in two months is counted once)
+    """
+    hdbg.dassert_in(metric, PROJECT_STATS_METRICS)
+    metric_events = events[events["metric"] == metric]
+    stats = metric_events.pivot_table(
+        index="person",
+        columns="month",
+        values="task_gid",
+        aggfunc="nunique",
+        fill_value=0,
+    )
+    stats["total"] = metric_events.groupby("person")["task_gid"].nunique()
+    return stats
+
+
+def compute_person_stats(events: pd.DataFrame) -> pd.DataFrame:
+    """
+    Count the tasks of each metric per person over the entire period.
+
+    :param events: events from `build_project_events()`
+    :return: number of tasks per person (rows) and metric (columns)
+        ```
+        metric  filed  assigned  updated  closed
+        person
+        Alice       2         1        3       1
+        ```
+    """
+    stats = events.groupby(["person", "metric"])["task_gid"].nunique()
+    stats = stats.unstack(fill_value=0)
+    stats = stats.reindex(columns=PROJECT_STATS_METRICS, fill_value=0)
+    stats.columns.name = "metric"
+    return stats
 
 
 # #############################################################################
@@ -182,63 +394,56 @@ class EnhancedAsanaAnalytics:
         else:
             user_gid = user_identifier
         _LOG.info("Fetching detailed tasks for user GID: %s", user_gid)
-        try:
-            # Define query parameters for task retrieval with extended fields.
-            opts = {
-                "assignee": user_gid,
-                "workspace": workspace_gid,
-                "opt_fields": (
-                    "name,completed,completed_at,created_at,modified_at,"
-                    "projects.name,projects.gid,num_subtasks,memberships.section.name,"
-                    "custom_fields,custom_fields.name,custom_fields.display_value,"
-                    "custom_fields.number_value,due_on,due_at,start_on,"
-                    "assignee.name,tags.name"
-                ),
-            }
-            # Fetch all tasks for the user.
-            _LOG.debug("Querying Asana API for detailed tasks...")
-            tasks = self.tasks_api.get_tasks(opts)
-            # Convert to list if generator.
-            tasks_list = list(tasks) if tasks else []
-            _LOG.info(
-                "Retrieved %d tasks from API for user GID: %s",
-                len(tasks_list),
-                user_gid,
+        # Define query parameters for task retrieval with extended fields.
+        opts = {
+            "assignee": user_gid,
+            "workspace": workspace_gid,
+            "opt_fields": (
+                "name,completed,completed_at,created_at,modified_at,"
+                "projects.name,projects.gid,num_subtasks,memberships.section.name,"
+                "custom_fields,custom_fields.name,custom_fields.display_value,"
+                "custom_fields.number_value,due_on,due_at,start_on,"
+                "assignee.name,tags.name"
+            ),
+        }
+        # Fetch all tasks for the user.
+        _LOG.debug("Querying Asana API for detailed tasks...")
+        tasks = self.tasks_api.get_tasks(opts)
+        # Convert to list if generator.
+        tasks_list = list(tasks) if tasks else []
+        _LOG.info(
+            "Retrieved %d tasks from API for user GID: %s",
+            len(tasks_list),
+            user_gid,
+        )
+        # Make start_date and end_date timezone-aware if they aren't already.
+        if start_date and start_date.tzinfo is None:
+            start_date = start_date.replace(tzinfo=datetime_lib.UTC)
+        if end_date and end_date.tzinfo is None:
+            end_date = end_date.replace(tzinfo=datetime_lib.UTC)
+        # Filter tasks by date range if specified.
+        filtered_tasks = []
+        for task in tasks_list:
+            # Parse creation date.
+            created_at = (
+                dateutil_parser.parse(task["created_at"])
+                if task.get("created_at")
+                else None
             )
-            # Make start_date and end_date timezone-aware if they aren't already.
-            if start_date and start_date.tzinfo is None:
-                start_date = start_date.replace(tzinfo=datetime_lib.timezone.utc)
-            if end_date and end_date.tzinfo is None:
-                end_date = end_date.replace(tzinfo=datetime_lib.timezone.utc)
-            # Filter tasks by date range if specified.
-            filtered_tasks = []
-            for task in tasks_list:
-                # Parse creation date.
-                created_at = (
-                    dateutil_parser.parse(task["created_at"])
-                    if task.get("created_at")
-                    else None
-                )
-                # Apply start date filter.
-                if start_date and created_at and created_at < start_date:
-                    continue
-                # Apply end date filter.
-                if end_date and created_at and created_at > end_date:
-                    continue
-                # Add task to filtered results.
-                filtered_tasks.append(task)
-            _LOG.info(
-                "Filtered to %d tasks within date range for user GID: %s",
-                len(filtered_tasks),
-                user_gid,
-            )
-            return filtered_tasks
-        except arest.ApiException as e:
-            _LOG.error("API error fetching detailed tasks: %s", e)
-            raise
-        except Exception as e:
-            _LOG.error("Unexpected error fetching detailed tasks: %s", e)
-            return []
+            # Apply start date filter.
+            if start_date and created_at and created_at < start_date:
+                continue
+            # Apply end date filter.
+            if end_date and created_at and created_at > end_date:
+                continue
+            # Add task to filtered results.
+            filtered_tasks.append(task)
+        _LOG.info(
+            "Filtered to %d tasks within date range for user GID: %s",
+            len(filtered_tasks),
+            user_gid,
+        )
+        return filtered_tasks
 
     def extract_time_estimate(self, task: Dict[str, Any]) -> Optional[float]:
         """
@@ -308,28 +513,95 @@ class EnhancedAsanaAnalytics:
         :param task_gid: task GID to fetch stories for
         :return: data of type, text, created_at, and creator information
         """
-        _LOG.info("Fetching stories for task: %s", task_gid)
-        try:
-            opts = {
-                "opt_fields": (
-                    "type,text,created_at,created_by.name,created_by.email,"
-                    "resource_subtype,is_edited"
+        # Log at debug level, since this is called once per task.
+        _LOG.debug("Fetching stories for task: %s", task_gid)
+        opts = {
+            "opt_fields": (
+                "type,text,created_at,created_by.name,created_by.email,"
+                "resource_subtype,is_edited,assignee.name"
+            )
+        }
+        stories = self.stories_api.get_stories_for_task(task_gid, opts)
+        stories_list = list(stories) if stories else []
+        _LOG.debug("Found %d stories for task %s", len(stories_list), task_gid)
+        return stories_list
+
+    def get_project_gid(self, project_name: str) -> str:
+        """
+        Get the GID of a project from its name, searching all the workspaces.
+
+        :param project_name: name of the project (e.g., `Noesis`), ignoring
+            the case
+        :return: GID of the only project with the name
+        """
+        _LOG.info("Searching for project: %s", project_name)
+        projects = []
+        for workspace in self.workspaces_api.get_workspaces({}):
+            opts = {"opt_fields": "name"}
+            projects.extend(
+                self.projects_api.get_projects_for_workspace(
+                    workspace["gid"], opts
                 )
-            }
-            stories = self.stories_api.get_stories_for_task(task_gid, opts)
-            stories_list = list(stories) if stories else []
-            _LOG.debug(
-                "Found %d stories for task %s", len(stories_list), task_gid
             )
-            return stories_list
-        except arest.ApiException as e:
-            _LOG.error("API error fetching stories for task %s: %s", task_gid, e)
-            return []
-        except Exception as e:
-            _LOG.error(
-                "Unexpected error fetching stories for task %s: %s", task_gid, e
-            )
-            return []
+        project_gid = find_project_gid(projects, project_name)
+        _LOG.info("Found project '%s' with GID: %s", project_name, project_gid)
+        return project_gid
+
+    def get_project_tasks(
+        self, project_gid: str, *, include_subtasks: bool = False
+    ) -> List[Dict[str, Any]]:
+        """
+        Get all the tasks of a project, both open and completed.
+
+        :param project_gid: project GID
+        :param include_subtasks: also get the subtasks of the tasks,
+            recursively, since Asana lists only the top-level tasks of a
+            project
+        :return: tasks with the fields in `_PROJECT_TASK_FIELDS`
+        """
+        _LOG.info("Fetching tasks for project: %s", project_gid)
+        # Build new options for each call, since the SDK paginates through them.
+        opts = {"opt_fields": _PROJECT_TASK_FIELDS}
+        tasks = list(self.tasks_api.get_tasks_for_project(project_gid, opts))
+        if include_subtasks:
+            # Visit the task tree, adding the subtasks of each task.
+            to_visit = list(tasks)
+            while to_visit:
+                task = to_visit.pop()
+                if not task.get("num_subtasks"):
+                    continue
+                opts = {"opt_fields": _PROJECT_TASK_FIELDS}
+                subtasks = list(
+                    self.tasks_api.get_subtasks_for_task(task["gid"], opts)
+                )
+                tasks.extend(subtasks)
+                to_visit.extend(subtasks)
+        # Remove the duplicates, e.g., a subtask also added to the project.
+        tasks = list({task["gid"]: task for task in tasks}.values())
+        _LOG.info("Found %d tasks for project %s", len(tasks), project_gid)
+        return tasks
+
+    def get_project_events(
+        self, project_gid: str, *, include_subtasks: bool = False
+    ) -> pd.DataFrame:
+        """
+        Get the events of people filing, updating, and closing project tasks.
+
+        Fetch the tasks of the project and the stories of each task, with one
+        API call per task.
+
+        :param project_gid: project GID
+        :param include_subtasks: also use the subtasks of the tasks
+        :return: events, see `build_project_events()`
+        """
+        tasks = self.get_project_tasks(
+            project_gid, include_subtasks=include_subtasks
+        )
+        stories_by_task = {}
+        for task in tqdm.tqdm(tasks, desc="Fetching stories"):
+            stories_by_task[task["gid"]] = self.get_task_stories(task["gid"])
+        events = build_project_events(tasks, stories_by_task)
+        return events
 
     def extract_comment_metrics(self, task_gid: str) -> Dict[str, Any]:
         """
@@ -359,9 +631,10 @@ class EnhancedAsanaAnalytics:
                 else None
             )
             # Track last activity.
-            if created_at:
-                if last_activity_at is None or created_at > last_activity_at:
-                    last_activity_at = created_at
+            if created_at and (
+                last_activity_at is None or created_at > last_activity_at
+            ):
+                last_activity_at = created_at
             # Categorize story type.
             story_type = story.get("type", "")
             if story_type == "comment":
@@ -408,7 +681,7 @@ class EnhancedAsanaAnalytics:
         :param num_activities: total number of system activities
         :return: activity rate metric
         """
-        now = datetime_lib.datetime.now(datetime_lib.timezone.utc)
+        now = datetime_lib.datetime.now(datetime_lib.UTC)
 
         # Calculate task age in days.
         task_age_days = (now - created_at).total_seconds() / 86400
@@ -617,7 +890,7 @@ class EnhancedAsanaAnalytics:
                 is_overdue = False
                 if not task.get("completed") and due_at:
                     is_overdue = due_at < datetime_lib.datetime.now(
-                        datetime_lib.timezone.utc
+                        datetime_lib.UTC
                     )
                 # Extract time estimate from custom fields.
                 estimated_hours = self.extract_time_estimate(task)
@@ -1130,13 +1403,13 @@ def save_datasets_for_kibana(
         filename = "{}_{}_{}.{}".format(
             index_prefix, dataset_name, "kibana", extension
         )
-        filepath = "{}/{}".format(output_dir, filename)
+        filepath = f"{output_dir}/{filename}"
 
         _LOG.info("Saving %s dataset (%d rows)...", dataset_name, len(df))
 
         if use_ndjson:
             # Save as NDJSON with index name.
-            index_name = "{}-{}".format(index_prefix, dataset_name)
+            index_name = f"{index_prefix}-{dataset_name}"
             save_to_ndjson(df, filepath, index_name=index_name)
         else:
             # Save as CSV.
