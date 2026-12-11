@@ -52,6 +52,7 @@
 |                        | `/github_pr.get_ready_to_merge`          | Skill  | Get the current PR ready to be reviewed and merged        |
 |                        | `/github_pr.pass_local_tests`            | Skill  | Make local unit tests pass for the current PR             |
 |                        | `/github_pr.pass_ci_tests`               | Skill  | Make the CI pass for the current PR                       |
+|                        | `/github_pr.audit_open`                  | Skill  | List the open PRs of the repos in a markdown table        |
 
 ## Git Branch Management
 
@@ -617,6 +618,19 @@
 
   ```bash
   claude> /github_pr.pass_ci_tests
+  ```
+
+### Auditing Open PRs
+
+#### `github_pr.audit_open`
+
+- List the open PRs of one or more repos in one markdown table
+  (`github_pr.audit_open.<INPUT_REF>.md`)
+- Show the author, issue, title, draft flag, last modification, base branch, and
+  number of changed files of each PR
+
+  ```bash
+  claude> /github_pr.audit_open umd_classes helpers --author @me
   ```
 
 # Workflows

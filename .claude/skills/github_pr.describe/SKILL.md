@@ -43,18 +43,11 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]..."
 
 ## Find the Issue
 
-- Pick the first match, in this order:
-  - `closingIssuesReferences` from the metadata
-  - The issue number next to a keyword in the PR body: `Closes`, `Fixes`, `Resolves`,
-    `Related to`, `Part of`, or a full issue URL
-    - Ignore other `#<NUM>` refs in the body, often sibling PRs in a stack
-  - The `Task<NUM>` token in the head branch name
-    - E.g., `UmdTask640_Noesis_PR_S4_spec` gives `640`
-  - If nothing matches, write `none` for both `Issue` and `Issue link`
-- Get the issue link from GitHub, do not build it by hand:
-  ```bash
-  > gh issue view <ISSUE_NUM> --repo <OWNER>/<REPO> --json url,state
-  ```
+- Find the issue of the PR following `.claude/skills/github_pr.rules.md`
+  `## Find the Issue of a PR`
+- Write `Issue` as `#<ISSUE_NUM>` and `Issue link` as the `url` from GitHub
+  - If the issue has no link, write `unknown` for `Issue link`
+  - If the PR has no issue, write `none` for both `Issue` and `Issue link`
 
 ## Build the Fields
 
@@ -404,7 +397,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]..."
 - [ ] Prose lines are at most ~85 characters, with continuation lines aligned to the
       bullet text
 - [ ] The screen shows only the file names and the errors, not the review
-- [ ] `Issue link` is the `url` returned by `gh issue view`
+- [ ] `Issue link` is the `url` returned by GitHub, not built by hand
 - [ ] `Size` matches `changedFiles`, `additions`, and `deletions` from the metadata
 - [ ] `Status` CI result matches `gh pr checks <PR_URL>`
 - [ ] Every path in `Reference material` exists in the PR `files` list
