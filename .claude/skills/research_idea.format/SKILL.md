@@ -22,7 +22,8 @@ argument-hint: "<FILE>"
 - Remove or fill every template placeholder bullet. Fill from the idea's own content
 - Do not invent facts, results, or citations. Write only what follows from the idea
   (e.g., mark a hypothetical example as illustrative)
-- Do not add an `Assignee` field. Assignees live only in the README table
+- Do not add an `Assignee` or `Authors` field. Authors live only in the README
+  table
 - Write references as `Author(s), _Title_. (Year)`
 - Replace the previous content of `<FILE>` with the result
 
@@ -41,5 +42,5 @@ argument-hint: "<FILE>"
       `.claude/templates/research_idea.template.md`
 - [ ] No template placeholder text is left in the file
 - [ ] No fabricated facts or citations were added
-- [ ] No `Assignee` line; references use `Author(s), _Title_. (Year)`
+- [ ] No `Assignee` or `Authors` line; references use `Author(s), _Title_. (Year)`
 - [ ] Lines fit in 85 characters

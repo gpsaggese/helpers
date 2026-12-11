@@ -821,6 +821,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
     """
     args = parser.parse_args()
     hdbg.init_logger(verbosity=args.log_level, use_exec_path=True)
+    hgodrapi.parse_google_auth_arg(args)
     doc_id = hgodoapi.extract_doc_id(args.url)
     tab_name = _select_tab(args.backend, args.url, args.tabname, args.use_tab_id)
     if args.backend == "gws":
@@ -938,6 +939,7 @@ def _parse() -> argparse.ArgumentParser:
         action="store_true",
         help="Save the images of a Markdown export in a '<name>.figs' dir",
     )
+    hgodrapi.add_google_auth_arg(parser)
     hparser.add_verbosity_arg(parser)
     return parser
 

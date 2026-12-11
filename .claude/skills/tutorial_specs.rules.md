@@ -197,24 +197,20 @@ and the `README.md` tracking table
 
 ## Table Columns
 
-- The MSML610 table in `tutorials/README.md` is under the
-  heading `## MSML610: Advanced Machine Learning`
-- Use this column order:
-  `| Project name | Status | Authors | GitHub Issue | Result | Session |`
-- Sort rows alphabetically by `Project name`
+- The tables in `tutorials/README.md` are under the headings
+  `## DATA605: Big Data Systems` and `## MSML610: Advanced Machine Learning`
+- Use the columns, cell values, and row order of
+  `.claude/skills/research_idea.rules.md` `# README Tracking Table`:
+  `| Project name | Link | Priority | Status | Authors | GitHub Issue | Session | Result |`
 
 ## Cell Values
 
-- `Project name`: the tool name, linked to `MSML610/<Tool>_Project_Description.md`
+- `Project name`: the tool name, e.g., `AWS_Glue`
+- `Link`: the link to `{MSML610,DATA605}/<Tool>_Project_Description.md`
   - Encode spaces as `%20` in the link
-- `Status`: `Ready`, `In_progress`, or `Done`
-- `Authors`: the GitHub user of each student
-- `GitHub Issue`: the issue used to do the work
-- `Result`: the directory in `class_project/msml610/<Session>/projects/`
-- `Session`: the class session taken from the `Result` directory, e.g., `Fall2026`
-- Use `<br>` to put several values in one cell, one per result
-- Use an empty `Status` and `—` in the other columns for a proposal that nobody has
-  taken yet
+- `Status`: a new proposal gets `01.draft` until a human reviews its specs and
+  moves it to `02.ready`, when it can be assigned
+- `Result`: the dir in `class_project/{msml610,data605}/<Session>/projects/`
 
 ## Adding a Proposal
 
