@@ -252,12 +252,12 @@ class Test_get_stem(hunitest.TestCase):
 
     def test1(self) -> None:
         """
-        Test only the last extension is dropped from the basename.
+        Test the dirs are joined by `.` and only the last extension is dropped.
         """
         # Prepare inputs.
         input_file = "docs/design.architecture.md"
         # Prepare outputs.
-        expected = "design.architecture"
+        expected = "docs.design.architecture"
         # Run test.
         actual = dshdopmd._get_stem(input_file)
         # Check outputs.
@@ -273,6 +273,44 @@ class Test_get_stem(hunitest.TestCase):
         expected = "readme"
         # Run test.
         actual = dshdopmd._get_stem(input_file)
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test3(self) -> None:
+        """
+        Test an absolute path under the current dir is made relative.
+        """
+        # Prepare inputs.
+        scratch_dir = self.get_scratch_space()
+        input_file = os.path.join(scratch_dir, "research", "ideas", "README.md")
+        # Prepare outputs.
+        expected = "research.ideas.README"
+        # Run test.
+        cwd = os.getcwd()
+        os.chdir(scratch_dir)
+        try:
+            actual = dshdopmd._get_stem(input_file)
+        finally:
+            os.chdir(cwd)
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test4(self) -> None:
+        """
+        Test a file outside the current dir uses its absolute path.
+        """
+        # Prepare inputs.
+        scratch_dir = self.get_scratch_space()
+        input_file = "/tmp_open_md/dir/a.md"
+        # Prepare outputs.
+        expected = "tmp_open_md.dir.a"
+        # Run test.
+        cwd = os.getcwd()
+        os.chdir(scratch_dir)
+        try:
+            actual = dshdopmd._get_stem(input_file)
+        finally:
+            os.chdir(cwd)
         # Check outputs.
         self.assertEqual(actual, expected)
 
@@ -543,17 +581,19 @@ class Test_render_with_pandoc(hunitest.TestCase):
 
     def test4(self) -> None:
         """
-        Test the output file is named after the input basename, dropping only
-        the last extension.
+        Test the output file is named after the input path, dropping only the
+        last extension.
         """
         # Prepare inputs.
         scratch_dir = self.get_scratch_space()
         input_dir = os.path.join(scratch_dir, "docs")
         input_file = os.path.join(input_dir, "design.architecture.md")
         hio.to_file(input_file, "# Title")
-        output_file = os.path.join(scratch_dir, "tmp.design.architecture.html")
+        output_file = os.path.join(
+            scratch_dir, "tmp.docs.design.architecture.html"
+        )
         backend = "global"
-        expected = "tmp.design.architecture.html"
+        expected = "tmp.docs.design.architecture.html"
         cwd = os.getcwd()
         os.chdir(scratch_dir)
         try:
@@ -901,25 +941,39 @@ class Test_get_files_to_render(hunitest.TestCase):
 
     def test4(self) -> None:
         """
-        Test files with the same basename are rejected, since their outputs
-        would overwrite each other.
+        Test files with the same basename in different dirs are accepted, since
+        their outputs are named after the path.
         """
         # Prepare inputs.
         files = self._create_files(["dir1/a.md", "dir2/a.md"])
         files_str = " ".join(files)
         args = dshdopmd._parse().parse_args(["--files", files_str])
-        # Run test and check output.
-        with self.assertRaises(AssertionError) as cm:
-            dshdopmd._get_files_to_render(args)
-        self.assertIn("distinct basenames", str(cm.exception))
+        # Run test.
+        actual = dshdopmd._get_files_to_render(args)
+        # Check outputs.
+        self.assertEqual(actual, files)
 
     def test5(self) -> None:
         """
-        Test files with the same basename are accepted in `github` mode, since
-        no output file is written.
+        Test files mapping to the same output name are rejected, since their
+        outputs would overwrite each other.
         """
         # Prepare inputs.
-        files = self._create_files(["dir1/a.md", "dir2/a.md"])
+        files = self._create_files(["a.b/c.md", "a/b.c.md"])
+        files_str = " ".join(files)
+        args = dshdopmd._parse().parse_args(["--files", files_str])
+        # Run test and check output.
+        with self.assertRaises(AssertionError) as cm:
+            dshdopmd._get_files_to_render(args)
+        self.assertIn("distinct output names", str(cm.exception))
+
+    def test6(self) -> None:
+        """
+        Test files mapping to the same output name are accepted in `github`
+        mode, since no output file is written.
+        """
+        # Prepare inputs.
+        files = self._create_files(["a.b/c.md", "a/b.c.md"])
         files_str = " ".join(files)
         args = dshdopmd._parse().parse_args(
             ["--files", files_str, "--mode", "github"]
@@ -929,7 +983,7 @@ class Test_get_files_to_render(hunitest.TestCase):
         # Check outputs.
         self.assertEqual(actual, files)
 
-    def test6(self) -> None:
+    def test7(self) -> None:
         """
         Test that nothing selected is rejected instead of defaulting to the
         files modified in the branch.

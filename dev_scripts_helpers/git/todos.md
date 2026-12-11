@@ -50,3 +50,31 @@ Improve the script so that it compares one-by-one
 
 To open all versions in vim, run:
   ./tmp.git_file_version.sh
+
+## git_merge_master.py (BACKLOG)
+
+### [ ] Speed up git_merge_master.py and sync a branch first
+
+- **Type**: improvement
+- **Importance**: medium
+- **Fix complexity**: medium
+- **Ready**: no
+- **Description**:
+  - Copy `gp_tmp` into `gp`, PR it to master, merge master back: the squash commit
+    conflicts on lines `gp_tmp` changed; the slow step is TBD (fetch? submodules?)
+- **Solution**:
+  - Add `--sync_branch <B>` to `git_merge_master.py`: merge `origin/<B>` before
+    master; test in `test_git_merge_master.py`; profile the run for the speed-up
+
+### [ ] Auto-resolve helpers_root conflicts in git_merge_master.py
+
+- **Type**: improvement
+- **Importance**: medium
+- **Fix complexity**: low
+- **Ready**: yes
+- **Description**:
+  - `i git_merge_master` conflicts on `helpers_root` when the gitlinks have no
+    ancestry (e.g., squash-merged helpers PR), so every merge stops for a manual fix
+- **Solution**:
+  - Add `--keep_submodules` to `git_merge_master.py` and `lib_tasks_git.py`: on a
+    gitlink conflict, `git add` our pointer, commit; test on diverged `helpers_root`
