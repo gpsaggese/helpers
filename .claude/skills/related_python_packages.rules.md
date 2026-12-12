@@ -121,7 +121,7 @@
 ## Category
 
 - Use a label already used in
-  `class_project/project_descriptions/all_projects.md`
+  `tutorials/all_projects.md`
   - E.g., `Causal AI & Reasoning`, `Visualization`
 - Copy the label verbatim, including `&`, so that it matches the column of
   `all_projects.md`

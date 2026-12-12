@@ -15,7 +15,7 @@ and the `README.md` tracking table
   - Use `_` instead of spaces, e.g., `Apache_Arrow` and not `Apache Arrow`
   - Keep the suffix `_Project_Description.md` exactly
 - The shared template is `.claude/templates/tutorial_specs.template.md`
-- The tracking index is `class_project/project_descriptions/README.md`
+- The tracking index is `tutorials/README.md`
 - The work of the students lands in
   `class_project/{msml610,data605}/<Session>/projects/`, where `<Session>` is the
   class session, e.g., `Fall2026`
@@ -73,7 +73,7 @@ and the `README.md` tracking table
 - Check the previous tutorials and projects before writing the spec:
   - Look in `tutorials/` for a dir of the tool or of a related tool, and read its
     `README.md`
-  - Look in `class_project/project_descriptions/README.md` and in the `Result` dirs
+  - Look in `tutorials/README.md` and in the `Result` dirs
     `class_project/{msml610,data605}/<Session>/projects/` for earlier work on the
     tool
   - Add the pointers to the dirs and to their `README.md` in the `# Tutorial`
@@ -197,24 +197,20 @@ and the `README.md` tracking table
 
 ## Table Columns
 
-- The MSML610 table in `class_project/project_descriptions/README.md` is under the
-  heading `## MSML610: Advanced Machine Learning`
-- Use this column order:
-  `| Project name | Status | Authors | GitHub Issue | Result | Session |`
-- Sort rows alphabetically by `Project name`
+- The tables in `tutorials/README.md` are under the headings
+  `## DATA605: Big Data Systems` and `## MSML610: Advanced Machine Learning`
+- Use the columns, cell values, and row order of
+  `.claude/skills/research_idea.rules.md` `# README Tracking Table`:
+  `| Project name | Link | Priority | Status | Authors | GitHub Issue | Session | Result |`
 
 ## Cell Values
 
-- `Project name`: the tool name, linked to `MSML610/<Tool>_Project_Description.md`
+- `Project name`: the tool name, e.g., `AWS_Glue`
+- `Link`: the link to `{MSML610,DATA605}/<Tool>_Project_Description.md`
   - Encode spaces as `%20` in the link
-- `Status`: `Ready`, `In_progress`, or `Done`
-- `Authors`: the GitHub user of each student
-- `GitHub Issue`: the issue used to do the work
-- `Result`: the directory in `class_project/msml610/<Session>/projects/`
-- `Session`: the class session taken from the `Result` directory, e.g., `Fall2026`
-- Use `<br>` to put several values in one cell, one per result
-- Use an empty `Status` and `—` in the other columns for a proposal that nobody has
-  taken yet
+- `Status`: a new proposal gets `01.draft` until a human reviews its specs and
+  moves it to `02.ready`, when it can be assigned
+- `Result`: the dir in `class_project/{msml610,data605}/<Session>/projects/`
 
 ## Adding a Proposal
 

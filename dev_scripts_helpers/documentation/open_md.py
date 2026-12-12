@@ -92,14 +92,23 @@ def _strip_rendered_source_blocks(file_path: str) -> None:
 
 def _get_stem(input_file: str) -> str:
     """
-    Return the input basename without extension, used to name its outputs.
+    Return the input path without extension, used to name its outputs.
 
-    E.g., 'docs/design.architecture.md' -> 'design.architecture'.
+    The path is relative to the current dir, with the dirs joined by `.`, so
+    that files with the same basename in different dirs get different outputs,
+    e.g., 'docs/design.architecture.md' -> 'docs.design.architecture'. A file
+    outside the current dir uses its absolute path, e.g., '/data/a.md' ->
+    'data.a'.
 
     :param input_file: path to the input markdown file
-    :return: basename without the last extension
+    :return: path without the last extension, with `.` as separator
     """
-    return os.path.splitext(os.path.basename(input_file))[0]
+    path = os.path.relpath(input_file)
+    if path == os.pardir or path.startswith(os.pardir + os.sep):
+        path = os.path.abspath(input_file).lstrip(os.sep)
+    path = os.path.splitext(path)[0]
+    stem = path.replace(os.sep, ".")
+    return stem
 
 
 def _run_render_images(input_file: str) -> str:
@@ -473,11 +482,10 @@ def _render_with_pandoc(
     # Preprocess with render_images.
     processed_file = _run_render_images(input_file)
     _encode_links(processed_file, input_file, link_type)
-    # Name the output after the input basename without extension, so that
-    # several previews can coexist, e.g., 'docs/design.architecture.md' ->
-    # 'tmp.design.architecture.html'.
-    input_basename = os.path.splitext(os.path.basename(input_file))[0]
-    output_file = f"tmp.{input_basename}.html"
+    # Name the output after the input path, so that several previews can
+    # coexist, e.g., 'docs/design.architecture.md' ->
+    # 'tmp.docs.design.architecture.html'.
+    output_file = f"tmp.{_get_stem(input_file)}.html"
     file_dir = _compute_resource_path(input_file, processed_file)
     toc_opts = f"--toc --toc-depth={toc_depth} " if toc_depth > 0 else ""
     # Add the optional style/header-include and matching syntax highlighting.
@@ -715,11 +723,12 @@ def _get_files_to_render(args: argparse.Namespace) -> List[str]:
         files = hseinout.filter_files_by_extensions(files, "md", "")
     hdbg.dassert_lt(0, len(files), "No files selected")
     if args.mode != "github":
-        # The outputs are named after the input basename, so two files with the
-        # same basename (in different dirs) would overwrite each other.
+        # The outputs are named after the input path, so two files mapping to
+        # the same name (e.g., 'a.b/c.md' and 'a/b.c.md') would overwrite each
+        # other.
         stems = [_get_stem(file_) for file_ in files]
         hdbg.dassert_no_duplicates(
-            stems, "Files must have distinct basenames, got: %s", files
+            stems, "Files must have distinct output names, got: %s", files
         )
     return files
 

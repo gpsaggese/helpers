@@ -1,5 +1,5 @@
 ---
-description: Reorganize ai_task_queue.md so in-progress tasks, not-started tasks, and mislabeled topic headers sit under the right H1 stage
+description: Reorganize todo_queue.md so in-progress tasks, not-started tasks, and mislabeled topic headers sit under the right H1 stage
 model: haiku
 argument-hint: "(no arguments)"
 ---
@@ -25,9 +25,11 @@ argument-hint: "(no arguments)"
 ## Load the Conventions
 
 - Read `.claude/skills/todo.rules.md`
-- Identify the H1 stage headers in `ai_task_queue.md` (e.g., `# IN PROGRESS`,
-  `# BACKLOG - HIGH PRIORITY`, `# BACKLOG`, `# ICEBOX`, `# ALL TOPICS`)
+- Identify the H1 stage headers in `todo_queue.md` (e.g., `# IN PROGRESS`,
+  `# HIGH PRIORITY`, `# BACKLOG`, `# ICEBOX`, `# ALL TOPICS`)
 - Never touch the `# ALL TOPICS` section in this skill
+- Run the skill once per file: `todo_queue.md`, then each component `<dir>/todos.md`
+  found in the repo (`find . -name todos.md`)
 
 ## Phase 1: Refile Mislabeled H2 Topics
 
@@ -47,8 +49,8 @@ argument-hint: "(no arguments)"
       stage or use a different one
   - Keep the moved block's content (task titles, markers, bodies) byte-for-byte
     unchanged aside from its position
-  - Example: `## Noesis (BACKLOG - HIGH PRIORITY)` under `# IN PROGRESS` is cut and
-    moved, with all its `### ...` tasks, under `# BACKLOG - HIGH PRIORITY`
+  - Example: `## Noesis (HIGH PRIORITY)` under `# IN PROGRESS` is cut and
+    moved, with all its `### ...` tasks, under `# HIGH PRIORITY`
 
 ## Phase 2: Consolidate In-Progress Tasks
 

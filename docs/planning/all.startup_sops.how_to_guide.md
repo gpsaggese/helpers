@@ -270,10 +270,9 @@ tasks
 
 - [`all.asana_process.how_to_guide.md`](/docs/work_organization/all.asana_process.how_to_guide.md#track-leads):
   how to post the emails of a lead
-- [`asana.track_lead`](/.claude/skills/asana.track_lead/SKILL.md): skill that creates
-  or updates the task of a lead from one email
-- [`asana.update_lead_from_gmail`](/.claude/skills/asana.update_lead_from_gmail/SKILL.md):
-  skill that copies intro emails into lead tasks
+- [`asana.update_from_email`](/.claude/skills/asana.update_from_email/SKILL.md):
+  skill that plans the lead tasks from one email (`--email`) or from the intro
+  emails (`--intro`)
 
 # How to Process an Email
 
@@ -526,12 +525,8 @@ Status: incomplete
 
 ## Sources
 
-- [`asana.track_lead`](/.claude/skills/asana.track_lead/SKILL.md): create or update
-  the task of a lead from one email
-- [`asana.update_from_gmail`](/.claude/skills/asana.update_from_gmail/SKILL.md): copy
-  project emails into Asana tasks
-- [`asana.update_task`](/.claude/skills/asana.update_task/SKILL.md): update an Asana
-  task
+- [`asana.update_from_email`](/.claude/skills/asana.update_from_email/SKILL.md): read
+  the emails since the last update and plan the changes to the Asana tasks
 - [`asana.apply_tasks`](/.claude/skills/asana.apply_tasks/SKILL.md): apply an Asana
   plan one task at a time
 - [`email.reply`](/.claude/skills/email.reply/SKILL.md): reply to an email

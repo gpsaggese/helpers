@@ -34,7 +34,9 @@
 |                        | `git_branch_rename`                      | Invoke | Rename branch locally and remotely, recreate PR if exists |
 | Git Branch Query       | `git_branch_next_name`                   | Invoke | Generate unique branch name to avoid conflicts            |
 |                        | `git_branch_is_merged`                   | Invoke | Check if branch was merged into master                    |
-| Git Branch Cleanup     | `git_branch_delete_merged`               | Invoke | Delete local and remote merged branches                   |
+| Git Branch Merge       | `git_pr_merge.py`                        | Script | Squash-merge a PR as admin, delete its branch everywhere  |
+| Git Branch Cleanup     | `git_branch_delete.py`                   | Script | Delete branch locally and remotely, and close its PR      |
+|                        | `git_branch_delete_merged`               | Invoke | Delete local and remote merged branches                   |
 | Git Branch Review      | `git_branch_diff`                        | Invoke | Diff branch against base, master, HEAD, or hash           |
 |                        | `git_branch_files`                       | Invoke | Show detailed status of changed files                     |
 | GitHub Auth            | `gh_login`                               | Invoke | Login to GitHub with SSH key and auth token               |
@@ -50,6 +52,7 @@
 |                        | `/github_pr.get_ready_to_merge`          | Skill  | Get the current PR ready to be reviewed and merged        |
 |                        | `/github_pr.pass_local_tests`            | Skill  | Make local unit tests pass for the current PR             |
 |                        | `/github_pr.pass_ci_tests`               | Skill  | Make the CI pass for the current PR                       |
+|                        | `/github_pr.audit_open`                  | Skill  | List the open PRs of the repos in a markdown table        |
 
 ## Git Branch Management
 
@@ -191,7 +194,85 @@
   > invoke git_branch_is_merged
   ```
 
+### Merge a PR
+
+#### `git_pr_merge.py`
+
+- Same as `gh pr merge --squash --admin --delete-branch`, and it also deletes the
+  local branch when `gh` skips it (e.g., the branch is checked out in a worktree)
+- Merge the PR of the current branch, after a confirmation that shows what is done
+
+  ```bash
+  > git_pr_merge.py
+  ```
+
+- Merge a PR by number, or by branch name
+
+  ```bash
+  > git_pr_merge.py --pr_number 1452
+  > git_pr_merge.py --branch_name HelpersTask123_Fix_bug
+  ```
+
+- Show the commands without running them
+
+  ```bash
+  > git_pr_merge.py --dry_run
+  ```
+
+- Do not bypass the branch protection rules, or keep the branches
+
+  ```bash
+  > git_pr_merge.py --no_admin
+  > git_pr_merge.py --no_delete_branch
+  ```
+
+- Draft PRs, closed PRs, and PRs from a fork are refused
+- The local branch is kept, with the reason logged, when it is checked out in a
+  worktree or has unpushed commits: finish with
+  `git_worktree_tmux.py --branch_name <BRANCH> --action delete`, which removes the
+  worktree, the tmux session, and the branch
+
 ### Clean Up Branches
+
+#### `git_branch_delete.py`
+
+- Inverse of `git_branch_create.py`: delete a branch locally and on the remote, and
+  close its open PR
+- GitHub can't delete a PR: the PR is closed and stays visible as closed
+- Delete the current branch, after a confirmation that shows what is removed
+
+  ```bash
+  > git_branch_delete.py
+  ```
+
+- Delete a branch by name
+
+  ```bash
+  > git_branch_delete.py --branch_name HelpersTask123_Fix_bug
+  ```
+
+- Show the commands without running them
+
+  ```bash
+  > git_branch_delete.py --dry_run
+  ```
+
+- Keep the remote branch, delete the local one and close the PR
+
+  ```bash
+  > git_branch_delete.py --keep_remote
+  ```
+
+- Delete without confirmation
+
+  ```bash
+  > git_branch_delete.py --no_confirm
+  ```
+
+- A branch checked out in a worktree is refused: delete the worktree first with
+  `git_worktree_tmux.py --action delete`
+- Each step is skipped when its target is already gone, so a re-run finishes a
+  cleanup that failed half-way
 
 #### `git_branch_delete_merged`
 
@@ -537,6 +618,19 @@
 
   ```bash
   claude> /github_pr.pass_ci_tests
+  ```
+
+### Auditing Open PRs
+
+#### `github_pr.audit_open`
+
+- List the open PRs of one or more repos in one markdown table
+  (`github_pr.audit_open.<INPUT_REF>.md`)
+- Show the author, issue, title, draft flag, last modification, base branch, and
+  number of changed files of each PR
+
+  ```bash
+  claude> /github_pr.audit_open umd_classes helpers --author @me
   ```
 
 # Workflows

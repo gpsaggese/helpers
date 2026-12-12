@@ -4,6 +4,7 @@
 
 - [Introduction](#introduction)
 - [Workflow Explanation](#workflow-explanation)
+- [Branch Mode](#branch-mode)
 - [Usage Instructions](#usage-instructions)
   * [Example](#example)
     + [Step 1: Make sure your branch is up to date](#step-1-make-sure-your-branch-is-up-to-date)
@@ -45,6 +46,36 @@
   - Squash merge changes from the current branch into the new branch
     - Changes are staged, but uncommitted, to allow developers to selectively
       stage, commit, and push specific parts.
+
+## Branch Mode
+
+- `--branch-mode` selects how the new branch is created
+  - `copy` (default): the workflow above
+  - `branch`: create the new branch from the current branch, keeping its commits
+- Use `branch` to merge the whole current branch (e.g., `gp`) into `master`, then
+  merge `master` back
+
+  ```bash
+  > git checkout gp
+  # Merge `master` into `gp`, then create `gp_1` from `gp`.
+  > i git_branch_copy --branch-mode branch
+  # Merge the PR of `gp_1` into `master`.
+  > git checkout gp
+  > i git_merge_master
+  ```
+
+- Differences from `copy`
+  - `master` is merged into the current branch, and the merge is committed and
+    pushed, even if it is not a fast-forward
+  - The merge step also commits the untracked files (except `tmp.*` and
+    `*.log`) on the current branch
+  - There is no squash merge and no `git clean -fd`
+  - The new branch must not exist
+- With a squash merge of the PR, merging `master` back can conflict
+  - You committed fixes on `gp_1`: run `git merge gp_1` on `gp` before
+    `i git_merge_master`
+  - You changed the same lines on `gp` after creating `gp_1`: solve the conflicts
+    by hand
 
 ## Usage Instructions
 

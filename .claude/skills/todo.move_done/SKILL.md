@@ -1,14 +1,15 @@
 ---
-description: Move completed tasks from ai_task_queue.md into DONE.md, organized by the topics in ai_task_queue.md's ALL TOPICS section
+description: Move completed tasks from todo_queue.md into DONE.md, organized by the topics in todo_queue.md's ALL TOPICS section
 model: haiku
 argument-hint: "(no arguments)"
 ---
 
 # Goal
 
-- Find every top-level completed task (`### [x] <Title>`) in `ai_task_queue.md`
+- Find every top-level completed task (`### [x] <Title>`) in `todo_queue.md` and in
+  each component `<dir>/todos.md` found in the repo (`find . -name todos.md`)
 - Move each into `DONE.md`, under the same `## <Topic>` headers as the
-  `# ALL TOPICS` section of `ai_task_queue.md`
+  `# ALL TOPICS` section of `todo_queue.md`
 - Leave in-progress (`[ ]`, `[.]`) tasks and nested checklist items untouched
 
 # References
@@ -21,12 +22,13 @@ argument-hint: "(no arguments)"
 ## Load the Conventions
 
 - Read `.claude/skills/todo.rules.md`
-- Read `# ALL TOPICS` in `ai_task_queue.md` and extract the ordered `## <Topic>`
+- Read `# ALL TOPICS` in `todo_queue.md` and extract the ordered `## <Topic>`
   headers (ignore `// <group>` comment lines: they are visual grouping, not topics)
 
 ## Find Completed Tasks
 
-- Find every H3 header matching exactly `### [x] <Title>` in `ai_task_queue.md`
+- Find every H3 header matching exactly `### [x] <Title>` in `todo_queue.md` and in
+  each component `<dir>/todos.md`
   - Do NOT move `### [ ]`, `### [.]`, or other markers
   - Do NOT move nested items like `- [x] ...`: they are subtask progress in a task
     that is not done
@@ -35,8 +37,8 @@ argument-hint: "(no arguments)"
 
 ## Determine the Target Topic
 
-- Use the nearest enclosing H2 header in the source file if it matches an ALL TOPICS
-  entry (case-insensitive)
+- Use the nearest enclosing H2 header in the source file, without its `(<Stage>)`
+  suffix, if it matches an ALL TOPICS entry (case-insensitive)
 - Otherwise infer the topic from the task's content against the ALL TOPICS list
 - If no entry is a plausible match, do not guess: list the task and ask the user
   which topic to use, or whether to add a new topic to `# ALL TOPICS`
@@ -58,7 +60,7 @@ argument-hint: "(no arguments)"
 
 # Verification
 
-- [ ] Every `### [x] ...` task from `ai_task_queue.md` is now in `DONE.md`, and gone
+- [ ] Every `### [x] ...` task from `todo_queue.md` is now in `DONE.md`, and gone
       from its source file
 - [ ] No `[ ]`, `[.]`, or nested `- [x]` item was moved or altered
 - [ ] Each moved task sits under a `## <Topic>` header that appears in

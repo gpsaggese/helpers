@@ -30,6 +30,7 @@ Development automation scripts and utilities organized by functionality. Provide
 | **typst/**           | Typst document processing and template tools     |
 | **gdrive/**          | Google Drive integration for content management  |
 | **google/**          | Google services utilities (Sheets, Docs, etc.)   |
+| **asana/**           | Asana project stats (tasks filed, updated, closed per person) |
 
 ### Media & Content Generation
 | Directory                 | Purpose                                  |

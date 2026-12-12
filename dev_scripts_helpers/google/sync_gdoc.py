@@ -802,6 +802,7 @@ def _parse() -> argparse.ArgumentParser:
         help="Download and compare, without running vimdiff or changing the "
         "local file and the Google Doc",
     )
+    hgodrapi.add_google_auth_arg(parser)
     hparser.add_verbosity_arg(parser)
     return parser
 
@@ -812,6 +813,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
     """
     args = parser.parse_args()
     hdbg.init_logger(verbosity=args.log_level, use_exec_path=True)
+    hgodrapi.parse_google_auth_arg(args)
     # Check the options.
     hdbg.dassert_file_extension(args.input_file, "md")
     hdbg.dassert_ne(

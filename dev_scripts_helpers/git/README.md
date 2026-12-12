@@ -37,7 +37,8 @@ Git utility commands and scripts for streamlined development workflows.
 | `gcl`            | Clean the client by stashing and removing untracked files, creating a backup |
 | `gcours`         | Accept our version of conflicted files (checkout --ours)                     |
 | `gctheirs`       | Accept their version of conflicted files (checkout --theirs)                 |
-| `gco`            | Checkout a branch and pull with submodule updates                            |
+| `gco`            | Checkout a branch only (no pull, submodules untouched)                       |
+| `gcor`           | Checkout a branch and pull with submodule updates                            |
 | `gd`             | Run git difftool on specified files, or `<dir> <ext>` to expand to the changed git-tracked files matching |
 | `gdc`            | Run git difftool on cached/staged changes, or `<dir> <ext>` to expand to the changed git-tracked files matching |
 | `gll`            | List commits in fancy format with author, timestamp, and branch info         |
@@ -183,6 +184,18 @@ Git utility commands and scripts for streamlined development workflows.
 
 ### `gco`
 - **What It Does**
+  - Checkout a branch with `git checkout --no-recurse-submodules`
+  - Does not pull and does not touch submodules, even if
+    `submodule.recurse` is set
+
+- **Examples**
+  - Switch to an existing branch:
+    ```bash
+    > gco branch_name
+    ```
+
+### `gcor`
+- **What It Does**
   - Checkout a branch and automatically pull updates with submodule support
   - Replaces the standard `git checkout` with enhanced functionality
   - Ensures submodules are also updated when switching branches
@@ -197,12 +210,12 @@ Git utility commands and scripts for streamlined development workflows.
 - **Examples**
   - Switch to an existing branch:
     ```bash
-    > gco branch_name
+    > gcor branch_name
     ```
   - Switch and force submodules to the pinned commit (avoids stale-submodule-branch
     conflicts):
     ```bash
-    > gco -s branch_name
+    > gcor -s branch_name
     ```
 
 ## Stashing and Cleaning
@@ -490,7 +503,7 @@ For keeping your branch up-to-date with the main branch:
   - Use `git_submodules.py --action status` to check submodule status
   - Use `git_submodules_pull.sh` to update all submodules
   - Use `git_submodules_commit.sh` to commit submodule changes
-  - Use `gco` to checkout branches (handles submodule updates automatically)
+  - Use `gcor` to checkout branches (handles submodule updates automatically)
 
 ## Branch Analysis and Comparison
 - Compare your branch with main:

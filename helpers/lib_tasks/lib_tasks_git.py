@@ -893,12 +893,14 @@ def git_branch_copy(  # type: ignore
     method="auto",
     submodules=False,
     dry_run=False,
+    branch_mode="copy",
 ):
     """
     Create a new branch with the same content of the current branch.
 
-    The untracked files are staged with `git_add_all_untracked()`, so they are
-    copied too, except for the scratch files (i.e., `tmp.*` and `*.log`).
+    With `branch_mode="copy"`, the untracked files are staged with
+    `git_add_all_untracked()`, so they are copied too, except for the scratch
+    files (i.e., `tmp.*` and `*.log`).
 
     :param new_branch_name: name for the new branch
     :param skip_git_merge_master: skip merging master into current branch
@@ -915,7 +917,17 @@ def git_branch_copy(  # type: ignore
         submodule, e.g., `helpers_root`, has its master branch checked out
         in its own git dir)
     :param dry_run: if True, log the commands without executing them
+    :param branch_mode: how to create the new branch
+        - 'copy' (default): create it from `master` and squash-merge the
+          current branch into it, leaving the changes uncommitted
+        - 'branch': merge `master` into the current branch (committing and
+          pushing the merge and the untracked files), then create the new
+          branch from it, keeping its commits
     """
+    # Reject an unknown mode before any step that modifies the repo.
+    hdbg.dassert_in(
+        branch_mode, ("copy", "branch"), "Invalid `branch_mode` specified"
+    )
     # Patch-based copying is not yet implemented.
     hdbg.dassert(
         not use_patch,
@@ -947,9 +959,24 @@ def git_branch_copy(  # type: ignore
         check_branch_name = False
     if check_branch_name:
         dsggibrc._dassert_valid_branch_name(new_branch_name)
+    new_branch_exists = False
+    if is_name_from_user:
+        # Looking up a name is slow, so do it only for a name that can exist.
+        mode = "all"
+        new_branch_exists = hgit.does_branch_exist(new_branch_name, mode)
+    if branch_mode == "branch":
+        hdbg.dassert(
+            not new_branch_exists,
+            "Branch '%s' already exists",
+            new_branch_name,
+        )
     # Sync with master first to ensure new branch includes latest changes (if requested).
     if not skip_git_merge_master:
-        cmd = "invoke git_merge_master --abort-if-not-ff --no-auto-merge"
+        cmd = "invoke git_merge_master"
+        # A copy takes the changes of the current branch, so `master` must be a
+        # fast-forward. A branch takes its commits, so the merge is committed.
+        if branch_mode == "copy":
+            cmd += " --abort-if-not-ff --no-auto-merge"
         # `git_merge_master` skips submodules by default, so pass the flag only
         # when they are requested.
         if submodules:
@@ -957,47 +984,50 @@ def git_branch_copy(  # type: ignore
         hltltaut.run(ctx, cmd, dry_run=dry_run)
     else:
         _LOG.warning("Skipping git_merge_master as requested")
-    if use_patch:
-        # TODO(gp): Create a patch or do a `git merge`.
-        pass
-    # Create or checkout the target branch.
-    new_branch_exists = False
-    if is_name_from_user:
-        # Looking up a name is slow, so do it only for a name that can exist.
-        mode = "all"
-        new_branch_exists = hgit.does_branch_exist(new_branch_name, mode)
-    if new_branch_exists:
-        # Switch to existing branch to copy changes into it.
-        cmd = f"git checkout {new_branch_name}"
-    else:
-        # Create new branch from master as base.
-        cmd = f"git checkout master && invoke git_branch_create --branch-name '{new_branch_name}'"
+    if branch_mode == "branch":
+        # Branch from the current `HEAD`, so that the new branch shares its
+        # commits with the current branch.
+        cmd = f"invoke git_branch_create --branch-name '{new_branch_name}'"
+        cmd += " --no-only-branch-from-master --skip-branch-exists-check"
         if not check_branch_name:
             cmd += " --no-check-branch-name"
-        # The name is known to be free: it was either auto-generated or
-        # checked above.
-        cmd += " --skip-branch-exists-check"
-        # `git_merge_master` already fetched `origin/master`.
-        if not skip_git_merge_master:
-            cmd += " --no-fetch"
-    hltltaut.run(ctx, cmd, dry_run=dry_run)
-    # Stage the untracked files (except `tmp.*` and `*.log` scratch files), so
-    # that they are carried over to the new branch and not removed by the clean
-    # below. This must happen after `git_merge_master` and `git_branch_create`,
-    # since they abort when the index has staged files.
-    # Call the task as a function to avoid paying the startup cost of a new
-    # `invoke` process.
-    git_add_all_untracked(ctx, dry_run=dry_run)
-    # Remove the remaining untracked files (i.e., the scratch files) to ensure
-    # clean state when copying branch.
-    cmd = "git clean -fd"
-    hltltaut.run(ctx, cmd, dry_run=dry_run)
-    if use_patch:
-        # TODO(gp): Apply the patch.
-        pass
-    # Squash merge copies all commits as a single change without creating a merge commit.
-    cmd = f"git merge --squash --ff {curr_branch_name} && git reset HEAD"
-    hltltaut.run(ctx, cmd, dry_run=dry_run)
+        hltltaut.run(ctx, cmd, dry_run=dry_run)
+    else:
+        if use_patch:
+            # TODO(gp): Create a patch or do a `git merge`.
+            pass
+        if new_branch_exists:
+            # Switch to existing branch to copy changes into it.
+            cmd = f"git checkout {new_branch_name}"
+        else:
+            # Create new branch from master as base.
+            cmd = f"git checkout master && invoke git_branch_create --branch-name '{new_branch_name}'"
+            if not check_branch_name:
+                cmd += " --no-check-branch-name"
+            # The name is known to be free: it was either auto-generated or
+            # checked above.
+            cmd += " --skip-branch-exists-check"
+            # `git_merge_master` already fetched `origin/master`.
+            if not skip_git_merge_master:
+                cmd += " --no-fetch"
+        hltltaut.run(ctx, cmd, dry_run=dry_run)
+        # Stage the untracked files (except `tmp.*` and `*.log` scratch files), so
+        # that they are carried over to the new branch and not removed by the clean
+        # below. This must happen after `git_merge_master` and `git_branch_create`,
+        # since they abort when the index has staged files.
+        # Call the task as a function to avoid paying the startup cost of a new
+        # `invoke` process.
+        git_add_all_untracked(ctx, dry_run=dry_run)
+        # Remove the remaining untracked files (i.e., the scratch files) to ensure
+        # clean state when copying branch.
+        cmd = "git clean -fd"
+        hltltaut.run(ctx, cmd, dry_run=dry_run)
+        if use_patch:
+            # TODO(gp): Apply the patch.
+            pass
+        # Squash merge copies all commits as a single change without creating a merge commit.
+        cmd = f"git merge --squash --ff {curr_branch_name} && git reset HEAD"
+        hltltaut.run(ctx, cmd, dry_run=dry_run)
 
 
 @task
