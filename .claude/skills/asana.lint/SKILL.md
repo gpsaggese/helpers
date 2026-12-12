@@ -1,17 +1,19 @@
 ---
-description: Lint an Asana board against the rules, then fix the violations
+description: Lint an Asana board against the rules, and write a plan to fix it
 model: sonnet
-argument-hint: "<ASANA_PROJECT>|--all [--only_plan] [--no_confirm]"
+argument-hint: "<ASANA_PROJECT>|--all"
 ---
 
 # Goal
 
 - Compare the tasks of one Asana board, or of all the boards, with
   `.claude/skills/asana.rules.md`
-- Report every violation in a numbered list, written as a plan that
-  `.claude/skills/asana.apply_tasks/SKILL.md` applies
-- Ask the user which violations to fix, then fix them by running `asana.apply_tasks`
-  on the plan
+- Write every violation in a numbered plan of actions that
+  `.claude/skills/asana.apply_tasks/SKILL.md` executes
+- Keep the list of projects in `prompts/config.md` up to date with Asana
+- Report the field labels of the boards that are out of sync with the skills
+- Write only the plan and `prompts/config.md`: this skill never writes to Asana
+  - The user reviews the plan, then runs `/asana.apply_tasks <PLAN_FILE>`
 
 # Arguments
 
@@ -20,31 +22,6 @@ argument-hint: "<ASANA_PROJECT>|--all [--only_plan] [--no_confirm]"
   `prompts/config.md` `## Project to Asana Board Mapping`
 - If both are missing, ask the user: print one numbered option for `--all` and one
   for naming a project
-- `--only_plan`: write the report and stop, as in `# Plan Only (`--only_plan`)`
-- `--no_confirm`: fix the `Fix` items without asking, as in
-  `# No Confirm (`--no_confirm`)`
-
-# Plan Only (`--only_plan`)
-
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
-- The report of `## Write the Report` is the plan
-- Write it to `asana.lint.<INPUT_REF>.md`, then stop without asking what to fix
-- The user can edit the plan, then run `/asana.apply_tasks asana.lint.<INPUT_REF>.md`
-  - It applies the open items of `## Suggested Field Changes`, which are the `Fix`
-    items
-
-# No Confirm (`--no_confirm`)
-
-- With `--no_confirm`:
-  - Follow `.claude/skills/plan.rules.md` section "Skip Confirmations with
-    `--no_confirm`"
-  - Select all the `Fix` items, and no other item
-  - The flag is the approval of the `Fix` items as written, for
-    `.claude/skills/asana.rules.md` `## Approval Gate`
-- Skip `## Ask What to Fix`
-- Run `asana.apply_tasks` with `--no_confirm`, as in `## Apply the Plan`
-- Leave the `Decide` and `Manual` items open, and list them in the final report
 
 # Rules
 
@@ -57,13 +34,14 @@ argument-hint: "<ASANA_PROJECT>|--all [--only_plan] [--no_confirm]"
 # Classes of Violations
 
 - **Fix**: one correct change, with no choice for the user
-  - `all` selects every `Fix` item
+  - It goes to the plan as an action that `asana.apply_tasks` executes
 - **Decide**: a choice between options, or a change that
   `.claude/skills/asana.rules.md` `## Changes to Existing Tasks` treats as a
   suggestion, e.g., a name, an assignee, a completion, a comment text
   - Write each option as a field change, as in `### Field Change Format`, so that the
     option that the user chooses moves to the plan unchanged
-  - Apply it only if the user selects its number
+  - It becomes an action only after the user chooses an option, as in
+    `## Choose the Options`
 - **Manual**: no Asana write fixes it, or the fix needs an email or a calendar
   - List it under `## Skipped`, with the next step
   - E.g., `/asana.update_from_email` for a date that depends on an email or a meeting
@@ -76,14 +54,15 @@ argument-hint: "<ASANA_PROJECT>|--all [--only_plan] [--no_confirm]"
   - From the deepest level up, compute the date of each parent from its sub-tasks
     that have a date
   - Then, from the top level down, give the date of each parent to its sub-tasks
-    that have none (`## Sub-tasks`)
+    that have none, except the `08.Not_pursuing` ones (`## Sub-tasks`)
 - Give each violation its own number, also for two violations of one task
 
 ## Due Dates
 
 - **Missing due date** (`## Sub-tasks`, `## Due Date`): an open sub-task, or an open
-  task with `6. NeedAction`, without a due date
-  - `6. NeedAction`: today. Class `Fix`
+  task with a `LeadStatus`, without a due date
+  - Skip `08.Not_pursuing`
+  - `01.Not_contacted` or `03.In_conversation`: today. Class `Fix`
   - No status, sub-task only: the due date of its parent, after the check
     `Due date of a parent`
     - If the parent has none, the one of the nearest ancestor that has one
@@ -91,15 +70,16 @@ argument-hint: "<ASANA_PROJECT>|--all [--only_plan] [--no_confirm]"
     - A date in the past is given as is (`## Late Tasks`)
     - Class `Fix`
     - Write `Depends on` for the item of the parent, if the report changes its date
-  - `4. WaitOnResponse` or `5. WaitForMeeting`: the date comes from an email or a
-    meeting. Class `Manual`
+  - Any other status: the date comes from an email or a meeting. Class `Manual`
+- **Due date on a dropped lead** (`## Not Pursuing`): an open task or sub-task with
+  `08.Not_pursuing` and a due date. Class `Fix`: remove the due date
 - **Past meeting** (`## Meeting Check`): an open task or sub-task with
-  `5. WaitForMeeting`, and a due date before today. Class `Manual`: a past meeting
+  `06.Meeting_confirmed`, and a due date before today. Class `Manual`: a past meeting
   needs a calendar check
 - A due date in the past is not a violation (`## Late Tasks`): never change it to
   today, so that the late tasks stay visible
-- **Later than today with `6. NeedAction`** (`## Due Date`): a task with no open
-  sub-task, and a due date after today. Class `Decide`
+- **Later than today on our turn** (`## Due Date`): a task with `01.Not_contacted` or
+  `03.In_conversation`, no open sub-task, and a due date after today. Class `Decide`
   - Option 1: set the due date to today, and add the line `Deadline: <YYYY-MM-DD>` to
     the notes, if the notes have no `Deadline:` line
   - Option 2: keep the due date
@@ -114,16 +94,18 @@ argument-hint: "<ASANA_PROJECT>|--all [--only_plan] [--no_confirm]"
 
 ## Status
 
-- **Status of a parent** (`# Task Status`): a task with open sub-tasks that have a
-  status, whose status is not the first one of this order among its sub-tasks:
-  - `6. NeedAction`
-  - `4. WaitOnResponse`
-  - `5. WaitForMeeting`
-  - Class `Fix`. Use the exact option names of the `Status` field
-- **Task about a person without a status** (`# Task Status`): an open task or
-  sub-task whose name is a verb followed by a person name, with no `Status`
+- **Status of a parent** (`## Lead Statuses`): a task with open sub-tasks that have a
+  status, whose status is not the one that the section gives for a parent task
+  - Class `Fix`. Use the exact option names of the `LeadStatus` field
+- **Lead task without a status** (`# Task Types`): an open lead task or sub-task with
+  no `LeadStatus`
   - Class `Manual`. Next step: `/asana.update_from_email`
-- If a project has no `Status` field, skip the checks of this section and say so
+- **Wrong field for the type** (`# Task Types`): a work task with a `LeadStatus`, a
+  lead task with a `Status`, or a task with both. Class `Decide`
+- **Completed work task without `Done`** (`# Work Status`): check also the completed
+  tasks. Class `Fix`
+- **Open task with `Done`** (`# Work Status`): class `Decide`
+- If a project misses the field of a check, skip the check and say so
 
 ## Names and Assignees
 
@@ -135,6 +117,11 @@ argument-hint: "<ASANA_PROJECT>|--all [--only_plan] [--no_confirm]"
       `Deadline: <YYYY-MM-DD>` to the notes, if the notes have no `Deadline:` line
 - **Name too long** (`## Create a New Task`): a name of 80 characters or more. Class
   `Decide`, with a shorter imperative name as the option
+- **Lead name** (`## Lead Task Name`): an open lead task or sub-task with a name
+  that the section says to convert. Class `Decide`
+  - Option 1: rename it to `Connect with <FULL_NAME> (<COMPANY>)`, and add the
+    contact info to the notes
+  - If no source gives the full name, class `Manual`
 - **Person without company** (`## Task Name of a Person`): a name like
   `<VERB> <FULL_NAME>` with no `(<COMPANY>)`
   - If the notes or the comments name the company, class `Decide`, with the new name
@@ -161,9 +148,12 @@ argument-hint: "<ASANA_PROJECT>|--all [--only_plan] [--no_confirm]"
 
 ## Comments
 
-- Read the comments only of the open tasks and sub-tasks that have a `Status`
+- Read the comments only of the open tasks and sub-tasks that have a
+  `LeadStatus`
 - **Missing `TODO:`** (`## TODO Comment`): an open task or sub-task with
-  `6. NeedAction` and no open sub-task, without a `TODO:` comment. Class `Decide`
+  `01.Not_contacted` or `03.In_conversation`, no open sub-task, and no
+  `TODO:` comment.
+  Class `Decide`
   - Option 1: add the comment `TODO: <ACTION>`
   - Write the action from the name, the notes, and the comments: start with a verb,
     name the person, add the deadline
@@ -178,6 +168,26 @@ argument-hint: "<ASANA_PROJECT>|--all [--only_plan] [--no_confirm]"
   - A `<MESSAGE_ID>` that appears in another comment of the same project
 - **Marker missing**: a comment that starts with `Email copied from Gmail` and has no
   `[gmail:<MESSAGE_ID>]` marker. Class `Manual`
+
+## Labels
+
+- A label is an option name of the `LeadStatus` or `Status` field
+- Run these checks before the other checks of each project
+- The labels of the skills are the ones that these files write:
+  - `.claude/skills/asana.rules.md` `## Lead Statuses` and `# Work Status`
+  - `.claude/skills/asana.*/SKILL.md`
+  - `.claude/templates/asana_*.template.md`
+- Compare exact names, with case, number, and punctuation
+- **Label missing on the board**: the rules name a label that the field does not
+  have. Class `Manual`: the user adds or renames the option in Asana
+  - Do not plan a change that sets a missing label
+- **Label unknown to the skills**: the field has an option that the rules do not
+  name. Class `Manual`: the user removes the option, or adds it to the rules
+- **Label differs between skills**: a skill or a template writes a label that the
+  rules do not name. Class `Manual`: give the file and the line to fix
+  - Report it once, not once per project
+- For a probable rename, e.g., `04.Waiting_reply` and `04.Awaiting_reply`, report
+  one violation with both names
 
 ## Completed and Duplicate Tasks
 
@@ -201,14 +211,29 @@ argument-hint: "<ASANA_PROJECT>|--all [--only_plan] [--no_confirm]"
   `.claude/skills/asana.rules.md` `## Project to Asana Board Mapping`
 - Get today with `date +%F`
 
+## Sync the Projects
+
+- Run this step at every run, also for a single project
+- Load the Asana tools with `ToolSearch` if their schemas are not available
+- List the projects that are not archived with `get_projects`, reading every page
+- Compare them by `<PROJECT_GID>` with the mapping file and the other known
+  projects of `prompts/config.md` `## Project to Asana Board Mapping`
+- Update only the list of the other known projects, in the format of its items:
+  - Add a project that is in neither source
+  - Rename an entry whose project has a new name
+- If an entry has a project that `get_projects` does not return, e.g., an archived
+  one, ask the user before you remove it
+- Do not edit the mapping file: report its differences
+- Print each change, one line each, or say that the projects are in sync
+- Do not commit `prompts/config.md`
+
 ## Verify the Access
 
-- Load the Asana tools with `ToolSearch` if their schemas are not available
 - Find `<PROJECT_GID>` of each project, from the URL, the mapping file, or
   `search_objects`
 - Call `get_project` with the sections and the custom fields, before any other call
   on the project
-  - Read the option names of the `Status` field
+  - Read the option names of the `LeadStatus` and `Status` fields
   - If the call fails, report the error and skip the project
 
 ## Read the Board
@@ -241,6 +266,8 @@ argument-hint: "<ASANA_PROJECT>|--all [--only_plan] [--no_confirm]"
   - If the file has `Status: pending approval`, ask the user before you replace it
 - Follow the template `.claude/templates/asana_lint.template.md`
   - Write one `# <PROJECT_NAME>` section for each project
+  - For a label violation, use the field name and the board URL as the task name
+    and the task URL
 - Follow `.claude/skills/asana.rules.md` `## Plan Content`, `## Plan Format`,
   `### Field Change Format`, and `## Privacy`
   - The plan must be applicable by `.claude/skills/asana.apply_tasks/SKILL.md`
@@ -250,72 +277,41 @@ argument-hint: "<ASANA_PROJECT>|--all [--only_plan] [--no_confirm]"
   - `Manual` items go under `## Skipped`
   - `Decide` items go under `## Needs Decision`, with their options, and with no
     checkbox, since `asana.apply_tasks` never applies that section
+- Write an item after the items that it `Depends on`
 - Keep the numbers of the items in the order of the file
 - Print the path of the report
 - Print the numbered violations, one line each: `#<N> <CLASS> <TASK_NAME>: <CHANGE>`,
   and the counts by class
 - If there is no violation, say so, and stop
 
-## Ask What to Fix
+## Choose the Options
 
-- Do not use `AskUserQuestion`
-- Print the question with numbered options, and end the turn to wait for the reply
-  ```text
-  What do you want to fix?
-  1) All the Fix items
-  2) The numbers that I list, e.g., 1-5,8,12:2
-  3) None
-  ```
-- Accept the number or the name of an option
-- In a list, write `<N>` for an item without options, and `<N>:<OPTION>` for an item
-  with options
-  - If the user omits the option of a `Decide` item, ask for it
-  - Ignore the number of a `Manual` item, and say so
-- An item that has `Depends on` needs the items that it lists
-  - If the user does not select them, skip the item and say so
-- If the user asks for an edit, update the report, print the new list, and ask again
-- A decision that the user gives with the approval goes in the notes of the task
+- Run this step only if the user replies with choices or edits
+- A choice is `<N>:<OPTION>`, e.g., `12:2`
+  - If the user gives no option for a `Decide` item, ask for it
+  - A `Manual` item has no action: say so
+- Move each chosen item from `## Needs Decision` to `## Suggested Field Changes`
+  - Write it as an item `- [ ]`, with the chosen option as its change
+  - Keep its number, and put it after the items that it `Depends on`
+- Apply the other edits of the user to the plan
 
-## Prepare the Plan
+## Next Step
 
-- Follow `.claude/skills/asana.rules.md` `## Approval Gate`
-  - Make no Asana write call before the user selects the items
-- Rewrite `asana.lint.<INPUT_REF>.md`, so that it holds only what to apply:
-  - A selected `Fix` item stays under `## Suggested Field Changes`
-  - An unselected `Fix` item moves to `## Skipped`, with the reason `not selected`
-  - A selected `Decide` item moves to `## Suggested Field Changes` as an item
-    `- [ ]`, with the chosen option as its change
-  - An unselected `Decide` item stays under `## Needs Decision`
-- Keep the numbers of the items
-- Set the `Status` line to `approved on <YYYY-MM-DD>`
-
-## Apply the Plan
-
-- Run `/asana.apply_tasks asana.lint.<INPUT_REF>.md --no_confirm`
-  - The selection of the items is the approval, so do not ask again, one task at a
-    time
-  - `asana.apply_tasks` writes the changes, marks the items, adds the `Executed` and
-    `Not executed` notes, and sets the `Status` line
-- Do not write to Asana in this skill
-- Read the plan again after the run
-
-## Report the Result
-
-- Print:
-  - The links of the fixed tasks
-  - The items that were not applied, with the reason
-  - The `Decide` items that the user did not select
-  - The `Manual` items, with their next steps
+- Tell the user to review the plan, then to run
+  `/asana.apply_tasks asana.lint.<INPUT_REF>.md`
+  - To fix a `Decide` item, the user first replies `<N>:<OPTION>`, or edits the plan
+  - To skip a `Fix` item, the user deletes it from the plan
+- Print the `Manual` items, with their next steps
+- Do not apply the plan
 
 # Constraints
 
-- Make no Asana write call before the user selects the items, except with
-  `--no_confirm`, which selects the `Fix` items
-- Write to Asana only through `asana.apply_tasks`
-- Never delete a task or a comment
-- Never complete or reopen a task, unless the user chose that option of a `Decide`
-  item
-- Never change a name or an assignee, unless the user selected that `Decide` item
+- Make no Asana write call: `asana.apply_tasks` is the only skill that writes
+- In `prompts/config.md`, change only the list of the other known projects
+- Do not edit a skill, a rules file, or a template to fix a label
+- Put no completion, name change, or assignee change under
+  `## Suggested Field Changes`, unless the user chose that option of a `Decide` item
+- Never plan the deletion of a task or a comment
 - Never guess an assignee, a reviewer, or a company
 - Do not read, send, or draft an email, and do not read a calendar
 - Do not `git add` or commit the report, as in `.claude/skills/asana.rules.md`
@@ -323,11 +319,11 @@ argument-hint: "<ASANA_PROJECT>|--all [--only_plan] [--no_confirm]"
 
 # Examples
 
-- **Bad** (one approval for everything, with no numbers)
+- **Bad** (the skill fixes the board, with no plan to review)
   ```text
-  Found 14 violations. Fix them all? yes
+  Found 14 violations. I fixed them all.
   ```
-- **Good** (numbered violations, and a reply that picks some of them)
+- **Good** (numbered violations in a plan, and the command that executes it)
   ```text
   #1 Fix    Sign up for the conference: due none -> 2026-12-09
   #2 Fix    Plan the launch: due 2026-12-20 -> 2026-12-09
@@ -336,26 +332,21 @@ argument-hint: "<ASANA_PROJECT>|--all [--only_plan] [--no_confirm]"
   #5 Manual Connect with Jane Doe: no status
   Fix 2, Decide 2, Manual 1
 
-  What do you want to fix?
-  1) All the Fix items
-  2) The numbers that I list, e.g., 1-5,8,12:2
-  3) None
-  > 1,3,4:2
+  Next: reply with choices, e.g., 4:2, then run
+  /asana.apply_tasks asana.lint.<INPUT_REF>.md
   ```
 
 # Verification
 
 - [ ] The report is `asana.lint.<INPUT_REF>.md` in the current dir, and has the line
       `Generated by .claude/skills/asana.lint/SKILL.md`
-- [ ] `--only_plan` (check only this item): nothing was written to Asana
 - [ ] Every violation has a unique number, a class, a link, and the rule that it
       breaks
-- [ ] No Asana write call happened before the user selected the items
-- [ ] The plan has only the `- [ ]` items that the user selected, under
-      `## Suggested Field Changes`, and `asana.apply_tasks` ran on it
-- [ ] No question used `AskUserQuestion`, and each question listed numbered options
-- [ ] `--no_confirm`: no question was asked, only the `Fix` items were written, and
-      each skipped item has a reason
-- [ ] No task or comment was deleted, and no email or calendar was read
-- [ ] Each processed item of the plan has its status and its notes
-- [ ] A second run reports none of the fixed violations
+- [ ] Each `Fix` item is a `- [ ]` item under `## Suggested Field Changes`
+- [ ] No `Decide` item is under `## Suggested Field Changes`, unless the user chose
+      its option
+- [ ] No Asana write call happened, and no email or calendar was read
+- [ ] Every project that `get_projects` returns is in the mapping file or in
+      `prompts/config.md`
+- [ ] Every label that differs between the boards and the skills is in the report
+- [ ] A run after `asana.apply_tasks` reports none of the fixed violations

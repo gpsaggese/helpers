@@ -82,8 +82,8 @@ argument-hint: "[<PROJECTS>...] [--since <DATE>] [--email <EMAIL>] [--intro] [--
   - Collect the signals and the people, as in `## Project Signals`
   - If it has no Asana board link, report it and skip the project
 - Call `get_project` for each project, before any read or write of its tasks
-  - Record the name, the permalink, the members, and whether it has the `Status`
-    field
+  - Record the name, the permalink, the members, and whether it has the
+    `LeadStatus` and `Status` fields
   - If the call fails, report the error and skip the project
   - Do not use the `workspaces` list of `get_me` as a check
 
@@ -127,7 +127,7 @@ argument-hint: "[<PROJECTS>...] [--since <DATE>] [--email <EMAIL>] [--intro] [--
   - If a similar task exists, change the outcome to `Comment` on that task
 - For a new task:
   - Follow `## Create a New Task`, `## Sub-tasks`, and `## Task Name of a Person`
-  - Set the status, the due date, and the `TODO:` comment as in `# Task Status`
+  - Set the status, the due date, and the `TODO:` comment as in `# Lead Status`
 - A change to an existing task that an email states is a suggestion
   - Put it under `Suggested Field Changes`, as in `## Changes to Existing Tasks`
 
@@ -135,12 +135,18 @@ argument-hint: "[<PROJECTS>...] [--since <DATE>] [--email <EMAIL>] [--intro] [--
 
 - With `--emails_only`, skip this step
 - With `--email` or `--intro`, run it only on the tasks of the plan
-- Process the open tasks and sub-tasks in this order of status, then by earliest due
-  date:
-  - `6. NeedAction`
-  - `4. WaitOnResponse`
-  - `5. WaitForMeeting`
+- Process the open tasks and sub-tasks in this order of `LeadStatus`, then by
+  earliest due date:
+  - `03.In_conversation`
+  - `05.Meeting_being_arranged`
+  - `01.Not_contacted`
+  - `02.Outreach_started`
+  - `04.Awaiting_reply`
+  - `06.Meeting_confirmed`
+  - `07.Keeping_in_touch`
   - Any other status, or no status
+- Check a `08.Not_pursuing` task only for new messages, as in
+  `.claude/skills/asana.rules.md` `## Not Pursuing`
 - For each task:
   - Read the notes and the comments, including the `TODO:` comments
   - Find the contacts, the topic, and the Gmail threads
@@ -153,7 +159,7 @@ argument-hint: "[<PROJECTS>...] [--since <DATE>] [--email <EMAIL>] [--intro] [--
     task for a message that `## Select the Emails` did not select: list it under
     `Needs Decision`
 - Prepare the changes:
-  - Status, due date, and `TODO:` comment, as in `# Task Status` with all its
+  - Status, due date, and `TODO:` comment, as in `# Lead Status` with all its
     sections
     - Apply them also to a task with no new email, since dates and meetings change
     - Include the parent tasks
@@ -206,7 +212,7 @@ argument-hint: "[<PROJECTS>...] [--since <DATE>] [--email <EMAIL>] [--intro] [--
 - Send no email and create no draft
 - Never hard-code Asana project IDs: read them from the mapping file or the URL
 - Change an existing task only as in `.claude/skills/asana.rules.md`
-  `## Changes to Existing Tasks` and `# Task Status`
+  `## Changes to Existing Tasks` and `# Lead Status`
 - Do not copy an email that has no link to a project
 - Do not commit the plan, as in `.claude/skills/asana.rules.md` `## Privacy`
 

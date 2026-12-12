@@ -22,7 +22,7 @@
 
 - [ ] <NEW_TASK_NAME>
   - **Section**: <SECTION>
-  - **Status**: <STATUS or none>
+  - **<LeadStatus or Status>**: <OPTION or none>
   - **Due**: <YYYY-MM-DD or none>
   - **Assignee**: <NAME or none>
   - **Source**: <DATE>, <FROM>, "<SUBJECT>" (thread `<THREAD_ID>`)

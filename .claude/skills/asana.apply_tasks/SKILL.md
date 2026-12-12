@@ -6,8 +6,8 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 
 # Goal
 
-- Apply a plan of Asana changes, e.g., `asana.create_tasks.<INPUT_REF>.md`, one task
-  at a time
+- Apply a plan of Asana changes, one task at a time
+  - E.g., `asana.update_from_email.<INPUT_REF>.md` or `asana.lint.<INPUT_REF>.md`
 - For each task:
   - Print the changes
   - Ask the user to confirm
@@ -107,13 +107,18 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
   - Print the open points of `Needs Decision`
   - If a task depends on an open point, ask the user to resolve it before the
     confirmation of that task
+- An item with `**Depends on**: #<N>` needs the items that it lists
+  - Apply it only after they are applied
+  - If one is deleted, skipped, or failed, do not apply the item, and add the note
+    `Not executed`
 
 ## Verify the Access
 
 - Load the Asana tools with `ToolSearch` if their schemas are not available
 - For each project of the plan, take `<PROJECT_GID>` from its `Asana board` link
 - Call `get_project` with the sections, before any other call on the project
-  - Read the section GIDs and the option GIDs of the `Status` field
+  - Read the section GIDs and the option GIDs of the `LeadStatus` and `Status`
+    fields
   - If the call fails, report the error and skip the project
 
 ## List the Tasks
@@ -125,6 +130,7 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 - Order the tasks:
   - New tasks first, in plan order, since later comments can link to them
   - Then existing tasks, in order of first appearance
+  - A task comes after the tasks that its items depend on
 - Print one numbered line per task: `<N>. CREATE|UPDATE <TASK_NAME>`
 
 ## Process Each Task
@@ -150,7 +156,7 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 - If a due date is in the past, show it, and keep it: the task is late
 - Find the GIDs of:
   - The section
-  - The `Status` option
+  - The `LeadStatus` or `Status` option
   - The assignee
 - If a name matches no user, or two or more users, ask the user
 
@@ -164,7 +170,7 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
   [<N>/<TOTAL>] CREATE: <TASK_NAME>
     Project: <PROJECT_NAME>
     Section: <SECTION>
-    Status: <STATUS>
+    <LeadStatus or Status>: <OPTION>
     Due: <YYYY-MM-DD>
     Assignee: <NAME>
     Notes:
@@ -229,6 +235,8 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
   `.claude/skills/asana.rules.md` `## Apply Order`
   - Create a task and its sub-tasks with `create_tasks` and `parent`
   - Set the fields with `update_tasks`
+  - `update_tasks` replaces the notes: for a `notes add` line, read the current
+    notes with `get_task`, and write them with the new lines at the end
 - Add the comments one at a time, to keep the order
 - Copy an email from the `message` ID and the mailbox of its `**Email**` line, with
   `get_message` and `acting_email=<MAILBOX>`

@@ -18,14 +18,39 @@
 ## The Workflow
 
 - Every skill follows the same cycle: read, plan, review, apply
-  ```text
-  asana.update_from_email  ->  plan file  ->  you review  ->  asana.apply_tasks
-  asana.lint --only_plan   ->  plan file  ->  you review  ->  asana.apply_tasks
-  ```
-  - `asana.lint` without `--only_plan` asks which violations to fix, then runs
-    `asana.apply_tasks` on them
-- The skills that read (`asana.update_from_email`, `asana.lint`) never write to
-  Asana before you approve: they only write a plan file
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#EEEDFE', 'primaryBorderColor': '#7F77DD', 'primaryTextColor': '#26215C', 'lineColor': '#888888', 'fontFamily': 'Helvetica'}}}%%
+flowchart TD
+    board[("Asana board")]
+    mail[/"Emails and calendars"/]
+    update["asana.update_from_email"]
+    lint["asana.lint"]
+    plan["Plan file"]
+    review{{"You review and edit"}}
+    apply["asana.apply_tasks"]
+
+    board -->|read| update
+    board -->|read| lint
+    mail --> update
+    update -->|write| plan
+    lint -->|write| plan
+    plan --> review
+    review --> apply
+    apply -->|"write, after you confirm"| board
+
+    classDef input fill:#FFD1A6,stroke:#C9803F,color:#222222
+    classDef skill fill:#A0D6D1,stroke:#4C918B,color:#222222
+    classDef output fill:#A6C8F4,stroke:#4C79B5,color:#222222
+    classDef actor fill:#F4A6A6,stroke:#B55A5A,color:#222222
+    class mail,board input
+    class update,lint,apply skill
+    class plan output
+    class review actor
+```
+
+- `asana.update_from_email` and `asana.lint` never write to Asana: they only write
+  a plan file
 - `asana.apply_tasks` is the only skill that writes to Asana
   - It shows each task, and asks you to confirm it, before it writes
 - No skill sends an email
@@ -118,19 +143,31 @@
   /asana.lint --all
   ```
 - The skill:
-  - Checks the open tasks against the rules, e.g., missing due dates, overdue tasks,
-    wrong parent status
-  - Lists each violation with a number
-  - Asks which ones to fix, then runs `asana.apply_tasks` on them
+  - Checks the tasks against the rules, e.g., missing due dates, wrong parent status
+  - Writes `asana.lint.<INPUT_REF>.md`, with a number for each violation
+  - Does not write to Asana
+- Each violation has a class:
+  - `Fix`: an action that is ready to apply, under `Suggested Field Changes`
+  - `Decide`: your choice between options, under `Needs Decision`
+  - `Manual`: no action, under `Skipped`, with the next step
+- Review the plan:
+  - Delete a `Fix` item to skip it
+  - Reply with the number and the option of a `Decide` item, e.g., `4:2`, and the
+    skill moves it to `Suggested Field Changes`
+- Then apply it
+  ```text
+  /asana.apply_tasks asana.lint.<INPUT_REF>.md
+  ```
 - The violations that need an email or a calendar are left for
   `asana.update_from_email`
 
 ## Task Status
 
-- The skills set the `Status` field, the due date, and the `TODO:` comment of each
-  task that tracks a person
+- The skills set the `LeadStatus` field, the due date, and the `TODO:`
+  comment of each lead task, and the `Status` field of each other task
   - The values and the due dates are in "Task Conventions" of the manual process
-  - The exact rules are in `# Task Status` of `.claude/skills/asana.rules.md`
+  - The exact rules are in `# Task Types`, `# Work Status`,
+    and `# Lead Status` of `.claude/skills/asana.rules.md`
 
 ## Set Up a Repo
 

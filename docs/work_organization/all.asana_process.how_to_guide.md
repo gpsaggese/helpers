@@ -100,7 +100,8 @@
 - Do not add dates to the task title
   - E.g., use `Contact Acme`, not `Contact Acme - 2026-11-16`
 - Do not put the status in the title or in a tag
-  - Use the `Status` field: see [Task Conventions](#task-conventions)
+  - Use the `Status` field, or `LeadStatus` for a lead: see
+    [Task Conventions](#task-conventions)
 - Set the due date to the next time something needs to be done
   - E.g., after you email a lead, wait 1 week and set the due date to 1 week from
     now to contact them again
@@ -120,12 +121,25 @@
   - For a task about a person: `<VERB> <FULL_NAME> (<COMPANY>)`
     - E.g., `Connect with Jane Doe (Acme)`
   - Put the date in the due date, and the time in the notes
-- Status: set the `Status` field of each task that tracks a person
-  - `6. NeedAction`: we must do something next. Due date: today
-  - `5. WaitForMeeting`: a meeting is scheduled. Due date: the meeting
-  - `4. WaitOnResponse`: we wait for the other person. Due date: 7 days after our
-    last email, 3 days after an intro
-- `TODO` comment: a task in `6. NeedAction` has a comment `TODO: <ACTION>`
+- A lead task tracks contact with a person or organization, and has only a
+  `LeadStatus`. Every other task has only a `Status`
+- Status: `InProgress`, `Blocked`, `Done`, or empty if the work did not start
+- Lead status: set the `LeadStatus` field of each lead task
+  - `01.Not_contacted`: we sent nothing yet. Due date: today
+  - `02.Outreach_started`: we wrote, and they never replied. Due date: 7 days after
+    our last email, 3 days after an intro
+  - `03.In_conversation`: they replied, and it is our turn. Due date: today
+  - `04.Awaiting_reply`: they replied, and it is their turn. Due date: 7 days after
+    our last email
+  - `05.Meeting_being_arranged`: a meeting is proposed, with no time fixed. Due date:
+    7 days after our last email
+  - `06.Meeting_confirmed`: the date and time are set. Due date: the meeting
+  - `07.Keeping_in_touch`: nothing is pending. Due date: 6 months after the last
+    contact
+  - `08.Not_pursuing`: we dropped the lead. No due date, and the task stays open
+- When we must do something next, the due date is today
+- `TODO` comment: when we must do something next, the task has a comment
+  `TODO: <ACTION>`
   - Start with a verb and name the person
   - Add a new comment when the action changes, instead of editing the old one
 - Due date: the day to do the work, not the last possible day
@@ -134,7 +148,7 @@
   - Write the hard deadline in the notes as `Deadline: <YYYY-MM-DD>`
 - Sub-tasks: create one per thing to do, when there are two or more
   - Do not write a checklist in the notes
-  - Every open sub-task has a due date
+  - Every open sub-task has a due date, except a `08.Not_pursuing` one
   - By default, it has the assignee of the parent
   - The parent takes the earliest due date of its sub-tasks
 - Review: when the work is done, create one `Review <DELIVERABLE>` sub-task per
