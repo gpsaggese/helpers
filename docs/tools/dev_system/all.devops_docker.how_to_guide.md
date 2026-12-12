@@ -460,8 +460,9 @@
 - Multi-arch images are built using `docker buildx` which does not generate any local
   image by default
 - Images are pushed to the remote registry and pulled for testing and usage
-- To tag the local image as dev and push it to the target registry: e.g.,
-  `aws_ecr.ck` or `dockerhub.causify` , use
+- To tag the local image as dev and push it to a target registry of
+  `container_registry_info` in `repo_config.yaml` (e.g., `ghcr`, `ecr`,
+  `dockerhub`; empty for the first one), use
   ```bash
   > i docker_tag_push_multi_build_local_image_as_dev --version <VERSION> --target-registry <TARGET>
   ```
@@ -535,9 +536,11 @@ Check-list:
   ```
 
   where
-  - TARGET_REGISTRIES: list of target registries to push the image to. E.g.,
-    - `aws_ecr.ck`: private CK AWS Docker registry
-    - `dockerhub.causify`: public Dockerhub registry
+  - TARGET_REGISTRIES: comma separated names of the registries of
+    `container_registry_info` in `repo_config.yaml` (empty for all of them)
+    - `ghcr`: GitHub Container Registry
+    - `ecr`: AWS ECR
+    - `dockerhub`: Docker Hub
   - All the other options are the same as for the `docker_release_dev_image`
     end-to-end flow
 
@@ -545,8 +548,17 @@ Check-list:
   ```
   > i docker_release_multi_build_dev_image \
       --version 1.6.1 \
-      --target-registries aws_ecr.ck,dockerhub.causify
+      --target-registries ghcr
   ```
+
+- Migration note (HelpersTask1481):
+  - The env var `CSFY_ECR_BASE_PATH` is gone: the images are pulled from, and
+    built on, the first registry of `container_registry_info` in
+    `repo_config.yaml`, so list the registry of your repo first
+  - The targets `aws_ecr.ck` and `dockerhub.causify` are renamed to `ecr` and
+    `dockerhub`
+  - The build arg `ECR_BASE_PATH` of `prod.Dockerfile` is renamed to
+    `REGISTRY_BASE_PATH`
 
 ### Post-release Check-list
 - [ ] Make an integration with the `kaizenflow` repository in order to copy all the

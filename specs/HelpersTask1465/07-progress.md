@@ -85,11 +85,22 @@
      `boto3`
    - `hs3.py:469` and `hs3.py:1002` call the `aws` CLI
 
-6. The Gitleaks scan fails since 2026-11-27 (tested on 2026-11-28)
-   - The last success was on 2026-11-26
-   - The log does not show the cause
+6. The scheduled Gitleaks scan fails on 5 false positives in `gh-pages` (found on
+   2026-12-02, fixed in `PR_B3`)
+   - Every scheduled run on record failed; the push and PR runs pass, since they
+     scan only their new commits
+   - On `schedule`, the action runs `git log -p --all`, so it scans every ref,
+     including `gh-pages`: a scan of `master` alone finds 0 leaks
+   - All 5 findings are in the MkDocs site commit `59247373` of `gh-pages`
+     (2026-05-01): 4 × `rule318` on the heading anchor of the Asana token
+     section, and 1 × `rule622` on a placeholder `BEGIN PRIVATE KEY` block with
+     no key in it
+   - Fix: their fingerprints in `.gitleaksignore`, and `GITLEAKS_VERSION` pinned
+     to `8.30.1`
+   - Tested: gitleaks `v8.30.1` on all refs finds 5 leaks with the old
+     `.gitleaksignore` and 0 with the new one
    - Data:
-     [failing run](https://github.com/gpsaggese/helpers/actions/runs/45957629721)
+     [failing run](https://github.com/gpsaggese/helpers/actions/runs/46673022387)
 
 7. The MkDocs workflow has not succeeded since 2026-05-01 (tested on 2026-11-28)
 
