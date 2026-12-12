@@ -218,6 +218,22 @@ Git utility commands and scripts for streamlined development workflows.
     > gcor -s branch_name
     ```
 
+### `git_rename_rename.py`
+- **What It Does**
+  - Rename a branch to `<Repo>Task<NUM>_<Title>`, after an existing GitHub issue,
+    locally, on `origin`, and as the PR title
+  - Set the description of the PR and of the local branch
+  - Change only the branch and its PR: the issue is read, never changed
+  - Replace the open PR with a new one: GitHub closes a PR when its head branch is
+    renamed, so comments and reviews stay on the old PR
+
+- **Examples**
+  - Show what would be done, then rename the current branch:
+    ```bash
+    > git_rename_rename.py --gh_issue_id 123 --dry_run
+    > git_rename_rename.py --gh_issue_id 123
+    ```
+
 ## Stashing and Cleaning
 
 ### `gsp.py` / `gcl`

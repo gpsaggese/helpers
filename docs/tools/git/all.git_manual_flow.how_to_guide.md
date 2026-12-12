@@ -591,6 +591,13 @@
   claude> /github_pr.write_title_and_description
   ```
 
+- Generate them, and the `git_rename_rename.py` command that renames the branch
+  and sets the description on the PR
+
+  ```bash
+  claude> /github_pr.write_title_and_description --in_place
+  ```
+
 ### Preparing PRs for Merge
 
 #### `github_pr.get_ready_to_merge`
