@@ -1643,6 +1643,78 @@ class Test_git_branch_copy(hunitest.TestCase):
             expected_create_cmd,
         )
 
+    def test11(self) -> None:
+        """
+        Test that `branch_mode="branch"` merges `master` and branches from the
+        current branch, without copying its content.
+        """
+        # Prepare inputs.
+        ctx = httestlib._build_mock_context_returning_ok()
+        curr_branch_name = "gp"
+        new_branch_name = "gp_1"
+        branch_mode = "branch"
+        # Prepare outputs.
+        expected = f"""
+        call('invoke git_merge_master', echo=False)
+        call("invoke git_branch_create --branch-name '{new_branch_name}' --no-only-branch-from-master --skip-branch-exists-check", echo=False)
+        """
+        # Run test.
+        with (
+            umock.patch.object(
+                hgit, "get_branch_name", return_value=curr_branch_name
+            ),
+            umock.patch.object(
+                hgit,
+                "get_branch_next_name",
+                return_value=new_branch_name,
+            ),
+        ):
+            hltltagi.git_branch_copy(ctx, branch_mode=branch_mode)
+        # Check outputs.
+        actual = _get_ctx_run_calls(ctx)
+        self.assert_equal(actual, expected, fuzzy_match=True, dedent=True)
+
+    def test12(self) -> None:
+        """
+        Test that `branch_mode="branch"` raises for an existing target branch,
+        before running any command.
+        """
+        # Prepare inputs.
+        ctx = httestlib._build_mock_context_returning_ok()
+        curr_branch_name = "gp"
+        new_branch_name = "gp_1"
+        branch_mode = "branch"
+        # Run test.
+        with (
+            umock.patch.object(
+                hgit, "get_branch_name", return_value=curr_branch_name
+            ),
+            umock.patch.object(hgit, "does_branch_exist", return_value=True),
+            self.assertRaises(AssertionError),
+        ):
+            hltltagi.git_branch_copy(
+                ctx,
+                new_branch_name=new_branch_name,
+                branch_mode=branch_mode,
+            )
+        # Check outputs.
+        actual = _get_ctx_run_calls(ctx)
+        self.assert_equal(actual, "")
+
+    def test13(self) -> None:
+        """
+        Test that an unknown `branch_mode` raises before running any command.
+        """
+        # Prepare inputs.
+        ctx = httestlib._build_mock_context_returning_ok()
+        branch_mode = "invalid"
+        # Run test.
+        with self.assertRaises(AssertionError):
+            hltltagi.git_branch_copy(ctx, branch_mode=branch_mode)
+        # Check outputs.
+        actual = _get_ctx_run_calls(ctx)
+        self.assert_equal(actual, "")
+
 
 # #############################################################################
 # Test_git_branch_subset_copy
