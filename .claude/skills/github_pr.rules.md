@@ -14,6 +14,7 @@ Requests
 - Add a `_<N>` suffix for the next branch of the same issue
   (`HelpersTask1273_Get_Mac_tests_to_pass_4`)
 - Skills find the issue of a branch from the `Task<NUM>` token, so keep it intact
+  - See `## Find the Issue of a PR`
 - Write the issue number in the branch name, the commits, and the PR
 
 ## Name PRs After the Issue
@@ -179,3 +180,45 @@ Requests
   that the skill generates
   - `git`, `gh`, the linters, and the test scripts act on the current dir
 - When the skill invokes another skill that takes a PR, pass it `<REPO_DIR>`
+
+# PR Metadata
+
+## Find the Issue of a PR
+
+- Apply this to a skill that reports the issue of a PR
+- Read `closingIssuesReferences`, `body`, and `headRefName` from the PR metadata
+- Find `<ISSUE_NUM>` from the first match, in this order:
+  - `closingIssuesReferences`: the first entry, which gives `number`, `url`, and
+    `repository`
+  - The issue next to a keyword in the PR body: `Closes`, `Fixes`, `Resolves`,
+    `Related to`, `Part of`, followed by `#<NUM>`, `<OWNER>/<REPO>#<NUM>`, or a
+    full issue URL
+    - Ignore other `#<NUM>` refs in the body, often sibling PRs in a stack
+  - The `<PREFIX><NUM>` token in the head branch name, where `<PREFIX>` ends in
+    `Task`
+    - E.g., `UmdTask640_Noesis_PR_S4_spec` gives `UmdTask` and `640`
+  - If nothing matches, the PR has no issue
+- Find the repo of the issue `<ISSUE_OWNER>/<ISSUE_REPO>`:
+  - From `closingIssuesReferences` or the URL, when given
+  - From `<PREFIX>`, using the table in `.claude/skills/github.rules.md`
+    `## Resolve the Repo Arguments`
+    - The issue can sit in another repo than the PR
+    - E.g., a PR of `gpsaggese/gpsaggese.github.io` on branch
+      `HelpersTask1451_...` points to issue 1451 of `gpsaggese/helpers`
+    - If `<PREFIX>` is not in the table (e.g., `CmampTask`), the repo is unknown
+  - From the repo of the PR, for a bare `#<NUM>` in the body
+- Get the issue link from GitHub, do not build it by hand:
+  ```bash
+  > gh issue view <ISSUE_NUM> --repo <ISSUE_OWNER>/<ISSUE_REPO> --json url,state
+  ```
+  - Skip the call when `closingIssuesReferences` already gives the `url`
+  - Call it once per issue, even if several PRs share the issue
+  - If the repo is unknown or the call fails, the issue has no link
+  - **Bad** (looks up a `HelpersTask` issue in the repo of the PR)
+    ```bash
+    > gh issue view 1451 --repo gpsaggese/gpsaggese.github.io --json url,state
+    ```
+  - **Good**
+    ```bash
+    > gh issue view 1451 --repo gpsaggese/helpers --json url,state
+    ```

@@ -1,5 +1,6 @@
 import logging
 import os
+import subprocess
 import time
 from typing import Any, List
 from unittest import mock
@@ -7,6 +8,7 @@ from unittest import mock
 import pandas as pd
 import pytest
 
+import helpers.hclipboard as hclipbo
 import helpers.hgoogle_drive_api as hgodrapi
 import helpers.hio as hio
 import helpers.hprint as hprint
@@ -51,27 +53,42 @@ class Test__parse(hunitest.TestCase):
 
     def helper(self, argv: List[str], expected: str) -> None:
         """
-        Test helper for the formatting options.
+        Test helper for the input and formatting options.
 
         :param argv: command-line arguments, without the script name
-        :param expected: expected `(freeze_header, bold_header, cell_style)`
+        :param expected: expected input and formatting options
+            ```
+            input_file='data.csv', from_clipboard=False, input_format='csv'
+            freeze_header=True, bold_header=True, cell_style='clip'
+            ```
         """
+        expected = hprint.dedent(expected)
         # Run test.
         parser = dshgotgs._parse()
         args = parser.parse_args(argv)
         # Check outputs.
-        actual = (args.freeze_header, args.bold_header, args.cell_style)
-        self.assert_equal(str(actual), expected)
+        actual = (
+            f"input_file={args.input_file!r}, "
+            f"from_clipboard={args.from_clipboard}, "
+            f"input_format={args.input_format!r}\n"
+            f"freeze_header={args.freeze_header}, "
+            f"bold_header={args.bold_header}, "
+            f"cell_style={args.cell_style!r}"
+        )
+        self.assert_equal(actual, expected)
 
     def test1(self) -> None:
         """
-        Test that the header is frozen and bold and the cells are clipped by
-        default.
+        Test that the input is CSV, the header is frozen and bold, and the
+        cells are clipped by default.
         """
         # Prepare inputs.
         argv = ["--input_file", "data.csv"]
         # Prepare outputs.
-        expected = "(True, True, 'clip')"
+        expected = """
+        input_file='data.csv', from_clipboard=False, input_format='csv'
+        freeze_header=True, bold_header=True, cell_style='clip'
+        """
         # Run test.
         self.helper(argv, expected)
 
@@ -89,9 +106,59 @@ class Test__parse(hunitest.TestCase):
             "wrap",
         ]
         # Prepare outputs.
-        expected = "(False, False, 'wrap')"
+        expected = """
+        input_file='data.csv', from_clipboard=False, input_format='csv'
+        freeze_header=False, bold_header=False, cell_style='wrap'
+        """
         # Run test.
         self.helper(argv, expected)
+
+    def test3(self) -> None:
+        """
+        Test reading a markdown table from the clipboard.
+        """
+        # Prepare inputs.
+        argv = ["--from_clipboard", "--input_format", "markdown"]
+        # Prepare outputs.
+        expected = """
+        input_file='', from_clipboard=True, input_format='markdown'
+        freeze_header=True, bold_header=True, cell_style='clip'
+        """
+        # Run test.
+        self.helper(argv, expected)
+
+    def test4(self) -> None:
+        """
+        Test that `--input_file` and `--from_clipboard` cannot be used together.
+        """
+        # Prepare inputs.
+        argv = ["--input_file", "data.csv", "--from_clipboard"]
+        parser = dshgotgs._parse()
+        # Run test and check output.
+        with self.assertRaises(SystemExit):
+            parser.parse_args(argv)
+
+    def test5(self) -> None:
+        """
+        Test that one of `--input_file` and `--from_clipboard` is required.
+        """
+        # Prepare inputs.
+        argv = ["--input_format", "tsv"]
+        parser = dshgotgs._parse()
+        # Run test and check output.
+        with self.assertRaises(SystemExit):
+            parser.parse_args(argv)
+
+    def test6(self) -> None:
+        """
+        Test that an unknown input format is rejected.
+        """
+        # Prepare inputs.
+        argv = ["--input_file", "data.json", "--input_format", "json"]
+        parser = dshgotgs._parse()
+        # Run test and check output.
+        with self.assertRaises(SystemExit):
+            parser.parse_args(argv)
 
 
 # #############################################################################
@@ -153,6 +220,707 @@ class Test__read_csv(hunitest.TestCase):
         expected = "((0, 0), [])"
         # Run test.
         self.helper(content, expected)
+
+
+# #############################################################################
+# Test__split_markdown_row
+# #############################################################################
+
+
+class Test__split_markdown_row(hunitest.TestCase):
+    """
+    Test `dshgotgs._split_markdown_row()`.
+    """
+
+    def helper(self, line: str, expected: str) -> None:
+        """
+        Test helper for `_split_markdown_row()`.
+
+        :param line: row of a markdown table
+        :param expected: expected list of cells
+        """
+        # Run test.
+        actual = dshgotgs._split_markdown_row(line)
+        # Check outputs.
+        self.assert_equal(str(actual), expected)
+
+    def test1(self) -> None:
+        """
+        Test a row with the leading and trailing `|`.
+        """
+        # Prepare inputs.
+        line = "| col1 |  col 2 |"
+        # Prepare outputs.
+        expected = "['col1', 'col 2']"
+        # Run test.
+        self.helper(line, expected)
+
+    def test2(self) -> None:
+        """
+        Test a row without the leading and trailing `|`.
+        """
+        # Prepare inputs.
+        line = "col1 | col2"
+        # Prepare outputs.
+        expected = "['col1', 'col2']"
+        # Run test.
+        self.helper(line, expected)
+
+    def test3(self) -> None:
+        """
+        Test a row with an empty cell and an escaped `|` in a cell.
+        """
+        # Prepare inputs.
+        line = r"| a\|b |  | c |"
+        # Prepare outputs.
+        expected = "['a|b', '', 'c']"
+        # Run test.
+        self.helper(line, expected)
+
+    def test4(self) -> None:
+        """
+        Test a row that ends with an escaped `|`, which is not a trailing `|`.
+        """
+        # Prepare inputs.
+        line = r"| a | b \|"
+        # Prepare outputs.
+        expected = "['a', 'b |']"
+        # Run test.
+        self.helper(line, expected)
+
+
+# #############################################################################
+# Test__is_table_start
+# #############################################################################
+
+
+class Test__is_table_start(hunitest.TestCase):
+    """
+    Test `dshgotgs._is_table_start()`.
+    """
+
+    def helper(self, line: str, next_line: str, expected: bool) -> None:
+        """
+        Test helper for `_is_table_start()`.
+
+        :param line: line to check
+        :param next_line: line after it
+        :param expected: whether the line is the header row of a table
+        """
+        # Run test.
+        actual = dshgotgs._is_table_start(line, next_line)
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test a header row followed by a separator row with alignments.
+        """
+        # Prepare inputs.
+        line = "| col1 | col2 |"
+        next_line = "|:-----|-----:|"
+        # Prepare outputs.
+        expected = True
+        # Run test.
+        self.helper(line, next_line, expected)
+
+    def test2(self) -> None:
+        """
+        Test a separator row with a different number of cells.
+        """
+        # Prepare inputs.
+        line = "| col1 | col2 |"
+        next_line = "|------|"
+        # Prepare outputs.
+        expected = False
+        # Run test.
+        self.helper(line, next_line, expected)
+
+    def test3(self) -> None:
+        """
+        Test a row followed by a data row, instead of a separator row.
+        """
+        # Prepare inputs.
+        line = "| col1 | col2 |"
+        next_line = "| 1    | -    |"
+        # Prepare outputs.
+        expected = False
+        # Run test.
+        self.helper(line, next_line, expected)
+
+
+# #############################################################################
+# Test__extract_markdown_tables
+# #############################################################################
+
+
+class Test__extract_markdown_tables(hunitest.TestCase):
+    """
+    Test `dshgotgs._extract_markdown_tables()`.
+    """
+
+    def helper(self, text: str, expected: str) -> None:
+        """
+        Test helper for `_extract_markdown_tables()`.
+
+        :param text: markdown document
+        :param expected: expected heading and text of each table
+            ```
+            heading='Results'
+            | col1 |
+            |------|
+            ```
+        """
+        text = hprint.dedent(text)
+        expected = hprint.dedent(expected)
+        # Run test.
+        tables = dshgotgs._extract_markdown_tables(text)
+        # Check outputs.
+        actual = "\n".join(
+            f"heading='{heading}'\n{table_text}"
+            for heading, table_text in tables
+        )
+        self.assert_equal(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test a document with headings, text, a code block with a table, and
+        two tables.
+        """
+        # Prepare inputs.
+        text = """
+        # Results ##
+
+        Some text with a | in it.
+
+        | col1 | col2 |
+        |------|------|
+        | 1    | a    |
+        | 2    | b    |
+        Text after the table.
+
+        ```markdown
+        # Not a heading
+        | code | table |
+        |------|-------|
+        ```
+
+        ## Costs
+
+        - A list
+          | item | cost |
+          |------|-----:|
+          | x    | 2.5  |
+        """
+        # Prepare outputs.
+        expected = """
+        heading='Results'
+        | col1 | col2 |
+        |------|------|
+        | 1    | a    |
+        | 2    | b    |
+        heading='Costs'
+        | item | cost |
+        |------|-----:|
+        | x    | 2.5  |
+        """
+        # Run test.
+        self.helper(text, expected)
+
+    def test2(self) -> None:
+        """
+        Test a table before any heading and two tables separated only by a
+        blank line.
+        """
+        # Prepare inputs.
+        text = """
+        | col1 |
+        |------|
+        | 1    |
+
+        | col2 |
+        |------|
+        | 2    |
+        """
+        # Prepare outputs.
+        expected = """
+        heading=''
+        | col1 |
+        |------|
+        | 1    |
+        heading=''
+        | col2 |
+        |------|
+        | 2    |
+        """
+        # Run test.
+        self.helper(text, expected)
+
+    def test3(self) -> None:
+        """
+        Test that an input with only a table without the separator row is one
+        table, also with blank lines inside it.
+        """
+        # Prepare inputs.
+        text = """
+        | col1 | col2 |
+
+        | 1    | a    |
+        """
+        # Prepare outputs.
+        expected = """
+        heading=''
+        | col1 | col2 |
+
+        | 1    | a    |
+        """
+        # Run test.
+        self.helper(text, expected)
+
+    def test4(self) -> None:
+        """
+        Test that a document without tables fails.
+        """
+        # Prepare inputs.
+        text = """
+        # Title
+
+        Some text with a | in it.
+        """
+        text = hprint.dedent(text)
+        # Prepare outputs.
+        expected = "No markdown table found"
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            dshgotgs._extract_markdown_tables(text)
+        # Check outputs.
+        self.assertIn(expected, str(cm.exception))
+
+
+# #############################################################################
+# Test__get_tab_names
+# #############################################################################
+
+
+class Test__get_tab_names(hunitest.TestCase):
+    """
+    Test `dshgotgs._get_tab_names()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test a table without a heading and the headings repeated with a
+        different case.
+        """
+        # Prepare inputs.
+        headings = ["Results", "", "results", "Results", "table_2"]
+        # Prepare outputs.
+        expected = (
+            "['Results', 'table_2', 'results (2)', 'Results (3)', 'table_2 (2)']"
+        )
+        # Run test.
+        actual = dshgotgs._get_tab_names(headings)
+        # Check outputs.
+        self.assert_equal(str(actual), expected)
+
+    def test2(self) -> None:
+        """
+        Test that a long heading is cut, also when it gets a suffix.
+        """
+        # Prepare inputs.
+        headings = ["a" * 120, "a" * 95]
+        # Prepare outputs.
+        expected = "[90, 94]"
+        # Run test.
+        tab_names = dshgotgs._get_tab_names(headings)
+        # Check outputs.
+        actual = str([len(tab_name) for tab_name in tab_names])
+        self.assert_equal(actual, expected)
+
+
+# #############################################################################
+# Test__text_to_df
+# #############################################################################
+
+
+class Test__text_to_df(hunitest.TestCase):
+    """
+    Test `dshgotgs._text_to_df()`.
+    """
+
+    def helper(self, text: str, input_format: str, expected: str) -> None:
+        """
+        Test helper for `_text_to_df()`.
+
+        :param text: data to parse
+        :param input_format: format of the data
+        :param expected: expected shape, numeric columns, and CSV of the
+            DataFrame
+            ```
+            shape=(1, 2)
+            is_numeric=[True, False]
+            col1,col2
+            1,a
+            ```
+        """
+        text = hprint.dedent(text)
+        expected = hprint.dedent(expected)
+        # Run test.
+        df = dshgotgs._text_to_df(text, input_format)
+        # Check outputs.
+        is_numeric = [
+            pd.api.types.is_numeric_dtype(df[col]) for col in df.columns
+        ]
+        actual = (
+            f"shape={df.shape}\n"
+            f"is_numeric={is_numeric}\n"
+            f"{df.to_csv(index=False)}"
+        )
+        self.assert_equal(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test CSV data.
+        """
+        # Prepare inputs.
+        text = """
+        col1,col2
+        1,"a,b"
+        """
+        input_format = "csv"
+        # Prepare outputs.
+        expected = """
+        shape=(1, 2)
+        is_numeric=[True, False]
+        col1,col2
+        1,"a,b"
+        """
+        # Run test.
+        self.helper(text, input_format, expected)
+
+    def test2(self) -> None:
+        """
+        Test TSV data, where a `,` is not a separator.
+        """
+        # Prepare inputs.
+        text = "col1\tcol2\n1.5\ta,b\n2\tc\n"
+        input_format = "tsv"
+        # Prepare outputs.
+        expected = """
+        shape=(2, 2)
+        is_numeric=[True, False]
+        col1,col2
+        1.5,"a,b"
+        2.0,c
+        """
+        # Run test.
+        self.helper(text, input_format, expected)
+
+    def test3(self) -> None:
+        """
+        Test a markdown table with alignments, blank lines, and cells with `,`,
+        `"`, and an escaped `|`.
+        """
+        # Prepare inputs.
+        text = r"""
+
+        | col1 | col2    | col3 |
+        |-----:|:-------:|------|
+        | 1    | a, b    | x\|y |
+        | 2    | "quote" |      |
+
+        """
+        input_format = "markdown"
+        # Prepare outputs.
+        expected = """
+        shape=(2, 3)
+        is_numeric=[True, False, False]
+        col1,col2,col3
+        1,"a, b",x|y
+        2,\"""quote\""",
+        """
+        # Run test.
+        self.helper(text, input_format, expected)
+
+    def test4(self) -> None:
+        """
+        Test a markdown table without the leading and trailing `|`.
+        """
+        # Prepare inputs.
+        text = """
+        col1 | col2
+        --- | ---
+        1 | a
+        """
+        input_format = "markdown"
+        # Prepare outputs.
+        expected = """
+        shape=(1, 2)
+        is_numeric=[True, False]
+        col1,col2
+        1,a
+        """
+        # Run test.
+        self.helper(text, input_format, expected)
+
+    def test5(self) -> None:
+        """
+        Test a markdown table with only the header.
+        """
+        # Prepare inputs.
+        text = """
+        | col1 | col2 |
+        |------|------|
+        """
+        input_format = "markdown"
+        # Prepare outputs.
+        expected = """
+        shape=(0, 2)
+        is_numeric=[False, False]
+        col1,col2
+        """
+        # Run test.
+        self.helper(text, input_format, expected)
+
+    def test6(self) -> None:
+        """
+        Test that a blank text gives a DataFrame with no columns.
+        """
+        # Prepare inputs.
+        text = "\n  \n"
+        input_format = "markdown"
+        # Prepare outputs.
+        expected = """
+        shape=(0, 0)
+        is_numeric=[]
+
+        """
+        # Run test.
+        self.helper(text, input_format, expected)
+
+    def test7(self) -> None:
+        """
+        Test that a markdown input with a line that is not a table row fails.
+        """
+        # Prepare inputs.
+        text = hprint.dedent("""
+        Some text
+        | col1 |
+        |------|
+        """)
+        # Prepare outputs.
+        expected = "must contain only a table"
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            dshgotgs._text_to_df(text, "markdown")
+        # Check outputs.
+        self.assertIn(expected, str(cm.exception))
+
+    def test8(self) -> None:
+        """
+        Test that a markdown table without the separator row uses the first row
+        as the header, and keeps the `-` cells as data.
+        """
+        # Prepare inputs.
+        text = """
+        | col1 | col2 |
+        | 1    | -    |
+        | 2    | b    |
+        """
+        input_format = "markdown"
+        # Prepare outputs.
+        expected = """
+        shape=(2, 2)
+        is_numeric=[True, False]
+        col1,col2
+        1,-
+        2,b
+        """
+        # Run test.
+        self.helper(text, input_format, expected)
+
+    def test9(self) -> None:
+        """
+        Test that a markdown row with a wrong number of cells fails.
+        """
+        # Prepare inputs.
+        text = hprint.dedent("""
+        | col1 | col2 |
+        |------|------|
+        | 1    |
+        """)
+        # Prepare outputs.
+        expected = "Wrong number of cells"
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            dshgotgs._text_to_df(text, "markdown")
+        # Check outputs.
+        self.assertIn(expected, str(cm.exception))
+
+    def test10(self) -> None:
+        """
+        Test a markdown table with only the header and no separator row.
+        """
+        # Prepare inputs.
+        text = """
+        | col1 | col2 |
+        """
+        input_format = "markdown"
+        # Prepare outputs.
+        expected = """
+        shape=(0, 2)
+        is_numeric=[False, False]
+        col1,col2
+        """
+        # Run test.
+        self.helper(text, input_format, expected)
+
+
+# #############################################################################
+# Test__markdown_to_dfs
+# #############################################################################
+
+
+class Test__markdown_to_dfs(hunitest.TestCase):
+    """
+    Test `dshgotgs._markdown_to_dfs()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test a document with two tables, one without a heading before it.
+        """
+        # Prepare inputs.
+        text = """
+        | col1 | col2 |
+        |------|------|
+        | 1    | a    |
+
+        ## Costs
+
+        | item | cost |
+        |------|-----:|
+        | x    | 2.5  |
+        | y    | 3    |
+        """
+        text = hprint.dedent(text)
+        # Prepare outputs.
+        expected = """
+        tab_name='table_1'
+        col1,col2
+        1,a
+
+        tab_name='Costs'
+        item,cost
+        x,2.5
+        y,3.0
+        """
+        expected = hprint.dedent(expected)
+        # Run test.
+        tab_name_to_df = dshgotgs._markdown_to_dfs(text)
+        # Check outputs.
+        actual = "\n".join(
+            f"tab_name='{tab_name}'\n{df.to_csv(index=False)}"
+            for tab_name, df in tab_name_to_df.items()
+        )
+        self.assert_equal(actual, expected)
+
+
+# #############################################################################
+# Test__read_text
+# #############################################################################
+
+
+class Test__read_text(hunitest.TestCase):
+    """
+    Test `dshgotgs._read_text()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test reading a TSV file.
+        """
+        # Prepare inputs.
+        scratch_dir = self.get_scratch_space()
+        input_file = os.path.join(scratch_dir, "data.tsv")
+        hio.to_file(input_file, "col1\tcol2\n1\ta\n")
+        # Prepare outputs.
+        expected = "col1\tcol2\n1\ta\n"
+        # Run test.
+        actual = dshgotgs._read_text(input_file, False, "tsv")
+        # Check outputs.
+        self.assert_equal(actual, expected)
+
+    def test2(self) -> None:
+        """
+        Test reading a markdown table from the clipboard.
+
+        The command that reads the clipboard is mocked, to not depend on the
+        clipboard of the machine running the test.
+        """
+        # Prepare inputs.
+        text = "| col1 | col2 |\n|---|---|\n| 1 | a |\n"
+        completed = subprocess.CompletedProcess(
+            args=["pbpaste"], returncode=0, stdout=text
+        )
+        # Prepare outputs.
+        expected = text
+        # Run test.
+        with mock.patch.object(
+            hclipbo.subprocess, "run", return_value=completed
+        ):
+            actual = dshgotgs._read_text("", True, "markdown")
+        # Check outputs.
+        self.assert_equal(actual, expected)
+
+
+# #############################################################################
+# Test__main
+# #############################################################################
+
+
+class Test__main(hunitest.TestCase):
+    """
+    Test the checks of `dshgotgs._main()` that fail before using Google.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that `--tabname` with a markdown file with many tables fails.
+        """
+        # Prepare inputs.
+        scratch_dir = self.get_scratch_space()
+        input_file = os.path.join(scratch_dir, "notes.md")
+        text = """
+        | col1 |
+        |------|
+        | 1    |
+
+        | col2 |
+        |------|
+        | 2    |
+        """
+        hio.to_file(input_file, hprint.dedent(text))
+        argv = [
+            "to_gsheet.py",
+            "--input_file",
+            input_file,
+            "--input_format",
+            "markdown",
+            "--tabname",
+            "my_data",
+        ]
+        parser = dshgotgs._parse()
+        # Prepare outputs.
+        expected = "Cannot use --tabname or --use_gid with a markdown input"
+        # Run test.
+        with (
+            mock.patch("sys.argv", argv),
+            self.assertRaises(AssertionError) as cm,
+        ):
+            dshgotgs._main(parser)
+        # Check outputs.
+        self.assertIn(expected, str(cm.exception))
 
 
 # #############################################################################
@@ -442,8 +1210,9 @@ class Test_to_gsheet_py(hunitest.TestCase):
 @_SKIP_GSHEET_TESTS
 class Test_to_gsheet_py_all_tabs(hunitest.TestCase):
     """
-    Test the `to_gsheet.py` executable with `--tabname _ALL_`, including the
-    roundtrip with `from_gsheet.py`.
+    Test the `to_gsheet.py` executable that writes many tabs: with
+    `--tabname _ALL_`, including the roundtrip with `from_gsheet.py`, and with a
+    markdown file with many tables.
 
     The class creates a source Google Sheet with the tabs:
     - `Sheet1`: no cells
@@ -748,3 +1517,51 @@ class Test_to_gsheet_py_all_tabs(hunitest.TestCase):
             url, tab_name="keep", credentials=self._credentials
         )
         self.assert_equal(df_keep.to_csv(index=False), expected_keep)
+
+    def test5(self) -> None:
+        """
+        Test that the tables of a markdown file are written to a new temporary
+        Google Sheet, one tab for each table, named after their headings.
+        """
+        # Prepare inputs.
+        scratch_dir = self.get_scratch_space()
+        input_file = os.path.join(scratch_dir, "notes.md")
+        text = """
+        # Results
+
+        Some text.
+
+        | col1 | col2 |
+        |------|------|
+        | 1    | a    |
+
+        ## Costs
+
+        | item | cost |
+        |------|-----:|
+        | x    | 2.5  |
+        """
+        hio.to_file(input_file, hprint.dedent(text))
+        argv = [
+            "to_gsheet.py",
+            "--input_file",
+            input_file,
+            "--input_format",
+            "markdown",
+            "--no_freeze_header",
+            "--no_bold_header",
+        ]
+        # Prepare outputs.
+        expected_tabs = "['Results', 'Costs']"
+        expected_costs = "item,cost\nx,2.5\n"
+        # Run test.
+        dest_url = self._run_to_gsheet_without_url(argv)
+        # Check outputs.
+        actual_tabs = hgodrapi.get_tabs_from_gsheet(
+            dest_url, credentials=self._credentials
+        )
+        self.assert_equal(str(actual_tabs), expected_tabs)
+        df_costs = hgodrapi.from_gsheet(
+            dest_url, tab_name="Costs", credentials=self._credentials
+        )
+        self.assert_equal(df_costs.to_csv(index=False), expected_costs)

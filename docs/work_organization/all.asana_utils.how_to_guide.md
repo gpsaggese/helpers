@@ -97,6 +97,33 @@ pip install asana python-dateutil matplotlib numpy
 import helpers.asana_utils as hasautil
 ```
 
+## Compute Project Stats Per Person
+
+- Count the tasks each person filed, was assigned, updated, and closed in a
+  project, per month and over the entire period
+  - **Filed**: the person created the task
+  - **Assigned**: the task was assigned to the person, including at creation
+  - **Updated**: the person commented on the task or changed it (e.g., assignee,
+    section, due date), except marking it complete and setting it up right
+    after filing it
+  - **Closed**: the person marked the task complete, even if not the assignee
+- Run the script, which installs its dependencies with `uv`:
+  ```bash
+  > export ASANA_ACCESS_TOKEN=<personal access token>
+  > compute_asana_project_stats.py --project_name Noesis
+  ```
+  - See `dev_scripts_helpers/asana/README.md` for the options and the output files
+- Or call the functions from Python:
+  ```python
+  analytics = hasautil.EnhancedAsanaAnalytics()
+  project_gid = analytics.get_project_gid("Noesis")
+  events = analytics.get_project_events(project_gid)
+  # Person x month table, with a `total` column for the entire period.
+  filed = hasautil.compute_person_month_stats(events, "filed")
+  # Person x metric table for the entire period.
+  summary = hasautil.compute_person_stats(events)
+  ```
+
 ## Quick Start
 
 ### Basic Usage - Individual User Stats

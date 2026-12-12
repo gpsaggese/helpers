@@ -224,6 +224,7 @@ def _parse() -> argparse.ArgumentParser:
         action="store_true",
         help="Open the tab in the browser after writing it",
     )
+    hgodrapi.add_google_auth_arg(parser)
     hparser.add_verbosity_arg(parser)
     return parser
 
@@ -234,6 +235,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
     """
     args = parser.parse_args()
     hdbg.init_logger(verbosity=args.log_level, use_exec_path=True)
+    hgodrapi.parse_google_auth_arg(args)
     # Check the options.
     if args.use_tab_id:
         hdbg.dassert_eq(
@@ -247,9 +249,9 @@ def _main(parser: argparse.ArgumentParser) -> None:
     # Read the files before using Google Docs, so that a wrong file does not
     # leave a new temporary Doc behind.
     tab_name_to_text = _read_input_files(args.input_file, args.tabname)
-    credentials = hgodrapi.get_credentials()
     # Without a URL, create a new temporary Doc.
     is_tmp_doc = args.url == ""
+    credentials = hgodrapi.get_credentials(create_files=is_tmp_doc)
     url = args.url
     if is_tmp_doc:
         url = hgodrapi.create_tmp_gdoc(credentials)

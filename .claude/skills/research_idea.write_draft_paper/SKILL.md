@@ -52,7 +52,7 @@ argument-hint: "<IDEA_FILE>|<TEXT> [--only_plan]"
 
 ## Write `paper.md`
 - Fill in every `<...>` placeholder with content derived from the idea: title,
-  author(s) (the assignee(s) listed in `research/ideas/README.md` for this idea,
+  author(s) (the `Authors` listed in `research/ideas/README.md` for this idea,
   plus GP Saggese), abstract, keywords, and all body sections
 - Keep the template's section structure (`Introduction`, `Related Work`,
   `Problem Formulation`, core methodology, `Discussion/Limitations`,

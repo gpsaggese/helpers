@@ -65,6 +65,21 @@ This document contains all the rules that must be followed when writing markdown
       - Sub-point with details
       - Another sub-point
   ```
+- Use as many nested bullets as possible
+  - When a bullet introduces items after a `:`, end the parent bullet at the `:`
+    and move each item into its own sub-bullet
+  - **Bad**:
+    ```markdown
+    - Orthogonality depends on the measure of the inputs: use Hermite
+      polynomials for Gaussian inputs and Legendre polynomials for uniform
+      inputs on $[-1, 1]$
+    ```
+  - **Good**:
+    ```markdown
+    - Orthogonality depends on the measure of the inputs:
+      - Use Hermite polynomials for Gaussian inputs
+      - Use Legendre polynomials for uniform inputs on $[-1, 1]$
+    ```
 
 ## List of Items
 

@@ -7,4 +7,5 @@ pytest-order
 # For helpers that read repo_config.yaml
 pyyaml
 s3fs
+tabulate
 tqdm

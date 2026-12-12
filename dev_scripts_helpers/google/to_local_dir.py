@@ -35,7 +35,7 @@ import argparse
 import logging
 import os
 import re
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 import helpers.hdbg as hdbg
 import helpers.hgoogle_drive_api as hgodrapi
@@ -94,7 +94,7 @@ def _extract_folder_id_from_url(url: str) -> str:
 
 
 def _get_folder_name_from_id(
-    credentials: "goasea.Credentials",
+    credentials: Any,
     folder_id: str,
 ) -> str:
     """
@@ -192,7 +192,7 @@ def _auto_detect_account(file_name: str) -> Optional[str]:
     :return: Account name if found, None otherwise
     """
     _LOG.info("Auto-detecting account for file/folder: %s", file_name)
-    for account in GOOGLE_DRIVE_ACCOUNTS.keys():
+    for account in GOOGLE_DRIVE_ACCOUNTS:
         file_path = _find_file_in_account(file_name, account)
         if file_path:
             _LOG.info("File/folder found in account: %s", account)
@@ -235,7 +235,7 @@ def convert_url_to_local_path(
     url: str,
     *,
     account: Optional[str] = None,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional[Any] = None,
 ) -> str:
     """
     Convert a Google Drive URL to a local file system path.
@@ -245,6 +245,9 @@ def convert_url_to_local_path(
     :param credentials: Google credentials object (optional)
     :return: Local file system path
     """
+    # Import here, since only converting a URL needs the Google API.
+    import googleapiclient.errors as goaperr
+
     # Get credentials if not provided.
     if credentials is None:
         credentials = hgodrapi.get_credentials()
@@ -266,7 +269,7 @@ def convert_url_to_local_path(
         file_id = hgodrapi._extract_file_id_from_url(url)
         try:
             file_name = _get_folder_name_from_id(credentials, file_id)
-        except Exception as e:
+        except goaperr.HttpError as e:
             _LOG.warning("Could not get file name from URL: %s", e)
             # Use the file ID as fallback.
             file_name = f"file_{file_id}"
@@ -344,6 +347,7 @@ def _parse() -> argparse.ArgumentParser:
         default="auto",
         help="Google Drive account to use (default: auto-detect)",
     )
+    hgodrapi.add_google_auth_arg(parser)
     hparser.add_verbosity_arg(parser)
     return parser
 
@@ -351,6 +355,7 @@ def _parse() -> argparse.ArgumentParser:
 def _main(parser: argparse.ArgumentParser) -> None:
     args = parser.parse_args()
     hdbg.init_logger(verbosity=args.log_level, use_exec_path=True)
+    hgodrapi.parse_google_auth_arg(args)
     try:
         if args.url:
             # Convert URL to local path.

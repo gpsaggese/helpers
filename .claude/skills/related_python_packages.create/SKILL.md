@@ -67,7 +67,7 @@ argument-hint: "<DIR>"
 - If `gh` is not available, keep the old count with the prefix `~`, or write `N/A`
 - Check each URL with `gh repo view` or `curl -sI <URL>`
 - Take the labels of `Category` from
-  `class_project/project_descriptions/all_projects.md`
+  `tutorials/all_projects.md`
   - If the repo has no such file, reuse the labels of the other
     `related_python_packages.md` files
 - Take the `Features` from the README or the docs of the package

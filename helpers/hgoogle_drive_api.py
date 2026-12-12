@@ -7,9 +7,11 @@ Import as:
 import helpers.hgoogle_drive_api as hgodrapi
 """
 
+import argparse
 import datetime
 import functools
 import importlib
+import json
 import logging
 import os
 import re
@@ -19,6 +21,10 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 # Keep try-except to avoid `ModuleNotFoundError` in CI/CD (HelpersTask #1183).
 try:
     # Authentication for Google API to produce credentials.
+    import google.auth.credentials as goaucr  # type: ignore[possibly-unbound]
+    import google.auth.exceptions as goauexc  # type: ignore[possibly-unbound]
+    import google.auth.transport.requests as goatrre  # type: ignore[possibly-unbound]
+    import google.oauth2.credentials as goocred  # type: ignore[possibly-unbound]
     import google.oauth2.service_account as goasea  # type: ignore[possibly-unbound]
 
     # Google API client for service objects (e.g., Drive, Sheets, etc.)
@@ -36,6 +42,7 @@ import pandas as pd
 
 import helpers.hcache_simple as hcacsimp
 import helpers.hdbg as hdbg
+import helpers.hio as hio
 import helpers.hmodule as hmodule
 import helpers.hpandas as hpandas
 import helpers.hprint as hprint
@@ -75,6 +82,13 @@ def install_needed_modules(
         use_activate=True,
         venv_path=venv_path,
     )
+    hmodule.install_module_if_not_present(
+        "google_auth_oauthlib",
+        package_name="google-auth-oauthlib",
+        use_sudo=use_sudo,
+        use_activate=True,
+        venv_path=venv_path,
+    )
     # Reload this module (hgoogle_drive_api) if already imported
     this_module_name = __name__
     if this_module_name in sys.modules:
@@ -86,42 +100,260 @@ def install_needed_modules(
 # #############################################################################
 
 
+# Dir with the files to log in to the Google API.
+_GOOGLE_CONFIG_DIR = os.path.join(
+    os.path.expanduser("~"), ".config", "gspread_pandas"
+)
+
+# Key of a service account.
+SERVICE_ACCOUNT_KEY_FILE = os.path.join(_GOOGLE_CONFIG_DIR, "google_secret.json")
+
+# OAuth client ID of type "Desktop app", to log in with a Google account in the
+# browser.
+OAUTH_CLIENT_FILE = os.path.join(_GOOGLE_CONFIG_DIR, "google_oauth_client.json")
+
+# Login saved after logging in with a Google account in the browser.
+OAUTH_TOKEN_FILE = os.path.join(_GOOGLE_CONFIG_DIR, "google_oauth_token.json")
+
+# Ways to log in to the Google API:
+# - `auto`: `service_account` if `SERVICE_ACCOUNT_KEY_FILE` exists, otherwise
+#   `oauth` if `OAUTH_CLIENT_FILE` exists, otherwise `service_account`
+#   - To create a new file (e.g., a temporary Google Sheet), `oauth` if
+#     `OAUTH_CLIENT_FILE` exists, since the service accounts created after April
+#     2025 cannot create files
+# - `service_account`: use the key of a service account
+# - `oauth`: log in with a Google account in the browser
+_GOOGLE_AUTH_MODES = ["auto", "service_account", "oauth"]
+
+# Scopes required for making API calls.
+_SCOPES = [
+    "https://www.googleapis.com/auth/drive",
+    "https://www.googleapis.com/auth/spreadsheets",
+]
+
+# How to log in to the Google API, for the whole process. It is set by
+# `parse_google_auth_arg()` and used by `get_credentials()`.
+_GLOBAL_AUTH_MODE = "auto"
+
+# Doc explaining how to set up the files to log in to the Google API.
+_AUTH_DOC = "docs/tools/notebooks/all.gsheet_into_pandas.how_to_guide.md"
+
+
+def add_google_auth_arg(
+    parser: argparse.ArgumentParser,
+) -> argparse.ArgumentParser:
+    """
+    Add the `--google_auth` option to choose how to log in to the Google API.
+
+    The option is applied to the whole process by `parse_google_auth_arg()`.
+
+    :param parser: parser to add the option to
+    :return: the same parser
+    """
+    parser.add_argument(
+        "--google_auth",
+        action="store",
+        default="auto",
+        choices=_GOOGLE_AUTH_MODES,
+        help="How to log in to the Google API: `service_account` uses the key "
+        "'~/.config/gspread_pandas/google_secret.json', `oauth` logs in with "
+        "your Google account in the browser using the client ID "
+        "'~/.config/gspread_pandas/google_oauth_client.json', `auto` uses "
+        "`service_account` if its key exists and `oauth` otherwise",
+    )
+    return parser
+
+
+def parse_google_auth_arg(args: argparse.Namespace) -> None:
+    """
+    Apply `--google_auth` to all the calls of `get_credentials()`.
+
+    :param args: parsed arguments, with the option of `add_google_auth_arg()`
+    """
+    set_global_auth_mode(args.google_auth)
+
+
+def set_global_auth_mode(auth_mode: str) -> None:
+    """
+    Set how to log in to the Google API, for the whole process.
+
+    :param auth_mode: one of `_GOOGLE_AUTH_MODES`
+    """
+    hdbg.dassert_in(auth_mode, _GOOGLE_AUTH_MODES)
+    _LOG.debug(hprint.to_str("auth_mode"))
+    global _GLOBAL_AUTH_MODE
+    _GLOBAL_AUTH_MODE = auth_mode
+
+
+def _resolve_auth_mode(
+    auth_mode: str,
+    service_key_file: str,
+    oauth_client_file: str,
+    *,
+    create_files: bool = False,
+) -> str:
+    """
+    Get the way to log in to the Google API.
+
+    The key of a service account is preferred, since it does not need a
+    browser, unless a new file must be created: the service accounts created
+    after April 2025 have no Drive storage, so they cannot create files.
+
+    :param auth_mode: one of `_GOOGLE_AUTH_MODES`, or empty to use the mode set
+        by `set_global_auth_mode()`
+    :param service_key_file: path to the key of the service account, used to
+        resolve `auto`
+    :param oauth_client_file: path to the OAuth client ID file, used to resolve
+        `auto`
+    :param create_files: whether the credentials are used to create new files
+        (e.g., a temporary Google Sheet)
+    :return: `service_account` or `oauth`
+        - `auto` gives `service_account` if `service_key_file` exists,
+          otherwise `oauth` if `oauth_client_file` exists, otherwise
+          `service_account`, which fails explaining how to create the key
+        - `auto` with `create_files` gives `oauth` if `oauth_client_file`
+          exists
+    """
+    if auth_mode == "":
+        auth_mode = _GLOBAL_AUTH_MODE
+    hdbg.dassert_in(auth_mode, _GOOGLE_AUTH_MODES)
+    if auth_mode == "auto":
+        if create_files and os.path.exists(oauth_client_file):
+            auth_mode = "oauth"
+        elif os.path.exists(service_key_file):
+            auth_mode = "service_account"
+        elif os.path.exists(oauth_client_file):
+            auth_mode = "oauth"
+        else:
+            auth_mode = "service_account"
+    return auth_mode
+
+
+def _get_service_account_credentials(
+    service_key_path: str,
+) -> "goaucr.Credentials":
+    """
+    Get credentials for the Google API from the key of a service account.
+
+    :param service_key_path: path to the key of the service account
+    :return: Google credentials
+    """
+    _LOG.debug(hprint.to_str("service_key_path"))
+    hdbg.dassert_file_exists(
+        service_key_path,
+        "Failed to read service key file: see '%s' to create it",
+        _AUTH_DOC,
+    )
+    info = json.loads(hio.from_file(service_key_path))
+    # An OAuth client ID (e.g., from `gspread_pandas`) has no `type`.
+    hdbg.dassert_eq(
+        info.get("type", ""),
+        "service_account",
+        "File '%s' is not the key of a service account. To log in with your "
+        "Google account in the browser, save the OAuth client ID as '%s' and "
+        "see '%s'",
+        service_key_path,
+        OAUTH_CLIENT_FILE,
+        _AUTH_DOC,
+    )
+    credentials = goasea.Credentials.from_service_account_info(  # type: ignore[possibly-unbound]
+        info, scopes=_SCOPES
+    )
+    return credentials
+
+
+def _get_oauth_credentials(
+    client_file: str, token_file: str
+) -> "goaucr.Credentials":
+    """
+    Get credentials for the Google API by logging in with a Google account.
+
+    The first time, the browser opens to log in and the login is saved in
+    `token_file`, so that the next times do not need the browser.
+
+    :param client_file: path to the OAuth client ID of type "Desktop app"
+    :param token_file: path to the saved login
+    :return: Google credentials
+    """
+    _LOG.debug(hprint.to_str("client_file token_file"))
+    hdbg.dassert_file_exists(
+        client_file,
+        "Failed to read the OAuth client ID file: see '%s' to create it",
+        _AUTH_DOC,
+    )
+    credentials = None
+    # Use the saved login, if any.
+    if os.path.exists(token_file):
+        credentials = goocred.Credentials.from_authorized_user_file(  # type: ignore[possibly-unbound]
+            token_file, _SCOPES
+        )
+        if not credentials.valid:
+            # The access token lasts 1 hour: get a new one with the refresh
+            # token. The refresh token expires (e.g., after 7 days for an app
+            # in the "Testing" status) or is revoked: in this case, the error is
+            # expected and the user logs in again in the browser, instead of
+            # deleting the saved login by hand.
+            try:
+                credentials.refresh(goatrre.Request())  # type: ignore[possibly-unbound]
+            except goauexc.RefreshError as e:  # type: ignore[possibly-unbound]
+                _LOG.warning(
+                    "Cannot use the saved Google login in '%s': %s",
+                    token_file,
+                    e,
+                )
+                credentials = None
+    if credentials is None:
+        # Import here, since only this way to log in needs the package.
+        import google_auth_oauthlib.flow as gaoflow
+
+        _LOG.warning("Opening the browser to log in to Google")
+        flow = gaoflow.InstalledAppFlow.from_client_secrets_file(
+            client_file, _SCOPES
+        )
+        credentials = flow.run_local_server(port=0)
+    # Save the login, with the new access token.
+    hio.to_file(token_file, credentials.to_json())
+    # The file allows to use the Google account: only the user can read it.
+    os.chmod(token_file, 0o600)
+    return credentials
+
+
 def get_credentials(
     *,
     service_key_path: Optional[str] = None,
-) -> "goasea.Credentials":
+    auth_mode: str = "",
+    create_files: bool = False,
+) -> "goaucr.Credentials":
     """
-    Get credentials for Google API with service account key.
+    Get credentials for the Google API.
 
-    :param service_key_path: service account key file path.
-    :return: Google credentials.
+    See `docs/tools/notebooks/all.gsheet_into_pandas.how_to_guide.md` to set up
+    the files to log in.
+
+    :param service_key_path: path to the key of the service account
+        - Default: `SERVICE_ACCOUNT_KEY_FILE`
+    :param auth_mode: one of `_GOOGLE_AUTH_MODES`, or empty to use the mode set
+        by `set_global_auth_mode()` (e.g., with `--google_auth`)
+    :param create_files: whether the credentials are used to create new files
+        (e.g., a temporary Google Sheet), which the service accounts created
+        after April 2025 cannot do
+    :return: Google credentials
     """
-    # service_key_path = "/home/.config/gspread_pandas/google_secret.json"
     if not service_key_path:
-        service_key_path = os.path.join(
-            os.path.expanduser("~"),
-            ".config",
-            "gspread_pandas",
-            "google_secret.json",
-        )
+        service_key_path = SERVICE_ACCOUNT_KEY_FILE
     service_key_path = os.path.join(os.path.dirname(__file__), service_key_path)
-    # Download service.json from Google API, then save it as
-    # /home/.config/gspread_pandas/google_secret.json
-    # Instructions: https://gspread-pandas.readthedocs.io/en/latest/getting_started.html#client-credentials"
-    hdbg.dassert_file_exists(
+    auth_mode = _resolve_auth_mode(
+        auth_mode,
         service_key_path,
-        "Failed to read service key file: %s",
-        service_key_path,
+        OAUTH_CLIENT_FILE,
+        create_files=create_files,
     )
-    # Scopes required for making API calls.
-    scopes = [
-        "https://www.googleapis.com/auth/drive",
-        "https://www.googleapis.com/auth/spreadsheets",
-    ]
-    creds = goasea.Credentials.from_service_account_file(  # type: ignore[possibly-unbound]
-        service_key_path, scopes=scopes
-    )
-    return creds
+    _LOG.debug(hprint.to_str("auth_mode"))
+    if auth_mode == "oauth":
+        credentials = _get_oauth_credentials(OAUTH_CLIENT_FILE, OAUTH_TOKEN_FILE)
+    else:
+        credentials = _get_service_account_credentials(service_key_path)
+    return credentials
 
 
 # #############################################################################
@@ -135,7 +367,7 @@ def get_credentials(
 # for each call (about 0.2 secs). Reuse the service of the same credentials
 # instead of building a new one in each helper.
 @functools.lru_cache(maxsize=8)
-def get_sheets_service(credentials: "goasea.Credentials") -> "godisc.Resource":
+def get_sheets_service(credentials: "goaucr.Credentials") -> "godisc.Resource":
     """
     Get Google Sheets service with provided credentials.
 
@@ -155,7 +387,7 @@ def get_sheets_service(credentials: "goasea.Credentials") -> "godisc.Resource":
 
 
 def _get_gsheet_id(
-    credentials: "goasea.Credentials",
+    credentials: "goaucr.Credentials",
     sheet_id: str,
     *,
     tab_name: Optional[str] = None,
@@ -189,7 +421,7 @@ def _get_gsheet_id(
 def get_gsheet_name(
     url: str,
     *,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> str:
     """
     Get the name of a Google Sheet from its URL.
@@ -214,7 +446,7 @@ def get_gsheet_name(
 def get_tabs_from_gsheet(
     url: str,
     *,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> List[str]:
     """
     Get all the tabs (worksheets) from a Google Sheet.
@@ -234,7 +466,7 @@ def delete_tab_from_gsheet(
     url: str,
     tab_name: str,
     *,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> None:
     """
     Delete a tab (worksheet) from a Google Sheet.
@@ -257,7 +489,7 @@ def reorder_tabs_in_gsheet(
     url: str,
     tab_names: List[str],
     *,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> None:
     """
     Set the order of the tabs (worksheets) of a Google Sheet.
@@ -342,7 +574,7 @@ def get_tab_name_from_gid(
     spreadsheet_id: str,
     gid: str,
     *,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> str:
     """
     Get the tab name from a gid (sheet ID) in a Google Sheets document.
@@ -387,7 +619,7 @@ def get_gsheet_tab_url(
     url: str,
     tab_name: str,
     *,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> str:
     """
     Generate the full URL for a specific tab in a Google Sheet.
@@ -416,7 +648,7 @@ def get_gsheet_tab_url(
 
 
 def _batch_update_gsheet(
-    credentials: "goasea.Credentials",
+    credentials: "goaucr.Credentials",
     sheet_id: str,
     requests: List[Dict[str, Any]],
 ) -> None:
@@ -623,7 +855,7 @@ def from_gsheet(
     url: str,
     *,
     tab_name: Optional[str] = None,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> pd.DataFrame:
     """
     Read data from a Google Sheet.
@@ -653,7 +885,7 @@ def from_gsheet(
 def from_gsheet_all_tabs(
     url: str,
     *,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> Dict[str, pd.DataFrame]:
     """
     Read all the tabs (worksheets) from a Google Sheet, including empty ones.
@@ -703,7 +935,7 @@ def _write_df_to_worksheet(
     freeze_rows: bool,
     bold_header: bool,
     cell_style: str,
-    credentials: "goasea.Credentials",
+    credentials: "goaucr.Credentials",
 ) -> None:
     """
     Replace the content of a tab with a DataFrame and format the tab.
@@ -764,7 +996,7 @@ def to_gsheet(
     freeze_rows: bool = False,
     bold_header: bool = False,
     cell_style: str = "",
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> None:
     """
     Write data to a specified Google Sheet and tab.
@@ -817,7 +1049,7 @@ def to_gsheet_tabs(
     freeze_rows: bool = False,
     bold_header: bool = False,
     cell_style: str = "",
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> None:
     """
     Write many DataFrames to a Google Sheet, one tab for each.
@@ -1039,7 +1271,7 @@ def get_tab_csv_files(input_file: str) -> List[Tuple[int, str, str]]:
 # #############################################################################
 
 
-def _get_gdrive_service(credentials: "goasea.Credentials") -> "godisc.Resource":
+def _get_gdrive_service(credentials: "goaucr.Credentials") -> "godisc.Resource":
     """
     Get Google Drive service with provided credentials.
 
@@ -1055,7 +1287,7 @@ def _get_gdrive_service(credentials: "goasea.Credentials") -> "godisc.Resource":
     return gdrive_service
 
 
-def get_google_file_name(credentials: "goasea.Credentials", file_id: str) -> str:
+def get_google_file_name(credentials: "goaucr.Credentials", file_id: str) -> str:
     """
     Get the name of a Google Drive file.
 
@@ -1074,7 +1306,7 @@ def get_google_file_name(credentials: "goasea.Credentials", file_id: str) -> str
 
 
 def get_google_file_modified_time(
-    credentials: "goasea.Credentials", file_id: str
+    credentials: "goaucr.Credentials", file_id: str
 ) -> datetime.datetime:
     """
     Get the time of the last change of a Google Drive file.
@@ -1095,7 +1327,7 @@ def get_google_file_modified_time(
 
 
 def export_google_file(
-    credentials: "goasea.Credentials", file_id: str, mime_type: str
+    credentials: "goaucr.Credentials", file_id: str, mime_type: str
 ) -> bytes:
     """
     Export a Google Docs/Sheets/Slides file to a given format.
@@ -1113,7 +1345,7 @@ def export_google_file(
 
 
 def _create_new_google_document(
-    credentials: "goasea.Credentials",
+    credentials: "goaucr.Credentials",
     doc_name: str,
     doc_type: str,
 ) -> str:
@@ -1157,7 +1389,7 @@ def move_gfile_to_dir(
     gfile_id: str,
     folder_id: str,
     *,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> dict:
     """
     Move a Google file to a specified folder in Google Drive.
@@ -1190,7 +1422,7 @@ def share_google_file(
     gfile_id: str,
     user: str,
     *,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> None:
     """
     Share a Google file with a user.
@@ -1224,7 +1456,7 @@ def create_empty_google_file(
     gdrive_folder_id: str,
     *,
     user: Optional[str] = None,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> str:
     """
     Create a new Google file (sheet or doc) and move it to a specified folder.
@@ -1277,7 +1509,7 @@ def create_or_overwrite_with_timestamp(
     *,
     file_type: str = "sheets",
     overwrite: bool = False,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> str:
     """
     Create or overwrite a Google Sheet or Google Doc with a timestamp in a
@@ -1345,16 +1577,61 @@ def create_or_overwrite_with_timestamp(
     return file_id
 
 
-# Google Drive folder ('test') where temporary Google Sheets are created. It is
-# the same folder that contains the temporary Sheet used by
-# `save_df_to_tmp_gsheet()`.
+# Google Drive folder ('test') where temporary Google Sheets are created, when
+# logging in with the key of a service account. It is the same folder that
+# contains the temporary Sheet used by `save_df_to_tmp_gsheet()`.
 _TMP_GDRIVE_FOLDER_ID = "1HTyRpbb4tFqRxjX6yQgosmCcpVxcF6X9"
+
+# Name of the folder at the top of "My Drive" where temporary files are created,
+# when logging in with a Google account, which may not have access to
+# `_TMP_GDRIVE_FOLDER_ID`.
+_USER_TMP_GDRIVE_FOLDER_NAME = "test"
+
+
+def _get_tmp_gdrive_folder_id(credentials: "goaucr.Credentials") -> str:
+    """
+    Get the ID of the Google Drive folder where temporary files are created.
+
+    :param credentials: Google credentials object
+    :return: ID of the folder
+        - With the key of a service account: `_TMP_GDRIVE_FOLDER_ID`
+        - With a Google account: the folder `_USER_TMP_GDRIVE_FOLDER_NAME` at
+          the top of "My Drive", created if it does not exist
+    """
+    if isinstance(credentials, goocred.Credentials):  # type: ignore[possibly-unbound]
+        folder_name = _USER_TMP_GDRIVE_FOLDER_NAME
+        service = _get_gdrive_service(credentials)
+        query = (
+            f"name = '{folder_name}' and 'root' in parents"
+            " and mimeType = 'application/vnd.google-apps.folder'"
+            " and trashed = false"
+        )
+        response = service.files().list(q=query, fields="files(id)").execute()
+        folder_ids = [file["id"] for file in response.get("files", [])]
+        hdbg.dassert_lte(
+            len(folder_ids),
+            1,
+            "Found many folders '%s' at the top of My Drive: %s",
+            folder_name,
+            folder_ids,
+        )
+        if folder_ids:
+            folder_id = folder_ids[0]
+        else:
+            _LOG.info("Creating folder '%s' in My Drive", folder_name)
+            folder_id = create_google_drive_folder(
+                folder_name, "root", credentials=credentials
+            )
+    else:
+        folder_id = _TMP_GDRIVE_FOLDER_ID
+    _LOG.debug(hprint.to_str("folder_id"))
+    return folder_id
 
 
 def create_tmp_gsheet(
     *,
     folder_id: str = "",
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> str:
     """
     Create an empty temporary Google Sheet with a timestamp in its name.
@@ -1365,14 +1642,15 @@ def create_tmp_gsheet(
     E.g., a new Sheet named `tmp_file_2026-09-19_14-03-22`.
 
     :param folder_id: ID of the Google Drive folder where to create the Sheet
-        - Default: the temporary Google Drive folder
+        - Default: the temporary Google Drive folder, as in
+          `_get_tmp_gdrive_folder_id()`
     :param credentials: Google credentials object.
     :return: URL of the new Google Sheet.
     """
     if credentials is None:
-        credentials = get_credentials()
+        credentials = get_credentials(create_files=True)
     if not folder_id:
-        folder_id = _TMP_GDRIVE_FOLDER_ID
+        folder_id = _get_tmp_gdrive_folder_id(credentials)
     file_id = create_or_overwrite_with_timestamp(
         "tmp_file",
         folder_id,
@@ -1384,19 +1662,20 @@ def create_tmp_gsheet(
     return url
 
 
-def create_tmp_gdoc(credentials: "goasea.Credentials") -> str:
+def create_tmp_gdoc(credentials: "goaucr.Credentials") -> str:
     """
     Create an empty temporary Google Doc with a timestamp in its name.
 
-    The Doc is created in the temporary Google Drive folder, so it inherits
-    the sharing settings of the folder.
+    The Doc is created in the temporary Google Drive folder, as in
+    `_get_tmp_gdrive_folder_id()`, so it inherits the sharing settings of the
+    folder.
 
     :param credentials: Google credentials object.
     :return: URL of the new Google Doc.
     """
     file_id = create_or_overwrite_with_timestamp(
         "tmp_file",
-        _TMP_GDRIVE_FOLDER_ID,
+        _get_tmp_gdrive_folder_id(credentials),
         file_type="docs",
         credentials=credentials,
     )
@@ -1407,7 +1686,7 @@ def create_tmp_gdoc(credentials: "goasea.Credentials") -> str:
 def delete_gdrive_file(
     file_id: str,
     *,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> None:
     """
     Permanently delete a file or a folder from Google Drive.
@@ -1437,7 +1716,7 @@ def create_google_drive_folder(
     folder_name: str,
     parent_folder_id: str,
     *,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> str:
     """
     Create a new Google Drive folder inside the given folder.
@@ -1471,13 +1750,14 @@ def create_google_drive_folder(
 def create_tmp_gdrive_folder(
     name_prefix: str,
     *,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> str:
     """
     Create an empty temporary Google Drive folder with a timestamp in its name.
 
-    The folder is created in the temporary Google Drive folder, so it inherits
-    the sharing settings of that folder. Use `delete_gdrive_file()` to delete it
+    The folder is created in the temporary Google Drive folder, as in
+    `_get_tmp_gdrive_folder_id()`, so it inherits the sharing settings of that
+    folder. Use `delete_gdrive_file()` to delete it
     with all its content.
 
     E.g., a new folder named `tmp_test_2026-09-19_14-03-22`.
@@ -1488,12 +1768,13 @@ def create_tmp_gdrive_folder(
     """
     _LOG.debug(hprint.to_str("name_prefix"))
     if credentials is None:
-        credentials = get_credentials()
+        credentials = get_credentials(create_files=True)
     # Add a timestamp to the name, as done for the temporary Google Sheets.
     timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     folder_name = f"{name_prefix}_{timestamp}"
+    tmp_folder_id = _get_tmp_gdrive_folder_id(credentials)
     folder_id = create_google_drive_folder(
-        folder_name, _TMP_GDRIVE_FOLDER_ID, credentials=credentials
+        folder_name, tmp_folder_id, credentials=credentials
     )
     _LOG.debug(
         "Created temporary Google Drive folder '%s' with id '%s'",
@@ -1503,7 +1784,7 @@ def create_tmp_gdrive_folder(
     return folder_id
 
 
-def _get_folders_in_gdrive(*, credentials: "goasea.Credentials") -> list:
+def _get_folders_in_gdrive(*, credentials: "goaucr.Credentials") -> list:
     """
     Get a list of folders in Google Drive.
 
@@ -1530,7 +1811,7 @@ def _get_folders_in_gdrive(*, credentials: "goasea.Credentials") -> list:
 
 
 def get_folder_id_by_name(
-    credentials: "goasea.Credentials",
+    credentials: "goaucr.Credentials",
     name: str,
 ) -> dict:
     """
@@ -1621,7 +1902,7 @@ def _get_folder_path_list(
 def get_google_path_from_url(
     url: str,
     *,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> List[str]:
     """
     Get the full folder path from a Google Docs/Sheets/Drive URL.
@@ -1650,7 +1931,7 @@ def print_info_about_google_url(
     url: str,
     *,
     tab_name: Optional[str] = None,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> None:
     """
     Print information about a Google Sheet URL.
@@ -1686,7 +1967,7 @@ def save_df_to_tmp_gsheet(
     remove_empty_columns: bool = False,
     remove_stable_columns: bool = False,
     verbose: bool = True,
-    credentials: Optional["goasea.Credentials"] = None,
+    credentials: Optional["goaucr.Credentials"] = None,
 ) -> None:
     """
     Save a DataFrame to a Google Sheet.

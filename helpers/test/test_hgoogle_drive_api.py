@@ -1,3 +1,5 @@
+import argparse
+import json
 import logging
 import os
 from typing import Any, List
@@ -18,6 +20,304 @@ _SKIP_GSHEET_TESTS = pytest.mark.skipif(
     os.environ.get("RUN_GSHEET_TESTS", "0") == "0",
     reason="Needs Google credentials and network: set RUN_GSHEET_TESTS=1",
 )
+
+
+# #############################################################################
+# Test_add_google_auth_arg
+# #############################################################################
+
+
+class Test_add_google_auth_arg(hunitest.TestCase):
+    """
+    Test `hgodrapi.add_google_auth_arg()` and `hgodrapi.parse_google_auth_arg()`.
+    """
+
+    def helper(self, argv: List[str], expected: str) -> None:
+        """
+        Parse the arguments and apply `--google_auth` to the process.
+
+        :param argv: command-line arguments
+        :param expected: expected `--google_auth` and global mode
+        """
+        # Restore the global mode after the test.
+        self.addCleanup(
+            hgodrapi.set_global_auth_mode, hgodrapi._GLOBAL_AUTH_MODE
+        )
+        parser = argparse.ArgumentParser()
+        hgodrapi.add_google_auth_arg(parser)
+        # Run test.
+        args = parser.parse_args(argv)
+        hgodrapi.parse_google_auth_arg(args)
+        # Check outputs.
+        actual = (
+            f"google_auth={args.google_auth}, "
+            f"global_auth_mode={hgodrapi._GLOBAL_AUTH_MODE}"
+        )
+        self.assert_equal(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test the default mode.
+        """
+        # Prepare inputs.
+        argv: List[str] = []
+        # Prepare outputs.
+        expected = "google_auth=auto, global_auth_mode=auto"
+        # Run test.
+        self.helper(argv, expected)
+
+    def test2(self) -> None:
+        """
+        Test that `--google_auth oauth` sets the mode of the process.
+        """
+        # Prepare inputs.
+        argv = ["--google_auth", "oauth"]
+        # Prepare outputs.
+        expected = "google_auth=oauth, global_auth_mode=oauth"
+        # Run test.
+        self.helper(argv, expected)
+
+    def test3(self) -> None:
+        """
+        Test that an unknown mode is rejected.
+        """
+        # Prepare inputs.
+        argv = ["--google_auth", "password"]
+        parser = argparse.ArgumentParser()
+        hgodrapi.add_google_auth_arg(parser)
+        # Run test and check output.
+        with self.assertRaises(SystemExit):
+            parser.parse_args(argv)
+
+
+# #############################################################################
+# Test__resolve_auth_mode
+# #############################################################################
+
+
+class Test__resolve_auth_mode(hunitest.TestCase):
+    """
+    Test `hgodrapi._resolve_auth_mode()`.
+    """
+
+    def helper(
+        self,
+        auth_mode: str,
+        global_auth_mode: str,
+        files: List[str],
+        expected: str,
+        *,
+        create_files: bool = False,
+    ) -> None:
+        """
+        Resolve the mode with some of the files to log in.
+
+        :param auth_mode: mode passed to the function
+        :param global_auth_mode: mode of the process
+        :param files: files that exist, among `key` (the key of the service
+            account) and `client` (the OAuth client ID)
+        :param expected: expected mode
+        :param create_files: whether the credentials create new files
+        """
+        # Prepare inputs.
+        self.addCleanup(
+            hgodrapi.set_global_auth_mode, hgodrapi._GLOBAL_AUTH_MODE
+        )
+        hgodrapi.set_global_auth_mode(global_auth_mode)
+        scratch_dir = self.get_scratch_space()
+        key_file = os.path.join(scratch_dir, "google_secret.json")
+        client_file = os.path.join(scratch_dir, "google_oauth_client.json")
+        key_json = '{"type": "service_account"}'  # gitleaks:allow
+        if "key" in files:
+            hio.to_file(key_file, key_json)
+        if "client" in files:
+            hio.to_file(client_file, '{"installed": {}}')
+        # Run test.
+        actual = hgodrapi._resolve_auth_mode(
+            auth_mode, key_file, client_file, create_files=create_files
+        )
+        # Check outputs.
+        self.assert_equal(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test that `auto` prefers the service account when both files exist.
+        """
+        self.helper("auto", "auto", ["key", "client"], "service_account")
+
+    def test2(self) -> None:
+        """
+        Test that `auto` uses the OAuth login without the service account key.
+        """
+        self.helper("auto", "auto", ["client"], "oauth")
+
+    def test3(self) -> None:
+        """
+        Test that `auto` uses the service account without any file, to fail
+        explaining how to create the key.
+        """
+        self.helper("auto", "auto", [], "service_account")
+
+    def test4(self) -> None:
+        """
+        Test that `oauth` is used even if the service account key exists.
+        """
+        self.helper("oauth", "auto", ["key", "client"], "oauth")
+
+    def test5(self) -> None:
+        """
+        Test that an empty mode uses the mode of the process.
+        """
+        self.helper("", "oauth", ["key"], "oauth")
+
+    def test6(self) -> None:
+        """
+        Test that `auto` prefers the OAuth login to create new files when both
+        files exist.
+        """
+        self.helper(
+            "auto", "auto", ["key", "client"], "oauth", create_files=True
+        )
+
+    def test7(self) -> None:
+        """
+        Test that `auto` uses the service account to create new files without
+        the OAuth client ID.
+        """
+        self.helper(
+            "auto", "auto", ["key"], "service_account", create_files=True
+        )
+
+    def test8(self) -> None:
+        """
+        Test that `service_account` is used to create new files even if the
+        OAuth client ID exists.
+        """
+        self.helper(
+            "service_account",
+            "auto",
+            ["key", "client"],
+            "service_account",
+            create_files=True,
+        )
+
+
+# #############################################################################
+# Test__get_service_account_credentials
+# #############################################################################
+
+
+class Test__get_service_account_credentials(hunitest.TestCase):
+    """
+    Test `hgodrapi._get_service_account_credentials()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that an OAuth client ID is rejected, with a hint to use it to log
+        in in the browser.
+        """
+        # Prepare inputs.
+        key_file = os.path.join(self.get_scratch_space(), "google_secret.json")
+        hio.to_file(key_file, '{"installed": {"client_id": "id"}}')
+        # Prepare outputs.
+        expected = "is not the key of a service account"
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            hgodrapi._get_service_account_credentials(key_file)
+        # Check outputs.
+        actual = str(cm.exception)
+        self.assertIn(expected, actual)
+        self.assertIn(hgodrapi.OAUTH_CLIENT_FILE, actual)
+
+
+# #############################################################################
+# Test__get_oauth_credentials
+# #############################################################################
+
+
+class Test__get_oauth_credentials(hunitest.TestCase):
+    """
+    Test `hgodrapi._get_oauth_credentials()` without the browser and the
+    network.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that a missing OAuth client ID file fails.
+        """
+        # Prepare inputs.
+        scratch_dir = self.get_scratch_space()
+        client_file = os.path.join(scratch_dir, "google_oauth_client.json")
+        token_file = os.path.join(scratch_dir, "google_oauth_token.json")
+        # Prepare outputs.
+        expected = "Failed to read the OAuth client ID file"
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            hgodrapi._get_oauth_credentials(client_file, token_file)
+        # Check outputs.
+        self.assertIn(expected, str(cm.exception))
+
+    def test2(self) -> None:
+        """
+        Test that a saved login that has not expired is used without logging in
+        again, and that the saved file is readable only by the user.
+        """
+        pytest.importorskip("google.oauth2.credentials")
+        # Prepare inputs.
+        scratch_dir = self.get_scratch_space()
+        client_file = os.path.join(scratch_dir, "google_oauth_client.json")
+        hio.to_file(client_file, '{"installed": {"client_id": "id"}}')
+        token_file = os.path.join(scratch_dir, "google_oauth_token.json")
+        token = {
+            "token": "access_token",
+            "refresh_token": "refresh_token",
+            "client_id": "id",
+            "client_secret": "secret",
+            "token_uri": "https://oauth2.googleapis.com/token",
+            "scopes": hgodrapi._SCOPES,
+            "expiry": "2099-01-01T00:00:00Z",
+        }
+        hio.to_file(token_file, json.dumps(token))
+        # Prepare outputs.
+        expected = "token=access_token, valid=True, mode=0o600"
+        # Run test.
+        credentials = hgodrapi._get_oauth_credentials(client_file, token_file)
+        # Check outputs.
+        mode = oct(os.stat(token_file).st_mode & 0o777)
+        actual = (
+            f"token={credentials.token}, valid={credentials.valid}, mode={mode}"
+        )
+        self.assert_equal(actual, expected)
+
+
+# #############################################################################
+# Test__get_tmp_gdrive_folder_id
+# #############################################################################
+
+
+class Test__get_tmp_gdrive_folder_id(hunitest.TestCase):
+    """
+    Test `hgodrapi._get_tmp_gdrive_folder_id()` without the network.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the key of a service account uses the shared folder.
+        """
+        goasea = pytest.importorskip("google.oauth2.service_account")
+        # Prepare inputs.
+        credentials = goasea.Credentials(
+            signer=None,
+            service_account_email="bot@example.iam.gserviceaccount.com",
+            token_uri="https://oauth2.googleapis.com/token",
+        )
+        # Prepare outputs.
+        expected = hgodrapi._TMP_GDRIVE_FOLDER_ID
+        # Run test.
+        actual = hgodrapi._get_tmp_gdrive_folder_id(credentials)
+        # Check outputs.
+        self.assert_equal(actual, expected)
 
 
 # #############################################################################

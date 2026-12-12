@@ -21,8 +21,20 @@ and Drive-URL-to-local-path conversion.
 | `gdrive_backup.py`             | List, back up, export, or import a Google Drive directory via `rclone`          | Backup & Sync      |
 | `sync_gdoc.py`                 | Compare Markdown files with the tabs of a Google Doc and update the tabs        | Google Docs        |
 | `to_gdoc.py`                   | Upload Markdown files to the tabs of a Google Doc                               | Google Docs        |
-| `to_gsheet.py`                 | Upload a CSV file to a tab in a Google Sheets document                          | Google Sheets      |
+| `to_gsheet.py`                 | Upload a CSV, TSV, or the tables of a markdown file to tabs of a Google Sheet   | Google Sheets      |
 | `to_local_dir.py`              | Convert a Google Drive URL to its local CloudStorage filesystem path            | Path Conversion    |
+
+# Log In to Google
+
+- The tools that use the Google API log in with `--google_auth`
+  - `service_account`: key of a service account in
+    `~/.config/gspread_pandas/google_secret.json`
+  - `oauth`: your Google account, in the browser the first time, using the
+    OAuth client ID in `~/.config/gspread_pandas/google_oauth_client.json`
+  - `auto` (default): `service_account` if its key exists, otherwise `oauth` if
+    its client ID file exists
+- See `docs/tools/notebooks/all.gsheet_into_pandas.how_to_guide.md` to create
+  the files
 
 # Description of Executables
 
@@ -31,6 +43,23 @@ and Drive-URL-to-local-path conversion.
 ### What It Does
 
 - Uploads CSV file data to specified Google Sheets document tab
+- Reads TSV or the tables of a markdown file with `--input_format tsv` or
+  `--input_format markdown` (default: `csv`)
+  - Extracts all the tables of a markdown document and ignores the rest of the
+    text and the tables inside fenced code blocks; `\|` is a `|` inside a cell
+  - A markdown file with many tables gives one tab for each table, in the same
+    Google Sheet, named after the closest heading before the table (or
+    `table_<N>`); a repeated name gets the suffix ` (<K>)`
+    - `--tabname` and `--use_gid` cannot be used; existing tabs and the new
+      temporary Google Sheet follow the rules of `--tabname _ALL_`
+  - A markdown file with one table gives one tab, chosen as for CSV
+  - The separator row (`|---|---|`) is optional only for an input with just one
+    table: without it, the first row is the header
+- Reads the data from the system clipboard with `--from_clipboard`, instead of
+  `--input_file`, e.g., the cells copied from a Google Sheet (`tsv`) or a table
+  copied from a markdown file (`markdown`)
+  - `--tabname _ALL_` needs CSV files: it cannot be used with `--from_clipboard`
+    or another `--input_format`
 - Freezes and bolds the header row and formats row height for readability
   - `--no_freeze_header` and `--no_bold_header` skip them; they do not remove a
     freeze or a bold already in the tab
@@ -56,6 +85,23 @@ and Drive-URL-to-local-path conversion.
   needed) and open it in the browser:
   ```bash
   > to_gsheet.py --input_file data.csv --open
+  ```
+
+- Upload a markdown table copied to the clipboard to a new temporary Google
+  Sheet:
+  ```bash
+  > to_gsheet.py --from_clipboard --input_format markdown --open
+  ```
+
+- Upload all the tables of a markdown file to a new temporary Google Sheet, one
+  tab for each table:
+  ```bash
+  > to_gsheet.py --input_file notes.md --input_format markdown --open
+  ```
+
+- Upload a TSV file to a new temporary Google Sheet:
+  ```bash
+  > to_gsheet.py --input_file data.tsv --input_format tsv --open
   ```
 
 - Upload CSV to new tab:

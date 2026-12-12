@@ -95,8 +95,9 @@ Constraints:
   `github_style_toc_side.html`; it is included also with `--css`, and it falls
   back to a TOC on top on screens narrower than 900px
 - `--link_type` is ignored by `--mode github`
-- Outside `--mode github`, the selected files must have distinct basenames,
-  because the outputs are named after the basename
+- Outside `--mode github`, the selected files must map to distinct output
+  names (see `<stem>` below), because the outputs are named after the input
+  path
 - `--mode grip_daemon` accepts a single file
 - `--daemon` works only with the `pandoc`, `pdf`, and `grip` modes
 
@@ -154,8 +155,12 @@ All the files are created in the current dir, one set per input file. The mode
 - `<html file without .html>.build.js`: build id read by the page to reload
   itself, created only with `--live_reload`
 
-Here `<stem>` is the basename of the input without the last extension, e.g.,
-`docs/design.architecture.md` gives `design.architecture`.
+Here `<stem>` is the path of the input relative to the current dir, without
+the last extension and with the dirs joined by `.`, e.g.,
+`docs/design.architecture.md` gives `docs.design.architecture`. So
+`research/ideas/README.md` and `tutorials/README.md` give
+`tmp.research.ideas.README.html` and `tmp.tutorials.README.html`. A file outside
+the current dir uses its absolute path, e.g., `/data/a.md` gives `data.a`.
 
 The input file is never modified.
 

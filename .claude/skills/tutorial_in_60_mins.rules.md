@@ -232,8 +232,8 @@
 ### Class Projects Already Built
 
 - `class_project/README.md`: how the "Learn X in 60 Minutes" class projects work
-- `class_project/project_descriptions/README.md`: tracking table with the status,
-  authors, GitHub issue, and result dir of each proposal
+- `tutorials/README.md`: tracking tables with the link, priority, status,
+  authors, GitHub issue, session, and result dir of each proposal
 - `class_project/project_descriptions/{MSML610,DATA605}/<Tool>_Project_Description.md`:
   the proposal of each tool
 - `class_project/msml610/<Session>/projects/` and

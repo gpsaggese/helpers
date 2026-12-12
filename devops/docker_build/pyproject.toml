@@ -51,6 +51,7 @@ setuptools = "*"
 statsmodels = "*"
 # This is needed for `pandas.read_sql()`.
 SQLAlchemy = "*"
+tabulate = "*"
 tqdm = "*"
 
 [tool.poetry.dev-dependencies]

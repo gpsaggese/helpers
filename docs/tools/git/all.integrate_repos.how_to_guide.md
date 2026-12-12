@@ -255,7 +255,7 @@
   > i git_pull
 
   > AM_BRANCH=AmpTask1786_Integrate_20220916
-  > (cd amp; gco $AM_BRANCH)
+  > (cd amp; gcor $AM_BRANCH)
 
   > i pytest_collect_only
   > i pytest_buildmeister
