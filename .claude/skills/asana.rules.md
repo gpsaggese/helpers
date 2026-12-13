@@ -11,6 +11,7 @@
     - Mapping file
     - Projects
     - People of the projects
+  - `## Mail`: aliases of the mail accounts
   - `## Mailboxes`: mailboxes to read
   - `## Calendars`: calendars to read
 - A rule of `prompts/config.md` adds to the rules of this file, e.g., a privacy
@@ -140,11 +141,16 @@
 
 - A project sweep reads the emails from `<SINCE>`
   - Default: 7 days before today
-  - A skill can set another default, e.g., all the intro emails
+  - A skill can set another default
 - A search for the contact of a task has no start date
   - The status of a task depends on the last message of the thread
 - A message is new if it is not copied yet, as in `## Already Copied`
   - Whatever its date, do not copy it again if it is already copied
+- A skill can limit all its actions to `<SINCE>`
+  - The limit replaces the rules that read before `<SINCE>`:
+    - The search for a contact with no start date
+    - The older messages of a topic, in `## Search for a Contact`
+    - The first day of the events, in `## Meeting Check`
 
 ## Large Results
 
@@ -204,13 +210,19 @@
   Cc: <CC>
   Date: <DATE>
   Subject: <SUBJECT>
+  Link: <EMAIL_LINK>
 
   <BODY>
 
   Attachments (not copied): <NAMES>
   ```
-- Never link to the email thread, in a comment or in the task notes
-  - E.g., no `https://mail.google.com/...` URL: the team cannot open our mailbox
+- Always link to the email thread with its Superhuman link, in the `Link` line of
+  a comment and in the task notes
+  - `<EMAIL_LINK>` is `https://mail.superhuman.com/<ACCOUNT>/thread/<THREAD_ID>`
+    - `<ACCOUNT>`: the mailbox that holds the thread, e.g., `gsaggese@umd.edu`
+    - `<THREAD_ID>`: the `thread_id` that Superhuman returns
+  - Never use a Gmail link, e.g., `https://mail.google.com/...`
+  - The link opens only for the owner of the mailbox, so still copy the email
 - A message can be in both mailboxes: copy it only once
 - Omit the `Cc` and `Attachments` lines when empty
 - Label the parts of a split comment `(1/2)`, `(2/2)`, with the marker on the first
@@ -261,14 +273,14 @@
 - Never duplicate a task that exists
   - If a similar task exists, use the outcome `Comment` on it
   - Run `search_tasks` on the topic and the company before you propose a task
-- Create one task per activity, not one per email or per contact
+- Create one task per activity, not one per email
+  - A lead is always its own task: see `## Lead Task`
   - One task can hold several threads, e.g.,
     - A proposal
     - Our internal forward
     - The follow-up of the vendor
   - One contact with two topics gives two tasks
-    - Exception: a lead has one task, with one sub-task per topic: see
-      `## Lead Task`
+    - Exception: a lead has one task for all its topics: see `## Lead Task`
 - "Tasks for the emails for `<PERSON>`" means tasks about the emails of that
   person: the assignee is who must act on our side
 - Put in the notes the deadline of the email and the current decision
@@ -276,7 +288,7 @@
   - **Name**: imperative phrase under 80 characters, with no date or time
     - Put the date in the due date, and the time in the notes
     - For a task about a person, follow `## Task Name of a Person`
-  - **Notes**: short bullets on what and why, with no link to the email thread
+  - **Notes**: short bullets on what and why, with the `<EMAIL_LINK>`
   - **Sub-tasks**: follow `## Sub-tasks`
   - **Due date**:
     - For a task that tracks an email contact, follow `# Lead Status`
@@ -290,6 +302,9 @@
 
 ## Sub-tasks
 
+- Never track a contact with a sub-task, since every lead is a task: see
+  `## Lead Task`
+  - A sub-task is always a work task, with no `LeadStatus`
 - When there are two or more things to do, create one sub-task per thing
   - Apply it to new and existing tasks
   - Do not write a checklist in the notes
@@ -297,8 +312,7 @@
   - Put the date only in the due date
   - Put the time of an event in the notes
   - E.g., `Attend Info Session`, not `Attend Info Session (Dec 2, 12-1 PM)`
-- Give each sub-task a due date, except a `08.Not_pursuing` one:
-  - A sub-task that tracks an email contact: follow `## Due Date`
+- Give each sub-task a due date:
   - An event, a deadline, or a dependency: follow `## Time to Execute`
   - Otherwise: the sub-task gets the due date of its parent task, as below
 - The parent task takes the latest due date of its sub-tasks, since it is done when
@@ -307,7 +321,7 @@
   - Exception: keep a due date of the parent that is in the past, also if it is
     earlier than that date: never move it forward, see `## Late Tasks`
 - A parent task with a due date gives the same due date to each of its sub-tasks
-  that has none, except a `08.Not_pursuing` one
+  that has none
   - Give the date that the parent has after the rule above
   - Do it also if the sub-task exists already
   - Give also a date in the past, since it shows that the task is late: see
@@ -316,8 +330,7 @@
     date of the nearest task above it
   - If no task above it has a date, use today
   - The parent task then takes the same date as its sub-tasks
-- Invariant: every open sub-task has a due date, except a `08.Not_pursuing` one, and
-  the due date of a parent task is the latest due date of its open sub-tasks,
+- Invariant: every open sub-task has a due date, and the due date of a parent task is the latest due date of its open sub-tasks,
   except for a late parent task
 - Order of the dates:
   - From the deepest level up, set each parent task from its sub-tasks that have a
@@ -352,7 +365,7 @@
   `Connect with <FULL_NAME> (<COMPANY>)`
   - Take the company as in `## Task Name of a Person`
   - For an organization, the name is `Connect with <ORGANIZATION>`
-- Convert the name of a lead task or sub-task if it is:
+- Convert the name of a lead task if it is:
   - A profile URL, e.g., a LinkedIn URL
   - An email address
   - A bare name, e.g., `Jane Doe`
@@ -380,16 +393,19 @@
     - "I want to introduce you to"
     - "meet <NAME>"
     - "connecting you with"
-- A **lead** is the external contact of an intro email
-  - One lead has one task, also with several threads
-  - If the lead has two or more topics, create one sub-task per topic, as in
-    `## Sub-tasks`, not one task per topic
+- A **lead** is an external person or organization that we want to contact,
+  e.g., the external contact of an intro email
+  - Every lead is a top-level task, never a sub-task
+  - One lead has one task, also with several threads or topics
+    - Write the topics in the task notes
+  - An organization and each of its people are separate leads
+    - Group their tasks with a section, not with sub-tasks
 - Match a lead to a task by email address, then by name, then by affiliation
   - If two or more tasks fit, the outcome is `Decide`
 - For a new lead task:
   - **Name**: follow `## Lead Task Name`
-  - **Notes**: who made the intro, on what date, and why, with no link to the email
-    thread
+  - **Notes**: who made the intro, on what date, and why, with the
+    `<EMAIL_LINK>`
   - **Section**: the section that holds similar leads, or the default one
   - **Assignee**: propose the person on our side who must act next
     - This replaces the assignee rule of `## Create a New Task`
@@ -413,9 +429,10 @@
 
 # Task Types
 
-- Every task and sub-task has one of two types:
+- Every task has one of two types:
   - **Lead task**: it tracks contact with a person or an organization outside the
     team
+    - It is never a sub-task
     - E.g., `Connect with <NAME>`, an intro email, a profile URL of a person
     - It has a `LeadStatus` and no `Status`
   - **Work task**: every other task
@@ -424,8 +441,8 @@
     - It has no `LeadStatus`, and only `Status` tracks its progress
 - A campaign on many unnamed people is a work task
   - E.g., `Connect on LinkedIn with the people of <ORG>`
-- A sub-task has its own type
-  - E.g., `Prepare the slides` under a lead task is a work task
+- A sub-task is always a work task
+  - E.g., `Prepare the slides` under a lead task
 - If the type is not clear, list the task under `Needs Decision`
 
 # Work Status
@@ -447,7 +464,7 @@
 
 # Lead Status
 
-- Set the `LeadStatus` field of each lead task and sub-task, as in `# Task Types`
+- Set the `LeadStatus` field of each lead task, as in `# Task Types`
 - Use the exact option names of the Asana field
   - Read the option GIDs with `get_project` at every run
   - If the field misses an option of `## Lead Statuses`, stop and ask the user to
@@ -461,7 +478,7 @@
   - `01.Not_contacted`: nothing reached the contact
     - E.g., we look for an address, we wait for an intro, our draft is not sent,
       our email bounced
-  - `02.Outreach_started`: we wrote, and the contact never replied
+  - `02.Wait_1st_contact`: we wrote, and the contact never replied
     - Also after a follow-up, or if we asked for a meeting
     - An auto-reply is not a reply
   - `03.In_conversation`: the contact replied, and it is our turn
@@ -480,24 +497,13 @@
   - `08.Not_pursuing`
   - `06.Meeting_confirmed`
   - `01.Not_contacted`
-  - `02.Outreach_started`
+  - `02.Wait_1st_contact`
   - `05.Meeting_being_arranged`
   - `07.Keeping_in_touch`
   - `03.In_conversation`
   - `04.Awaiting_reply`
 - A message on another channel counts, e.g., on LinkedIn, if the task records it
 - If no option matches, list the task under `Needs Decision`
-- A parent task takes the first status that one of its open sub-tasks has, in this
-  order:
-  - `03.In_conversation`
-  - `05.Meeting_being_arranged`
-  - `01.Not_contacted`
-  - `02.Outreach_started`
-  - `04.Awaiting_reply`
-  - `06.Meeting_confirmed`
-  - `07.Keeping_in_touch`
-  - `08.Not_pursuing`
-
 ## Not Pursuing
 
 - Set `08.Not_pursuing` only when the user says so
@@ -542,7 +548,7 @@
 - If it is our turn: today
   - Write a later hard deadline in the task notes, as in `## Time to Execute`
 - Otherwise set it from the status:
-  - `02.Outreach_started`, `04.Awaiting_reply`, `05.Meeting_being_arranged`: 7
+  - `02.Wait_1st_contact`, `04.Awaiting_reply`, `05.Meeting_being_arranged`: 7
     calendar days after we sent the last email
     - 3 calendar days if that email is an intro
     - If the user gives another interval, use it
@@ -590,13 +596,13 @@
 
 ## TODO Comment
 
-- Add a comment to each task and sub-task with a `LeadStatus` where it is our
+- Add a comment to each task with a `LeadStatus` where it is our
   turn, as in `## Our Turn`, that says what we must do: `TODO: <ACTION>`
   - E.g., `TODO: Send Jane Doe days and times for a Zoom next week`
   - Start with a verb, and name the person
   - Add the deadline, if there is one
   - Write one `TODO:` line per action, all in the same comment
-- Put it on the task that holds the action, not on its parent task
+- Put it on the lead task, also if the task has sub-tasks
 - Read the task comments first: do not add the same `TODO:` twice
 - If the action changes, add a new `TODO:` comment, do not edit the old one
 - Put the `TODO:` text in the plan, next to the status change
@@ -673,9 +679,8 @@
     - If it is a suggestion, add ``(see `Needs Decision`)``
   - **Source**: the email or the thread of the task, if there is one
   - **Notes**: one bullet per fact, with the links to the documents
-  - **Sub-tasks**: only for two or more things to do
-  - **Comment**: the `TODO:` text, only for a task where it is our turn and that
-    has no sub-tasks
+  - **Sub-tasks**: only for two or more things to do, never for contacts
+  - **Comment**: the `TODO:` text, only for a task where it is our turn
 - A sub-task is a bullet `<NAME> (due <YYYY-MM-DD>)`
   - The nested bullets are its notes
   - A nested bullet ``Comment: `TODO: <ACTION>` `` is posted as a comment, and is

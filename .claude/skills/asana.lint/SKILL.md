@@ -71,9 +71,9 @@ argument-hint: "<ASANA_PROJECT>|--all"
     - Class `Fix`
     - Write `Depends on` for the item of the parent, if the report changes its date
   - Any other status: the date comes from an email or a meeting. Class `Manual`
-- **Due date on a dropped lead** (`## Not Pursuing`): an open task or sub-task with
+- **Due date on a dropped lead** (`## Not Pursuing`): an open task with
   `08.Not_pursuing` and a due date. Class `Fix`: remove the due date
-- **Past meeting** (`## Meeting Check`): an open task or sub-task with
+- **Past meeting** (`## Meeting Check`): an open task with
   `06.Meeting_confirmed`, and a due date before today. Class `Manual`: a past meeting
   needs a calendar check
 - A due date in the past is not a violation (`## Late Tasks`): never change it to
@@ -94,11 +94,13 @@ argument-hint: "<ASANA_PROJECT>|--all"
 
 ## Status
 
-- **Status of a parent** (`## Lead Statuses`): a task with open sub-tasks that have a
-  status, whose status is not the one that the section gives for a parent task
-  - Class `Fix`. Use the exact option names of the `LeadStatus` field
-- **Lead task without a status** (`# Task Types`): an open lead task or sub-task with
-  no `LeadStatus`
+- **Lead as a sub-task** (`## Lead Task`): an open sub-task that has a
+  `LeadStatus`, or that tracks contact with a person or an organization. Class
+  `Decide`
+  - Option 1: make it a top-level task in the section of its parent
+  - Option 2: keep it, if it is a work task, and remove its `LeadStatus`
+- **Lead task without a status** (`# Task Types`): an open lead task with no
+  `LeadStatus`
   - Class `Manual`. Next step: `/asana.update_from_email`
 - **Wrong field for the type** (`# Task Types`): a work task with a `LeadStatus`, a
   lead task with a `Status`, or a task with both. Class `Decide`
@@ -117,7 +119,7 @@ argument-hint: "<ASANA_PROJECT>|--all"
       `Deadline: <YYYY-MM-DD>` to the notes, if the notes have no `Deadline:` line
 - **Name too long** (`## Create a New Task`): a name of 80 characters or more. Class
   `Decide`, with a shorter imperative name as the option
-- **Lead name** (`## Lead Task Name`): an open lead task or sub-task with a name
+- **Lead name** (`## Lead Task Name`): an open lead task with a name
   that the section says to convert. Class `Decide`
   - Option 1: rename it to `Connect with <FULL_NAME> (<COMPANY>)`, and add the
     contact info to the notes
@@ -137,10 +139,12 @@ argument-hint: "<ASANA_PROJECT>|--all"
 
 ## Notes
 
-- **Link to an email thread** (`## Comment Format`): a `mail.google.com` URL in the
-  notes. Class `Fix`
-  - Remove only the URL, and the line if it is then empty
-  - Keep the rest of the notes unchanged
+- **Gmail link** (`## Comment Format`): a `mail.google.com` URL in the notes
+  Class `Fix`
+  - Replace only the URL with the Superhuman link of the thread
+  - Take `<ACCOUNT>` from `authuser`, and `<THREAD_ID>` from `thread-f:<NUMBER>`,
+    converted from decimal to hex
+  - If the URL does not give both, class `Manual`
 - **Checklist in the notes** (`## Sub-tasks`): two or more lines that are checkboxes
   or action steps. Class `Decide`
   - Option 1: create one sub-task per line, with the due dates of `## Sub-tasks`
@@ -148,22 +152,17 @@ argument-hint: "<ASANA_PROJECT>|--all"
 
 ## Comments
 
-- Read the comments only of the open tasks and sub-tasks that have a
-  `LeadStatus`
-- **Missing `TODO:`** (`## TODO Comment`): an open task or sub-task with
-  `01.Not_contacted` or `03.In_conversation`, no open sub-task, and no
-  `TODO:` comment.
+- Read the comments only of the open tasks that have a `LeadStatus`
+- **Missing `TODO:`** (`## TODO Comment`): an open task with
+  `01.Not_contacted` or `03.In_conversation`, and no `TODO:` comment.
   Class `Decide`
   - Option 1: add the comment `TODO: <ACTION>`
   - Write the action from the name, the notes, and the comments: start with a verb,
     name the person, add the deadline
   - If no source gives the action, class `Manual`
-- **`TODO:` on a parent** (`## TODO Comment`): a task with open sub-tasks that has a
-  `TODO:` comment. Class `Manual`, since the Asana tools cannot edit or delete a
-  comment
-- **Email comment** (`## Copy Verbatim`, `## Comment Format`): class `Manual`, for
-  the same reason, if a comment that starts with `[gmail:` has:
-  - A link to the email thread
+- **Email comment** (`## Copy Verbatim`, `## Comment Format`): class `Manual`,
+  since the Asana tools cannot edit or delete a comment, if a comment that starts with `[gmail:` has:
+  - A `mail.google.com` URL
   - Quoted history: a line that starts with `>`, or `On <DATE>, <NAME> wrote:`
   - A `<MESSAGE_ID>` that appears in another comment of the same project
 - **Marker missing**: a comment that starts with `Email copied from Gmail` and has no
@@ -306,7 +305,7 @@ argument-hint: "<ASANA_PROJECT>|--all"
 
 # Constraints
 
-- Make no Asana write call: `asana.apply_tasks` is the only skill that writes
+- Make no Asana write call: `asana.apply_tasks` applies the plan
 - In `prompts/config.md`, change only the list of the other known projects
 - Do not edit a skill, a rules file, or a template to fix a label
 - Put no completion, name change, or assignee change under

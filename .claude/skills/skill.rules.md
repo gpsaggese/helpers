@@ -553,6 +553,38 @@
     > grep -q '^# Comments$' .claude/skills/coding.rules.md
     ```
 
+## Update Related Documents
+
+- When you add, modify, rename, or remove a skill, update in the same change the
+  documents that describe it
+  - A stale document gives the reader a skill, an option, or a behavior that is
+    not true
+- Check first the workflow guides, e.g., `docs/**/*.how_to_guide.md`
+  - E.g., the diagrams, the tables of skills, the usage lines, the options, and the
+    resources
+- Check also the other files that name the skill or its topic, e.g.,
+  - Skills and rule files
+  - Templates
+  - `README.md` files
+- Search for the topic and not only for the skill, since no document names a new
+  skill yet
+  ```bash
+  > grep -rn '<TOPIC>\.' .claude docs
+  ```
+- Check also the claims about the other skills, e.g., "`<SKILL>` is the only skill
+  that writes"
+- Report the documents that you updated, or that none needs a change
+- **Bad** (the change adds only the `SKILL.md`, and the workflow guide of the topic
+  does not list the skill)
+  ```text
+  A  .claude/skills/asana.add/SKILL.md
+  ```
+- **Good** (the skill and its workflow guide change together)
+  ```text
+  A  .claude/skills/asana.add/SKILL.md
+  M  docs/work_organization/all.asana_ai_workflows.how_to_guide.md
+  ```
+
 # Guidelines and Decisions
 
 ## Rules vs Skills

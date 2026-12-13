@@ -1,7 +1,7 @@
 ---
-description: Read the emails since the last update and write a plan to update the Asana tasks
+description: Read the recent emails, plan the changes to the Asana tasks, and apply them
 model: sonnet
-argument-hint: "[<PROJECTS>...] [--since <DATE>] [--email <EMAIL>] [--intro] [--emails_only]"
+argument-hint: "[--email_account <ACCOUNT>] [--asana_workspace <WORKSPACE>] [--since <DATE>] [--single_email <EMAIL> | --intro_emails] [--emails_only] [--only_plan] [--no_confirm]"
 ---
 
 # Goal
@@ -12,25 +12,57 @@ argument-hint: "[<PROJECTS>...] [--since <DATE>] [--email <EMAIL>] [--intro] [--
   - Create a task for each activity that no task tracks
   - Update the status, the due date, and the `TODO:` comment of the open tasks
   - Check that each completed task has all its sub-tasks completed
-- Write only the plan: this skill never writes to Asana
-  - The user reviews the plan, then runs `/asana.apply_tasks <PLAN_FILE>`
+- Then apply the plan after the user confirms, as in `## Apply the Plan`
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
+  Plan with `--only_plan`"
+- Write the plan of `## Write the Plan`, then stop without applying it
+  - It keeps that format, so that `/asana.apply_tasks <PLAN_FILE>` can execute it
+  - Put each unclear point under `Needs Decision`, and do not stop to ask
+
+# No Confirm (`--no_confirm`)
+
+- With `--no_confirm`, follow `.claude/skills/plan.rules.md` section "Skip
+  Confirmations with `--no_confirm`"
+- Apply all the tasks without asking, as in `## Apply the Plan`
+- With `--only_plan`, apply nothing
 
 # Arguments
 
-- `<PROJECTS>`: names or Asana URLs of the projects to process
-  - Default: the default projects in `prompts/config.md`
-    `## Project to Asana Board Mapping`
-  - A project URL needs no entry in the mapping file
-- `--since <DATE>`: first day of the project sweep, in the format `YYYY-MM-DD`
-  - Follow `.claude/skills/asana.rules.md` `## Email Window`
-  - Default: 7 days before today, or no limit with `--intro`
-- `--email <EMAIL>`: track one email, as in `# Mode: One Email`
-  - One of: Gmail link, message ID, thread ID, subject, sender, name of the lead
-  - If it is missing, or it matches two or more topics, ask the user
-- `--intro`: track the leads of the intro emails, as in `# Mode: Intro Emails`
+- `--email_account <ACCOUNT>`: the mailbox to take the emails from
+  - `<ACCOUNT>`: alias or address of a mailbox of `prompts/config.md`, e.g.,
+    `gmail`, `umd`
+    - `## Mail` gives the aliases
+    - `## Mailboxes` gives the valid mailboxes
+  - Default: `all`, i.e., all the mailboxes
+  - If the account is not valid, stop and list the valid values
+  - Select and copy emails only from this account
+  - The search for the contact of a task still reads all the mailboxes, since the
+    status depends on the last message: copy nothing from the other accounts
+- `--asana_workspace <WORKSPACE>`: the Asana project (board) to process
+  - `<WORKSPACE>`: name of a project of `prompts/config.md`
+    `## Project to Asana Board Mapping`, ignoring the case, or an Asana project URL
+  - Default: `all`, i.e., every project that the section names
+  - If the name matches no project, stop and list the valid values
+- `--since <DATE>`: first day to read, in the format `YYYY-MM-DD`
+  - Default: 7 days before today
+  - It limits all the actions, as in `# Time Limit`
+- `--single_email <EMAIL>`: handle a single email, lead, or topic, as in
+  `# Mode: Single Email`
+  - One of: Gmail link, message ID, thread ID, subject, sender, name of the lead,
+    topic
+  - If the value is missing, or it matches two or more topics, ask the user
+- `--intro_emails`: track the leads of the intro emails, as in
+  `# Mode: Intro Emails`
+  - It cannot be combined with `--single_email`: if both are set, stop and tell the
+    user
 - `--emails_only`: do not refresh the tasks that have no new email, as in
   `## Refresh the Open Tasks`
-- Use at most one of `--email` and `--intro`
+- `--only_plan`: write the plan and stop, as in `# Plan Only (`--only_plan`)`
+- `--no_confirm`: apply the plan without asking, as in
+  `# No Confirm (`--no_confirm`)`
 
 # Rules
 
@@ -41,35 +73,55 @@ argument-hint: "[<PROJECTS>...] [--since <DATE>] [--email <EMAIL>] [--intro] [--
 - Follow the template `.claude/templates/asana_plan.template.md`
 - Follow the markdown conventions in `.claude/skills/markdown.rules.md`
 
-# Mode: One Email
+# Time Limit
 
-- Use `--email` to create or update the task of one lead or topic
+- `<SINCE>` limits every action, in every mode, as in
+  `.claude/skills/asana.rules.md` `## Email Window`
+  - Use no message dated before `<SINCE>`, also from a thread that `get_thread`
+    returns in full
+  - Search for the contact of a task from `<SINCE>`
+  - Read the past calendar events from `<SINCE>`
+  - Check only the tasks completed since `<SINCE>`
+- A window with no message does not show that no message exists
+  - Do not change a `LeadStatus` because a message is missing
+  - Keep a due date that depends on a message before `<SINCE>`
+  - Take the older history from the status and the comments of the task, e.g., a
+    contact that replied never goes back to `02.Wait_1st_contact`
+  - The date rules that need no message still apply, e.g.,
+    `.claude/skills/asana.rules.md` `## Sub-tasks`
+- If `--single_email` finds no message since `<SINCE>`, stop and suggest an earlier
+  `--since`
+
+# Mode: Single Email
+
+- Use `--single_email` to create or update the task of one email, lead, or topic
 - `## Select the Emails` becomes:
-  - Find `<EMAIL>` and read its whole thread
+  - Find `<EMAIL>` and read its thread
   - Search for the other threads with the same lead and topic, as in
     `## Search for a Contact`
-- The project is the one in `<PROJECTS>`, else the one found with
+- The project is the one of `--asana_workspace`, else the one found with
   `## Project Signals`
   - If two or more projects fit, list the email under `Needs Decision`
 - `## Refresh the Open Tasks` runs only on the tasks of the plan
-- `<INPUT_REF>` comes from `<EMAIL>`
 
 # Mode: Intro Emails
 
-- Use `--intro` to create or update the tasks of the leads, as in
+- Use `--intro_emails` to create or update the tasks of the leads, as in
   `.claude/skills/asana.rules.md` `## Lead Task`
 - `## Select the Emails` becomes:
-  - Search each mailbox, including the sent mail, with each of these words:
+  - Search each selected mailbox, including the sent mail, with each of these words:
     `intro`, `introduction`, `introduce`, `meet`, `connecting you`
   - Follow the pagination until all the results are read
   - Read each candidate thread, and keep it only if it is an intro email
   - For each lead, record the name, the email address, the affiliation, and the
     introducer
-  - Search each mailbox for the other threads with the address of the lead, to
-    find the follow-ups that started a new thread
+  - Search for the other threads with the address of the lead, to find the
+    follow-ups that started a new thread
 - `## Match Emails to Tasks` gives one task per lead, as in `## Lead Task`
+  - The project of a new lead is the one of `--asana_workspace`, else the one found
+    with `## Project Signals`
+  - If no project or two or more projects fit, list the lead under `Needs Decision`
 - `## Refresh the Open Tasks` runs only on the tasks of the plan
-- `<INPUT_REF>` comes from the project
 
 # Workflow
 
@@ -77,6 +129,8 @@ argument-hint: "[<PROJECTS>...] [--since <DATE>] [--email <EMAIL>] [--intro] [--
 
 - Read the mapping file, as in `.claude/skills/asana.rules.md`
   `## Project to Asana Board Mapping`
+- The projects are the one of `--asana_workspace`, or with `all` every project of
+  `prompts/config.md` `## Project to Asana Board Mapping`
 - For each project:
   - Take `<PROJECT_GID>` from its Asana board link, or from its URL
   - Collect the signals and the people, as in `## Project Signals`
@@ -96,7 +150,8 @@ argument-hint: "[<PROJECTS>...] [--since <DATE>] [--email <EMAIL>] [--intro] [--
 
 ## Select the Emails
 
-- Search each mailbox for each project, as in `## Email Window`
+- Search each mailbox of `--email_account` for each project, from `<SINCE>`, as in
+  `## Email Window`
   - By the emails of the people, the project name, and the project signals
   - Follow `## Search for a Contact` and `## Large Results`
 - Read the candidate threads with `get_thread`
@@ -113,7 +168,7 @@ argument-hint: "[<PROJECTS>...] [--since <DATE>] [--email <EMAIL>] [--intro] [--
   `project=<PROJECT_GID>`
   - Request
     `name,notes,assignee.name,due_on,completed,custom_fields,num_subtasks,permalink_url`
-  - Include the recently completed tasks with `completed_since`
+  - Include the tasks completed since `<SINCE>` with `completed_since`
   - Follow the pagination token until all the tasks are read
 - For the tasks that match an email, or that track a contact, read the comments with
   `get_task_stories`, `task_ids`, and `resource_subtype=comment_added`
@@ -134,13 +189,13 @@ argument-hint: "[<PROJECTS>...] [--since <DATE>] [--email <EMAIL>] [--intro] [--
 ## Refresh the Open Tasks
 
 - With `--emails_only`, skip this step
-- With `--email` or `--intro`, run it only on the tasks of the plan
+- With `--single_email` or `--intro_emails`, run it only on the tasks of the plan
 - Process the open tasks and sub-tasks in this order of `LeadStatus`, then by
   earliest due date:
   - `03.In_conversation`
   - `05.Meeting_being_arranged`
   - `01.Not_contacted`
-  - `02.Outreach_started`
+  - `02.Wait_1st_contact`
   - `04.Awaiting_reply`
   - `06.Meeting_confirmed`
   - `07.Keeping_in_touch`
@@ -152,10 +207,11 @@ argument-hint: "[<PROJECTS>...] [--since <DATE>] [--email <EMAIL>] [--intro] [--
   - Find the contacts, the topic, and the Gmail threads
   - If the task tracks no email contact, put it under `Skipped`
   - If the contact is unclear, put it under `Needs Decision`: do not guess
-  - Search the sent and the received mail for the contact and the topic, with no
-    start date, as in `## Email Window`
+  - Search the sent and the received mail of all the mailboxes for the contact and
+    the topic, from `<SINCE>`, as in `# Time Limit`
   - A draft in `list_drafts`, or a scheduled email, is not sent
-  - Give each new message the outcome of `## Match Emails to Tasks`, but create no
+  - Give each new message of `--email_account` the outcome of
+    `## Match Emails to Tasks`, but create no
     task for a message that `## Select the Emails` did not select: list it under
     `Needs Decision`
 - Prepare the changes:
@@ -169,13 +225,13 @@ argument-hint: "[<PROJECTS>...] [--since <DATE>] [--email <EMAIL>] [--intro] [--
     line
   - Do not complete a task: if it looks done, put it under `Needs Decision`
 - Check the completed tasks, as in `# Completed Tasks`
-  - Check every completed task and sub-task of each project, also the old ones
+  - Check every task and sub-task of each project completed since `<SINCE>`
 
 ## Write the Plan
 
 - Create `asana.update_from_email.<INPUT_REF>.md` in the current directory
-  - `<INPUT_REF>` comes from `<PROJECTS>`, `<EMAIL>`, or the project, as in
-    `.claude/skills/skill.rules.md` `### Name the Output File`
+  - `<INPUT_REF>` comes from `--single_email`, else from `--asana_workspace` if it
+    is not `all`, as in `.claude/skills/skill.rules.md` `### Name the Output File`
   - Without an input, the name is `asana.update_from_email.md`
   - Create it before any other output, and follow `## Plan Content`
 - Follow the template
@@ -199,15 +255,34 @@ argument-hint: "[<PROJECTS>...] [--since <DATE>] [--email <EMAIL>] [--intro] [--
   - Open tasks checked, changed, and not changed
   - Completed tasks checked, and with open sub-tasks
 
-## Next Step
+## Apply the Plan
 
-- Tell the user to review and edit the plan, then to run
+- With `--only_plan`, skip this step: tell the user to review the plan, then to run
   `/asana.apply_tasks <PLAN_FILE>`
-- Do not apply the plan
+- Print all the tasks of the plan, one numbered line each:
+  `<N>. CREATE|UPDATE <TASK_NAME>: <CHANGE>`
+- Print the open points of `Needs Decision`
+- If the plan has no item to apply, stop
+- With `--no_confirm`, go to option `2` without asking
+- Otherwise print these options, and end the turn to wait for the reply
+  - Do not use `AskUserQuestion`
+  ```text
+  What do you want to do?
+  1) Confirm each task
+  2) Apply all
+  3) Stop
+  ```
+- For `1` or `2`, read `.claude/skills/asana.apply_tasks/SKILL.md`, and follow it
+  with `<PLAN_FILE>`
+  - For `2`, follow it as with `--no_confirm`
+  - `<SINCE>` and `--email_account` also limit its search for new emails
+- For `3`, keep the plan, and tell the user how to apply it later
+- Follow `.claude/skills/plan.rules.md` section "Keep the Plan Updated"
 
 # Constraints
 
-- Make no Asana write call: `asana.apply_tasks` is the only skill that writes
+- Write to Asana only in `## Apply the Plan`, through the workflow of
+  `asana.apply_tasks`, after the user confirms or with `--no_confirm`
 - Use the mailboxes and the calendars in read-only mode
 - Send no email and create no draft
 - Never hard-code Asana project IDs: read them from the mapping file or the URL
@@ -241,7 +316,13 @@ argument-hint: "[<PROJECTS>...] [--since <DATE>] [--email <EMAIL>] [--intro] [--
 
 - [ ] The plan is in `asana.update_from_email.<INPUT_REF>.md` in the current dir, and
       has the line `Generated by .claude/skills/asana.update_from_email/SKILL.md`
-- [ ] No Asana write call happened
+- [ ] `--only_plan`: no Asana write call happened
+- [ ] Without `--only_plan`: all the tasks were printed before the first Asana
+      write, and the user chose an option or `--no_confirm` is set
+- [ ] `--no_confirm`: no question was asked, and each skipped action has a reason
+- [ ] Each processed item of the plan has its status and its notes
+- [ ] No message dated before `<SINCE>` was copied or used
+- [ ] Every copied email comes from a mailbox of `--email_account`
 - [ ] Every task to update in the plan has an Asana link
 - [ ] Every `**Email**` line has the mailbox and the message ID
 - [ ] Every open task is in the plan, or counted as not changed (not with

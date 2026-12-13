@@ -112,7 +112,8 @@
   - Use the layout of [Post an Email](#post-an-email)
   - Add a screenshot only when the text is not enough (e.g., an image, a table, or
     a layout that matters), and also paste the text
-  - Do not link to the email thread, since the team cannot open your mailbox
+  - Always link to the email thread with its Superhuman link, never a Gmail link
+    - The link opens only in your mailbox, so still paste the text
   - Copy an email only to the Asana project that matches it
 
 ## Task Conventions
@@ -126,7 +127,7 @@
 - Status: `InProgress`, `Blocked`, `Done`, or empty if the work did not start
 - Lead status: set the `LeadStatus` field of each lead task
   - `01.Not_contacted`: we sent nothing yet. Due date: today
-  - `02.Outreach_started`: we wrote, and they never replied. Due date: 7 days after
+  - `02.Wait_1st_contact`: we wrote, and they never replied. Due date: 7 days after
     our last email, 3 days after an intro
   - `03.In_conversation`: they replied, and it is our turn. Due date: today
   - `04.Awaiting_reply`: they replied, and it is their turn. Due date: 7 days after
@@ -147,10 +148,11 @@
   - Any other deadline: 2 days before
   - Write the hard deadline in the notes as `Deadline: <YYYY-MM-DD>`
 - Sub-tasks: create one per thing to do, when there are two or more
+  - Never use a sub-task to track a contact: every lead is a task
   - Do not write a checklist in the notes
-  - Every open sub-task has a due date, except a `08.Not_pursuing` one
+  - Every open sub-task has a due date
   - By default, it has the assignee of the parent
-  - The parent takes the earliest due date of its sub-tasks
+  - The parent takes the latest due date of its sub-tasks
 - Review: when the work is done, create one `Review <DELIVERABLE>` sub-task per
   reviewer, assigned to the reviewer
   - Do not complete a task until its review sub-tasks are complete
@@ -158,9 +160,11 @@
 
 ## Track Leads
 
-- A lead is the external contact of an intro email
-- Use one Asana task to track each lead, whatever the number of threads
-  - If the lead has two or more topics, create one sub-task per topic
+- A lead is an external person or organization that we want to contact, e.g.,
+  the external contact of an intro email
+- Use one Asana task to track each lead, whatever the number of threads or topics
+  - A lead is never a sub-task
+  - An organization and each of its people are separate tasks, grouped by section
 - Post all the emails of the lead thread in the task
   - Post one email per comment
   - Post the emails in chronological order, oldest first, when possible
@@ -184,11 +188,14 @@
   Cc: <CC>
   Date: <DATE>
   Subject: <SUBJECT>
+  Link: <EMAIL_LINK>
 
   <BODY>
 
   Attachments (not copied): <NAMES>
   ```
+- `<EMAIL_LINK>` is the Superhuman link of the thread:
+  `https://mail.superhuman.com/<ACCOUNT>/thread/<THREAD_ID>`
 - Keep the first line, so that a run of the skills skips the email instead of
   copying it again
   - If you do not have the message ID, start the comment with `From:`: the skills

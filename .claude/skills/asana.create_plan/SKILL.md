@@ -127,7 +127,7 @@ argument-hint: "<QUERY>|<FILE> [--project <PROJECT>]..."
 
 # Constraints
 
-- Make no Asana write call: `asana.apply_tasks` is the only skill that writes
+- Make no Asana write call: `asana.apply_tasks` applies the plan
 - Do not send messages or edit documents
 - Never plan the deletion of a task or a comment
 - Never guess an assignee, a reviewer, a company, or a deadline
