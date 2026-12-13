@@ -19,8 +19,10 @@ argument-hint: "<GOAL>|<TOPIC>|<SKILL>... [--type how_to|reference|explanation] 
 
 - With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
   "Create Only a Plan with `--only_plan`"
-- Run through "Draw the Chain", and put in the plan the skills, the diagrams, and
-  the names of the files
+- Write the plan to `workflow.create.<INPUT_REF>.md`, then stop without executing
+  the skill
+  - Run through "Draw the Chain", and put in the plan the skills, the diagrams, and
+    the names of the files
 
 # Input
 
