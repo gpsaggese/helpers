@@ -17,12 +17,11 @@ argument-hint: "<CHAPTER>..."
 - Read `.claude/templates/book_map.template.md` for the expected TOC structure
 
 - Read `book_map.md`, which stores the `### Topics` of the book's TOC
-  - Read `**Title**` and `**Target audience**` at the top of `book_map.md`
+  - Read `## Title` and `## Target Audience` under `# Summary`
   - Read the `# Part` heading description the chapter belongs to
   - Read the target chapter's `### Topics` that the user refers to
   - Ignore all other sections
-    - I.e., `### Lessons`, `### Tutorials`, `### Related packages`,
-      `### Related books`, `### Related papers`
+    - E.g., `### TODO`, `### Slides`, `### Lesson Materials`, `### Notes`
   - Read the `### Topics` of sibling chapters in that Part and the immediate
     neighbors, chapter N-1 and N+1, to judge continuity
 
@@ -44,10 +43,10 @@ argument-hint: "<CHAPTER>..."
       vs. advanced theory vs. deployment)
     - Flag misplaced chapters
   - **Structure conformance**:
-    - Compare the structure to `.claude/templates/book_map.template.md`
+    - Compare the structure to `.claude/skills/book_map.rules.md`
     - Report:
-      - Parts that don't follow the subsections
-      - Lessons without a FULL/PART/WEAK tag
+      - Chapters that don't follow the subsections
+      - `### Lesson Materials` sources without a coverage percentage
       - References not following `.claude/skills/references.rules.md`
   - **Audience fit**:
     - Matches the stated audience
@@ -74,13 +73,13 @@ argument-hint: "<CHAPTER>..."
 ## Wait for Approval
 - Present the criticism to the user
 - Wait for the user to select items by index and give corrections
-- Only then edit `book_map.md`, updating every section it affects (Topics,
-  Lessons, Tutorials, Related packages, Related books, Related papers)
+- Only then edit `book_map.md`, updating every section it affects (Short TOC,
+  Roadmap, Goals, Topics, Slides, Lesson Materials)
 
 # Verification
 - [ ] The output file is `book.criticize_toc.<INPUT_REF>.md` in the current dir
 - [ ] Confirm each reported issue cites the exact `### Topics` bullet or
       chapter it refers to
 - [ ] Confirm no edit to `book_map.md` was made before the user approved it
-- [ ] Confirm applied corrections update every affected section (Topics,
-      Lessons, Tutorials, Related packages, Related books, Related papers)
+- [ ] Confirm applied corrections update every affected section (Short TOC,
+      Roadmap, Goals, Topics, Slides, Lesson Materials)
