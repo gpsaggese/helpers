@@ -54,6 +54,7 @@
 ## Mermaid Graph
 
 - When to use: Mind maps, hierarchical taxonomies, classification structures
+  - For workflows of skills, follow `.claude/skills/workflow.rules.md`
 - Start every Mermaid diagram with this `%%{init: ...}%%` directive to apply the
   project theme:
   ```

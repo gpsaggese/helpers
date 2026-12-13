@@ -77,6 +77,7 @@
   - `tutorial_in_60_mins`: Hands-on "Learn X in 60 Minutes" tutorials
   - `tutorial_specs`: Proposals for tutorials and the class projects using them
   - `typst`: Typst chapter and slide conventions
+  - `workflow`: How-to guides and references of skills run in sequence
 
 ### Skills
 - A **skill** is a specific, actionable task organized under a topic (e.g.,

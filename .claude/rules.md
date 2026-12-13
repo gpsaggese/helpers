@@ -46,6 +46,13 @@ Based on the files that you need to operate, read and follow the corresponding r
 - For writing an AI task instruction file you MUST follow the patterns in the
   template `.claude/templates/ai.instruction_template.md`
 
+## Workflows
+
+- For a doc that says how to chain skills to reach a goal, or the reference of
+  its skills and files, you MUST follow:
+  - The rules `.claude/skills/workflow.rules.md`
+  - The template `.claude/templates/workflow.template.md`
+
 ## Task
 
 - For writing or reviewing a `task` plan (GitHub issue problem / solution) you
