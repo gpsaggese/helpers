@@ -156,6 +156,10 @@
 
 - Rename current branch locally and remotely. If a PR exists, recreates it under the
   new name
+- Runs `git_branch_rename.py`, which requires a clean repo and a branch name that
+  follows the conventions
+- The new PR keeps the base, draft state, labels, reviewers, assignees, and custom
+  title of the old one
 - Rename current branch
 
   ```bash
@@ -589,6 +593,13 @@
 
   ```bash
   claude> /github_pr.write_title_and_description
+  ```
+
+- Generate them, and the `git_branch_rename.py` command that renames the branch
+  and sets the description on the PR
+
+  ```bash
+  claude> /github_pr.write_title_and_description --in_place
   ```
 
 ### Preparing PRs for Merge

@@ -777,6 +777,47 @@ class Test__text_to_df(hunitest.TestCase):
 
 
 # #############################################################################
+# Test__read_table
+# #############################################################################
+
+
+class Test__read_table(hunitest.TestCase):
+    """
+    Test `dshgotgs._read_table()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the markers of missing values are kept and empty cells are not.
+        """
+        # Prepare inputs.
+        text = """
+        col1,col2,col3
+        N/A,1,5
+        NA,N/A,
+        ,null,6
+        """
+        text = hprint.dedent(text)
+        # Prepare outputs: only the column `col3` stays numeric.
+        expected = """
+        is_numeric=[False, False, True]
+        col1,col2,col3
+        N/A,1.0,5.0
+        NA,N/A,
+        ,null,6.0
+        """
+        expected = hprint.dedent(expected)
+        # Run test.
+        df = dshgotgs._read_table(text, ",")
+        # Check outputs.
+        is_numeric = [
+            pd.api.types.is_numeric_dtype(df[col]) for col in df.columns
+        ]
+        actual = f"is_numeric={is_numeric}\n{df.to_csv(index=False)}"
+        self.assert_equal(actual, expected)
+
+
+# #############################################################################
 # Test__markdown_to_dfs
 # #############################################################################
 
