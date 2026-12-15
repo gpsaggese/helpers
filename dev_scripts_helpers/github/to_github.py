@@ -1,4 +1,9 @@
-#!/usr/bin/env python
+#!/usr/bin/env -S uv run
+
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["requests"]
+# ///
 
 """
 Convert a local file path to the corresponding GitHub URL.
