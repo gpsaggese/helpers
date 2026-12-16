@@ -434,6 +434,35 @@ class Test_process_color_commands2(hunitest.TestCase):
         # Run test.
         self.helper(txt_in, expected)
 
+    def test_nested_math1(self) -> None:
+        r"""
+        Test that math with nested braces is kept outside the raw Typst spans.
+        """
+        # Prepare inputs.
+        txt_in = r"\red{$\tilde{y}$}"
+        # Prepare outputs.
+        expected = (
+            r'`#text(fill: red, weight: "bold")[`{=typst}'
+            r"$\tilde{y}$`]`{=typst}"
+        )
+        # Run test.
+        self.helper(txt_in, expected)
+
+    def test_colorize_star1(self) -> None:
+        """
+        Test that a `*` inside plain bold text is escaped for Typst.
+        """
+        # Prepare inputs.
+        txt_in = "- **Algorithm (A*)**: search"
+        # Run test.
+        actual = hmarkdo.colorize_bullet_points_in_slide(txt_in, "typst")
+        # Check outputs.
+        expected = (
+            r'- `#text(fill: luma(30%), weight: "semibold")[Algorithm (A\*)]`'
+            "{=typst}: search"
+        )
+        self.assert_equal(actual, expected)
+
 
 # #############################################################################
 # Test_colorize_bullet_points_in_slide2

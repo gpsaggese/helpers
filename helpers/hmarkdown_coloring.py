@@ -158,7 +158,13 @@ def process_color_commands(in_line: str, output_format: str) -> str:
             rf"""
             \\{md_color}    # Match the color command (e.g., \red, \blue, etc.).
             \{{          # Match the opening curly brace.
-            ([^}}]*)     # Capture everything inside the curly braces.
+            (            # Capture everything inside the curly braces,
+              (?:        # including up to two levels of nested braces
+                [^{{}}]    # (e.g., `$\tilde{{y}}$`).
+                |
+                \{{(?:[^{{}}]|\{{[^{{}}]*\}})*\}}
+              )*
+            )
             \}}          # Match the closing curly brace.
             """,
             re.VERBOSE,
@@ -177,6 +183,11 @@ def process_color_commands(in_line: str, output_format: str) -> str:
                     ret = rf"\textcolor{{{output_color}}}{{{content}}}"
                 else:
                     ret = rf"\textcolor{{{output_color}}}{{\text{{{content}}}}}"
+            elif output_format == "typst" and "$" in content:
+                # Keep the math outside of the raw Typst spans, so that Pandoc
+                # translates it from LaTeX to Typst math.
+                typst_code = f'#text(fill: {output_color}, weight: "bold")['
+                ret = f"`{typst_code}`{{=typst}}{content}`]`{{=typst}}"
             elif output_format == "typst":
                 # Escape tildes (~) since they have special meaning in typst.
                 escaped_content = content.replace("~", r"\~")
@@ -260,7 +271,13 @@ _COLOR_MARKER_REGEX = re.compile(
 # match unchanged.
 _PLAIN_BOLD_REGEX = re.compile(
     r"""
-    (?P<code>`[^`\n]*`)              # An inline code span, left untouched.
+    (?P<code>                        # Text to leave untouched:
+      \*\*(?=[`\\])                    # a bold span starting with a code span
+      (?:`[^`\n]*`|(?!\*\*)[^`\n])+      # or a color command,
+      \*\*
+      |
+      `[^`\n]*`                      # or an inline code span.
+    )
     |                                # OR
     \*\*                             # Match the opening `**`.
     (?!\\|`)                         # Negative lookahead: skip marker-produced
@@ -319,6 +336,8 @@ def _wrap_typst_text(text: str, fill: str, weight: str) -> str:
     def _wrap(chunk: str) -> str:
         # Escape tildes (~) since they have special meaning in typst.
         escaped_chunk = chunk.replace("~", r"\~")
+        # A lone `*` (e.g., in `A*`) opens an unclosed bold span in Typst.
+        escaped_chunk = re.sub(r"(?<!\\)\*", r"\*", escaped_chunk)
         typst_code = f'#text(fill: {fill}, weight: "{weight}")[{escaped_chunk}]'
         return "`" + typst_code + "`{=typst}"
 

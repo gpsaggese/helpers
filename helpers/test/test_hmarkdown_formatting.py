@@ -1398,6 +1398,19 @@ class Test_format_md_links_to_latex_format(hunitest.TestCase):
         # Run test.
         self.helper(input_text, expected_text)
 
+    def test_raw_typst_span1(self) -> None:
+        """
+        Test that a URL inside a raw Typst span is left untouched.
+        """
+        # Prepare inputs.
+        input_text = r"""
+        E.g., `#text(fill: blue)[#raw("http://example.com")]`{=typst}
+        """
+        # Prepare outputs.
+        expected_text = input_text
+        # Run test.
+        self.helper(input_text, expected_text)
+
 
 # #############################################################################
 # Test_add_prettier_ignore_to_div_blocks
