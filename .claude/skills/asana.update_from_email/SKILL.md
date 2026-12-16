@@ -192,11 +192,11 @@ argument-hint: "[--email_account <ACCOUNT>] [--asana_workspace <WORKSPACE>] [--s
 - With `--single_email` or `--intro_emails`, run it only on the tasks of the plan
 - Process the open tasks and sub-tasks in this order of `LeadStatus`, then by
   earliest due date:
-  - `03.In_conversation`
-  - `05.Meeting_being_arranged`
   - `01.Not_contacted`
   - `02.Wait_1st_contact`
+  - `03.In_conversation`
   - `04.Awaiting_reply`
+  - `05.Meeting_being_arranged`
   - `06.Meeting_confirmed`
   - `07.Keeping_in_touch`
   - Any other status, or no status

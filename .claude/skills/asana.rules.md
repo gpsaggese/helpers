@@ -460,7 +460,10 @@
 - A parent work task with no status takes the first of `InProgress` and `Blocked`
   that one of its open sub-tasks has
 - The status does not set the due date: see `## Time to Execute` and `## Sub-tasks`
-- If a board has no `Status` field, propose to add it in the plan
+- Every board has a `Status` field
+  - If a board has no `Status` field, propose to add it in the plan
+- A board has a `LeadStatus` field only if it has lead tasks, e.g., `Startup_leads`
+  - Do not propose to add `LeadStatus` to a board with no lead tasks
 
 # Lead Status
 
