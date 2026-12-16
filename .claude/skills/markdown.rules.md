@@ -344,7 +344,15 @@ This document contains all the rules that must be followed when writing markdown
 
 - This section is the only place that says how to write a link to a file or dir of
   a repo: skills, rules, and templates refer to it and do not restate it
-- Write every reference to a file or dir in a doc as a link, not as plain code
+- Make a reference to a file or dir clickable only in a file written primarily for
+  people, e.g., a README, a how-to guide, a design doc, or a paper list
+  - There, write every such reference as a link, not as plain code
+- In a file written primarily for an agent, write the path in backticks, never as
+  a link
+  - E.g., every file under `.claude/`, `CLAUDE.md`, a `prompt.*.md` file, or a task
+    instruction file
+  - The only exception is the skeleton in a template, which shows the links that
+    the generated file for people must contain
 - Use a path from the root of the repo that contains the doc, with a leading `/`
   - Do not use a relative path (e.g., `../a.md`) or a GitHub URL
 - Use the same form for a file in a submodule, with the path through the submodule

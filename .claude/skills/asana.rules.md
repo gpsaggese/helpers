@@ -55,6 +55,11 @@
   - The sources in `prompts/config.md` `## Project to Asana Board Mapping`
   - Otherwise the Asana project members
 
+## Task Fields
+
+- To list the tasks of a project, request these fields
+  `name,notes,assignee.name,due_on,completed,custom_fields,num_subtasks,permalink_url`
+
 # Gmail
 
 ## Mailboxes
@@ -635,6 +640,14 @@
   links of both, and these options:
   - Complete the sub-task
   - Reopen the completed task
+
+# Questions to the User
+
+- Apply this section to a skill that points to it
+- Do not use `AskUserQuestion`
+- In a question with options, print one numbered option per line
+  - Accept the number or the name of an option as the reply
+- End the turn to wait for the reply
 
 # Plan Before Change
 

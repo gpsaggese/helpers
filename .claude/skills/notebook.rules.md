@@ -123,6 +123,14 @@
 
 # Code Architecture and Responsibility
 
+## Sync the Paired Python File
+
+- After you change a notebook, sync the paired `.py` file with Jupytext
+  ```bash
+  > uvx jupytext --sync <NOTEBOOK>.py
+  ```
+- Confirm that the `.ipynb` and the paired `.py` file are in sync
+
 ## Utilities Vs. Notebook Responsibilities
 
 ### Notebook-to-File Pairing

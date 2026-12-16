@@ -238,8 +238,7 @@ argument-hint: "<ASANA_PROJECT>|--all"
 ## Read the Board
 
 - List the tasks of each project, the completed ones too
-  - Request
-    `name,notes,assignee.name,due_on,completed,custom_fields,num_subtasks,permalink_url`
+  - Request the fields of `.claude/skills/asana.rules.md` `## Task Fields`
 - For each task with `num_subtasks` above 0, read its sub-tasks with the same fields
   - Repeat for every sub-task, at every level
 - Read the comments with `get_task_stories`, only as `## Comments` says

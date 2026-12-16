@@ -175,6 +175,15 @@
 - Write only IDs that have a section in the same file
 - Do not list the book itself
 
+# Formatting
+
+## Layout
+
+- Wrap the prose at 85 characters, and keep the URLs on one line
+- Align the columns of the tables
+- Do not run `lint_text.py` on the file
+  - It capitalizes the words of the headers and of the `Alternatives` bullets
+
 # Examples
 
 ## Book Section
@@ -202,3 +211,15 @@
   - **Content**:
     - Practical guide for experienced developers that works with any AI coding tool
   ```
+
+# Checks
+
+- [ ] The file is named `<DIR>/related_books.md`
+- [ ] The file has one `#` header
+- [ ] Every book has `ID`, `Authors`, and `Year`, and the fields are in the order of the
+      rules
+- [ ] Every book appears in exactly one cluster
+- [ ] The books are ordered by year, newest first, inside each cluster
+- [ ] The tables `Topic Clusters` and `Book Summary` list exactly the books of the
+      sections, in the same order
+- [ ] Every name in `Alternatives` is an `ID` that has a section in the file

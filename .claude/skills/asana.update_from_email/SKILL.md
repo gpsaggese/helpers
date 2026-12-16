@@ -166,8 +166,7 @@ argument-hint: "[--email_account <ACCOUNT>] [--asana_workspace <WORKSPACE>] [--s
 
 - For each project, list the tasks and the sub-tasks with `get_tasks` and
   `project=<PROJECT_GID>`
-  - Request
-    `name,notes,assignee.name,due_on,completed,custom_fields,num_subtasks,permalink_url`
+  - Request the fields of `.claude/skills/asana.rules.md` `## Task Fields`
   - Include the tasks completed since `<SINCE>` with `completed_since`
   - Follow the pagination token until all the tasks are read
 - For the tasks that match an email, or that track a contact, read the comments with

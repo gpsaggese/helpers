@@ -63,8 +63,7 @@ argument-hint: "<QUERY>|<FILE> [--project <PROJECT>]..."
 ## Read the Board
 
 - List the tasks and the sub-tasks of each project with `get_tasks`
-  - Request
-    `name,notes,assignee.name,due_on,completed,custom_fields,num_subtasks,permalink_url`
+  - Request the fields of `.claude/skills/asana.rules.md` `## Task Fields`
   - Follow the pagination until all the tasks are read
 - Read the comments with `get_task_stories` of the tasks that the query selects
 

@@ -258,6 +258,12 @@ Based on the files that you need to operate, read and follow the corresponding r
   instructions in `.claude/skills/slides.rules.md` and the template
   `.claude/templates/slides.template.md`
 
+## VC Pitch
+
+- For writing a VC pitch deck you MUST follow:
+  - The rules `.claude/skills/vc_pitch.rules.md`
+  - The template `.claude/templates/vc_pitch_slides.template.md`
+
 ## Latex
 
 - For writing LaTeX formulas and mathematical notation you MUST follow instructions

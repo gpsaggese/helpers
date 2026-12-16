@@ -645,7 +645,7 @@
     The PR flow with small PRs and the `github_pr.*` skills
   - [`docs/documentation_meta/all.where_to_add_material.explanation.md`](/docs/documentation_meta/all.where_to_add_material.explanation.md):
     Where a fact goes: skill, rule file, how-to guide, or blog
-  - [`docs/tools/ai/all.workflows.explanation.md`](/docs/tools/ai/all.workflows.explanation.md):
+  - [`docs/documentation_meta/all.workflows.explanation.md`](/docs/documentation_meta/all.workflows.explanation.md):
     Why workflows of skills are documented as they are
   - [`linters2/cc_lint.README.md`](/linters2/cc_lint.README.md): Full reference for
     `cc_lint.py`

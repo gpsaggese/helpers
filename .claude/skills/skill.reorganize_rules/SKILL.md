@@ -12,9 +12,7 @@ argument-hint: "<RULE_FILE> [--only_plan]"
 
 - With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
   Plan with `--only_plan`"
-- Write the plan to `skill.reorganize_rules.<INPUT_REF>.md`, then stop without
-  executing the skill
-  - Put the proposed organization in the plan
+- Put the proposed organization in the plan
 
 # Workflow
 
@@ -51,9 +49,6 @@ argument-hint: "<RULE_FILE> [--only_plan]"
     to match the new organization
 
 # Verification
-- [ ] `--only_plan` (check only this item): the plan is in
-      `skill.reorganize_rules.<INPUT_REF>.md` in the current dir, has the `Generated
-      by` line, and nothing was executed
 - [ ] The user confirmed the new organization before `<RULE_FILE>` was saved
 - [ ] The content and intention of `<RULE_FILE>` are unchanged
 - [ ] Every file referencing `<RULE_FILE>`'s old structure was updated

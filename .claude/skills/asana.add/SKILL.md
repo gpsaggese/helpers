@@ -27,8 +27,8 @@ argument-hint: "<QUERY> [--workspace <WORKSPACE>] [--only_plan]"
 - Follow the markdown conventions in `.claude/skills/markdown.rules.md`
 - Add only what the query asks for, and never guess an assignee, a company, or a
   deadline
-- Do not use `AskUserQuestion`: print one numbered option per line, and end the
-  turn to wait for the reply
+- To ask the user a question, follow
+  `.claude/skills/asana.rules.md` `# Questions to the User`
 
 # Arguments
 
