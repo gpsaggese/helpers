@@ -77,6 +77,7 @@
   - `tutorial_in_60_mins`: Hands-on "Learn X in 60 Minutes" tutorials
   - `tutorial_specs`: Proposals for tutorials and the class projects using them
   - `typst`: Typst chapter and slide conventions
+  - `workflow`: How-to guide, reference, and explanation of skills run in sequence
 
 ### Skills
 - A **skill** is a specific, actionable task organized under a topic (e.g.,
@@ -643,6 +644,8 @@
     The PR flow with small PRs and the `github_pr.*` skills
   - [`docs/documentation_meta/all.where_to_add_material.explanation.md`](/docs/documentation_meta/all.where_to_add_material.explanation.md):
     Where a fact goes: skill, rule file, how-to guide, or blog
+  - [`docs/tools/ai/all.workflows.explanation.md`](/docs/tools/ai/all.workflows.explanation.md):
+    Why workflows of skills are documented as they are
   - [`linters2/cc_lint.README.md`](/linters2/cc_lint.README.md): Full reference for
     `cc_lint.py`
   - [`dev_scripts_helpers/system_tools/mdm.README.md`](/dev_scripts_helpers/system_tools/mdm.README.md):
