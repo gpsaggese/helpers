@@ -1,22 +1,22 @@
 ---
-description: Reorganize every todos.md so each topic has one spelling and one file, and every H3 task sits under the right topic, keeping its H1 stage
+description: Reorganize every todos.md so tasks are under stages and topics are uniform
 model: haiku
 argument-hint: "(no arguments)"
 ---
 
 # Goal
 
-- Give each `<dir>/todos.md` the three levels: H1 stage, H2 topic, H3 task
+- Give each `<dir>/todos.md` its levels: H1 stage, optional H2 topic, H3 task
 - Align the H2 topic headers of each file
 - Merge duplicate or overlapping topics, and keep each topic in a single file
-- Move each H3 task under the correct H2 topic, without moving it out of its H1
-  stage
+- Move each H3 task that is under the wrong H2 topic to the correct one, without
+  moving it out of its H1 stage
 - Normalize every H3 task header to carry a checkbox marker, without changing
   markers that already exist
 
 # References
 
-- `.claude/skills/todo.rules.md`: defines the H1 stage / H2 topic / H3 task
+- `.claude/skills/todo.rules.md`: defines the H1 stage / optional H2 topic / H3 task
   organization and section "TODO Files"
 
 # Workflow
@@ -37,7 +37,8 @@ argument-hint: "(no arguments)"
     topic: turn it into `## <Topic> (<Stage>)`
   - Put a task with no stage under `# DONE` if it is marked `[x]`, under `# BACKLOG`
     otherwise
-  - Classify a task with no topic by its content
+  - Leave a task with no topic as it is: do not add one
+- Add `# BACKLOG` and `# DONE` to a file that lacks them
 - Show the user the proposed changes and wait for confirmation before you
   restructure a file
 
@@ -49,15 +50,15 @@ argument-hint: "(no arguments)"
     Infrastructure" vs "Build is green"), merge: rename its header and fold its tasks
     under that topic
   - Placeholder headers with no descriptive name (e.g. `## ?`) are never kept:
-    classify every task under them individually by content instead of by header
+    move each of their tasks under a topic that fits, or leave it with no topic
   - Otherwise keep it as its own H2
 - A topic found in two `todos.md` files belongs to the file in the dir of its code:
   ask the user before moving its tasks there
 - Do not guess on an ambiguous case: list it and ask the user before proceeding
 
-## File Every H3 Task Under the Correct Topic
+## File Tasks Under the Correct Topic
 
-- Within each H1 stage/section, for every H3 task:
+- Within each H1 stage/section, for every H3 task under an H2 topic:
   - Determine its topic from the enclosing H2 header
   - If the task's content clearly belongs to a different topic of the file than its
     current header, move the task block there instead
@@ -87,6 +88,8 @@ argument-hint: "(no arguments)"
 # Verification
 
 - [ ] Every H1 is a stage, every H2 a topic, and every task an H3
+- [ ] No topic was added to a task that had none
+- [ ] Every file has `# BACKLOG` and `# DONE`
 - [ ] Each topic has one spelling and appears in only one `todos.md`
 - [ ] No H2 header is left with zero H3 tasks under it
 - [ ] Every task that started under a stage still sits under it

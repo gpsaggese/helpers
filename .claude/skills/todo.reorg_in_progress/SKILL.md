@@ -7,9 +7,9 @@ argument-hint: "(no arguments)"
 # Goal
 
 - Move every `### [.] <Title>` task (in progress) into the `# IN PROGRESS`
-  section, under its topic's `(IN PROGRESS)` H2
+  section, under its topic's `(IN PROGRESS)` H2 if it has a topic
 - Move every `### [ ] <Title>` task (not started) under `# IN PROGRESS` into
-  `# BACKLOG`, under its topic's `(BACKLOG)` H2
+  `# BACKLOG`, under its topic's `(BACKLOG)` H2 if it has a topic
 - Move any H2 topic whose `(<Stage>)` suffix does not match its enclosing H1 to the
   H1 that the suffix names, with all its tasks
 - Leave `### [x] ...` tasks and nested checklist items (`- [ ]`, `- [x]`, `- [.]`)
@@ -61,6 +61,8 @@ argument-hint: "(no arguments)"
     `## <Topic> (IN PROGRESS)` in the `# IN PROGRESS` section
     - If that H2 does not exist yet under `# IN PROGRESS`, create it at the end of
       the section
+  - With no topic, move the block directly under `# IN PROGRESS`, before its first
+    H2
   - If the task's original H2 is left with no task content, remove the empty H2
     header
 
@@ -71,6 +73,7 @@ argument-hint: "(no arguments)"
   - Move the task block under `## <Topic> (BACKLOG)` in the `# BACKLOG` section
     - If that H2 does not exist yet under `# BACKLOG`, create it at the end of the
       section
+  - With no topic, move the block directly under `# BACKLOG`, before its first H2
   - If the task's original H2 under `# IN PROGRESS` is left with no task content,
     remove the empty H2 header
 
@@ -96,6 +99,7 @@ argument-hint: "(no arguments)"
 - List every `[.]` task moved into IN PROGRESS as
   `<Title> (<old H2>) -> IN PROGRESS / <Topic>`
 - List every `[ ]` task demoted out of IN PROGRESS as `<Title> -> BACKLOG / <Topic>`
+- Leave out `/ <Topic>` for a task with no topic
 - List every empty H2 header removed as a result of these moves
 
 # Verification
@@ -104,6 +108,7 @@ argument-hint: "(no arguments)"
 - [ ] No `### [ ] ...` task remains under the `# IN PROGRESS` section
 - [ ] No H2 header has a `(<Stage>)` suffix that mismatches its enclosing H1
 - [ ] No H2 header is left empty (zero task content) after the moves
+- [ ] Every moved task with no topic is before the first H2 of its stage
 - [ ] `### [x] ...` tasks and nested checklist items are unchanged and in their
       original location
 - [ ] Task content (title, body) is unchanged aside from its position

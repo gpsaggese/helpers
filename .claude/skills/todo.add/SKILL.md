@@ -9,8 +9,8 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 - Given a free-text description of a problem from the user, write a task that follows
   the template `.claude/templates/todo_issue.template.md`, so the task can become a
   GitHub issue
-- Propose the file `<dir>/todos.md`, the H1 stage, and the H2 topic where the task
-  belongs, then add it after the user confirms
+- Propose the file `<dir>/todos.md`, the H1 stage, and the H2 topic if one fits,
+  then add the task after the user confirms
   - The file is an existing `todos.md` or a new one next to the code
 
 # No Confirm (`--no_confirm`)
@@ -20,8 +20,8 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 
 # References
 
-- `.claude/skills/todo.rules.md`: H1 stages, `## <Topic> (<Stage>)` topics, H3 tasks,
-  and section "TODO Files"
+- `.claude/skills/todo.rules.md`: H1 stages, optional `## <Topic> (<Stage>)` topics,
+  H3 tasks, and section "TODO Files"
 - `.claude/templates/todo_issue.template.md`: the header and the fields of the task
 
 # Workflow
@@ -84,8 +84,8 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 - If the subject has no code dir (e.g., a general problem), ask the user for the dir
 - Pick the topic
   - Reuse an existing H2 topic of the file when it fits
-  - Otherwise propose a new topic named after the subject (e.g., the script name),
-    and flag it as new
+  - Otherwise give the task no topic, since a topic is optional
+  - Propose a new topic only if the user asks for one
 - Pick the stage
   - `# HIGH PRIORITY` if the importance of the task is `high`
   - `# BACKLOG` otherwise
@@ -131,6 +131,7 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
     ```text
     <FILE> [new file] -> # <Stage> -> ## <Topic> (<Stage>) [new topic]: <reason>
     ```
+    - Leave out the `## ...` part for a task with no topic
   - Add the section `## Task` with the task in a fenced `markdown` block
 - Print the location list and the task, then wait for the user to confirm, pick
   another candidate, or edit the text
@@ -139,9 +140,11 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 
 - After the confirmation, insert the task in the chosen `todos.md`
   - If the file is new, create it with the format of `.claude/skills/todo.rules.md`:
-    only the H1 of the stage, the H2, and the task
-  - Append the task at the end of `## <Topic> (<Stage>)` under `# <Stage>`
-  - If the H2 is missing, create it at the end of the H1 section
+    `# BACKLOG`, `# DONE`, the H1 of the stage, the H2 if any, and the task
+  - With a topic, append the task at the end of `## <Topic> (<Stage>)` under
+    `# <Stage>`
+  - With no topic, insert the task under `# <Stage>`, before its first H2
+  - If the H2 of the topic is missing, create it at the end of the H1 section
   - If the H1 is missing, create it in the order IN PROGRESS, HIGH PRIORITY, BACKLOG,
     ICEBOX
   - Leave a blank line before and after the task, and change no other line
@@ -158,7 +161,8 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 # Report
 
 - The path of the proposal file
-- The file, stage, and topic where the task was added, or "not added" and why
+- The file, stage, and topic (if any) where the task was added, or "not added" and
+  why
 
 # Verification
 
@@ -172,7 +176,8 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 - [ ] **Ready** is `no` if the task has a `TBD`
 - [ ] Every fact in the task comes from the input text or from the repo; the unknown
       parts say `TBD`
-- [ ] The task is in a `todos.md` under `## <Topic> (<Stage>)` under `# <Stage>`
+- [ ] The task is in a `todos.md` under `# <Stage>`: under `## <Topic> (<Stage>)`
+      if it has a topic, before the first H2 if it has none
 - [ ] No line of the target file other than the new task (and new headers) changed:
       check with `git diff <FILE>`
 - [ ] A new `todos.md` is added to git

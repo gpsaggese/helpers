@@ -5,26 +5,37 @@ argument-hint: "<FILE>"
 ---
 
 # Goal
-- Annotate the file `<FILE>` with TODOs for each violated rule and convention
+- Annotate the file `<FILE>`, of any type, with a TODO for each violated rule and
+  convention
 
 # Workflow
 
 ## Determine the Rules to Apply
-- If `<FILE>` is a Python file, use `<RULES>`
-  - `.claude/skills/coding.rules.md`
-- If `<FILE>` is a Python testing file (e.g., `test/test_*.py`), use `<RULES>`
-  - `.claude/skills/coding.rules.md`
-  - `.claude/skills/testing.rules.md`
-- Print the rule files `<RULES>` used for each file in `<FILE>`
-- Read the rule files `<RULES>` carefully
+- Read `.claude/rules.md` and select the rules and template files `<RULES>` that
+  it maps to the type of `<FILE>`
+  - E.g., `.claude/skills/coding.rules.md` for a Python file (`.py`)
+  - E.g., `.claude/skills/markdown.rules.md` for a markdown file (`.md`)
+  - E.g., `.claude/skills/slides.rules.md` for slides
+  - E.g., `.claude/skills/blog.rules.md` for a blog post
+- If no entry of `.claude/rules.md` matches `<FILE>`, tell the user and stop
+- Print `<RULES>`, then read each file in `<RULES>` carefully
 
 ## Annotate with TODOs
-- Annotate every point in `<FILE>` that violates `<RULES>`, adding a TODO
-  before it, like
-  ```python
-  # TODO(ai_gp): Apply <RULE> before the point with violation
+- Annotate every point in `<FILE>` that violates `<RULES>`, adding before it a
+  comment `TODO(ai_gp): Apply <RULE>`
+- Write the comment in the syntax of the file type
+  - `#` for Python, shell, and YAML
+  - `<!-- ... -->` for markdown
+  - `//` for slides and Typst
+  - `%` for LaTeX and TikZ
+- If the file cannot hold a comment (e.g., JSON, CSV), do not edit it: report the
+  violations instead
+- E.g., in a markdown file
+  ```markdown
+  <!-- TODO(ai_gp): Apply "Avoid level 4 headers (####)" -->
+  #### Options
   ```
-- E.g.,
+- E.g., in a Python test file
   ```python
   # TODO(ai_gp): Apply "Replace Checking Invariants with `assert_equal` - Do not use multiple `assertIn()` calls to check individual pieces of a string output; instead compare the entire output with `assert_equal()`"
   self.assertIn("Failed Tests Summary", actual)
@@ -38,5 +49,8 @@ argument-hint: "<FILE>"
 - If the user says to continue, run the skill `/todo.ai_gp` on `<FILE>`
 
 # Verification
+- [ ] `<RULES>` were printed and come from `.claude/rules.md`
 - [ ] Confirm every violation of `<RULES>` in `<FILE>` is caught and annotated
       with a TODO
+- [ ] Each TODO uses the comment syntax of the file type
+- [ ] Only TODO comments were added: check with `git diff <FILE>`

@@ -37,8 +37,8 @@ argument-hint: "<FILE> <dir> <topic>[,<topic>...]"
 
 - If `<dir>/todos.md` already exists, merge the sections into it, by stage and by
   topic, without duplicating headers
-- Otherwise create it with one H1 per stage that has tasks, in the order IN PROGRESS,
-  HIGH PRIORITY, BACKLOG, ICEBOX, DONE
+- Otherwise create it with `# BACKLOG`, `# DONE`, and one H1 per other stage that
+  has tasks, in the order IN PROGRESS, HIGH PRIORITY, BACKLOG, ICEBOX, DONE
 - Under each stage, keep the H2 sections in their order in `<FILE>`, each header
   keeping its `(<Stage>)` suffix
 - Run `git add <dir>/todos.md` right away

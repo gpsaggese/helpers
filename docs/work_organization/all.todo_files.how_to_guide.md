@@ -26,12 +26,12 @@
   > find . -name todos.md
   > grep -r '^## ' --include=todos.md .
   ```
-- Each file has three levels
+- Each file uses these header levels
   - H1: the stage of execution
-  - H2: the topic, written `## <Topic> (<Stage>)`
+  - H2: the topic, written `## <Topic> (<Stage>)`, which is optional
   - H3: the task, written `### [<marker>] <Title>`
-- A task is always an H3, under a topic and a stage
-  - Only the tasks of `# TO REORG` have no topic yet
+- A task is always an H3, under a stage
+  - A task with no topic goes before the first H2 of its stage
 - The stages, from the most to the least urgent
   - `# IN PROGRESS`: tasks being worked on
   - `# HIGH PRIORITY`: tasks to execute soon
@@ -39,7 +39,7 @@
   - `# ICEBOX`: low-priority or not completely specified tasks
   - `# TO REORG`: inbox for tasks not filed yet
   - `# DONE`: completed tasks, always the last section of the file
-- A file has only the stages that it needs
+- Every file has at least `# BACKLOG` and `# DONE`, even when they are empty
 - Completed tasks stay in their `todos.md`: there is no archive file
 - The task markers
   - `[ ]`: not started
@@ -61,7 +61,8 @@
 ## Capture a Task
 
 - Run `/todo.add "<PROBLEM>"` to write the task from the issue template
-  - The skill proposes the file, the stage, and the topic, and waits for you
+  - The skill proposes the file, the stage, and the topic if one fits, and waits
+    for you
 - To capture a task by hand, follow the steps below
 - [ ] Add the task as an H3 under `# TO REORG` of the `todos.md` closest to the code
   ```markdown
@@ -73,7 +74,8 @@
 - [ ] Add a `- Priority: <Stage>` line to place it in a stage other than
       `# BACKLOG`
   - Accepted values: `In Progress`, `High Priority`, `Backlog`, `Icebox`
-- [ ] Skip the marker and the topic: the triage adds them
+- [ ] Skip the marker and the topic: the triage adds the marker, and a topic if
+      one fits
 - Do not file the task by hand under a stage and topic when you are in a hurry
   - Capturing under `# TO REORG` is faster and the skill files it consistently
 
@@ -85,6 +87,7 @@
   - The skill finds the topic by matching the task with the topics of all the
     `todos.md` files
   - A task moves to the file that holds its topic
+  - A task that fits no topic stays in its file, with no topic
 - The skill prints the proposed moves and waits for you
   ```
   ### Write the README of the notes_to_pdf.py tool
@@ -135,8 +138,8 @@
 
 - `todo.execute_next` moves a `[x]` task under `# DONE` by itself
 - For tasks that you marked by hand, run `/todo.move_done`
-  - It moves each `### [x]` task to `## <Topic> (DONE)` under `# DONE` of the same
-    file
+  - It moves each `### [x]` task under `# DONE` of the same file, under
+    `## <Topic> (DONE)` if the task has a topic
 - The skill does not move
   - Tasks with other markers
   - Nested checklist items (`- [x]`) of a task that is not done
@@ -164,10 +167,10 @@
     stage
 - What each skill fixes
   - `todo.reorg_headers`
-    - Restores the H1 stage / H2 topic / H3 task levels, after you confirm
+    - Restores the H1 stage / H3 task levels, after you confirm
     - Gives each topic one spelling and one file
     - Merges duplicate or overlapping topics
-    - Moves each task under the right topic, never out of its stage
+    - Moves a task under the wrong topic to the right one, never out of its stage
     - Adds `[ ]` to a task without a marker
   - `todo.reorg_in_progress`
     - Refiles a topic whose `(<Stage>)` suffix does not match its H1
@@ -182,10 +185,11 @@
 
 - The `todos.md` files hold tasks; `TODO(ai_gp)` comments hold fixes inside a file
 - The flow
-  - [ ] `/todo.annotate_with_ai <FILE>`: add a `# TODO(ai_gp): Apply <RULE>` before
-        each point that violates the rules for the file type
+  - [ ] `/todo.annotate_with_ai <FILE>`: add a `TODO(ai_gp): Apply <RULE>` comment
+        before each point that violates the rules for the file type
   - [ ] Review the TODOs and commit
   - [ ] `/todo.ai_gp <FILE>`: implement the TODOs
+- Both skills work on any file type: `.claude/rules.md` maps the type to its rules
 - `todo.ai_gp` also works on TODOs that you write by hand
   - `-> XYZ` in a TODO means "rename to XYZ"
   - A TODO is removed only when it is implemented

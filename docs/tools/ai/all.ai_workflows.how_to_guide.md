@@ -373,7 +373,7 @@
   - It fixes also the other instances of the same TODO in the file
   - It removes a TODO only if it was implemented
   - If it cannot do it, it leaves the TODO and adds a comment with the reason
-- Review the diff and run the unit tests of the file
+- Review the diff and run the checks for the file type, e.g., unit tests for code
 - To fix a single TODO, pass the `rig --todo` output line instead of the file
   ```text
   claude> /todo.ai_gp <file>:<line>:# TODO(ai_gp): ...
@@ -390,7 +390,8 @@
   - Alternatively, run `/todo.annotate_with_ai <file>`
     - It annotates the file, asks you to commit, and then runs
       `/todo.ai_gp` after you confirm
-    - Test files also get the `testing.rules.md` rules
+    - It works on any file type, with the rules that `.claude/rules.md` maps to
+      the type
 - Read the TODOs and delete the ones you disagree with
 - Commit, then implement the remaining ones with `/todo.ai_gp <file>`
 

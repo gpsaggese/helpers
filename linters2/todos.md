@@ -29,3 +29,5 @@ ty check --output-format concise --color never --exclude '**/outcomes/**' --excl
 
 Deptry https://deptry.com/
 https://github.com/jendrikseipp/vulture
+
+# DONE

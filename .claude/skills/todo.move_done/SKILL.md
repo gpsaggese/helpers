@@ -8,7 +8,8 @@ argument-hint: "(no arguments)"
 
 - Find every completed task (`### [x] <Title>`) outside `# DONE` in each
   `<dir>/todos.md` found in the repo (`find . -name todos.md`)
-- Move each under `## <Topic> (DONE)` in the `# DONE` section of the same file
+- Move each to the `# DONE` section of the same file, under `## <Topic> (DONE)` if
+  it has a topic
 - Leave in-progress (`[ ]`, `[.]`) tasks and nested checklist items untouched
 - No task leaves its `todos.md`: there is no archive file
 
@@ -36,31 +37,30 @@ argument-hint: "(no arguments)"
 
 ## Determine the Target Topic
 
-- Use the nearest enclosing H2 header, without its `(<Stage>)` suffix
-- If there is no H2, infer the topic from the task's content against the topics of
-  the file
-- If no topic is a plausible match, do not guess: list the task and ask the user
-  which topic to use
+- Use the enclosing H2 header of the same stage, without its `(<Stage>)` suffix
+- A task with no H2 has no topic: do not infer one
 
 ## Move the Tasks
 
 - For each completed task, in file order:
   - Cut the block, closing the blank line gap so spacing stays normal
-  - Append the block, unchanged, under `## <Topic> (DONE)` in the `# DONE` section
-    - If `# DONE` is missing, add it at the end of the file
-    - If the H2 is missing, add it at the end of the `# DONE` section
+  - With a topic, append the block, unchanged, under `## <Topic> (DONE)` in the
+    `# DONE` section
+  - With no topic, insert the block directly under `# DONE`, before its first H2
+  - If `# DONE` is missing, add it at the end of the file
+  - If the H2 of the topic is missing, add it at the end of the `# DONE` section
   - Remove the H2 headers left with no task
 
 ## Report
 
 - List each moved task as `<Title> (<file>) -> # DONE / <Topic>`
-- List separately any task that could not be confidently mapped to a topic, and why
+  - Leave out `/ <Topic>` for a task with no topic
 
 # Verification
 
 - [ ] No `### [x] ...` task remains outside the `# DONE` section
-- [ ] Each moved task sits under `## <Topic> (DONE)`, in the `# DONE` section of the
-      file that it started in
+- [ ] Each moved task is in the `# DONE` section of the file that it started in:
+      under `## <Topic> (DONE)` if it had a topic, before the first H2 if not
 - [ ] No `[ ]`, `[.]`, or nested `- [x]` item was moved or altered
 - [ ] Task content (title, body) is unchanged
 - [ ] No `DONE.md` file was created or changed
