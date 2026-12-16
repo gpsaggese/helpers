@@ -1,5 +1,5 @@
 ---
-description: Reorganize todo_queue.md so in-progress tasks, not-started tasks, and mislabeled topic headers sit under the right H1 stage
+description: Reorganize every todos.md so in-progress tasks, not-started tasks, and mislabeled topic headers sit under the right H1 stage
 model: haiku
 argument-hint: "(no arguments)"
 ---
@@ -25,17 +25,18 @@ argument-hint: "(no arguments)"
 ## Load the Conventions
 
 - Read `.claude/skills/todo.rules.md`
-- Identify the H1 stage headers in `todo_queue.md` (e.g., `# IN PROGRESS`,
-  `# HIGH PRIORITY`, `# BACKLOG`, `# ICEBOX`, `# ALL TOPICS`)
-- Never touch the `# ALL TOPICS` section in this skill
-- Run the skill once per file: `todo_queue.md`, then each component `<dir>/todos.md`
-  found in the repo (`find . -name todos.md`)
+- Run the skill once per `<dir>/todos.md` found in the repo
+  (`find . -name todos.md`)
+- Identify the H1 stage headers of the file (e.g., `# IN PROGRESS`,
+  `# HIGH PRIORITY`, `# BACKLOG`, `# ICEBOX`)
+- When a move needs a stage that the file lacks, create its H1 in the order of
+  `.claude/skills/todo.rules.md`
 
 ## Phase 1: Refile Mislabeled H2 Topics
 
 - Run this phase first. Fixing a misfiled topic first keeps its tasks together,
   instead of letting Phases 2 and 3 split them across stages
-- For every H2 header `## <Topic> (<Stage>)` outside `# ALL TOPICS`:
+- For every H2 header `## <Topic> (<Stage>)`:
   - Compare `<Stage>` to the name of its enclosing H1
   - On mismatch, cut the entire H2 block (the header line through everything up to
     the next H2 or H1) and move it under the H1 that matches `<Stage>`
@@ -44,9 +45,8 @@ argument-hint: "(no arguments)"
       of creating a second header for the same topic
     - Otherwise, insert the moved H2 block at the end of that H1's section (right
       before the next H1 header)
-    - If `<Stage>` names an H1 that does not exist anywhere in the file, do not
-      create it silently: list the header and ask the user whether to create that
-      stage or use a different one
+    - If `<Stage>` is not a stage of `.claude/skills/todo.rules.md`, list the header
+      and ask the user which stage to use
   - Keep the moved block's content (task titles, markers, bodies) byte-for-byte
     unchanged aside from its position
   - Example: `## Noesis (HIGH PRIORITY)` under `# IN PROGRESS` is cut and
@@ -81,11 +81,10 @@ argument-hint: "(no arguments)"
   subtask progress, not task headers
 - Any H3 header with no `[ ]`, `[x]`, or `[.]` marker: flag it to the user, do not
   guess its marker
-- The `# ALL TOPICS` section
 
 ## Ask User
 
-- Any H2 whose `(<Stage>)` suffix names a stage with no matching H1 in the file
+- Any H2 whose `(<Stage>)` suffix is not a known stage
 - Any H3 task header with a marker other than `[ ]`, `[x]`, or `[.]`
 - Any case where a task's bare topic name does not clearly match an existing H2, and
   it is unclear whether to create a new topic H2 or reuse a close match
@@ -103,10 +102,8 @@ argument-hint: "(no arguments)"
 
 - [ ] No `### [.] ...` task remains outside the `# IN PROGRESS` section
 - [ ] No `### [ ] ...` task remains under the `# IN PROGRESS` section
-- [ ] No H2 header outside `# ALL TOPICS` has a `(<Stage>)` suffix that
-      mismatches its enclosing H1
+- [ ] No H2 header has a `(<Stage>)` suffix that mismatches its enclosing H1
 - [ ] No H2 header is left empty (zero task content) after the moves
 - [ ] `### [x] ...` tasks and nested checklist items are unchanged and in their
       original location
 - [ ] Task content (title, body) is unchanged aside from its position
-- [ ] `# ALL TOPICS` section is unchanged

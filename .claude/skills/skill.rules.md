@@ -171,7 +171,7 @@
 - A file whose name is fixed by a convention or read by another tool keeps that
   name
   - E.g., `README.md`, `<FILE>.README.md`, `docs/01-prd.md`, `related_books.md`,
-    `code_tour.md`, `DONE.md`, `SKILL.md`, source files
+    `code_tour.md`, `SKILL.md`, source files
 - Temporary files of a run are not output files: keep them in a `tmp.*` file
 - Every skill that writes an output file states its name in the `SKILL.md` and
   checks it in `# Verification`

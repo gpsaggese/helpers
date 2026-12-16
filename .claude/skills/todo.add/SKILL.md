@@ -21,7 +21,7 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 # References
 
 - `.claude/skills/todo.rules.md`: H1 stages, `## <Topic> (<Stage>)` topics, H3 tasks,
-  and section "Component TODOs"
+  and section "TODO Files"
 - `.claude/templates/todo_issue.template.md`: the header and the fields of the task
 
 # Workflow
@@ -85,7 +85,7 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 - Pick the topic
   - Reuse an existing H2 topic of the file when it fits
   - Otherwise propose a new topic named after the subject (e.g., the script name),
-    and flag it as new and not in `# ALL TOPICS`, so the user can add it there
+    and flag it as new
 - Pick the stage
   - `# HIGH PRIORITY` if the importance of the task is `high`
   - `# BACKLOG` otherwise
@@ -138,8 +138,8 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 ## Add the Task
 
 - After the confirmation, insert the task in the chosen `todos.md`
-  - If the file is new, create it with the format of `.claude/skills/todo.rules.md`
-    section "Component TODOs": only the H1 of the stage, the H2, and the task
+  - If the file is new, create it with the format of `.claude/skills/todo.rules.md`:
+    only the H1 of the stage, the H2, and the task
   - Append the task at the end of `## <Topic> (<Stage>)` under `# <Stage>`
   - If the H2 is missing, create it at the end of the H1 section
   - If the H1 is missing, create it in the order IN PROGRESS, HIGH PRIORITY, BACKLOG,

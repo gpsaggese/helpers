@@ -78,8 +78,8 @@ Based on the files that you need to operate, read and follow the corresponding r
 
 ## TODO Files
 
-- For a TODO / task queue file organized by execution stage (e.g.,
-  `todo_queue.md`) you MUST follow `.claude/skills/todo.rules.md`
+- For a TODO file organized by execution stage (`<dir>/todos.md`) you MUST follow
+  `.claude/skills/todo.rules.md`
 
 ## Git
 

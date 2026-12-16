@@ -15,9 +15,23 @@
   # ICEBOX
   <Tasks that are low priority or not completely specified>
 
-  # ALL TOPICS
-  <Contains a list of all the possible H2 topics, separated by // in mega-topics>
+  # TO REORG
+  <Tasks not filed yet under a stage and a topic>
+
+  # DONE
+  <Completed tasks, which stay in the same file>
   ```
+- A file has only the H1 stages that it needs
+  - Add a missing stage in the order of the list above
+
+## Header Levels
+
+- Every TODO file uses the same three header levels
+  - H1 `#`: the stage, e.g., `# IN PROGRESS`, `# DONE`
+  - H2 `##`: the topic, `## <Topic> (<Stage>)`
+  - H3 `###`: the task, `### [<marker>] <Title>`
+- A task is always an H3, under an H2 topic, under an H1 stage
+  - The only exception is `# TO REORG`, whose tasks have no topic yet
 
 ## Topic
 
@@ -45,9 +59,8 @@
 - Make sure that the same topics are present in all H1 levels
   - If there is a task `### ...` in one stage, it should be under the correct H2
     header
-- Since the same topic name repeats under multiple H1 stages, each H2 header (except
-  in `# ALL TOPICS`) must be suffixed with its stage in parenthesis,
-  `## <Topic> (<Stage>)`, e.g.,
+- Since the same topic name repeats under multiple H1 stages, each H2 header must be
+  suffixed with its stage in parenthesis, `## <Topic> (<Stage>)`, e.g.,
   ```
   ## umd_msml610 (IN PROGRESS)
   ...
@@ -55,8 +68,13 @@
   ...
   ## umd_msml610 (ICEBOX)
   ```
-  - The `# ALL TOPICS` list keeps the bare topic name (no stage suffix), since it is
-    the canonical list of topics matched by `todo.reorg` and `todo.move_done`
+  - Skills match topics by the bare name, without the stage suffix
+- There is no master list of topics: the topics are the H2 headers of the `todos.md`
+  files
+  ```
+  > grep -r '^## ' --include=todos.md .
+  ```
+- A topic has its tasks in only one `todos.md`
 
 ## Task
 
@@ -72,32 +90,37 @@
   `.claude/skills/todo.add/SKILL.md`
 - The marker of a task follows `.claude/skills/plan.rules.md` section "Mark the
   Status": `[ ]` not started, `[.]` in progress, `[x]` done, `[F]` failed
-- To execute the first task marked `[ ]` of a TODO file, use
+- To execute a task of a TODO file (the first `[ ]` one, or one named by part of
+  its title), use
   `.claude/skills/todo.execute_next/SKILL.md`
 
-## Component TODOs
+## DONE Section
 
-- The tasks of a software component can live in `<dir>/todos.md`, next to the
-  code, instead of in `todo_queue.md`
-  - It uses the same organization as `todo_queue.md`: H1 stages, `## <Topic> (<Stage>)`
-    H2 headers, H3 tasks with a marker
-  - It has no `# ALL TOPICS`: the bare topic names are the ones in `todo_queue.md`
-  - Completed tasks are moved to `DONE.md` by `todo.move_done`, as for
-    `todo_queue.md`
-- `todo_queue.md` has no list of the component files: to get the full list of
-  tasks, find every `todos.md` in the repo and its submodules
+- A completed task stays in its `todos.md`: there is no `DONE.md` or other archive
+  file
+- When a task is done, mark it `[x]` and move it to the `# DONE` section of the same
+  file
+  - `# DONE` is the last section of the file: add it at the end if it is missing
+  - Move the whole block, unchanged: header, body, and notes
+  - Put a task from `## <Topic> (<Stage>)` under `## <Topic> (DONE)`
+  - `todo.execute_next` does this move; for a task marked by hand, use
+    `.claude/skills/todo.move_done/SKILL.md`
+- Leave a task marked `[F]` in its place, since it is not done
+
+## TODO Files
+
+- The tasks of a topic live in `<dir>/todos.md`, in the dir of the code that the
+  topic is about
+  - E.g., the tasks of `notes_to_pdf.py` are in
+    `dev_scripts_helpers/documentation/todos.md`
+  - One file can hold several topics
+  - There is no single file with all the TODOs
+- To get the full list of tasks, find every `todos.md` in the repo and its submodules
   ```
   > find . -name todos.md
   ```
-- A topic that has tasks in a component file has no `## <Topic> (<Stage>)` header in
-  `todo_queue.md`: its new tasks go in the component file
-  - To find the file of a topic, search the `todos.md` files for `## <Topic> (`
-- To move the tasks of a topic into a component file, use
-  `.claude/skills/todo.split_to_dirs/SKILL.md`
-
-## DONE.md
-
-- The `DONE.md` contains all the tasks that were completed
-- It uses the same organization of H2 markdowns as in `# ALL TOPICS` in
-  `todo_queue.md`
-- Only tasks marked as completed can be there `### [x] <Title>`
+- A new task goes in the file that already holds its topic
+  - To find it, search the `todos.md` files for `## <Topic> (`
+  - For a new topic, use the `todos.md` in the dir of its code, creating it if needed
+- To move the tasks of a topic into another `todos.md`, e.g., from an old
+  `todo_queue.md`, use `.claude/skills/todo.split_to_dirs/SKILL.md`

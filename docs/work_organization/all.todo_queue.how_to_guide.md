@@ -1,33 +1,46 @@
-# TODO Queue
+# TODO Files
 
 ## Summary
 
-- This document describes how we track TODOs in a markdown queue file (e.g.,
-  `todo_queue.md`) and the skills that maintain it
-- The queue is for personal and agent-executable tasks
+- This document describes how we track TODOs in markdown files, one `todos.md` per
+  dir, and the skills that maintain them
+- These files are for personal and agent-executable tasks
   - Team work is tracked in GitHub and Asana
   - See [`all.asana_process.how_to_guide.md`](/docs/work_organization/all.asana_process.how_to_guide.md)
     for what goes in Asana
-- The skills do the bookkeeping (execute, triage, reorganize, archive), so that the
-  file stays readable
+- The skills do the bookkeeping (execute, triage, reorganize), so that the
+  files stay readable
 - The file format is defined in
   [`todo.rules.md`](/.claude/skills/todo.rules.md): this document does not repeat it
 
 ## File Layout
 
-- The queue is one markdown file with three levels
+- The tasks of a topic live in `<dir>/todos.md`, next to the code that the topic is
+  about
+  - E.g., the tasks of `notes_to_pdf.py` are in
+    `dev_scripts_helpers/documentation/todos.md`
+  - There is no single file with all the TODOs, and no master list of topics
+  - A topic has its tasks in only one `todos.md`
+- To list the files and their topics
+  ```bash
+  > find . -name todos.md
+  > grep -r '^## ' --include=todos.md .
+  ```
+- Each file has three levels
   - H1: the stage of execution
   - H2: the topic, written `## <Topic> (<Stage>)`
   - H3: the task, written `### [<marker>] <Title>`
+- A task is always an H3, under a topic and a stage
+  - Only the tasks of `# TO REORG` have no topic yet
 - The stages, from the most to the least urgent
   - `# IN PROGRESS`: tasks being worked on
   - `# HIGH PRIORITY`: tasks to execute soon
   - `# BACKLOG`: tasks ready to execute
   - `# ICEBOX`: low-priority or not completely specified tasks
-  - `# ALL TOPICS`: the canonical list of H2 topics (bare names, no stage suffix)
   - `# TO REORG`: inbox for tasks not filed yet
-- `DONE.md` is the archive of completed tasks
-  - It reuses the H2 topics of `# ALL TOPICS`
+  - `# DONE`: completed tasks, always the last section of the file
+- A file has only the stages that it needs
+- Completed tasks stay in their `todos.md`: there is no archive file
 - The task markers
   - `[ ]`: not started
   - `[.]`: in progress
@@ -38,7 +51,7 @@
 
 ```text
 # TO REORG --todo.move_to_reorg--> # BACKLOG / HIGH PRIORITY / ICEBOX
-    --todo.execute_next--> [.] in progress --> [x] done --todo.move_done--> DONE.md
+    --todo.execute_next--> [.] in progress --> [x] done, under # DONE
                                            \-> [F] failed --fix, reset to [ ]--> back
 ```
 
@@ -47,7 +60,10 @@
 
 ## Capture a Task
 
-- [ ] Add the task as an H3 under `# TO REORG`
+- Run `/todo.add "<PROBLEM>"` to write the task from the issue template
+  - The skill proposes the file, the stage, and the topic, and waits for you
+- To capture a task by hand, follow the steps below
+- [ ] Add the task as an H3 under `# TO REORG` of the `todos.md` closest to the code
   ```markdown
   ### Write the README of the notes_to_pdf.py tool
 
@@ -63,13 +79,16 @@
 
 ## Triage the Inbox
 
-- Run `/todo.move_to_reorg` to file the tasks of `# TO REORG`
+- Run `/todo.move_to_reorg` to file the tasks of every `# TO REORG`
   - The skill finds the stage from the `Priority:` line, with `# BACKLOG` as the
     default
-  - The skill finds the topic by matching the task with `# ALL TOPICS`
+  - The skill finds the topic by matching the task with the topics of all the
+    `todos.md` files
+  - A task moves to the file that holds its topic
 - The skill prints the proposed moves and waits for you
   ```
-  ### Write the README of the notes_to_pdf.py tool -> ## notes_to_pdf.py (HIGH PRIORITY)
+  ### Write the README of the notes_to_pdf.py tool
+      -> dev_scripts_helpers/documentation/todos.md ## notes_to_pdf.py (HIGH PRIORITY)
   ```
   - Tasks placed by the default stage are flagged as guesses
 - Review the list, correct it, then confirm
@@ -77,20 +96,24 @@
 - After the move
   - The `Priority:` line is removed
   - A task without a marker gets `[ ]`
-  - `# TO REORG` is removed if it is empty
+  - An empty `# TO REORG` is removed
 - Use `--only_plan` to write the proposed moves to `todo.move_to_reorg.md` and
   stop
 
 ## Execute a Task
 
-- Run `/todo.execute_next <FILE>` to execute the first `[ ]` task of the file
+- Run `/todo.execute_next <dir>/todos.md` to execute the first `[ ]` task of the file
+  - Add part of a title to execute that task instead
+    ```
+    /todo.execute_next <dir>/todos.md Task 3: Do this and that
+    ```
   - Options
     - `--only_plan`: write the plan to `todo.execute_next.<INPUT_REF>.md` and stop,
       leaving the file unchanged
     - `--no_confirm`: skip the questions; if a point is unclear, reset the task to
       `[ ]`, add the questions as notes, and stop
 - The steps of a run
-  - [ ] Select the first `[ ]` task and mark it `[.]` right away
+  - [ ] Select the task (named, or the first `[ ]`) and mark it `[.]` right away
   - [ ] Print the task and read what it names
   - [ ] Ask one question for each unclear point
   - [ ] Print the summary of the changes and wait for your confirmation
@@ -98,6 +121,7 @@
     - E.g., `coding.rename`, `git.move`
   - [ ] Verify: unit tests, `pre-commit.py`, and a grep for leftover references
   - [ ] Mark the task `[x]` or `[F]`, with notes under a `- **Notes**:` bullet
+  - [ ] Move a `[x]` task to the `# DONE` section at the end of the file
 - Each run executes one task and never commits, pushes, or opens a PR
   - Commit when you are happy with the result
 - If you reject the task at the confirmation, it goes back to `[ ]`
@@ -107,31 +131,42 @@
 - A `[F]` task keeps its notes
   - Fix the cause, reset the marker to `[ ]`, and run the skill again
 
-## Archive Completed Tasks
+## Close Completed Tasks
 
-- Run `/todo.move_done` to move each `### [x]` task from the queue to `DONE.md`
-  - The task goes under the H2 topic of the queue, if it is in `# ALL TOPICS`
-  - Otherwise the skill infers the topic, or asks you when no topic fits
+- `todo.execute_next` moves a `[x]` task under `# DONE` by itself
+- For tasks that you marked by hand, run `/todo.move_done`
+  - It moves each `### [x]` task to `## <Topic> (DONE)` under `# DONE` of the same
+    file
 - The skill does not move
   - Tasks with other markers
   - Nested checklist items (`- [x]`) of a task that is not done
 - Task titles and bodies are copied unchanged
 
-## Keep the Queue Tidy
+## Move Topics Between Files
 
-- Run the skills below when the file drifts, e.g., after many manual edits
+- Run `/todo.split_to_dirs <FILE> <dir> <topic>[,<topic>...]` to move the tasks of
+  some topics from `<FILE>` into `<dir>/todos.md`
+  - Use it when code moves to another dir, or to migrate an old single
+    `todo_queue.md`
+- Stages, markers, and task bodies are unchanged
+
+## Keep the Files Tidy
+
+- Run the skills below when the files drift, e.g., after many manual edits
+  - Each skill works on every `todos.md` in the repo
 - Suggested order
   - [ ] `/todo.move_to_reorg`: empty the inbox
   - [ ] `/todo.reorg_headers`: align topics and markers
   - [ ] `/todo.reorg_in_progress`: align the stage with the marker
-  - [ ] `/todo.move_done`: archive what is finished
+  - [ ] `/todo.move_done`: move what is finished to `# DONE`
 - Run `/todo.reorg_headers` before `/todo.reorg_in_progress`
   - The first adds the missing `[ ]` markers, which the second needs to decide the
     stage
 - What each skill fixes
   - `todo.reorg_headers`
-    - Makes every H2 topic match `# ALL TOPICS`
-    - Merges a duplicate topic or adds a new one to `# ALL TOPICS`
+    - Restores the H1 stage / H2 topic / H3 task levels, after you confirm
+    - Gives each topic one spelling and one file
+    - Merges duplicate or overlapping topics
     - Moves each task under the right topic, never out of its stage
     - Adds `[ ]` to a task without a marker
   - `todo.reorg_in_progress`
@@ -145,7 +180,7 @@
 
 ## Handle TODOs in Code
 
-- The queue holds tasks; `TODO(ai_gp)` comments hold fixes inside a file
+- The `todos.md` files hold tasks; `TODO(ai_gp)` comments hold fixes inside a file
 - The flow
   - [ ] `/todo.annotate_with_ai <FILE>`: add a `# TODO(ai_gp): Apply <RULE>` before
         each point that violates the rules for the file type
@@ -159,27 +194,32 @@
 
 ## Skills at a Glance
 
-| Skill                    | Input                                 | What it does                                   |
-| :----------------------- | :------------------------------------ | :--------------------------------------------- |
-| `todo.move_to_reorg`     | `[--only_plan]`                       | Files the tasks of `# TO REORG`, after confirm |
-| `todo.execute_next`      | `<FILE> [--only_plan] [--no_confirm]` | Executes the first `[ ]` task                  |
-| `todo.move_done`         | none                                  | Moves `[x]` tasks to `DONE.md`                 |
-| `todo.reorg_headers`     | none                                  | Aligns topics and markers                      |
-| `todo.reorg_in_progress` | none                                  | Aligns the stage with the marker               |
-| `todo.annotate_with_ai`  | `<FILE>`                              | Adds `TODO(ai_gp)` for rule violations         |
-| `todo.ai_gp`             | `<FILE> [--only_plan]`                | Implements `TODO(ai_gp)` items                 |
+| Skill                    | Input                                           | What it does                                   |
+| :----------------------- | :---------------------------------------------- | :--------------------------------------------- |
+| `todo.add`               | `<TEXT>\|<FILE> [--repo <DIR>...]`              | Writes a task and places it in a `todos.md`    |
+| `todo.move_to_reorg`     | `[--only_plan]`                                 | Files the tasks of `# TO REORG`, after confirm |
+| `todo.execute_next`      | `<FILE> [<TITLE>] [--only_plan] [--no_confirm]` | Executes the next or the named task            |
+| `todo.move_done`         | none                                            | Moves `[x]` tasks under `# DONE`               |
+| `todo.split_to_dirs`     | `<FILE> <dir> <topic>[,<topic>...]`             | Moves topics into `<dir>/todos.md`             |
+| `todo.reorg_headers`     | none                                            | Aligns topics and markers                      |
+| `todo.reorg_in_progress` | none                                            | Aligns the stage with the marker               |
+| `todo.annotate_with_ai`  | `<FILE>`                                        | Adds `TODO(ai_gp)` for rule violations         |
+| `todo.ai_gp`             | `<FILE> [--only_plan]`                          | Implements `TODO(ai_gp)` items                 |
 
 ## Sources
 
-- [`todo.rules.md`](/.claude/skills/todo.rules.md): format of the queue file and of
-  `DONE.md`
+- [`todo.rules.md`](/.claude/skills/todo.rules.md): format and location of
+  `todos.md`
 - [`plan.rules.md`](/.claude/skills/plan.rules.md): meaning of the markers and how
   to write notes under a task
+- [`todo.add`](/.claude/skills/todo.add/SKILL.md): write and place a new task
+- [`todo.split_to_dirs`](/.claude/skills/todo.split_to_dirs/SKILL.md): move topics
+  between files
 - [`todo.move_to_reorg`](/.claude/skills/todo.move_to_reorg/SKILL.md): file the inbox
 - [`todo.execute_next`](/.claude/skills/todo.execute_next/SKILL.md): execute the
   next task
-- [`todo.move_done`](/.claude/skills/todo.move_done/SKILL.md): archive completed
-  tasks
+- [`todo.move_done`](/.claude/skills/todo.move_done/SKILL.md): move completed
+  tasks to `# DONE`
 - [`todo.reorg_headers`](/.claude/skills/todo.reorg_headers/SKILL.md): align topics
   and markers
 - [`todo.reorg_in_progress`](/.claude/skills/todo.reorg_in_progress/SKILL.md): align

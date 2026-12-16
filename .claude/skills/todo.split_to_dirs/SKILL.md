@@ -1,57 +1,59 @@
 ---
-description: Move the tasks of some topics from todo_queue.md into a <dir>/todos.md next to the code
+description: Move the tasks of some topics from a TODO file into the <dir>/todos.md next to the code
 model: haiku
-argument-hint: "<dir> <topic>[,<topic>...]"
+argument-hint: "<FILE> <dir> <topic>[,<topic>...]"
 ---
 
 # Goal
 
-- Move every task of the given topics, in all stages, from `todo_queue.md` into
+- Move every task of the given topics, in all stages, from `<FILE>` into
   `<dir>/todos.md`
+  - `<FILE>` is a `todos.md` holding the topics of another dir, or an old single
+    `todo_queue.md`
 - Keep the stages, topics, markers, and task bodies unchanged
 
 # References
 
-- `.claude/skills/todo.rules.md` section "Component TODOs": defines the format of
-  `<dir>/todos.md`
+- `.claude/skills/todo.rules.md` section "TODO Files": defines where the tasks of a
+  topic live
 
 # Workflow
 
 ## Load the Conventions
 
 - Read `.claude/skills/todo.rules.md`
-- Read `todo_queue.md`'s `# ALL TOPICS` and record the ordered topics
-- Every passed topic must be in `# ALL TOPICS`. If not, list it and ask
+- Record the bare topics of the H2 headers of `<FILE>`
+- Every passed topic must be in `<FILE>`. If not, list it and ask
 
 ## Find the Sections to Move
 
-- For each stage (`# IN PROGRESS`, `# HIGH PRIORITY`, `# BACKLOG`, `# ICEBOX`), find
-  every `## <Topic> (<Stage>)` H2 of a passed topic
+- For each stage (`# IN PROGRESS`, `# HIGH PRIORITY`, `# BACKLOG`, `# ICEBOX`,
+  `# DONE`), find every `## <Topic> (<Stage>)` H2 of a passed topic
 - Capture each section from its H2 header up to the next H1 or H2 header
   - Do not treat `#` lines inside fenced code blocks as headers
 - Do not move `# TO REORG` content: run `todo.move_to_reorg` first
 
-## Write the Component File
+## Write the Target File
 
 - If `<dir>/todos.md` already exists, merge the sections into it, by stage and by
   topic, without duplicating headers
 - Otherwise create it with one H1 per stage that has tasks, in the order IN PROGRESS,
-  HIGH PRIORITY, BACKLOG, ICEBOX
-- Under each stage, put the H2 sections in `# ALL TOPICS` order, each header keeping
-  its `(<Stage>)` suffix
+  HIGH PRIORITY, BACKLOG, ICEBOX, DONE
+- Under each stage, keep the H2 sections in their order in `<FILE>`, each header
+  keeping its `(<Stage>)` suffix
 - Run `git add <dir>/todos.md` right away
 
-## Update the Queue
+## Update the Source File
 
-- Cut the moved sections from `todo_queue.md`, closing the blank line gaps
-- Do not add a pointer: the component files are found with `find . -name todos.md`
-- Never change `# ALL TOPICS`: the topics stay canonical there and in `DONE.md`
+- Cut the moved sections from `<FILE>`, closing the blank line gaps
+- Do not add a pointer: the TODO files are found with `find . -name todos.md`
+- Do not delete `<FILE>`, even when it has no task left
 
 # Ask User
 
-- A topic not in `# ALL TOPICS`
+- A topic not in `<FILE>`
 - A `<dir>` that does not exist or is outside the repos the user works in
-- A topic that already has tasks in a different component `todos.md`
+- A topic that already has tasks in a third `todos.md`
 
 # Report
 
@@ -59,10 +61,9 @@ argument-hint: "<dir> <topic>[,<topic>...]"
 
 # Verification
 
-- [ ] No `## <Topic> (<Stage>)` header of a moved topic remains in `todo_queue.md`
+- [ ] No `## <Topic> (<Stage>)` header of a moved topic remains in `<FILE>`
 - [ ] Every line of the moved sections is in `<dir>/todos.md`, and no other line of
-      `todo_queue.md` changed
-- [ ] The task count in `<dir>/todos.md` equals the count removed from the queue
-- [ ] `<dir>/todos.md` has no `# ALL TOPICS`, and every H2 is `## <Topic> (<Stage>)`
-      under the H1 of that stage
+      `<FILE>` changed
+- [ ] The task count in `<dir>/todos.md` grew by the count removed from `<FILE>`
+- [ ] Every moved H2 is `## <Topic> (<Stage>)` under the H1 of that stage
 - [ ] `<dir>/todos.md` is added to git
