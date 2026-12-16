@@ -15,12 +15,12 @@ argument-hint: "[--asana_workspace <WORKSPACE>] [--email_account <ACCOUNT>] [--s
 
 - `--asana_workspace <WORKSPACE>`: report only the tasks of one Asana project
   (board)
-  - `<WORKSPACE>`: name of a project of `prompts/config.md`
+  - `<WORKSPACE>`: name of a project of `my_info.md`
     `## Project to Asana Board Mapping`, ignoring the case, or an Asana project URL
   - Default: all the boards, also the ones that the section does not name
   - It does not limit the emails
 - `--email_account <ACCOUNT>`: read the new emails of one mailbox
-  - `<ACCOUNT>`: alias or address of a mailbox of `prompts/config.md`
+  - `<ACCOUNT>`: alias or address of a mailbox of `my_info.md`
     - `## Mail` gives the aliases
     - `## Mailboxes` gives the valid mailboxes
   - Default: `all`, i.e., all the mailboxes

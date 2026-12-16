@@ -21,7 +21,7 @@ argument-hint: "<QUERY>|<FILE> [--project <PROJECT>]..."
   notes
 - `--project <PROJECT>`: URL or name of a project, repeated for two or more
   - Default: the projects that the query names, else the default projects in
-    `prompts/config.md` `## Project to Asana Board Mapping`
+    `my_info.md` `## Project to Asana Board Mapping`
 
 # Rules
 
@@ -49,7 +49,7 @@ argument-hint: "<QUERY>|<FILE> [--project <PROJECT>]..."
 
 ## Resolve the Projects
 
-- Read `prompts/config.md`, as in `.claude/skills/asana.rules.md`
+- Read `my_info.md`, as in `.claude/skills/asana.rules.md`
   `# Repository Settings`
 - Read the mapping file, as in `## Project to Asana Board Mapping`
 - Load the Asana tools with `ToolSearch` if their schemas are not available

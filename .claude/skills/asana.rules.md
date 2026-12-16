@@ -3,10 +3,10 @@
 
 # Repository Settings
 
-- The settings of a repo are in `prompts/config.md`, relative to the repo root
+- The settings of a repo are in `my_info.md`, relative to the repo root
   - Read the file at every run
   - If the file or a needed section is missing, stop and ask the user
-- The Asana skills use these sections of `prompts/config.md`
+- The Asana skills use these sections of `my_info.md`
   - `## Project to Asana Board Mapping`:
     - Mapping file
     - Projects
@@ -14,7 +14,7 @@
   - `## Mail`: aliases of the mail accounts
   - `## Mailboxes`: mailboxes to read
   - `## Calendars`: calendars to read
-- A rule of `prompts/config.md` adds to the rules of this file, e.g., a privacy
+- A rule of `my_info.md` adds to the rules of this file, e.g., a privacy
   limit for one project
 - Never write a private value of a repo in a skill or in this file, e.g.,
   - An email address
@@ -25,7 +25,7 @@
 
 ## Project to Asana Board Mapping
 
-- `prompts/config.md` `## Project to Asana Board Mapping` gives:
+- `my_info.md` `## Project to Asana Board Mapping` gives:
   - The mapping file of the projects to the Asana boards
   - The format of the file
   - The projects that are not in it
@@ -52,7 +52,7 @@
   - The project name
   - The names and emails of the people of the project
 - The people of a project come from:
-  - The sources in `prompts/config.md` `## Project to Asana Board Mapping`
+  - The sources in `my_info.md` `## Project to Asana Board Mapping`
   - Otherwise the Asana project members
 
 ## Task Fields
@@ -64,7 +64,7 @@
 
 ## Mailboxes
 
-- The mailboxes are in `prompts/config.md` `## Mailboxes`
+- The mailboxes are in `my_info.md` `## Mailboxes`
 - Read only from these mailboxes, since the Gmail connector can link to another
   account
 - If the connected mailbox is another one, stop and tell the user
@@ -534,7 +534,7 @@
 
 ## Meeting Check
 
-- Read the calendars in `prompts/config.md` `## Calendars`
+- Read the calendars in `my_info.md` `## Calendars`
   - Use only the read tools
   - Never do these actions on an event:
     - Create
@@ -779,7 +779,7 @@
 - The plan and the emails contain private data
   - Keep the plan out of commits, also if `.gitignore` does not exclude it
   - Copy emails only to the Asana project that matches them
-- Follow also the privacy limits of `prompts/config.md`
+- Follow also the privacy limits of `my_info.md`
 
 # Checks
 

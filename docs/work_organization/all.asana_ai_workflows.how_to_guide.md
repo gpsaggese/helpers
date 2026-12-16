@@ -119,7 +119,7 @@ flowchart TD
   ```
   - E.g., `/asana.add Review the draft of the onboarding doc by Friday`
 - The skill:
-  - Proposes the project (board) from `prompts/config.md`
+  - Proposes the project (board) from `my_info.md`
   - Searches for a task that tracks the activity
   - Proposes to update that task, to add a sub-task to it, or to create a task
   - Prints only the link, if the task has nothing to add
@@ -147,7 +147,7 @@ flowchart TD
     [--since <DATE>] [--emails_only] [--only_plan] [--no_confirm]
   ```
 - The skill:
-  - Reads the mailboxes of `prompts/config.md`, in read-only mode
+  - Reads the mailboxes of `my_info.md`, in read-only mode
   - Copies each new email, verbatim, into a comment of the matching task
   - Proposes a new task for each activity that no task tracks
   - Proposes the status, due date, and `TODO:` comment of each open task
@@ -284,7 +284,7 @@ flowchart TD
 
 ## Set Up a Repo
 
-- Create `prompts/config.md` with these sections:
+- Create `my_info.md` with these sections:
   - `## Project to Asana Board Mapping`: projects, boards, and people
   - `## Mailboxes`: mailboxes to read
   - `## Calendars`: calendars to read, to find the meetings

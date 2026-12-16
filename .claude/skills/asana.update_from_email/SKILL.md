@@ -32,7 +32,7 @@ argument-hint: "[--email_account <ACCOUNT>] [--asana_workspace <WORKSPACE>] [--s
 # Arguments
 
 - `--email_account <ACCOUNT>`: the mailbox to take the emails from
-  - `<ACCOUNT>`: alias or address of a mailbox of `prompts/config.md`, e.g.,
+  - `<ACCOUNT>`: alias or address of a mailbox of `my_info.md`, e.g.,
     `gmail`, `umd`
     - `## Mail` gives the aliases
     - `## Mailboxes` gives the valid mailboxes
@@ -42,7 +42,7 @@ argument-hint: "[--email_account <ACCOUNT>] [--asana_workspace <WORKSPACE>] [--s
   - The search for the contact of a task still reads all the mailboxes, since the
     status depends on the last message: copy nothing from the other accounts
 - `--asana_workspace <WORKSPACE>`: the Asana project (board) to process
-  - `<WORKSPACE>`: name of a project of `prompts/config.md`
+  - `<WORKSPACE>`: name of a project of `my_info.md`
     `## Project to Asana Board Mapping`, ignoring the case, or an Asana project URL
   - Default: `all`, i.e., every project that the section names
   - If the name matches no project, stop and list the valid values
@@ -130,7 +130,7 @@ argument-hint: "[--email_account <ACCOUNT>] [--asana_workspace <WORKSPACE>] [--s
 - Read the mapping file, as in `.claude/skills/asana.rules.md`
   `## Project to Asana Board Mapping`
 - The projects are the one of `--asana_workspace`, or with `all` every project of
-  `prompts/config.md` `## Project to Asana Board Mapping`
+  `my_info.md` `## Project to Asana Board Mapping`
 - For each project:
   - Take `<PROJECT_GID>` from its Asana board link, or from its URL
   - Collect the signals and the people, as in `## Project Signals`

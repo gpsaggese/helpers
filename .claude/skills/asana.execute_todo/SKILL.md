@@ -22,7 +22,7 @@ argument-hint: "[--workspace <WORKSPACE>] [--tag <TAG>] [--only_plan]"
 # Arguments
 
 - `--workspace <WORKSPACE>`: the Asana project (board) to process
-  - `<WORKSPACE>`: name of a project of `prompts/config.md`
+  - `<WORKSPACE>`: name of a project of `my_info.md`
     `## Project to Asana Board Mapping`, ignoring the case, or an Asana project URL
   - Default: all the boards of that section, plus the tasks assigned to me
   - If it matches none, or two or more projects, stop and list the valid values
@@ -159,7 +159,7 @@ argument-hint: "[--workspace <WORKSPACE>] [--tag <TAG>] [--only_plan]"
 - A tagged TODO is the request for a draft, so no confirmation is needed
 - Follow:
   - `.claude/skills/email.reply/SKILL.md` `# Rules` and `# Meeting Times`
-  - The style file of `prompts/config.md` `## Email Style`
+  - The style file of `my_info.md` `## Email Style`
   - `.claude/skills/asana.rules.md` `## Draft Replies`, except that nothing is
     written in the task notes: the plan records that the draft is not sent
 - Use the mailbox of the thread

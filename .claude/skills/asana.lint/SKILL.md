@@ -10,16 +10,16 @@ argument-hint: "<ASANA_PROJECT>|--all"
   `.claude/skills/asana.rules.md`
 - Write every violation in a numbered plan of actions that
   `.claude/skills/asana.apply_tasks/SKILL.md` executes
-- Keep the list of projects in `prompts/config.md` up to date with Asana
+- Keep the list of projects in `my_info.md` up to date with Asana
 - Report the field labels of the boards that are out of sync with the skills
-- Write only the plan and `prompts/config.md`: this skill never writes to Asana
+- Write only the plan and `my_info.md`: this skill never writes to Asana
   - The user reviews the plan, then runs `/asana.apply_tasks <PLAN_FILE>`
 
 # Arguments
 
 - `<ASANA_PROJECT>`: URL or name of one project
 - `--all`: every project of the mapping file, and the other known projects of
-  `prompts/config.md` `## Project to Asana Board Mapping`
+  `my_info.md` `## Project to Asana Board Mapping`
 - If both are missing, ask the user: print one numbered option for `--all` and one
   for naming a project
 
@@ -204,7 +204,7 @@ argument-hint: "<ASANA_PROJECT>|--all"
 
 ## Read the Settings
 
-- Read `prompts/config.md`, as in `.claude/skills/asana.rules.md`
+- Read `my_info.md`, as in `.claude/skills/asana.rules.md`
   `# Repository Settings`
 - Read the mapping file of the projects at every run, as in
   `.claude/skills/asana.rules.md` `## Project to Asana Board Mapping`
@@ -216,7 +216,7 @@ argument-hint: "<ASANA_PROJECT>|--all"
 - Load the Asana tools with `ToolSearch` if their schemas are not available
 - List the projects that are not archived with `get_projects`, reading every page
 - Compare them by `<PROJECT_GID>` with the mapping file and the other known
-  projects of `prompts/config.md` `## Project to Asana Board Mapping`
+  projects of `my_info.md` `## Project to Asana Board Mapping`
 - Update only the list of the other known projects, in the format of its items:
   - Add a project that is in neither source
   - Rename an entry whose project has a new name
@@ -224,7 +224,7 @@ argument-hint: "<ASANA_PROJECT>|--all"
   one, ask the user before you remove it
 - Do not edit the mapping file: report its differences
 - Print each change, one line each, or say that the projects are in sync
-- Do not commit `prompts/config.md`
+- Do not commit `my_info.md`
 
 ## Verify the Access
 
@@ -305,7 +305,7 @@ argument-hint: "<ASANA_PROJECT>|--all"
 # Constraints
 
 - Make no Asana write call: `asana.apply_tasks` applies the plan
-- In `prompts/config.md`, change only the list of the other known projects
+- In `my_info.md`, change only the list of the other known projects
 - Do not edit a skill, a rules file, or a template to fix a label
 - Put no completion, name change, or assignee change under
   `## Suggested Field Changes`, unless the user chose that option of a `Decide` item
@@ -345,6 +345,6 @@ argument-hint: "<ASANA_PROJECT>|--all"
       its option
 - [ ] No Asana write call happened, and no email or calendar was read
 - [ ] Every project that `get_projects` returns is in the mapping file or in
-      `prompts/config.md`
+      `my_info.md`
 - [ ] Every label that differs between the boards and the skills is in the report
 - [ ] A run after `asana.apply_tasks` reports none of the fixed violations

@@ -5,10 +5,10 @@
 
 # Repository Settings
 
-- The settings of a repo are in `prompts/config.md`, relative to the repo root
+- The settings of a repo are in `my_info.md`, relative to the repo root
   - Read the file at every run
   - If the file or a needed section is missing, stop and ask the user
-- The email skills use these sections of `prompts/config.md`
+- The email skills use these sections of `my_info.md`
   - `## Calendars`: calendars to check for free times
   - `## Email Style`: path of the style file
 - The style file holds the text of the user:
