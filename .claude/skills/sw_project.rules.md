@@ -210,14 +210,10 @@
     ``[`R3`](/research/Estimate_academic_paper_quality/docs/01-prd.md#r3-bibliographic-source)``
   - **Good**:
     ``[`D7`](/research/Estimate_academic_paper_quality/docs/03-decisions.md#d7-the-pipeline-computes-the-base-name-with-a-public-helper)``
-- Build the anchor from the header text like GitHub does:
-  - Lowercase the header
-  - Drop every char that is not a letter, a digit, a space, `-`, or `_`
-  - Replace each space with `-`
-  - E.g., ``### `R3` (Bibliographic source)`` gives `#r3-bibliographic-source`
+- Build the anchor per `.claude/skills/markdown.rules.md` section _"Anchors"_
   - E.g., ``### `D7` (The pipeline computes the base name with a public helper)``
     gives `#d7-the-pipeline-computes-the-base-name-with-a-public-helper`
-- Write the link like any file link, see "Make File References Clickable"
+- Write the link per `.claude/skills/markdown.rules.md` section _"Links to Files and Dirs"_
   - Inside the doc that holds the header, use the bare anchor, e.g.,
     `#r3-bibliographic-source`
 - Link a list of ids one id at a time
@@ -228,35 +224,10 @@
 
 ## Make File References Clickable
 
-- Write every reference to a file in a project doc as a link, not as plain code
-  - E.g., a path like `specs/HelpersTask1465/02-design.architecture.md`
-  - E.g., a requirement reference like
-    ``[`R3`](/specs/HelpersTask1465/01-prd.md#r3-images-in-the-repo-owner-registry)``:
-    link it to its header in the PRD, see "Link Requirements and Decisions"
-- Pick the link type with the switch `--link_type`, with the values:
-  - `local`: a repo-root link to the file in the working tree (default)
-    - E.g.,
-      ``[`specs/HelpersTask1465/01-prd.md`](/specs/HelpersTask1465/01-prd.md)``
-  - `branch`: a GitHub URL to the file on the current branch
-    - Get the URL with `to_github.py --input <path>`
-  - `master`: a GitHub URL to the file on `master`
-    - Get the URL with `to_github.py --input <path> --use_master`
-- Take the value of the switch from the request, and use `local` if the request does
-  not say
-- Keep the text of the link as the name used in the doc, so the doc still reads well
-  as plain text, and put the full repo-root path in the target
-  - E.g.,
-    ``[`estimate_paper_quality.py`](/research/Estimate_academic_paper_quality/estimate_paper_quality.py)``
-  - E.g., a module like `helpers.hllm`:
-    ``[`helpers.hllm`](/helpers_root/helpers/hllm.py)``
+- Write every file reference in a project doc per
+  `.claude/skills/markdown.rules.md` section _"Links to Files and Dirs"_
 - Link a file that does not exist yet (e.g., a planned module in a design doc): the
   link works once the file is created
-- Preview a doc with `open_md.py --input <doc> --link_type {local,branch,master}`
-  - It encodes the repo-root links in the rendered copy only, so the doc keeps the
-    portable `local` links
-  - Without it, a repo-root link opened from disk points to the root of the file
-    system and is dead
-- Do not turn paths inside fenced code blocks (e.g., shell commands) into links
 
 ## Write a Spec for a Complex PR
 

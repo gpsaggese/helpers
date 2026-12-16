@@ -70,8 +70,8 @@ descriptions (<20 words)>
 - Why this layout
   - <One choice, with the link to its design decision>
     ([`D<N>`](/<path_from_repo_root>/docs/03-decisions.md#<anchor>))
-- The names are in `<path_from_repo_root>/<names_file.py>`, and the rules are in
-  `<path_to_rules_file>`
+- The names are in [`<path_from_repo_root>/<names_file.py>`](/<path_from_repo_root>/<names_file.py>), and
+  the rules are in [`<path_to_rules_file>`](/<path_to_rules_file>)
 
 ## `<script_name.py>`
 
@@ -161,13 +161,13 @@ descriptions (<20 words)>
 file>
 
 - Use this section to plan the review of the dir
-- The checklist of the review is `<path_from_repo_root>/code_tour.md`
+- The checklist of the review is [`<path_from_repo_root>/code_tour.md`](/<path_from_repo_root>/code_tour.md)
   - It is made from this section by `.claude/skills/review.create_code_tour/SKILL.md`
 - **Purpose**: <ONE_SENTENCE_PURPOSE>
 - Entry points, in run order:
   - `<ENTRY_POINT_PATH>`: <PURPOSE>
 - Layers, bottom first:
-  - `<FILE_PATH>`: <PURPOSE>
+  - [`<FILE_PATH>`](/<FILE_PATH>): <PURPOSE>
 - **Cycles in the import graph**: <NONE_OR_LIST>
 
 ## Testing
@@ -198,7 +198,7 @@ file>
 
 | Read | File          | Kind                     | Lines     | Mins     | Changed  | Docs         | Tests         |
 | :--- | :------------ | :----------------------- | --------- | -------- | -------- | :----------- | :------------ |
-| [ ]  | `<FILE_PATH>` | code / doc / test / data | `<LINES>` | `<MINS>` | yes / no | `<DOC_PATH>` | `<TEST_PATH>` |
+| [ ]  | [`<FILE_PATH>`](/<FILE_PATH>) | code / doc / test / data | `<LINES>` | `<MINS>` | yes / no | [`<DOC_PATH>`](/<DOC_PATH>) | [`<TEST_PATH>`](/<TEST_PATH>) |
 
 - **Skipped**: <LIST_OF_SKIPPED_FILES_WITH_REASON>
 - Running a script writes `<SCRIPT>.log` next to it: ignore these files

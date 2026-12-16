@@ -34,7 +34,7 @@ import dev_scripts_helpers.dockerize.lib_pandoc as dshdlipa
 
 _LOG = logging.getLogger(__name__)
 
-# How to encode the links to files with a repo-root path.
+# How to encode the links to files and dirs.
 _LINK_TYPES = ("master", "branch", "local")
 _DEFAULT_LINK_TYPE = "local"
 
@@ -47,10 +47,22 @@ _TOC_MARKER = "<!-- toc -->"
 # Branch used by `--link_type master`.
 _MASTER_BRANCH = "master"
 
-# Inline markdown link to a repo-root path, e.g., `[text](/docs/a.md#sec)`.
-# Images (`![alt](...)`) and protocol-relative URLs (`//host/...`) don't match.
-_REPO_ROOT_LINK_RE = re.compile(
-    r"(?<!!)(\[[^\]]*\])\((/(?!/)[^)\s#]*)(#[^)\s]*)?\)"
+# Inline markdown link to a file or dir, e.g., `[text](/docs/a.md#sec)` or
+# `[text](../a.md)`. A code span is matched too, so that a link inside it is
+# left as it is.
+_LINK_RE = re.compile(
+    r"""
+    (?P<code>(?P<ticks>`+).+?(?P=ticks))  # Code span.
+    |
+    (?<!!)                                # Not an image.
+    (?P<text>\[[^\]]*\])                   # `[text]`.
+    \(
+    # Not protocol-relative (`//host`) and without a scheme (e.g., `https:`).
+    (?P<path>(?!//|[a-zA-Z][a-zA-Z0-9+.-]*:)[^)\s#<]+)
+    (?P<anchor>\#[^)\s]*)?                 # Optional `#section`.
+    \)
+    """,
+    re.VERBOSE,
 )
 
 # #############################################################################
@@ -260,13 +272,16 @@ def _open_on_github(input_file: str) -> None:
 
 def _encode_links(file_path: str, input_file: str, link_type: str) -> None:
     """
-    Rewrite the links with a repo-root path in a file, in place.
+    Rewrite the links to files and dirs in a file, in place.
 
-    A link like `[prd](/docs/prd.md#goal)` is relative to the root of the repo
-    containing `input_file`: it resolves on GitHub but not in a page opened from
-    disk, where `/docs/prd.md` means the root of the file system.
-    Links in fenced code blocks, images, and links with other targets are left
-    as they are.
+    The rendered page is not in the dir of `input_file`, so the browser can't
+    resolve its links as GitHub does:
+    - A link like `[prd](/docs/prd.md#goal)` is relative to the root of the repo
+      containing `input_file`, while in a page opened from disk `/docs/prd.md`
+      means the root of the file system
+    - A link like `[prd](../prd.md)` is relative to the dir of `input_file`
+    Links in code spans and fenced code blocks, images, anchors, and URLs are
+    left as they are.
 
     :param file_path: path to the file to rewrite in place (a copy of
         `input_file`)
@@ -280,11 +295,11 @@ def _encode_links(file_path: str, input_file: str, link_type: str) -> None:
     """
     hdbg.dassert_in(link_type, _LINK_TYPES)
     lines = hio.from_file(file_path).split("\n")
-    # Avoid querying git when there is nothing to rewrite.
-    if not any(_REPO_ROOT_LINK_RE.search(line) for line in lines):
-        return
-    repo_root = _find_git_root_for_file(input_file)
-    _LOG.debug("link_type=%s repo_root=%s", link_type, repo_root)
+    # Resolve the links from the real location of the file, since it can be
+    # reached through a symlink (e.g., `.claude`).
+    real_input_file = os.path.realpath(input_file)
+    input_dir = os.path.dirname(real_input_file)
+    _LOG.debug("link_type=%s input_dir=%s", link_type, input_dir)
     # Remote URL and ref of each repo that a link points to.
     repos: Dict[str, Tuple[str, str]] = {}
 
@@ -296,9 +311,20 @@ def _encode_links(file_path: str, input_file: str, link_type: str) -> None:
         return repos[root]
 
     def _encode(match: re.Match) -> str:
-        text, path, anchor = match.group(1), match.group(2), match.group(3) or ""
-        rel_path = path.lstrip("/")
-        abs_path = os.path.join(repo_root, rel_path)
+        # Leave a code span as it is.
+        if match.group("code"):
+            return match.group(0)
+        text, anchor = match.group("text"), match.group("anchor") or ""
+        # Decode, e.g., `%20`, so that the URL is not encoded twice.
+        path = urllib.parse.unquote(match.group("path"))
+        if path.startswith("/"):
+            repo_root = _find_git_root_for_file(real_input_file)
+            abs_path = os.path.join(repo_root, path.lstrip("/"))
+        else:
+            abs_path = os.path.normpath(os.path.join(input_dir, path))
+            # `normpath()` removes the trailing slash that marks a dir.
+            if path.endswith("/"):
+                abs_path += "/"
         if link_type == "local":
             url = "file://" + urllib.parse.quote(abs_path)
         else:
@@ -319,6 +345,7 @@ def _encode_links(file_path: str, input_file: str, link_type: str) -> None:
                 target_rel_path = ""
             elif path.endswith("/"):
                 target_rel_path += "/"
+            target_rel_path = urllib.parse.quote(target_rel_path)
             url = f"{remote_url}/{kind}/{ref}/{target_rel_path}"
         return f"{text}({url}{anchor})"
 
@@ -328,7 +355,7 @@ def _encode_links(file_path: str, input_file: str, link_type: str) -> None:
         if line.lstrip().startswith("```"):
             in_fence = not in_fence
         elif not in_fence:
-            line = _REPO_ROOT_LINK_RE.sub(_encode, line)
+            line = _LINK_RE.sub(_encode, line)
         out_lines.append(line)
     hio.to_file(file_path, "\n".join(out_lines))
 
@@ -467,7 +494,7 @@ def _render_with_pandoc(
         re-runs, where the first run already opened it)
     :param live_reload: make the HTML reload itself in the browser when it is
         re-rendered (used by `--daemon`), see `_inject_live_reload()`
-    :param link_type: how to encode the links with a repo-root path, see
+    :param link_type: how to encode the links to files and dirs, see
         `_encode_links()`
     :param toc_depth: depth of the table of contents added by pandoc, 0 for no
         table of contents
@@ -564,7 +591,7 @@ def _render_with_pdf(
     :param use_sudo: Use sudo for Docker (for dockerized only)
     :param skip_open: don't open the rendered output (used for `--daemon` watch
         re-runs, where the first run already opened it)
-    :param link_type: how to encode the links with a repo-root path, see
+    :param link_type: how to encode the links to files and dirs, see
         `_encode_links()`
     :param toc_depth: depth of the table of contents added by pandoc, 0 for no
         table of contents
@@ -626,7 +653,7 @@ def _render_with_grip(
         re-runs, where the first run already opened it)
     :param live_reload: make the HTML reload itself in the browser when it is
         re-rendered (used by `--daemon`), see `_inject_live_reload()`
-    :param link_type: how to encode the links with a repo-root path, see
+    :param link_type: how to encode the links to files and dirs, see
         `_encode_links()`
     """
     _LOG.info("Rendering with grip (backend=%s): '%s'", backend, input_file)
@@ -669,7 +696,7 @@ def _render_with_grip_daemon(
 
     :param input_file: Path to markdown file
     :param backend: "global" or "dockerized"
-    :param link_type: how to encode the links with a repo-root path, see
+    :param link_type: how to encode the links to files and dirs, see
         `_encode_links()`
     """
     _LOG.info("Starting grip daemon (backend=%s): '%s'", backend, input_file)
@@ -856,8 +883,8 @@ def _parse() -> argparse.ArgumentParser:
         type=str,
         choices=list(_LINK_TYPES),
         default=_DEFAULT_LINK_TYPE,
-        help="How to encode the links with a repo-root path (e.g., "
-        "`[prd](/docs/prd.md)`) in the rendered output: `local` for a "
+        help="How to encode the links to files and dirs (e.g., "
+        "`[prd](/docs/prd.md)` or `[prd](../prd.md)`) in the output: `local` for a "
         "`file://` URL, `branch` for a GitHub URL on the current branch, "
         "`master` for a GitHub URL on the `master` branch (ignored by "
         "`--mode github`)",

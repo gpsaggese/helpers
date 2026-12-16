@@ -194,7 +194,9 @@ argument-hint: "<FILE>..."
 - Follow `.claude/skills/markdown.rules.md` and `.claude/skills/text.rules.md`
   for markdown and text formatting
 - Keep every bullet description under 20 words
-- Enclose class names, function names, and file paths in backticks
+- Enclose class names and function names in backticks
+- Write every file path per
+  `.claude/skills/markdown.rules.md` section _"Links to Files and Dirs"_
 
 # Constraints
 

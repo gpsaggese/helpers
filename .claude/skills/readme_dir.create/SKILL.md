@@ -135,7 +135,9 @@ argument-hint: "<DIR>"
   - The use of the section
   - The path of the checklist file `<DIR>/code_tour.md`, made from this section by
     `.claude/skills/review.create_code_tour/SKILL.md`
-- Write the map, as bullets, with the path from the repo root for every file
+- Write every file reference of the README as a link, per
+  `.claude/skills/markdown.rules.md` section _"Links to Files and Dirs"_
+- Write the map, as bullets, with a link for every file
   - **Purpose**: one sentence, from the Goal of the Summary
   - Entry points, in run order, with one line each
   - Layers, bottom first, with one line each
@@ -154,8 +156,7 @@ argument-hint: "<DIR>"
   - The `Skipped` line, the note on the `<SCRIPT>.log` files, and the other notes on
     the table, e.g., the code that has no test file of its own
 - Make the table follow the template
-  - Write the paths from the repo root in all the columns, so that the reader can
-    open them directly
+  - Link the files in all the columns, so that the reader can open them directly
   - The first column `Read` holds `[ ]`, to tick when the file is read
   - Put `Mins` next to `Lines`
   - Order the rows as the bullet above the table says
@@ -189,7 +190,7 @@ argument-hint: "<DIR>"
 - [ ] There is no `# Map of the Dir` header
 - [ ] The table has one row per file of the inventory, or the file is in the
       "Skipped" line
-- [ ] The table uses the path from the repo root for every file
+- [ ] Every file reference is a link from the repo root
 - [ ] The reading speeds are printed above the table, and the `Mins` of each row
       follows them
 - [ ] A bullet above the table gives the order of the rows, and the table follows it

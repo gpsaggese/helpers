@@ -104,6 +104,8 @@ argument-hint: "<GOAL>|<TOPIC>|<SKILL>... [--type how_to|reference|explanation] 
 
 ## Link the Files
 
+- Write every file link per
+  `.claude/skills/markdown.rules.md` section _"Links to Files and Dirs"_
 - Link only to a file that exists or that this run writes
   - With `--type`, remove the lines of the template that point to a missing file
 
@@ -179,7 +181,9 @@ argument-hint: "<GOAL>|<TOPIC>|<SKILL>... [--type how_to|reference|explanation] 
 - [ ] Every reason in the explanation has a source or follows from the contracts
 - [ ] Every reason in the explanation ends with its source
 - [ ] The explanation has no command to run and no steps to follow
-- [ ] Every link to a sibling file points to a file that exists
+- [ ] Every file link has the form of
+      `.claude/skills/markdown.rules.md` section _"Links to Files and Dirs"_
+- [ ] Every link to a file points to a file that exists
 - [ ] No placeholder of the template is left: each line that this prints must hold
       a real argument of a skill
       ```bash

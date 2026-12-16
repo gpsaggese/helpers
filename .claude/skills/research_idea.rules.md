@@ -61,8 +61,8 @@ naming, template, and the `README.md` tracking table
 
 - `Project name`: the name of the idea file without `.md`, or the name of the
   package for a tutorial (e.g., `AWS_Glue`), without backticks
-- `Link`: the link to the description, as `[link](<URL>)` with the absolute URL
-  `https://github.com/gpsaggese/gpsaggese.github.io/tree/master/<PATH>`
+- `Link`: the link to the description, as `[link](/<PATH>)`, per
+  `.claude/skills/markdown.rules.md` section _"Links to Files and Dirs"_
 - `Priority`: `high` or empty
   - GP assigns it to mark the projects most interesting and relevant to the current
     research
@@ -73,7 +73,9 @@ naming, template, and the `README.md` tracking table
   `DATA605_Fall2026`), taken from the `Result` dir
   `class_project/<course>/<Session>/...`
 - `Result`: the link to the dir with the result, as `[Result](<URL>)` (or
-  `[Result 1](<URL>)`, `[Result 2](<URL>)`, ...) with an absolute URL
+  `[Result 1](<URL>)`, `[Result 2](<URL>)`, ...)
+  - A dir in this repo is a link per
+    `.claude/skills/markdown.rules.md` section _"Links to Files and Dirs"_
 - `Status` must agree with the other cells:
   - A row with `Authors`, `GitHub Issue`, `Session`, or `Result` set is in
     `03.in_progress` or `04.done`; a row in `01.draft` or `02.ready` has these four

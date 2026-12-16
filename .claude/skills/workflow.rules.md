@@ -28,7 +28,8 @@
 
 - `<NAME>` is 2-5 lowercase words joined by `_`, in verb-object form
 - `<DIR>` is `docs/tools/ai` unless the user names another dir
-- Write a file path from the root of the repo, in backticks
+- Write every file reference per
+  `.claude/skills/markdown.rules.md` section _"Links to Files and Dirs"_
 - Do not wrap table rows, code blocks, or verbatim values at 85 columns
 - One set can hold several related workflows, e.g., all the workflows of a topic
 - Do not write a tutorial

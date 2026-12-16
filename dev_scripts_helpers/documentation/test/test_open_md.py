@@ -1627,22 +1627,28 @@ class Test_encode_links(hunitest.TestCase):
 
     def test4(self) -> None:
         """
-        Test images, other URLs, relative links, and fenced code are not changed.
+        Test images, URLs, anchors, placeholders, and code are not changed.
         """
         text = """
-        ![fig](/docs/fig.png)
-        [web](https://example.com/a) [proto](//example.com/a) [rel](prd.md)
+        ![fig](/docs/fig.png) ![rel](figs/fig.png)
+        [web](https://example.com/a) [proto](//example.com/a)
+        [mail](mailto:a@b.com) [file](file:///docs/prd.md)
+        [sec](#goal) [link](<URL>)
+        Write `[text](URL)` or ``[`a.md`](a.md)``.
         ```bash
-        > open [prd](/docs/prd.md)
+        > open [prd](/docs/prd.md) [rel](prd.md)
         ```
         [prd](/docs/prd.md)
         """
         text = hprint.dedent(text)
         expected = """
-        ![fig](/docs/fig.png)
-        [web](https://example.com/a) [proto](//example.com/a) [rel](prd.md)
+        ![fig](/docs/fig.png) ![rel](figs/fig.png)
+        [web](https://example.com/a) [proto](//example.com/a)
+        [mail](mailto:a@b.com) [file](file:///docs/prd.md)
+        [sec](#goal) [link](<URL>)
+        Write `[text](URL)` or ``[`a.md`](a.md)``.
         ```bash
-        > open [prd](/docs/prd.md)
+        > open [prd](/docs/prd.md) [rel](prd.md)
         ```
         [prd](file://$ROOT/docs/prd.md)
         """
@@ -1736,6 +1742,86 @@ class Test_encode_links(hunitest.TestCase):
         self.assertEqual(
             hio.from_file(input_file), "# Title\n[web](https://example.com)"
         )
+
+    def test6(self) -> None:
+        """
+        Test relative links are resolved from the dir of the input file, and
+        not from the dir of the rendered page.
+        """
+        text = (
+            "[`README.md`](README.md#goal) "
+            "[how](../class_scripts/how_to.md) [figs](./figs/)"
+        )
+        expected = (
+            "[`README.md`](file://$ROOT/docs/README.md#goal) "
+            "[how](file://$ROOT/class_scripts/how_to.md) "
+            "[figs](file://$ROOT/docs/figs/)"
+        )
+        self.helper(text, "local", expected)
+
+    def test7(self) -> None:
+        """
+        Test `branch` encodes relative links as GitHub URLs.
+        """
+        text = "[prd](prd.md#goal) [figs](figs) [root](..)"
+        expected = (
+            "[prd](https://github.com/org/repo/blob/my_branch/docs/prd.md#goal) "
+            "[figs](https://github.com/org/repo/tree/my_branch/docs/figs) "
+            "[root](https://github.com/org/repo/tree/my_branch/)"
+        )
+        self.helper(text, "branch", expected)
+
+    def test8a(self) -> None:
+        """
+        Test `local` does not encode twice a percent-encoded path.
+        """
+        text = "[a](My%20File.md) [b](/docs/My%20File.md)"
+        expected = (
+            "[a](file://$ROOT/docs/My%20File.md) "
+            "[b](file://$ROOT/docs/My%20File.md)"
+        )
+        self.helper(text, "local", expected)
+
+    def test8b(self) -> None:
+        """
+        Test `master` keeps a path with spaces percent-encoded.
+        """
+        text = "[a](My%20File.md)"
+        expected = (
+            "[a](https://github.com/org/repo/blob/master/docs/My%20File.md)"
+        )
+        self.helper(text, "master", expected)
+
+    def test9(self) -> None:
+        """
+        Test the links of a file opened through a symlink into a submodule are
+        resolved from the real location of the file.
+        """
+        # Prepare inputs.
+        repo_root = os.path.join(self.get_scratch_space(), "repo")
+        sub_root = os.path.join(repo_root, "sub")
+        os.makedirs(os.path.join(repo_root, ".git"))
+        os.makedirs(os.path.join(sub_root, ".claude", "skills"))
+        hio.to_file(
+            os.path.join(sub_root, ".git"), "gitdir: ../.git/modules/sub"
+        )
+        os.symlink(
+            os.path.join("sub", ".claude"), os.path.join(repo_root, ".claude")
+        )
+        text = "[rel](../../a.py) [root](/a.py)"
+        input_file = os.path.join(repo_root, ".claude", "skills", "r.md")
+        hio.to_file(input_file, text)
+        processed_file = os.path.join(repo_root, "tmp.r.md")
+        hio.to_file(processed_file, text)
+        link_type = "local"
+        # Prepare outputs.
+        url = "file://" + os.path.join(sub_root, "a.py")
+        expected = f"[rel]({url}) [root]({url})"
+        # Run test.
+        dshdopmd._encode_links(processed_file, input_file, link_type)
+        # Check outputs.
+        actual = hio.from_file(processed_file)
+        self.assert_equal(actual, expected)
 
 
 # #############################################################################

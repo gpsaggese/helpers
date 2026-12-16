@@ -204,7 +204,9 @@ argument-hint: "[<DIR>]"
   - A line that holds only one path may pass 85 characters
 - Start each action with a verb: `Read all of`, `Skim all of`, `Run`, `List`,
   `Check`
-- Name each file in backticks, with its path from the repo root
+- Link each file per
+  `.claude/skills/markdown.rules.md` section _"Links to Files and Dirs"_
+  - A line that holds one link can pass 85 characters
 - For each doc with a diagram, add a render step to every item that reads or
   skims it, so the reader sees the diagram, not its source
   - Keep `Read all of` or `Skim all of` first, and add the line

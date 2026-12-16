@@ -9,7 +9,7 @@
 - Output: `tmp.*` files in the current dir, opened with `open` (macOS) or
   `xdg-open` (Linux)
 - Used to preview docs with the same look as GitHub: diagrams rendered, links
-  to repo-root paths working, and optional live reload on every save
+  to files of the repo working, and optional live reload on every save
 
 ## Examples
 
@@ -34,7 +34,7 @@
   > open_md.py --modified
   ```
 
-- Render a file with `pandoc`, encoding the links with a repo-root path
+- Render a file with `pandoc`, encoding the links to files
   (e.g., `[prd](/docs/prd.md)`) as GitHub URLs on `master`, with a custom style:
   ```bash
   > open_md.py \
@@ -68,7 +68,7 @@ by mistake.
 | `--all_files`                | flag | false     | Select all the files in the repo                                           |
 | `--mode`                     | str  | `pandoc`  | One of `github`, `pandoc`, `pdf`, `grip`, `grip_daemon`                    |
 | `--backend`                  | str  | `global`  | `global` uses the installed tools, `dockerized` uses Docker or `uvx`       |
-| `--link_type`                | str  | `local`   | Encoding of repo-root links: `local`, `branch`, or `master`                |
+| `--link_type`                | str  | `local`   | Encoding of file and dir links: `local`, `branch`, or `master`             |
 | `--toc`                      | flag | false     | Always add a TOC, even if the file has a `<!-- toc -->` marker             |
 | `--no_toc`                   | flag | false     | Never add a TOC                                                            |
 | `--no_toc_side`              | flag | false     | Keep the TOC at the top instead of in a left sidebar (`pandoc` mode)       |
@@ -118,16 +118,20 @@ Constraints:
 
 ### Link Encoding
 
-A link such as `[prd](/docs/prd.md#goal)` is relative to the root of the repo. It
-works on GitHub but not in a page opened from disk, where `/docs/prd.md` is the
-root of the file system. `--link_type` rewrites these links in the rendered copy
-only:
+The rendered page is not in the dir of the markdown file, so the browser can't
+resolve its links to files and dirs as GitHub does:
+
+- `[prd](/docs/prd.md#goal)` is relative to the root of the repo, while in a page
+  opened from disk `/docs/prd.md` is the root of the file system
+- `[prd](../prd.md)` is relative to the dir of the markdown file
+
+`--link_type` rewrites these links in the rendered copy only:
 
 - `local`: `file://` URL of the file in the working tree
 - `branch`: GitHub URL of the file on the current branch
 - `master`: GitHub URL of the file on the `master` branch
 
-Images, links in fenced code blocks, and links with other targets are not
+Images, links in code spans and fenced code blocks, anchors, and URLs are not
 changed. Targets in a submodule (e.g., `helpers_root`) or behind a symlink are
 resolved to the repo that owns them. The `grip_daemon` server uses HTTP, where
 the browser blocks `file://` links: use `--link_type branch` or `master` there.
@@ -186,7 +190,7 @@ The input file is never modified.
 2. **Pre-processing** (all modes but `github`):
    - `_run_render_images()` calls `render_images.py` and removes the commented
      diagram source with `_strip_rendered_source_blocks()`
-   - `_encode_links()` rewrites the repo-root links in the processed copy
+   - `_encode_links()` rewrites the file and dir links in the processed copy
 3. **Rendering**: `_render_file()` dispatches on `--mode` to `pandoc`, `pdf`,
    `grip`, or `grip_daemon`
 4. **Post-processing**: with `--live_reload`, `_inject_live_reload()` adds a
@@ -217,7 +221,7 @@ The input file is never modified.
   - Builds the GitHub URL from the `origin` remote, the current branch, and the
     path relative to the closest `.git` dir (handles subrepos)
 - `_encode_links(file_path, input_file, link_type) -> None`
-  - Rewrites inline links with a repo-root path, outside fenced blocks
+  - Rewrites inline links to files and dirs, outside fenced blocks
 - `_get_toc_depth(args, input_file) -> int`
   - Returns 0 (no TOC) for `--no_toc` or when the file has a `<!-- toc -->`
     marker, unless `--toc` is set
