@@ -126,7 +126,9 @@ def get_md_colors() -> List[str]:
     return list(_MD_COLORS)
 
 
-def process_color_commands(in_line: str, output_format: str) -> str:
+def process_color_commands(
+    in_line: str, output_format: str, *, skip_inline_math: bool = False
+) -> str:
     r"""
     Transform color commands like `\red{xyz}` into valid syntax.
 
@@ -147,6 +149,8 @@ def process_color_commands(in_line: str, output_format: str) -> str:
 
     :param in_line: input line to process
     :param output_format: "latex" (default) or "typst"
+    :param skip_inline_math: for Typst, leave the color commands inside
+        `$...$` untouched, since raw Typst is not valid inside LaTeX math
     :return: line with color commands transformed
     """
     hdbg.dassert_in(output_format, ("latex", "typst"))
@@ -175,6 +179,15 @@ def process_color_commands(in_line: str, output_format: str) -> str:
             Replace a color command with output-format-specific color directive.
             """
             content = match.group(1)
+            # An odd number of `$` before the command means inline math.
+            num_dollars = len(
+                re.findall(r"(?<!\\)\$", match.string[: match.start()])
+            )
+            is_inline_math = num_dollars % 2 == 1
+            if output_format == "typst" and skip_inline_math and is_inline_math:
+                # Leave the command for
+                # `transform_pandoc_ast_to_typst.py` to convert.
+                return match.group(0)
             if output_format == "latex":
                 # Math expressions (containing operators, brackets, etc.) render
                 # directly; plain text needs \text{} wrapper for proper LaTeX rendering.

@@ -463,6 +463,19 @@ class Test_process_color_commands2(hunitest.TestCase):
         )
         self.assert_equal(actual, expected)
 
+    def test_inline_math1(self) -> None:
+        r"""
+        Test that a color command inside inline math is left untouched.
+        """
+        # Prepare inputs.
+        txt_in = r"- $\red{x}$"
+        # Run test.
+        actual = hmarkdo.process_color_commands(
+            txt_in, output_format="typst", skip_inline_math=True
+        )
+        # Check outputs.
+        self.assert_equal(actual, txt_in)
+
 
 # #############################################################################
 # Test_colorize_bullet_points_in_slide2
