@@ -9,8 +9,8 @@ argument-hint: "<FILE> [--only_plan]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 - Stop before "Implement the Unit Test Plan"
 
 # Workflow
@@ -21,7 +21,7 @@ argument-hint: "<FILE> [--only_plan]"
 - Save a summary of what will be tested to
   `testing.write_unit_tests.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<FILE>`, as in
-    `.claude/skills/skill.rules.md` `### Name the Output File`
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 
 ## Implement the Unit Test Plan
 - Wait for the user to approve or modify the plan

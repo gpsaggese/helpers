@@ -90,8 +90,9 @@
   `.claude/templates/todo_issue.template.md`, with the header demoted to `###`
 - To turn a problem description into a task, placed in the right file, use
   `.claude/skills/todo.add/SKILL.md`
-- The marker of a task follows `.claude/skills/plan.rules.md` section "Mark the
-  Status": `[ ]` not started, `[.]` in progress, `[x]` done, `[F]` failed
+- The marker of a task follows `.claude/skills/skill_runtime.rules.md` section
+  "Mark the Status": `[ ]` not started, `[.]` in progress, `[x]` done, `[F]`
+  failed
 - To execute a task of a TODO file (the first `[ ]` one, or one named by part of
   its title), use
   `.claude/skills/todo.execute_next/SKILL.md`

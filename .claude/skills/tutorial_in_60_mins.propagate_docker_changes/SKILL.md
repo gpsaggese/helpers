@@ -16,8 +16,8 @@ This skill supports two modes:
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 
 # Mode A: Full sync
 - Find each target directory `<DST_DIR>`: every directory under `class_project/`

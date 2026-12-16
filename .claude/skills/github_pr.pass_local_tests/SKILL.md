@@ -9,8 +9,8 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [--only_plan]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 - Stop after "Create and Update a Plan"
 
 # Workflow
@@ -23,10 +23,10 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [--only_plan]"
   `## Get the Local Code of the PR`
 
 ## Create and Update a Plan
-- `<INPUT_REF>` is `PR<PR_NUM>`, as in `.claude/skills/skill.rules.md`
+- `<INPUT_REF>` is `PR<PR_NUM>`, as in `.claude/skills/skill_runtime.rules.md`
   `### Name the Output File`
 - Create `github_pr.pass_local_tests.<INPUT_REF>.md`: a bullet list of actions
-- Keep it updated per `.claude/skills/plan.rules.md` section
+- Keep it updated per `.claude/skills/skill_runtime.rules.md` section
   "Keep the Plan Updated"
 
 ## Run Local Regressions

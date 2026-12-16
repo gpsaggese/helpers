@@ -10,8 +10,8 @@ argument-hint: "<FAILURE_INFO> [--only_plan]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 - Run the skill through "Prepare A Plan to Fix Failures", and stop before
   "Implement and Verify the Fix"
 
@@ -69,7 +69,7 @@ argument-hint: "<FAILURE_INFO> [--only_plan]"
   `.claude/skills/pytest.rules.md`
 - Save it in `pytest.fix_local_tests.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<FAILURE_INFO>`, as in
-    `.claude/skills/skill.rules.md` `### Name the Output File`
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 - Do not print the plan on screen: print only its path
 
 ## Implement and Verify the Fix

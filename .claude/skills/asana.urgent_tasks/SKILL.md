@@ -128,7 +128,7 @@ argument-hint: "[--asana_workspace <WORKSPACE>] [--email_account <ACCOUNT>] [--s
 
 - Write the report to `asana.urgent_tasks.md` in the current directory
   - With `--asana_workspace`, the name is `asana.urgent_tasks.<INPUT_REF>.md`, as
-    in `.claude/skills/skill.rules.md` `### Name the Output File`
+    in `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
   - Do not `git add` it, since it holds private data
 - Use this format, and write `- None` in an empty section
   ```markdown

@@ -10,8 +10,8 @@ argument-hint: "<FAILING_TESTS> [--only_plan]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 - Run the skill through "Classify the Assertion Method", and stop before "Update
   the Expected Output"
 
@@ -44,7 +44,7 @@ argument-hint: "<FAILING_TESTS> [--only_plan]"
 
 - Save this to `testing.update_test_outcomes.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<FAILING_TESTS>`, as in
-    `.claude/skills/skill.rules.md` `### Name the Output File`
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 
 ## Update the Expected Output
 - For each failing test method:

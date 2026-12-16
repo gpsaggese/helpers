@@ -11,8 +11,8 @@ private or public by checking whether Python files or Jupyter notebooks outside
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 
 # Conventions
 - Follow `## Mark Private Functions` in `.claude/skills/coding.rules.md`

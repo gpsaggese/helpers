@@ -95,7 +95,7 @@ argument-hint: "<QUERY>|<FILE> [--project <PROJECT>]..."
 
 - Create `asana.create_plan.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<QUERY>` or `<FILE>`, as in
-    `.claude/skills/skill.rules.md` `### Name the Output File`
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
   - If the file has `Status: pending approval`, ask the user before you replace
     it
 - Follow the template `.claude/templates/asana_plan.template.md`, with these

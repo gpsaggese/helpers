@@ -21,8 +21,8 @@ argument-hint: "<OUTLINE_FILE> [--only_plan]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 
 # Core Workflow
 
@@ -33,7 +33,7 @@ argument-hint: "<OUTLINE_FILE> [--only_plan]"
 - **Create notebook cells**: Add markdown cells (context) and code cells (widget
   calls)
 - **Track progress**: keep `<OUTLINE_FILE>` updated, with one item per cell, per
-  `.claude/skills/plan.rules.md` section "Keep the Plan Updated"
+  `.claude/skills/skill_runtime.rules.md` section "Keep the Plan Updated"
 - **Follow the separation principle**: Utilities hold the implementation. The
   notebook holds only function calls
 

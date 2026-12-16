@@ -67,7 +67,7 @@ argument-hint: "<CHAPTER>..."
 ## Write Result
 - Write results to `book.criticize_toc.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<CHAPTER>`, as in
-    `.claude/skills/skill.rules.md` `### Name the Output File`
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 - Use the format in `## Write the Results` in
   `.claude/skills/text.criticize/SKILL.md`
 

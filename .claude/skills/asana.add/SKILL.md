@@ -14,8 +14,8 @@ argument-hint: "<QUERY> [--workspace <WORKSPACE>] [--only_plan]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 - Write the plan to `asana.add.<INPUT_REF>.md`, print it, then stop without
   executing the skill
   - The open points go under `Needs Decision`
@@ -97,8 +97,8 @@ argument-hint: "<QUERY> [--workspace <WORKSPACE>] [--only_plan]"
 ## Write the Plan
 
 - Create `asana.add.<INPUT_REF>.md` in the current dir
-  - `<INPUT_REF>` comes from `<QUERY>`, as in `.claude/skills/skill.rules.md`
-    `### Name the Output File`
+  - `<INPUT_REF>` comes from `<QUERY>`, as in
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 - Follow the template `.claude/templates/asana_plan.template.md`, with these
   changes:
   - `<SKILL_FILE>` is `.claude/skills/asana.add/SKILL.md`
@@ -146,8 +146,8 @@ argument-hint: "<QUERY> [--workspace <WORKSPACE>] [--only_plan]"
   - `## Handle Errors`
 - If the current state differs from the plan, e.g., a similar task is new or an old
   value changed, show it and ask again
-- Record the result in the plan, as in `.claude/skills/plan.rules.md` section
-  "Keep the Plan Updated"
+- Record the result in the plan, as in `.claude/skills/skill_runtime.rules.md`
+  section "Keep the Plan Updated"
 - Set the `Status` line of the plan
 
 ## Report

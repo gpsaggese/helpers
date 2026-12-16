@@ -32,7 +32,7 @@ argument-hint: "[<PITCH_FILE>] [<OUTPUT_FILE>] [<RELATED_WORK_FILE>]"
   - (Optional) `<OUTPUT_FILE>`: the file to create
     - Default: `vc_slides.create_competitor.<INPUT_REF>.md` in the current dir
     - `<INPUT_REF>` comes from `<PITCH_FILE>`, as in
-      `.claude/skills/skill.rules.md` `### Name the Output File`
+      `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
   - (Optional) `<RELATED_WORK_FILE>`: a related-work file, e.g., the state-of-the-art
     section of a paper
     - Read it to seed the competitor list and to cross-check the ratings

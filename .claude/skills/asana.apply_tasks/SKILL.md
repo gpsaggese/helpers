@@ -18,15 +18,15 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 - Include the preview of every task, as in `## Preview the Task`
 
 # No Confirm (`--no_confirm`)
 
 - With `--no_confirm`:
   - Apply all the tasks
-  - Follow `.claude/skills/plan.rules.md` section
+  - Follow `.claude/skills/skill_runtime.rules.md` section
     "Skip Confirmations with `--no_confirm`"
   - The flag is the approval of the plan as written, for
     `.claude/skills/asana.rules.md`
@@ -55,8 +55,8 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 
 # Execution Notes
 
-- In every run, follow `.claude/skills/plan.rules.md` section "Keep the Plan
-  Updated"
+- In every run, follow `.claude/skills/skill_runtime.rules.md` section "Keep the
+  Plan Updated"
 - Right after each task, add these notes under each of its items in `<PLAN_FILE>`:
   ```markdown
   - [x] <TASK_NAME>

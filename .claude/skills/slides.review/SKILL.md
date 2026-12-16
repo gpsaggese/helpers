@@ -12,8 +12,8 @@ argument-hint: "<FILE> [--only_plan]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 - Stop before "Ask User and Implement"
 
 # Workflow
@@ -27,7 +27,7 @@ argument-hint: "<FILE> [--only_plan]"
     `slides.review.<INPUT_REF>.after.txt`: table of content before and after the
     reorganization
   - `<INPUT_REF>` comes from `<FILE>`, as in
-    `.claude/skills/skill.rules.md` `### Name the Output File`
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 
 ## Propose Structural Improvements
 - Run the flow from `.claude/skills/slides.reorganize/SKILL.md` through its

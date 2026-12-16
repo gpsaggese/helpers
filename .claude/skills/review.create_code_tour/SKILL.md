@@ -46,7 +46,7 @@ argument-hint: "[<DIR>]"
   > git rev-parse --show-toplevel
   ```
 - Write the output as `code_tour.md` in the dir. The name is fixed: it does not
-  follow `## Generated File Naming` of `.claude/skills/skill.rules.md`
+  follow `## Generated File Naming` of `.claude/skills/skill_runtime.rules.md`
   - If the file exists, read it, then overwrite it. Keep the ticked items that
     are still in the new checklist
 - Take the dir `README.md`

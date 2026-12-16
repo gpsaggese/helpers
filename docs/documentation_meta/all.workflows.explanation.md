@@ -76,7 +76,8 @@ flowchart LR
 - A later run can start from the file, without repeating the earlier steps
 - The names of output files follow one pattern, so a guide can name them before
   they exist
-  - See `.claude/skills/skill.rules.md` section _"Generated File Naming"_
+  - See `.claude/skills/skill_runtime.rules.md` section _"Generated File
+    Naming"_
 
 ### Why Human Gates
 

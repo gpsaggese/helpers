@@ -20,8 +20,8 @@ argument-hint: "<FILE>... [--dry_run] [--only_plan]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 - `--dry_run` is different: it only reports the duplicated code and writes its
   cfile
 
@@ -60,7 +60,7 @@ argument-hint: "<FILE>... [--dry_run] [--only_plan]"
     in the current dir for the locations, using the convention in
     `.claude/skills/cfile.rules.md`
     - `<INPUT_REF>` comes from `<FILE>`, as in
-      `.claude/skills/skill.rules.md` `### Name the Output File`
+      `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 
 ## Make Changes
 - Make the changes to remove repeated code

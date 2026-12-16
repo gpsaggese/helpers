@@ -11,8 +11,8 @@ argument-hint: "<SEMESTER> [<COURSE>...] [--only_plan]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only
-  a Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 - Write the plan to `class_project.update_projects.<SEMESTER>.md`, then stop
   without executing the skill
 

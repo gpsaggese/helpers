@@ -214,8 +214,8 @@
 
 - [`todo.rules.md`](/.claude/skills/todo.rules.md): format and location of
   `todos.md`
-- [`plan.rules.md`](/.claude/skills/plan.rules.md): meaning of the markers and how
-  to write notes under a task
+- [`skill_runtime.rules.md`](/.claude/skills/skill_runtime.rules.md): meaning of
+  the markers and how to write notes under a task
 - [`todo.add`](/.claude/skills/todo.add/SKILL.md): write and place a new task
 - [`todo.split_to_dirs`](/.claude/skills/todo.split_to_dirs/SKILL.md): move topics
   between files

@@ -35,7 +35,7 @@ argument-hint: "[<DIR>]"
 - Take the dir from the arguments. If none is given, use the current dir
   - If the dir does not exist, report the error and stop
 - Write `code_demo.md` in the dir. The name is fixed, so it does not follow
-  `## Generated File Naming` of `.claude/skills/skill.rules.md`
+  `## Generated File Naming` of `.claude/skills/skill_runtime.rules.md`
   - If the file exists, read it, then overwrite it
 - Take the dir's `README.md`
   - If it does not exist, report the error and stop. Tell the user to run

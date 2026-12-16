@@ -201,6 +201,19 @@ Fix the output
 
 - Can it be done through a single CC instance?
 
+### [ ] Unify how skills and rules refer to md sections
+
+- **Type**: improvement
+- **Importance**: low
+- **Fix complexity**: medium
+- **Ready**: yes
+- **Description**:
+  - Skills and rules refer to a md section in 4 forms, and `## Anchors` in
+    `markdown.rules.md` does not say if `<path>#<anchor>` applies to agent files
+- **Solution**:
+  - Add the ``path `## Header` `` rule to `markdown.rules.md` and update the refs;
+    verify with ``git grep -E 'section (_?"|`#|$)' .claude``
+
 # ICEBOX
 
 ### [ ] Personal notes on the flow

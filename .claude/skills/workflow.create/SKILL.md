@@ -17,8 +17,8 @@ argument-hint: "<GOAL>|<TOPIC>|<SKILL>... [--type how_to|reference|explanation] 
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 - Run through "Draw the Chain", and put in the plan the skills, the diagrams, and
   the names of the files
 

@@ -12,8 +12,8 @@ argument-hint: "[<RUN>] [--only_plan]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 
 # Workflow
 
@@ -53,7 +53,7 @@ argument-hint: "[<RUN>] [--only_plan]"
   - If a failure reproduces only on CI, diagnose the CI-specific cause directly
     (env, secrets, container build, flakiness) and fix it
 - `<INPUT_REF>` is `<RUN>`, or the current branch name without `<RUN>`, as in
-  `.claude/skills/skill.rules.md` `### Name the Output File`
+  `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 - In `pytest.fix_ci_tests.<INPUT_REF>.md` in the current dir, report a table of
   which tests pass on CI and locally, and why they fail on CI and locally
 - Verify the fixes per `# Verification of the Fix` in

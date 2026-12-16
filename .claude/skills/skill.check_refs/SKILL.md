@@ -38,7 +38,7 @@ argument-hint: "[<FILE>...]"
 - Report all violations in a file `skill.check_refs.<INPUT_REF>.cfile` in the
   current dir, using the format in `.claude/skills/cfile.rules.md`
   - `<INPUT_REF>` comes from `<FILE>`, as in
-    `.claude/skills/skill.rules.md` `### Name the Output File`
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
   - Without `<FILE>`, the name is `skill.check_refs.cfile`
 
 ## Ask the User Which Problems to Fix

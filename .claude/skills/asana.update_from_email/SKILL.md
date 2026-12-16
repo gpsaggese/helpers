@@ -16,16 +16,16 @@ argument-hint: "[--email_account <ACCOUNT>] [--asana_workspace <WORKSPACE>] [--s
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 - Write the plan of `## Write the Plan`, then stop without applying it
   - It keeps that format, so that `/asana.apply_tasks <PLAN_FILE>` can execute it
   - Put each unclear point under `Needs Decision`, and do not stop to ask
 
 # No Confirm (`--no_confirm`)
 
-- With `--no_confirm`, follow `.claude/skills/plan.rules.md` section "Skip
-  Confirmations with `--no_confirm`"
+- With `--no_confirm`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Skip Confirmations with `--no_confirm`"
 - Apply all the tasks without asking, as in `## Apply the Plan`
 - With `--only_plan`, apply nothing
 
@@ -229,8 +229,9 @@ argument-hint: "[--email_account <ACCOUNT>] [--asana_workspace <WORKSPACE>] [--s
 ## Write the Plan
 
 - Create `asana.update_from_email.<INPUT_REF>.md` in the current directory
-  - `<INPUT_REF>` comes from `--single_email`, else from `--asana_workspace` if it
-    is not `all`, as in `.claude/skills/skill.rules.md` `### Name the Output File`
+  - `<INPUT_REF>` comes from `--single_email`, else from `--asana_workspace` if
+    it is not `all`, as in `.claude/skills/skill_runtime.rules.md`
+    `### Name the Output File`
   - Without an input, the name is `asana.update_from_email.md`
   - Create it before any other output, and follow `## Plan Content`
 - Follow the template
@@ -276,7 +277,7 @@ argument-hint: "[--email_account <ACCOUNT>] [--asana_workspace <WORKSPACE>] [--s
   - For `2`, follow it as with `--no_confirm`
   - `<SINCE>` and `--email_account` also limit its search for new emails
 - For `3`, keep the plan, and tell the user how to apply it later
-- Follow `.claude/skills/plan.rules.md` section "Keep the Plan Updated"
+- Follow `.claude/skills/skill_runtime.rules.md` section "Keep the Plan Updated"
 
 # Constraints
 

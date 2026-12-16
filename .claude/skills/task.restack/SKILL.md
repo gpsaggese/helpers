@@ -81,8 +81,8 @@ argument-hint: "[--only_plan]"
 
 ## Propagate Changes Down the Stack
 
-- Keep `task.restack.md` updated per `.claude/skills/plan.rules.md` section
-  "Keep the Plan Updated"
+- Keep `task.restack.md` updated per `.claude/skills/skill_runtime.rules.md`
+  section "Keep the Plan Updated"
 - Process pairs bottom-up, one at a time, so each merge includes everything
   propagated so far. Start with `(master, PR_1)` when it is in the plan
 - For each pair `(PR_i, PR_i+1)` or `(master, PR_1)`:

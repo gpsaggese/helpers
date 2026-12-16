@@ -40,6 +40,9 @@ Based on the files that you need to operate, read and follow the corresponding r
 ## Agent Skills
 
 - For skills you MUST follow instructions in `.claude/skills/skill.rules.md`
+- For a running skill (output files, plans, `--only_plan`, `--no_confirm`),
+  follow the sections of `.claude/skills/skill_runtime.rules.md` that the skill
+  points to
 
 ## AI Instructions
 

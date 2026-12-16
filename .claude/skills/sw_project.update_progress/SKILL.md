@@ -31,8 +31,8 @@ argument-hint: "<PR_ID>... [<PR_NUM>] [<SPECS_DIR>]"
 
 - Tick `[x]` the PR in the roadmap and in its entry in `<SPECS_DIR>/04-plan.md`
 - For a partly done PR, mark it `[.]` and write its status in its entry
-- Add the notes under each entry per `.claude/skills/plan.rules.md` section
-  "Keep the Plan Updated"
+- Add the notes under each entry per `.claude/skills/skill_runtime.rules.md`
+  section "Keep the Plan Updated"
 - If the scope or order changed, edit the plan and log why in the progress log
 
 ## Update the Log

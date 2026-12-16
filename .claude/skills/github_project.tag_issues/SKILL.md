@@ -14,8 +14,8 @@ argument-hint: "<TAG> <PROJECT_URL> [--only_plan]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 - Write the plan to `github_project.tag_issues.<TAG>.md`, then stop without executing
   the skill
   - Run the skill through "Write the Plan Files", and stop before "Get Approval"

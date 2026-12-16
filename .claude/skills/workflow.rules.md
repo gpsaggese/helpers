@@ -74,8 +74,8 @@
 - A file that a skill expects and that is missing in this repo is an assumption
 - Do not infer any of these from the name of the skill
 - Take the name of an output file from the text of the skill
-  - If the skill does not name it, follow `.claude/skills/skill.rules.md` section
-    _"Generated File Naming"_
+  - If the skill does not name it, follow
+    `.claude/skills/skill_runtime.rules.md` section _"Generated File Naming"_
 
 ## Name a Skill in One Form
 

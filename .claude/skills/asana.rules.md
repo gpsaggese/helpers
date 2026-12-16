@@ -657,7 +657,7 @@
 - Follow `## Plan Format` and the template `.claude/templates/asana_plan.template.md`
 - Name the file `asana.<ACTION>.<INPUT_REF>.md`, in the current dir
   - `<INPUT_REF>` comes from the input of the action, as in
-    `.claude/skills/skill.rules.md` `### Name the Output File`
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
   - Without an input, the name is `asana.<ACTION>.md`
   - If the file has `Status: pending approval`, ask the user before you replace it
 - If the user asks for a proposal, write the plan and stop

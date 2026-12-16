@@ -13,8 +13,8 @@ argument-hint: "[--workspace <WORKSPACE>] [--tag <TAG>] [--only_plan]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 - Write the plan of `## Write the Plan`, with the full text of each draft, then stop
   without creating any draft
   - A later run without the flag executes that plan
@@ -128,7 +128,7 @@ argument-hint: "[--workspace <WORKSPACE>] [--tag <TAG>] [--only_plan]"
 
 - Write `asana.execute_todo.md` in the current dir
   - With `--workspace`, the name is `asana.execute_todo.<INPUT_REF>.md`, as in
-    `.claude/skills/skill.rules.md` `### Name the Output File`
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 - Use this format, and omit the empty fields
   ```markdown
   # Execute TODOs
@@ -170,8 +170,8 @@ argument-hint: "[--workspace <WORKSPACE>] [--tag <TAG>] [--only_plan]"
 - Never guess an address: without one, create the draft with no `to`, and say so
 - Read each draft with `get_draft`, and check the recipients, the subject, the
   body, and the links
-- Update the plan after each item, as in `.claude/skills/plan.rules.md` section
-  "Keep the Plan Updated"
+- Update the plan after each item, as in `.claude/skills/skill_runtime.rules.md`
+  section "Keep the Plan Updated"
   - Add the note `**Draft ID**: <DRAFT_ID>, not sent`
   - Mark `[x]` an item that is done, and `[.]` an item with a `By hand` step
 

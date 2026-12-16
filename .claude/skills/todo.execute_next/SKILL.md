@@ -16,14 +16,14 @@ argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 - Leave `<FILE>` unchanged, including the marker of the selected task
 
 # No Confirm (`--no_confirm`)
 
-- With `--no_confirm`, follow `.claude/skills/plan.rules.md` section "Skip
-  Confirmations with `--no_confirm`"
+- With `--no_confirm`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Skip Confirmations with `--no_confirm`"
 - If the selected task has an unclear point, reset its marker to `[ ]`, add the
   open questions as notes under the task, report them, and stop
 
@@ -53,8 +53,8 @@ argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
   - Ignore the headers inside fenced code blocks
 - The body of a task is the text from the line after its header to the line before
   the next header of the same or a higher level
-- The markers follow `.claude/skills/plan.rules.md` section "Mark the Status",
-  with these meanings
+- The markers follow `.claude/skills/skill_runtime.rules.md` section "Mark the
+  Status", with these meanings
   - `[ ]`: not started
   - `[.]`: in progress, i.e., a run is working on the task
   - `[x]`: done and verified
@@ -110,8 +110,8 @@ argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
     - E.g., `.claude/skills/coding.rename/SKILL.md` to rename an object,
       `.claude/skills/git.move/SKILL.md` to move a file
   - Do not change the other tasks of `<FILE>`
-- Add the notes under the task, per `.claude/skills/plan.rules.md` section "Add
-  Notes Under the Task"
+- Add the notes under the task, per `.claude/skills/skill_runtime.rules.md`
+  section "Add Notes Under the Task"
   - Append the notes at the end of the task body, as nested bullets under a
     `- **Notes**:` bullet
   - Do not rewrite the title or the body of the task
@@ -141,8 +141,8 @@ argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
 # Conventions
 
 - Follow `.claude/skills/todo.rules.md` for the structure of a TODO file
-- Follow `.claude/skills/plan.rules.md` section "Keep the Plan Updated" for the
-  markers and the notes
+- Follow `.claude/skills/skill_runtime.rules.md` section "Keep the Plan Updated"
+  for the markers and the notes
 
 # Constraints
 
