@@ -445,6 +445,30 @@ def _get_tab_names(headings: List[str]) -> List[str]:
     return tab_names
 
 
+def _read_table(text: str, sep: str) -> pd.DataFrame:
+    """
+    Parse delimited text, keeping markers like `N/A` as strings.
+
+    `pd.read_csv()` reads `N/A`, `NA`, `null`, etc. as missing values, which
+    would be uploaded as empty cells. Only the empty cells are missing values.
+
+    :param text: delimited data with a header
+    :param sep: column separator
+    :return: DataFrame where the numbers are parsed as by `pd.read_csv()`
+    """
+    df = pd.read_csv(io.StringIO(text), sep=sep)
+    # Read the same data as strings to get the original markers.
+    text_df = pd.read_csv(
+        io.StringIO(text), sep=sep, dtype=str, keep_default_na=False
+    )
+    for col in df.columns:
+        is_marker = df[col].isna() & (text_df[col] != "")
+        # Change only the columns with markers, to keep the type of the others.
+        if is_marker.any():
+            df[col] = df[col].astype(object).mask(is_marker, text_df[col])
+    return df
+
+
 def _text_to_df(text: str, input_format: str) -> pd.DataFrame:
     """
     Parse data in CSV, TSV, or markdown format.
@@ -456,18 +480,19 @@ def _text_to_df(text: str, input_format: str) -> pd.DataFrame:
           with no columns, instead of the error raised by `pd.read_csv()`
         - The markdown table is converted to CSV first, so that the numbers are
           parsed in the same way for all the formats
+        - Markers like `N/A` are kept as strings, as in `_read_table()`
     """
     _LOG.debug(hprint.to_str("input_format"))
     hdbg.dassert_in(input_format, _INPUT_FORMATS)
     if text.strip() == "":
         df = pd.DataFrame()
     elif input_format == "csv":
-        df = pd.read_csv(io.StringIO(text))
+        df = _read_table(text, ",")
     elif input_format == "tsv":
-        df = pd.read_csv(io.StringIO(text), sep="\t")
+        df = _read_table(text, "\t")
     else:
         csv_text = _markdown_table_to_csv(text)
-        df = pd.read_csv(io.StringIO(csv_text))
+        df = _read_table(csv_text, ",")
     return df
 
 

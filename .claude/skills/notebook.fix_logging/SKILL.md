@@ -41,9 +41,8 @@ argument-hint: "<NOTEBOOK>"
 # Workflow
 
 ## Sync Notebook
-- At the end, sync the paired `.py` file with Jupytext following the conventions
-  in `# Code Architecture and Responsibility` -> `## Utilities vs. Notebook
-  Responsibilities` in `.claude/skills/notebook.rules.md`
+- At the end, sync the paired `.py` file, following
+  `.claude/skills/notebook.rules.md` `## Sync the Paired Python File`
 
 # Conventions
 - Always follow the conventions and guidelines in

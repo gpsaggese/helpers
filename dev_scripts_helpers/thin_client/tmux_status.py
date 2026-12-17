@@ -37,6 +37,15 @@ With `--reset` the session is also cleaned up:
 - `clear` is run in the panes where an interactive shell waits for a command and
   the screen shows more than a prompt, and never in a pane running another program (e.g., `vim`, Claude Code), in copy
   mode, or running this script. Text typed at the prompt is deleted
+- the terminal window (e.g., iTerm2) is named after the outermost Git repo of
+  the active pane of each session and the first 10 chars of its branch, e.g.,
+  `umd_classes1 (master)`. This sets the tmux options `set-titles` and
+  `set-titles-string` of the session, so the name is updated only by the next
+  reset. A session whose active pane is not in a Git repo is not renamed
+- on macOS the iTerm2 tabs attached to the session are also renamed with
+  AppleScript, which works even when the profile ignores the titles sent by
+  programs. iTerm2 appends `(tmux)` to the name, if the profile shows the job
+  name in the title
 
 # Usage Example
 
@@ -87,6 +96,7 @@ import tabulate
 
 import helpers.hdaemon as hdaemon
 import helpers.hdbg as hdbg
+import helpers.hgit as hgit
 import helpers.hparser as hparser
 import helpers.hprint as hprint
 import helpers.hsystem as hsystem
@@ -101,6 +111,26 @@ _SHELLS = {"bash", "zsh", "sh", "fish", "csh", "tcsh", "ksh"}
 
 # Maximum number of non-empty lines of a screen showing only a shell prompt.
 _MAX_PROMPT_LINES = 2
+
+# Maximum number of characters of the branch in the terminal window title.
+_MAX_BRANCH_LEN = 10
+
+# AppleScript naming the iTerm2 session on a TTY. TTY and name are passed as
+# arguments to avoid quoting issues.
+_ITERM_RENAME_SCRIPT = """
+on run argv
+  if application "iTerm2" is not running then return
+  tell application "iTerm2"
+    repeat with w in windows
+      repeat with t in tabs of w
+        repeat with s in sessions of t
+          if tty of s is (item 1 of argv) then set name of s to (item 2 of argv)
+        end repeat
+      end repeat
+    end repeat
+  end tell
+end run
+"""
 
 # Flags that don't stop a shell from being interactive.
 _INTERACTIVE_SHELL_FLAGS = {"-i", "-l", "--login"}
@@ -175,6 +205,8 @@ class _Pane(NamedTuple):
     is_in_mode: bool = False
     # Exit status of a dead pane, or empty string if unknown.
     dead_status: str = ""
+    # True for the panes of the current window of the session.
+    is_window_active: bool = True
 
 
 class _PaneStatus(NamedTuple):
@@ -231,6 +263,7 @@ def _get_panes() -> List[_Pane]:
         "pane_active",
         "pane_in_mode",
         "pane_dead_status",
+        "window_active",
         # The title is last since it is free text.
         "pane_title",
     ]
@@ -254,7 +287,8 @@ def _get_panes() -> List[_Pane]:
             is_active=values[9] == "1",
             is_in_mode=values[10] == "1",
             dead_status=values[11],
-            title=values[12],
+            is_window_active=values[12] == "1",
+            title=values[13],
         )
         panes.append(pane)
     return panes
@@ -738,6 +772,100 @@ def _update_window_names(
 
 
 # #############################################################################
+# Terminal title
+# #############################################################################
+
+
+def _get_terminal_title(dir_name: str) -> str:
+    """
+    Build the title of the terminal window for a directory.
+
+    The title refers to the outermost repo, e.g., for a dir in the submodule
+    `helpers_root` it refers to the repo including it.
+
+    :param dir_name: directory of interest
+    :return: repo name and truncated branch, e.g., `umd_classes1 (master)`, or
+        empty string if the directory is not in a Git repo
+    """
+    cmd = f"git -C {shlex.quote(dir_name)} rev-parse --is-inside-work-tree"
+    rc, _ = hsystem.system_to_string(cmd, abort_on_error=False)
+    title = ""
+    if rc == 0:
+        root_dir = hgit.find_git_root(dir_name)
+        branch = hgit.get_branch_name(root_dir)[:_MAX_BRANCH_LEN]
+        title = f"{os.path.basename(root_dir)} ({branch})"
+    _LOG.debug("return=%s", title)
+    return title
+
+
+def _rename_iterm_tabs(pane_id: str, title: str) -> None:
+    """
+    Rename the iTerm2 tabs attached to the session of a pane.
+
+    iTerm2 ignores the title sent by `tmux` when the profile disables
+    "Applications in terminal may change the title", while it accepts a name
+    set through AppleScript.
+
+    :param pane_id: tmux pane id identifying the session, e.g., `%12`
+    :param title: new name of the tabs
+    """
+    if sys.platform != "darwin":
+        return
+    cmd = (
+        f"tmux list-clients -t '{pane_id}' "
+        "-F '#{client_tty}<|>#{client_termtype}'"
+    )
+    _, output = hsystem.system_to_string(cmd)
+    for line in output.splitlines():
+        tty, term_type = line.split("<|>")
+        if not term_type.startswith("iTerm2"):
+            continue
+        args = " ".join(map(shlex.quote, [_ITERM_RENAME_SCRIPT, tty, title]))
+        # E.g., macOS can deny the permission to control iTerm2, which must not
+        # stop the script.
+        rc = hsystem.system(f"osascript -e {args}", abort_on_error=False)
+        if rc != 0:
+            _LOG.warning("Can't rename the iTerm2 tab on '%s'", tty)
+
+
+def _set_terminal_titles(panes: List[_Pane], *, dry_run: bool = False) -> None:
+    """
+    Rename the terminal window of each session after its repo and branch.
+
+    `tmux` forwards the title to the terminals attached to the session, and
+    the iTerm2 tabs are also renamed directly.
+
+    :param panes: panes of the sessions to rename
+    :param dry_run: if True, only show what would be done without doing it
+    """
+    for pane in panes:
+        # Only the pane in focus decides the title of its session.
+        if not (pane.is_active and pane.is_window_active):
+            continue
+        title = _get_terminal_title(pane.current_path)
+        if not title:
+            continue
+        if dry_run:
+            _LOG.warning(
+                "[DRY_RUN] Would set the terminal title of session '%s' to '%s'",
+                pane.session,
+                title,
+            )
+        else:
+            _LOG.info(
+                "Terminal title of session '%s': '%s'", pane.session, title
+            )
+            # `tmux` expands formats and `strftime()` codes in the title, so
+            # `#` and `%` need to be escaped.
+            value = shlex.quote(title.replace("#", "##").replace("%", "%%"))
+            # The pane id identifies its session without ambiguity.
+            target = f"-t '{pane.pane_id}'"
+            hsystem.system(f"tmux set-option {target} set-titles-string {value}")
+            hsystem.system(f"tmux set-option {target} set-titles on")
+            _rename_iterm_tabs(pane.pane_id, title)
+
+
+# #############################################################################
 # Clear panes
 # #############################################################################
 
@@ -935,7 +1063,8 @@ def _report_panes(
     :param session: session to list, or empty string for the current one
     :param all_sessions: if True, list the panes of all the sessions
     :param update: if True, rename the windows and set the pane titles
-    :param reset: if True, reset the idle windows and clear the idle shells
+    :param reset: if True, reset the idle windows, clear the idle shells, and
+        rename the terminal window
     :param dry_run: if True, only show what would be done without doing it
     :param max_detail_len: maximum number of characters of the detail column
     :param use_tabulate: if True, draw the table using `tabulate`
@@ -962,6 +1091,8 @@ def _report_panes(
     if reset:
         panes = [pane for pane, _ in pane_statuses]
         _clear_idle_panes(panes, dry_run=dry_run)
+        if update:
+            _set_terminal_titles(panes, dry_run=dry_run)
 
 
 # #############################################################################
@@ -997,7 +1128,8 @@ def _parse() -> argparse.ArgumentParser:
     parser.add_argument(
         "--reset",
         action="store_true",
-        help="Reset the names of the idle windows and clear the idle shells",
+        help="Reset the names of the idle windows, clear the idle shells, and "
+        "rename the terminal window after the repo and branch",
     )
     parser.add_argument(
         "--dry_run",

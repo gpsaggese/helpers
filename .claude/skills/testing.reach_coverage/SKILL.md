@@ -11,11 +11,9 @@ argument-hint: "<FUNCTION>|<FILE>... [--only_plan]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
-- Write the plan to `testing.reach_coverage.<INPUT_REF>.md`, then stop without
-  executing the skill
-  - Stop before "Implement After Approval"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
+- Stop before "Implement After Approval"
 
 # Workflow
 
@@ -76,9 +74,6 @@ argument-hint: "<FUNCTION>|<FILE>... [--only_plan]"
   clarification before proceeding
 
 # Verification
-- [ ] `--only_plan` (check only this item): the plan is in
-      `testing.reach_coverage.<INPUT_REF>.md` in the current dir, has the `Generated
-      by` line, and nothing was executed
 - [ ] Confirm coverage for the target function or file is near 100 percent
 - [ ] Confirm every proposed test was implemented and passes
 - [ ] Confirm no uncovered critical branch remains unexplained

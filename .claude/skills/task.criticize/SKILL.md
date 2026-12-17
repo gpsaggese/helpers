@@ -51,7 +51,7 @@ argument-hint: "<FILE>|<GITHUB_ISSUE_NUM>"
 - Write the output to `task.criticize.<INPUT_REF>.md` in the current dir, in
   the format `.claude/templates/task.template.md`
   - `<INPUT_REF>` comes from `<FILE>`, or is `Issue<GITHUB_ISSUE_NUM>`, as in
-    `.claude/skills/skill.rules.md` `### Name the Output File`
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 
 # Conventions
 

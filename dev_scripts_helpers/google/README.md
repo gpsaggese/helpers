@@ -20,6 +20,7 @@ and Drive-URL-to-local-path conversion.
 | `from_gsheet.py`               | Download a Google Sheets tab and save it as a CSV file                          | Google Sheets      |
 | `gdrive_backup.py`             | List, back up, export, or import a Google Drive directory via `rclone`          | Backup & Sync      |
 | `sync_gdoc.py`                 | Compare Markdown files with the tabs of a Google Doc and update the tabs        | Google Docs        |
+| `sync_gsheet.py`               | Compare CSV files with the tabs of a Google Sheet and update the tabs           | Google Sheets      |
 | `to_gdoc.py`                   | Upload Markdown files to the tabs of a Google Doc                               | Google Docs        |
 | `to_gsheet.py`                 | Upload a CSV, TSV, or the tables of a markdown file to tabs of a Google Sheet   | Google Sheets      |
 | `to_local_dir.py`              | Convert a Google Drive URL to its local CloudStorage filesystem path            | Path Conversion    |
@@ -43,6 +44,7 @@ and Drive-URL-to-local-path conversion.
 ### What It Does
 
 - Uploads CSV file data to specified Google Sheets document tab
+- Keeps markers like `N/A`, `NA`, and `null` as text; only empty cells stay empty
 - Reads TSV or the tables of a markdown file with `--input_format tsv` or
   `--input_format markdown` (default: `csv`)
   - Extracts all the tables of a markdown document and ignores the rest of the
@@ -379,32 +381,35 @@ and Drive-URL-to-local-path conversion.
 
 ### What It Does
 
-- Downloads a tab with `from_gdoc.py` to `tmp.sync_gdoc.<name>.md`, in the dir of
-  the local file
-- Shows a local file that doesn't exist as empty, so no download is needed first
-- Prints the last modification time of the local file and of the Google Doc (the
-  time of the whole document)
-- If the files differ, decides the content of the local file:
-  - `--accept ours` keeps the local file
-  - `--accept theirs` overwrites the local file with the tab, without asking
-  - Without `--accept`, runs `vimdiff` to choose what to copy in the local file
-- After confirmation, replaces the tab with the local file using `to_gdoc.py`
-  - Never uploads an empty or missing local file
-- `--no_confirm` uploads without asking. It requires `--accept`, so `vimdiff`
-  is never run
-- Does not write the tab if the Google Doc changed after the download
-- With `--tabname _ALL_`, syncs all the tabs with the single file
-  `--input_file`
-  - Each level 1 heading of the file is a tab with that name, ignoring the case
-  - Each tab of the Google Doc must start with a level 1 heading equal to its
-    name and have no other one
-  - Joins the downloaded tabs in `tmp.sync_gdoc.<name>.md`, and decides the
-    content of the file as for a single tab
-  - After confirmation of each one, uploads the different and the new tabs
-  - Never deletes a tab
-  - Downloads the tabs in the dir `tmp.sync_gdoc.<name>/`
+- Works as `sync_gsheet.py`, with one Markdown file for each tab
+- Runs three phases, selected with `--action` (can be repeated; default: all)
+  - `download`: downloads all the tabs
+  - `compare`: decides the content of the local files
+  - `upload`: uploads the local files to the tabs
+- `compare` and `upload` without `download` use the tabs of the last download
+- Downloads all the tabs with `from_gdoc.py` to `tmp.sync_gdoc.<name>/`, in the
+  dir of the local files
   - Passes `--download_mode` to `from_gdoc.py`
-  - Requires the Google Docs API to be enabled
+- With `--tabname <name>` or `--use_tab_id`, syncs one tab with the Markdown file
+  `--input_file`
+- With `--tabname _ALL_`, `--input_file` is the prefix of the files
+  `<input_file without .md>.<ID>.<tab_name>.md`, matched to the tabs by name
+- Prints the status of each tab and the last modification times (Google stores
+  only the time of the whole document)
+- For each tab that is different, decides the content of the local file:
+  - `--accept ours` keeps the local file
+  - `--accept theirs` overwrites the local file with the tab and never writes the
+    Google Doc
+  - Without `--accept`, runs `vimdiff` with the downloaded tab read-only
+- After confirmation, replaces the tab with the local file using `to_gdoc.py`
+  - Only if the local file is different from the tab, since this removes the
+    images and the comment anchors of the tab
+  - Never uploads an empty or missing local file
+  - Never deletes a tab
+- `--no_confirm` uploads without asking. With `compare` it requires `--accept`
+- `--dry_run` only reports the differences
+- Does not write if the Google Doc changed after the download
+- Requires the Google Docs API to be enabled
 
 ### Examples
 
@@ -424,25 +429,6 @@ and Drive-URL-to-local-path conversion.
       --tabname _ALL_
   ```
 
-- Overwrite the local file with the tabs of the Google Doc and upload them:
-  ```bash
-  > sync_gdoc.py \
-      --input_file document.md \
-      --url "https://docs.google.com/document/d/ABC123/edit" \
-      --tabname _ALL_ \
-      --accept theirs
-  ```
-
-- Upload the local file without any question:
-  ```bash
-  > sync_gdoc.py \
-      --input_file document.md \
-      --url "https://docs.google.com/document/d/ABC123/edit" \
-      --tabname _ALL_ \
-      --accept ours \
-      --no_confirm
-  ```
-
 - Only report the differences with the tab in the URL:
   ```bash
   > sync_gdoc.py \
@@ -450,6 +436,83 @@ and Drive-URL-to-local-path conversion.
       --url "https://docs.google.com/document/d/ABC123/edit?tab=t.abc123" \
       --use_tab_id \
       --dry_run
+  ```
+
+- Merge the changes without uploading them:
+  ```bash
+  > sync_gdoc.py \
+      --input_file document.md \
+      --url "https://docs.google.com/document/d/ABC123/edit" \
+      --tabname _ALL_ \
+      --action download \
+      --action compare
+  ```
+
+## `sync_gsheet.py`
+
+### What It Does
+
+- Runs three phases, selected with `--action` (can be repeated; default: all)
+  - `download`: downloads all the tabs
+  - `compare`: decides the content of the local files
+  - `upload`: uploads the local files to the tabs
+- `compare` and `upload` without `download` use the tabs of the last download
+- Downloads all the tabs with `from_gsheet.py` to `tmp.sync_gsheet.<name>/`, in
+  the dir of the local files
+- With `--tabname <name>` or `--use_gid`, syncs one tab with the CSV file
+  `--input_file`
+- With `--tabname _ALL_`, `--input_file` is the prefix of the files
+  `<input_file without .csv>.<ID>.<tab_name>.csv`, matched to the tabs by name
+- Prints the status of each tab and the last modification times
+- For each tab that is different, decides the content of the local file:
+  - `--accept ours` keeps the local file
+  - `--accept theirs` overwrites the local file with the tab and never writes the
+    Google Sheet
+  - Without `--accept`, runs `vimdiff` with the downloaded tab read-only
+- After confirmation, replaces the tab with the local file using `to_gsheet.py`
+  - Only if the local file is different from the tab, since this removes the
+    formulas of the tab
+  - Never uploads an empty or missing local file
+  - Never deletes a tab
+- `--no_confirm` uploads without asking. With `compare` it requires `--accept`
+- `--dry_run` only reports the differences
+- Does not write if the Google Sheet changed after the download
+
+### Examples
+
+- Sync a file with a tab:
+  ```bash
+  > sync_gsheet.py \
+      --input_file data.csv \
+      --url "https://docs.google.com/spreadsheets/d/ABC123/edit" \
+      --tabname "My Tab"
+  ```
+
+- Sync all the tabs:
+  ```bash
+  > sync_gsheet.py \
+      --input_file data.csv \
+      --url "https://docs.google.com/spreadsheets/d/ABC123/edit" \
+      --tabname _ALL_
+  ```
+
+- Only report the differences:
+  ```bash
+  > sync_gsheet.py \
+      --input_file data.csv \
+      --url "https://docs.google.com/spreadsheets/d/ABC123/edit" \
+      --tabname _ALL_ \
+      --dry_run
+  ```
+
+- Merge the changes without uploading them:
+  ```bash
+  > sync_gsheet.py \
+      --input_file data.csv \
+      --url "https://docs.google.com/spreadsheets/d/ABC123/edit" \
+      --tabname _ALL_ \
+      --action download \
+      --action compare
   ```
 
 ## `create_google_drive_map.py`

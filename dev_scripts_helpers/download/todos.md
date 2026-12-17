@@ -85,3 +85,5 @@ cd '/Users/saggese/Library/CloudStorage/GoogleDrive-saggese@gmail.com/My Drive/H
 ### [ ] Increase number of bullet points
 
 ### [ ] Process also non HN articles
+
+# DONE

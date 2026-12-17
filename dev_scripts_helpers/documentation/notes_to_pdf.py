@@ -155,7 +155,9 @@ def _run_all(args: argparse.Namespace) -> None:
     action = "render_images"
     to_execute, actions = dshdlntpd.mark_action(action, actions)
     if to_execute:
-        file_name = dshdlntpd.render_images(file_name, prefix)
+        file_name = dshdlntpd.render_images(
+            file_name, prefix, use_host_tools=args.use_host_tools
+        )
     # - Run_pandoc
     action = "run_pandoc"
     to_execute, actions = dshdlntpd.mark_action(action, actions)

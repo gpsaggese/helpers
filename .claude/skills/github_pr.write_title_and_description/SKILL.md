@@ -72,7 +72,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [--in_place]"
 - Save it into `<PREFIX>.title.txt` in the current dir
   - `<PREFIX>` is `github_pr.write_title_and_description.<INPUT_REF>`
   - `<INPUT_REF>` is `PR<PR_NUM>`, or `<BRANCH_NAME>` if there is no PR, as in
-    `.claude/skills/skill.rules.md` `### Name the Output File`
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 - If the user has no issue, write no `<PREFIX>.title.txt` and no
   `<PREFIX>.command.sh`
   - Write the other files, and print the command for the user to create the issue
@@ -135,9 +135,10 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [--in_place]"
 
 - Do not change anything on GitHub, with or without `--in_place`
 - With `--in_place`, after writing the files, write `<PREFIX>.command.sh` with the
-  command of `dev_scripts_helpers/git/git_rename_rename.py`, and do not run it
+  command of `dev_scripts_helpers/git/git_branch_rename.py`, and do not run it
   - The script renames the branch to `<Repo>Task<NUM>_...`, locally and on
-    `origin`, titles the PR the same, and sets its description
+    `origin`, titles the PR the same unless its title was customized, and sets
+    its description
   - It reads the issue to build the name, and never creates or changes an issue
 - If there is a PR, read its current description
   ```bash
@@ -160,7 +161,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [--in_place]"
   cd <REPO_DIR>
 
   # Rename the branch and set the PR title and description.
-  git_rename_rename.py \
+  git_branch_rename.py \
       --branch_name <BRANCH_NAME> \
       --gh_issue_id <NUM> \
       --gh_pr_body_file <PREFIX>.description.md

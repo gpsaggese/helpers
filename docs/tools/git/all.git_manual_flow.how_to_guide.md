@@ -134,6 +134,8 @@
 #### `git_branch_copy`
 
 - Create a new branch with the same content as the current branch (squash merge)
+- `master` is always merged into the current branch first (unless
+  `--skip-git-merge-master`), and only then the new branch is created
 - Copy current branch to new auto-generated name
 
   ```bash
@@ -156,6 +158,10 @@
 
 - Rename current branch locally and remotely. If a PR exists, recreates it under the
   new name
+- Runs `git_branch_rename.py`, which requires a clean repo and a branch name that
+  follows the conventions
+- The new PR keeps the base, draft state, labels, reviewers, assignees, and custom
+  title of the old one
 - Rename current branch
 
   ```bash
@@ -591,7 +597,7 @@
   claude> /github_pr.write_title_and_description
   ```
 
-- Generate them, and the `git_rename_rename.py` command that renames the branch
+- Generate them, and the `git_branch_rename.py` command that renames the branch
   and sets the description on the PR
 
   ```bash

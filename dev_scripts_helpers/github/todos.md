@@ -184,3 +184,5 @@ Use an entire line red for ERROR and WARNING
 
 Use only the last part of `hdbg.py init_logger:1166` if it's too long so that the
 text is aligned
+
+# DONE

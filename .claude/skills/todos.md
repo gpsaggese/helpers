@@ -105,78 +105,6 @@ https://docs.github.com/en/pull-requests/get-started/about-stacked-prs
 - The tasks.md should be injected in the repo and updated as we go
 - It is deleted before the final merge
 
-### Personal notes on the flow
-
-- Create a list of tasks
-  ```
-  > rigtodo
-  > rigtodo . py --todo ai_gp | tee cfile
-  ```
-
-- Review the list of potential tasks
-  ```
-  > vic
-  ```
-- Split and do `open cfile`
-- Review the issues one by one
-- Make sure that `cfile` is the desired one
-
-- Improve
-  ```
-  # Create instr.md with the instructions
-  /task.criticize instr.md
-  ```
-
-- Create the list of CC tasks from the cfile
-  ```
-  claude> /coding.create_auto_todo cfile
-  ```
-- Review and edit `plan.todo_janitor.md`
-- This is the master list of what needs to be done
-
-#### Local flow
-
-- There are tasks that can / should be run **locally**
-  - E.g., run the local regressions, more control
-  - Use worktrees
-
-  ```
-  > git_create_issue_and_branch.py --gh_issue_title 'Implement TODOs' --gh_issue_body_file instr.md --create_worktree
-  > cd /Users/saggese/src/helpers1_worktree_1325; dev_scripts_helpers/thin_client/tmux.py --index 1325
-  ```
-
-- Enable CC to commit (needed for local dev)
-  src/helpers2/.claude/control_cc_commit.py
-  - TODO(gp): Need to overwrite local to allow, does it work
-
-- claude> Implement the GitHub instructions from gh issue view 1325
-
-- Commit after the first PR
-
-- Review
-
-- Run tests that were touched
-  ```
-  > i git_files --mode test_files --on-one-line --pbcopy
-  > pytest_log $(pbpaste)
-  #
-  > pytest_log $(i git_files --mode test_files --on-one-line --only-print-files | remove_escape_chars.py -i -)
-  ```
-
-- .claude/todo_janitor.template.md
-
-#### Cloud flow
-
-- Other tasks can be executed on **GitHub**
-
-  > git_create_issue_and_branch.py --gh_issue_title 'Implement TODOs' --gh_issue_body_file instr.md
-
-  Attach the Git branch and the PR to the issue using a gh comment
-
-  > gh pr comment
-
-  Assign the task to Claude to let it go using the GH actions or use the Desktop
-
 ### [ ] Create a worktree for subrepo
 
 - Create a worktree
@@ -272,3 +200,92 @@ Fix the output
 ### [ ] Support parallelizing PRs
 
 - Can it be done through a single CC instance?
+
+### [ ] Unify how skills and rules refer to md sections
+
+- **Type**: improvement
+- **Importance**: low
+- **Fix complexity**: medium
+- **Ready**: yes
+- **Description**:
+  - Skills and rules refer to a md section in 4 forms, and `## Anchors` in
+    `markdown.rules.md` does not say if `<path>#<anchor>` applies to agent files
+- **Solution**:
+  - Add the ``path `## Header` `` rule to `markdown.rules.md` and update the refs;
+    verify with ``git grep -E 'section (_?"|`#|$)' .claude``
+
+# ICEBOX
+
+### [ ] Personal notes on the flow
+
+- Create a list of tasks
+  ```
+  > rigtodo
+  > rigtodo . py --todo ai_gp | tee cfile
+  ```
+
+- Review the list of potential tasks
+  ```
+  > vic
+  ```
+- Split and do `open cfile`
+- Review the issues one by one
+- Make sure that `cfile` is the desired one
+
+- Improve
+  ```
+  # Create instr.md with the instructions
+  /task.criticize instr.md
+  ```
+
+- Create the list of CC tasks from the cfile
+  ```
+  claude> /task.create_specs_from_todos cfile
+  ```
+- Review and edit `task.create_specs_from_todos.cfile.md`
+- This is the master list of what needs to be done
+
+#### Local flow
+
+- There are tasks that can / should be run **locally**
+  - E.g., run the local regressions, more control
+  - Use worktrees
+
+  ```
+  > git_create_issue_and_branch.py --gh_issue_title 'Implement TODOs' --gh_issue_body_file instr.md --create_worktree
+  > cd /Users/saggese/src/helpers1_worktree_1325; dev_scripts_helpers/thin_client/tmux.py --index 1325
+  ```
+
+- Enable CC to commit (needed for local dev)
+  src/helpers2/.claude/control_cc_commit.py
+  - TODO(gp): Need to overwrite local to allow, does it work
+
+- claude> Implement the GitHub instructions from gh issue view 1325
+
+- Commit after the first PR
+
+- Review
+
+- Run tests that were touched
+  ```
+  > i git_files --mode test_files --on-one-line --pbcopy
+  > pytest_log $(pbpaste)
+  #
+  > pytest_log $(i git_files --mode test_files --on-one-line --only-print-files | remove_escape_chars.py -i -)
+  ```
+
+- .claude/todo_janitor.template.md
+
+#### Cloud flow
+
+- Other tasks can be executed on **GitHub**
+
+  > git_create_issue_and_branch.py --gh_issue_title 'Implement TODOs' --gh_issue_body_file instr.md
+
+  Attach the Git branch and the PR to the issue using a gh comment
+
+  > gh pr comment
+
+  Assign the task to Claude to let it go using the GH actions or use the Desktop
+
+# DONE

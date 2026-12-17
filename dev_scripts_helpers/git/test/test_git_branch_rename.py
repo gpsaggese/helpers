@@ -1,11 +1,11 @@
 """
-Tests for `git_rename_rename.py`.
+Tests for `git_branch_rename.py`.
 
 The tests use a real Git repo with a local `origin`, and fake only GitHub.
 
 Import as:
 
-import dev_scripts_helpers.git.test.test_git_rename_rename as dsggttgigrr
+import dev_scripts_helpers.git.test.test_git_branch_rename as dsggttgigrr
 """
 
 import contextlib
@@ -18,7 +18,7 @@ import helpers.hsystem as hsystem
 import helpers.hunit_test as hunitest
 import helpers.lib_tasks.lib_tasks_gh as hltltagh
 
-import dev_scripts_helpers.git.git_rename_rename as dsggigrr
+import dev_scripts_helpers.git.git_branch_rename as dsggigrr
 
 # pylint: disable=protected-access
 
@@ -67,32 +67,36 @@ def _create_repo(scratch_dir: str) -> str:
     return repo_dir
 
 
-def _get_old_pr() -> Dict[str, Any]:
+def _get_old_pr(*, title: str = "gp_20") -> Dict[str, Any]:
     """
     Build the open PR of the branch to rename.
 
+    :param title: PR title, by default not customized
     :return: PR info as returned by `_get_open_pr()`
     """
     pr = {
         "number": 7,
         "url": "https://github.com/org/repo/pull/7",
+        "title": title,
         "body": "Old description",
         "isDraft": True,
         "isCrossRepository": False,
         "baseRefName": "master",
         "labels": [{"name": "bug"}],
+        "reviewRequests": [{"login": "reviewer1"}, {"slug": "org/team"}],
         "assignees": [{"login": "me"}],
     }
     return pr
 
 
 @contextlib.contextmanager
-def _fake_github(old_branch: str, gh_cmds: List[str]):
+def _fake_github(old_branch: str, gh_cmds: List[str], *, title: str = "gp_20"):
     """
     Run Git commands for real and record the `gh` commands without running them.
 
     :param old_branch: branch with an open PR
     :param gh_cmds: list that each `gh` command is appended to
+    :param title: title of the open PR
     """
     run = dsggigrr._run
 
@@ -104,7 +108,7 @@ def _fake_github(old_branch: str, gh_cmds: List[str]):
 
     def _get_open_pr(dir_name: str, branch_name: str) -> Dict[str, Any]:
         _ = dir_name
-        return _get_old_pr() if branch_name == old_branch else {}
+        return _get_old_pr(title=title) if branch_name == old_branch else {}
 
     with (
         umock.patch.object(dsggigrr, "_run", side_effect=_run),
@@ -231,6 +235,47 @@ class Test__add_issue_ref(hunitest.TestCase):
 
 
 # #############################################################################
+# Test__get_pr_title
+# #############################################################################
+
+
+class Test__get_pr_title(hunitest.TestCase):
+    """
+    Test `_get_pr_title()`.
+    """
+
+    def helper(self, pr: Dict[str, Any], expected: str) -> None:
+        """
+        Check the title of the PR after renaming `gp_20`.
+
+        :param pr: PR of the branch
+        :param expected: expected title
+        """
+        # Run test.
+        actual = dsggigrr._get_pr_title([pr], ["gp_20"], _NEW_NAME)
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test that a title equal to the old branch name is replaced.
+        """
+        self.helper(_get_old_pr(), _NEW_NAME)
+
+    def test2(self) -> None:
+        """
+        Test that a custom title is kept.
+        """
+        self.helper(_get_old_pr(title="Custom title"), "Custom title")
+
+    def test3(self) -> None:
+        """
+        Test a branch without a PR.
+        """
+        self.helper({}, _NEW_NAME)
+
+
+# #############################################################################
 # Test__rename_in_repo
 # #############################################################################
 
@@ -268,7 +313,11 @@ class Test__rename_in_repo(hunitest.TestCase):
         self.assertEqual(len(gh_cmds), 2)
         self.assertTrue(gh_cmds[0].startswith("gh pr create"))
         self.assertIn(f"--title {_NEW_NAME}", gh_cmds[0])
-        self.assertIn("--draft --label bug --assignee me", gh_cmds[0])
+        self.assertIn(
+            "--draft --label bug --assignee me --reviewer reviewer1 "
+            "--reviewer org/team",
+            gh_cmds[0],
+        )
         self.assertTrue(gh_cmds[1].startswith("gh pr close 7"))
 
     def test2(self) -> None:
@@ -286,6 +335,18 @@ class Test__rename_in_repo(hunitest.TestCase):
             )
         # Check outputs.
         self.assertEqual(_git(repo_dir, "for-each-ref"), expected)
+
+    def test3(self) -> None:
+        """
+        Test that a custom title is carried over to the new PR.
+        """
+        repo_dir = _create_repo(self.get_scratch_space())
+        gh_cmds: List[str] = []
+        # Run test.
+        with _fake_github("gp_20", gh_cmds, title="Custom title"):
+            dsggigrr._rename_in_repo(repo_dir, "gp_20", _NEW_NAME)
+        # Check outputs.
+        self.assertIn("--title 'Custom title'", gh_cmds[0])
 
 
 # #############################################################################

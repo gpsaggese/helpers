@@ -25,9 +25,8 @@ argument-hint: "<NOTEBOOK>"
   headers
 
 ## Sync with Jupytext
-- Sync the paired `.py` file with Jupytext following the conventions in
-  `# Code Architecture and Responsibility` -> `## Utilities vs. Notebook
-  Responsibilities` in `.claude/skills/notebook.rules.md`
+- At the end, sync the paired `.py` file, following
+  `.claude/skills/notebook.rules.md` `## Sync the Paired Python File`
 
 # Conventions
 - Follow the notebook conventions in `.claude/skills/notebook.rules.md`

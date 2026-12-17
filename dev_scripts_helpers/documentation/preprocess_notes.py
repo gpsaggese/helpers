@@ -852,7 +852,7 @@ def _transform_lines(
         ) and has_math_delimiters
         if output_format == "latex" or not should_skip_for_typst:
             line = hmarkdo.process_color_commands(
-                line, output_format=output_format
+                line, output_format=output_format, skip_inline_math=True
             )
         # 7) Process question (skip if inside a fenced code block, so a
         # `* Title`-looking line that is really literal example text inside

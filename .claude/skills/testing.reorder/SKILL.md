@@ -42,23 +42,9 @@ argument-hint: "<TEST_FILE>"
   class Test_test2(...)
   ```
 
-### Preserve Behavior Exactly
-- Do not modify functionality, logic, signatures, control flow, side effects, or
-  semantics
-- The resulting code must behave identically to the original
-
-### Move Code Only
-- The refactor must be structural only
-- Allowed changes:
-  - Reordering functions
-  - Adding section headers
-  - Renaming internal/private functions consistently
-- Disallowed changes:
-  - Rewriting logic
-  - Simplifying implementations
-  - Changing APIs
-  - Changing imports unnecessarily
-  - Modifying formatting beyond what is required for reorganization
+### Preserve Behavior
+- Follow `.claude/skills/coding.rules.md` `## Reorganize Code Without Changing
+  Behavior`
 
 ## Implement the Plan
 - Implement the plan by moving the code without changing it

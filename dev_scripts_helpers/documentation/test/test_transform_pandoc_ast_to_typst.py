@@ -1416,6 +1416,26 @@ class Test_ColorTransformer(hunitest.TestCase):
         self.assertEqual(transformer.stats["math_nodes_processed"], 1)
         self.assertEqual(transformer.stats["formulas_transformed"], 1)
 
+    def test_math_node_with_color_shorthand(self) -> None:
+        r"""
+        Test that a color shorthand like `\violet{x}` is converted.
+        """
+        # Prepare inputs.
+        transformer = dshdtpatt.ColorTransformer()
+        node = {
+            "t": "Math",
+            "c": ["DisplayMath", r"\violet{x + y}"],
+        }
+        # Prepare outputs.
+        expected = {
+            "t": "RawInline",
+            "c": ["typst", '$ #text(fill: rgb("#8B00FF"))[$x + y$] $'],
+        }
+        # Run test.
+        result = transformer.process_math_node(node)
+        # Check outputs.
+        self.assert_equal(str(result), str(expected))
+
     def test_math_node_without_color(self) -> None:
         r"""
         Test Math node without color commands remains unchanged.

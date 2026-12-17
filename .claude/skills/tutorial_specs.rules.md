@@ -207,7 +207,8 @@ and the `README.md` tracking table
 
 - `Project name`: the tool name, e.g., `AWS_Glue`
 - `Link`: the link to `{MSML610,DATA605}/<Tool>_Project_Description.md`
-  - Encode spaces as `%20` in the link
+  - Write it per
+    `.claude/skills/markdown.rules.md` section _"Links to Files and Dirs"_
 - `Status`: a new proposal gets `01.draft` until a human reviews its specs and
   moves it to `02.ready`, when it can be assigned
 - `Result`: the dir in `class_project/{msml610,data605}/<Session>/projects/`

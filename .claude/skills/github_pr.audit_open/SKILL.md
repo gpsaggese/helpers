@@ -99,7 +99,7 @@ argument-hint: "[<REPO>...] [--author <LOGIN>|@me]"
 
 - Format the output following `.claude/skills/markdown.rules.md` and
   `.claude/skills/text.rules.md`
-- Name the output file following `.claude/skills/skill.rules.md`
+- Name the output file following `.claude/skills/skill_runtime.rules.md`
   `## Generated File Naming`
 
 # Constraints

@@ -4,12 +4,11 @@ Import as:
 import helpers.lib_tasks.lib_tasks_git as hltltagi
 """
 
-import json
 import logging
 import os
 import shlex
 import stat
-from typing import Any, Dict, List, Optional
+from typing import Any, List
 
 import tqdm
 from invoke.tasks import task
@@ -718,124 +717,40 @@ def git_branch_delete_merged(ctx, confirm_delete=True, dry_run=False):  # type: 
     hltltaut.run(ctx, cmd, dry_run=dry_run)
 
 
-def _get_open_pr_info(branch_name: str) -> Optional[Dict[str, Any]]:
-    """
-    Return info about the open PR whose head is `branch_name`.
-
-    :param branch_name: name of the branch to look up the PR for
-    :return: PR info (number, title, body, ...) or `None` if there is
-        no open PR for `branch_name`
-    """
-    cmd = (
-        f"gh pr view {branch_name} --json "
-        "number,title,body,isDraft,labels,assignees,reviewRequests,state"
-    )
-    rc, txt = hsystem.system_to_string(cmd, abort_on_error=False)
-    if rc != 0:
-        # No PR (open or otherwise) is associated with this branch.
-        return None
-    pr_info: Dict[str, Any] = json.loads(txt)
-    if pr_info["state"] != "OPEN":
-        # A merged or already-closed PR is not something to carry forward.
-        return None
-    return pr_info
-
-
 @task
 def git_branch_rename(ctx, new_branch_name, dry_run=False):  # type: ignore
     """
-    Rename current branch both locally and remotely.
+    Rename the current branch locally and remotely, and recreate its open PR.
 
-    If an open PR exists for the current branch and its title still matches the
-    branch name (i.e., it was not customized), the PR is recreated under the new
-    branch name, since GitHub always closes a PR once its head branch is deleted
-    and there is no way to migrate an existing PR to a differently-named branch.
+    This runs `git_branch_rename.py`, which requires a clean repo and a branch
+    name following the conventions. It loses no commit, copies the base, draft
+    state, labels, reviewers, assignees, and custom title of the PR to the new
+    one, and can be repeated after a failure. A branch without an open PR does
+    not get one.
 
-    :param dry_run: if True, log the commands without executing them and
-        skip the confirmation prompt and PR recreation
+    :param new_branch_name: new name of the branch
+    :param dry_run: log the commands without running them, even if the repo is
+        not clean
     """
-    hltltaut.report_task(txt=hprint.to_str("dry_run"))
-    old_branch_name = hgit.get_branch_name(".")
+    hltltaut.report_task(txt=hprint.to_str("new_branch_name dry_run"))
     # Ensure new branch name is actually different to avoid no-op rename.
     hdbg.dassert_ne(
-        old_branch_name,
+        hgit.get_branch_name("."),
         new_branch_name,
         "New branch name must be different from current branch name",
     )
-    if not dry_run:
-        msg = (
-            f"Do you want to rename the current branch '{old_branch_name}' "
-            f"to '{new_branch_name}'"
-        )
-        hsystem.query_yes_no(msg, abort_on_no=True)
-    # Look up the PR before touching anything, since deleting the old
-    # remote branch below auto-closes it. Only PRs whose title still
-    # matches the branch name are carried over, to avoid clobbering a
-    # title the user customized on purpose.
-    pr_info = _get_open_pr_info(old_branch_name)
-    if pr_info is not None and pr_info["title"] != old_branch_name:
-        _LOG.warning(
-            "PR #%s for '%s' has a custom title '%s': skipping PR rename",
-            pr_info["number"],
-            old_branch_name,
-            pr_info["title"],
-        )
-        pr_info = None
-    # https://stackoverflow.com/questions/30590083
-    # Rename the local branch to the new name.
-    # > git branch -m <old_name> <new_name>
-    cmd = f"git branch -m {new_branch_name}"
-    hltltaut.run(ctx, cmd, dry_run=dry_run)
-    # Delete the old branch on remote. This auto-closes the PR captured in
-    # `pr_info` above, if any, since GitHub always closes a PR when its
-    # head branch is deleted.
-    # > git push <remote> --delete <old_name>
-    cmd = f"git push origin --delete {old_branch_name}"
-    hltltaut.run(ctx, cmd, dry_run=dry_run)
-    # Prevent Git from using the old name when pushing in the next step.
-    # Otherwise, Git will use the old upstream name instead of <new_name>.
-    # > git branch --unset-upstream <new_name>
-    cmd = f"git branch --unset-upstream {new_branch_name}"
-    hltltaut.run(ctx, cmd, dry_run=dry_run)
-    # Push the new branch to remote.
-    # > git push <remote> <new_name>
-    cmd = f"git push origin {new_branch_name}"
-    hltltaut.run(ctx, cmd, dry_run=dry_run)
-    # Reset the upstream branch for the new_name local branch.
-    # > git push <remote> -u <new_name>
-    cmd = f"git push origin -u {new_branch_name}"
-    hltltaut.run(ctx, cmd, dry_run=dry_run)
-    # Recreate the PR under the new branch name, carrying over its body,
-    # draft status, labels, reviewers, and assignees, and point back to it
-    # from the old (now closed) PR.
-    if pr_info is not None:
-        if dry_run:
-            _LOG.warning(
-                "Skipping PR recreation for '%s' (dry run)", new_branch_name
-            )
-        else:
-            labels = ",".join(label["name"] for label in pr_info["labels"])
-            reviewers = ",".join(
-                reviewer["login"] for reviewer in pr_info["reviewRequests"]
-            )
-            assignees = ",".join(
-                assignee["login"] for assignee in pr_info["assignees"]
-            )
-            hltltagh.gh_create_pr(
-                ctx,
-                body=pr_info["body"],
-                draft=pr_info["isDraft"],
-                title=new_branch_name,
-                reviewer=reviewers,
-                labels=labels,
-                assignee=assignees,
-            )
-            cmd = (
-                f"gh pr comment {pr_info['number']} "
-                f"--body \"Renamed to '{new_branch_name}': see the new PR.\""
-            )
-            hltltaut.run(ctx, cmd)
-    print("Done" if not dry_run else "Done (dry run)")
+    script_path = hsystem.find_file_in_repo("git_branch_rename.py")
+    cmd = [
+        str(script_path),
+        f"--new_name {shlex.quote(new_branch_name)}",
+        "--no_create_pr",
+    ]
+    if dry_run:
+        # A dry run changes nothing, so it does not need a clean repo.
+        cmd.extend(["--dry_run", "--no_abort_if_not_clean"])
+    cmd = " ".join(cmd)
+    # Use a pty since the script asks for confirmation.
+    hltltaut.run(ctx, cmd, pty=True)
 
 
 @task
@@ -898,12 +813,16 @@ def git_branch_copy(  # type: ignore
     """
     Create a new branch with the same content of the current branch.
 
+    In both modes, `master` is merged into the current branch first (unless
+    `skip_git_merge_master` is set), and only then the new branch is created.
+
     With `branch_mode="copy"`, the untracked files are staged with
     `git_add_all_untracked()`, so they are copied too, except for the scratch
     files (i.e., `tmp.*` and `*.log`).
 
     :param new_branch_name: name for the new branch
-    :param skip_git_merge_master: skip merging master into current branch
+    :param skip_git_merge_master: skip merging master into current branch (by
+        default `master` is always merged first, in both modes)
     :param use_patch: apply patching instead of merging
     :param check_branch_name: enforce branch naming convention like
         `{Amp,...}TaskXYZ_...`
@@ -918,7 +837,9 @@ def git_branch_copy(  # type: ignore
         in its own git dir)
     :param dry_run: if True, log the commands without executing them
     :param branch_mode: how to create the new branch
-        - 'copy' (default): create it from `master` and squash-merge the
+        - 'copy' (default): merge `master` into the current branch (only if
+          it is a fast-forward, otherwise abort; the merge is not committed),
+          then create the new branch from `master` and squash-merge the
           current branch into it, leaving the changes uncommitted
         - 'branch': merge `master` into the current branch (committing and
           pushing the merge and the untracked files), then create the new

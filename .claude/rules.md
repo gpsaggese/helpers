@@ -40,6 +40,9 @@ Based on the files that you need to operate, read and follow the corresponding r
 ## Agent Skills
 
 - For skills you MUST follow instructions in `.claude/skills/skill.rules.md`
+- For a running skill (output files, plans, `--only_plan`, `--no_confirm`),
+  follow the sections of `.claude/skills/skill_runtime.rules.md` that the skill
+  points to
 
 ## AI Instructions
 
@@ -48,8 +51,8 @@ Based on the files that you need to operate, read and follow the corresponding r
 
 ## Workflows
 
-- For a doc that says how to chain skills to reach a goal, or the reference of
-  its skills and files, you MUST follow:
+- For a doc that says how to chain skills to reach a goal, the reference of its
+  skills and files, or the explanation of its design, you MUST follow:
   - The rules `.claude/skills/workflow.rules.md`
   - The template `.claude/templates/workflow.template.md`
 
@@ -78,8 +81,8 @@ Based on the files that you need to operate, read and follow the corresponding r
 
 ## TODO Files
 
-- For a TODO / task queue file organized by execution stage (e.g.,
-  `todo_queue.md`) you MUST follow `.claude/skills/todo.rules.md`
+- For a TODO file organized by execution stage (`<dir>/todos.md`) you MUST follow
+  `.claude/skills/todo.rules.md`
 
 ## Git
 
@@ -257,6 +260,12 @@ Based on the files that you need to operate, read and follow the corresponding r
 - For creating slides (i.e., files with a `txt` extension) you MUST follow
   instructions in `.claude/skills/slides.rules.md` and the template
   `.claude/templates/slides.template.md`
+
+## VC Pitch
+
+- For writing a VC pitch deck you MUST follow:
+  - The rules `.claude/skills/vc_pitch.rules.md`
+  - The template `.claude/templates/vc_pitch_slides.template.md`
 
 ## Latex
 

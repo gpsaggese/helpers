@@ -94,6 +94,8 @@ claude> /book.incorporate_content ~/Library/CloudStorage/GoogleDrive-saggese@gma
 
 ## lint_text.py (BACKLOG)
 
+### [ ] Add a typst preprocessing stage for citations
+
 - Add a preprocessing stage for typst that handles the citation
   ```
   George Box's observation that #emph[all models are wrong, but some are useful] #cite(
@@ -362,3 +364,5 @@ after each first level bullet to control how the slide is generated
   \scriptsize -> RawInline("tex", ...) in the AST
   instead of
   \scriptsize `#text(size: 0.8em)[`{=typst}_Judea Pearl (2013)_`]`{=typst}
+
+# DONE

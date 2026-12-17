@@ -22,3 +22,5 @@ https://github.com/gpsaggese/gpsaggese.github.io/blob/master/data605/book/Lesson
   claude> Execute /Users/saggese/src/notes1/book_proposals/prompt.book_chapter.create_typst_from_slides.md on msml610/lectures_source/${FILE}.txt
   claude> Execute /Users/saggese/src/notes1/book_proposals/prompt.book_chapter.update_from_slides.md on msml610/lectures_source/${FILE}.txt
   ```
+
+# DONE

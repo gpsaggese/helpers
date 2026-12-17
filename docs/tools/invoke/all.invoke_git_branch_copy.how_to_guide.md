@@ -36,9 +36,12 @@
 ## Workflow Explanation
 
 - The workflow executes the following operations:
+  - Merges the latest changes from `master` into the current branch before
+    creating the new branch, in both modes
+    - This is always the first step, unless `--skip-git-merge-master` is passed
+    - In `copy` mode it must be a fast-forward, otherwise the workflow aborts,
+      and the merge is not committed
   - Cleans up untracked files in the working directory
-  - Optionally merges the latest changes from `master` before creating the new
-    branch
   - Creates and switches to a new branch
     - Automatically generates a suitable branch name if not explicitly provided
     - Validates the new branch name according to established naming conventions,
@@ -52,6 +55,8 @@
 - `--branch-mode` selects how the new branch is created
   - `copy` (default): the workflow above
   - `branch`: create the new branch from the current branch, keeping its commits
+- In both modes `master` is merged into the current branch first, and only then
+  the new branch is created (a copy or a branch)
 - Use `branch` to merge the whole current branch (e.g., `gp`) into `master`, then
   merge `master` back
 

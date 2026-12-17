@@ -22,7 +22,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [PR<PLAN_NUM>]"
   `## Get the Local Code of the PR`
 
 ## Select the Content of the Child PR
-- `<INPUT_REF>` is `<SRC>`, as in `.claude/skills/skill.rules.md`
+- `<INPUT_REF>` is `<SRC>`, as in `.claude/skills/skill_runtime.rules.md`
   `### Name the Output File`
   - `<PREFIX>` is `github_pr.create_child.<INPUT_REF>`
   - `<SPLIT_PREFIX>` is `github_pr.split_branch.<INPUT_REF>`
@@ -47,7 +47,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [PR<PLAN_NUM>]"
 
 ## Keep the Plan Updated
 - If `<SPLIT_PREFIX>.md` exists, update it per
-  `.claude/skills/plan.rules.md` section "Keep the Plan Updated"
+  `.claude/skills/skill_runtime.rules.md` section "Keep the Plan Updated"
   - Mark the selected PR `[.]`, since this skill does not build the PR
   - Note under it the created files and the non-obvious choices
 

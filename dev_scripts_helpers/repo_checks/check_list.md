@@ -162,7 +162,7 @@
   (`--action body_sections`)
 - **Fix**: Add the missing sections to the body, following the template
   `.claude/templates/github_pr_description.template.md`
-- **Rule**: `policies/pr_process.how_to_guide.md`, `## 9. Open the PR`
+- **Rule**: `research_policies/pr_process.how_to_guide.md`, `## 9. Open the PR`
 
 ### `CHK2.5`: Last body line is the Claude Code statement
 
@@ -176,7 +176,7 @@
   (`--action body_last_line`)
 - **Fix**: Review every change, then add the statement as the last line of the body,
   as written in the rule below
-- **Rule**: `policies/pr_process.how_to_guide.md`, `## 9. Open the PR`
+- **Rule**: `research_policies/pr_process.how_to_guide.md`, `## 9. Open the PR`
 
 ## CHK3: PR Assignment and Commits
 

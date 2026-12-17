@@ -1,69 +1,73 @@
 ---
-description: Reorganize todo_queue.md .md so every H2 topic matches ALL TOPICS and every H3 task sits under the right topic, keeping its H1 stage
+description: Reorganize every todos.md so tasks are under stages and topics are uniform
 model: haiku
 argument-hint: "(no arguments)"
 ---
 
 # Goal
 
-- Align the H2 topic headers in `todo_queue.md` with the canonical list in
-  `todo_queue.md`'s `# ALL TOPICS` section
-- Fold in stray H2 topics: add them to `# ALL TOPICS` in the right place, or merge
-  them into an existing topic
-- Move each H3 task under the correct H2 topic, without moving it out of its H1
-  stage
+- Give each `<dir>/todos.md` its levels: H1 stage, optional H2 topic, H3 task
+- Align the H2 topic headers of each file
+- Merge duplicate or overlapping topics, and keep each topic in a single file
+- Move each H3 task that is under the wrong H2 topic to the correct one, without
+  moving it out of its H1 stage
 - Normalize every H3 task header to carry a checkbox marker, without changing
   markers that already exist
 
 # References
 
-- `.claude/skills/todo.rules.md`: defines the H1 stage / H2 topic / H3 task
-  organization and the `# ALL TOPICS` master list
+- `.claude/skills/todo.rules.md`: defines the H1 stage / optional H2 topic / H3 task
+  organization and section "TODO Files"
 
 # Workflow
 
 ## Load the Conventions
 
 - Read `.claude/skills/todo.rules.md`
-- Read `todo_queue.md`'s `# ALL TOPICS` section; record the ordered list of
-  `## <Topic>` headers. The `// <group>` comments mark group boundaries, not topics
-- Run the pass once per file: `todo_queue.md`, then each component `<dir>/todos.md`
-  found in the repo (`find . -name todos.md`). A component file has no
-  `# ALL TOPICS`: match its H2 topics against the one in `todo_queue.md`
+- Find every `<dir>/todos.md` in the repo (`find . -name todos.md`)
+- Record the bare topics of the H2 headers of each file, in order of first
+  appearance
 
-## Reconcile the Topic Taxonomy
+## Fix the Header Levels
 
-- For every other H1 stage in `todo_queue.md` (`IN PROGRESS`, `HIGH PRIORITY`,
-  `BACKLOG`, `ICEBOX`, ...) list its H2 headers
-- For each H2 header, check whether it matches (case-insensitively) an ALL TOPICS
-  entry
-  - Match -> keep it, using the exact ALL TOPICS spelling as the canonical header
-  - No match -> decide:
-    - If it clearly restates or overlaps an existing ALL TOPICS entry (e.g. "Build &
-      Infrastructure" vs "Build is green"), merge: rename its header to the existing
-      entry and fold its tasks under that topic
-    - If it is a genuinely new topic, add it to `# ALL TOPICS` under the closest
-      matching `// <group>` comment (or a new group if none fits), then keep it as
-      its own H2
-    - Placeholder headers with no descriptive name (e.g. `## ?`) are never kept:
-      classify every task under them individually by content instead of by header
-  - Do not guess on an ambiguous case: list it and ask the user to pick the merge
-    target or a new topic before proceeding
-- Apply merges and additions to `# ALL TOPICS` first, so the rest of the pass
-  has one final taxonomy to file tasks against
+- Apply `.claude/skills/todo.rules.md` section "Header Levels"
+  - A marked header at H1 or H2 (e.g., `# [x] Task9`) is a task: demote it to H3,
+    and demote the headers in its body by the same number of levels
+  - An H1 that is not a stage and has no marker (e.g., `# Book springer`) is a
+    topic: turn it into `## <Topic> (<Stage>)`
+  - Put a task with no stage under `# DONE` if it is marked `[x]`, under `# BACKLOG`
+    otherwise
+  - Leave a task with no topic as it is: do not add one
+- Add `# BACKLOG` and `# DONE` to a file that lacks them
+- Show the user the proposed changes and wait for confirmation before you
+  restructure a file
 
-## File Every H3 Task Under the Correct Topic
+## Reconcile the Topics
 
-- Within each H1 stage/section, for every H3 task:
-  - Determine its topic from the enclosing (now-canonical) H2 header
-  - If the task's content clearly belongs to a different ALL TOPICS entry than its
+- In each file, compare the H2 headers of all the stages
+  - For the same topic with a different case or spelling, use one spelling
+  - If a topic clearly restates or overlaps another one of the file (e.g. "Build &
+    Infrastructure" vs "Build is green"), merge: rename its header and fold its tasks
+    under that topic
+  - Placeholder headers with no descriptive name (e.g. `## ?`) are never kept:
+    move each of their tasks under a topic that fits, or leave it with no topic
+  - Otherwise keep it as its own H2
+- A topic found in two `todos.md` files belongs to the file in the dir of its code:
+  ask the user before moving its tasks there
+- Do not guess on an ambiguous case: list it and ask the user before proceeding
+
+## File Tasks Under the Correct Topic
+
+- Within each H1 stage/section, for every H3 task under an H2 topic:
+  - Determine its topic from the enclosing H2 header
+  - If the task's content clearly belongs to a different topic of the file than its
     current header, move the task block there instead
   - Move only within the same H1 stage: never move a task from `BACKLOG` into
     `HIGH PRIORITY` as part of this reorg
-  - Order the H2 headers within each H1 stage/section to match `# ALL TOPICS`'s
-    order; drop any header left with zero tasks after moves
+  - Order the H2 headers within each H1 stage/section by the topic order of the file;
+    drop any header left with zero tasks after moves
 - Keep every moved task block (title, checkbox marker, body) byte-for-byte unchanged
-  except for its position
+  except for its position and header level
 
 ## Normalize Task Checkboxes
 
@@ -77,18 +81,18 @@ argument-hint: "(no arguments)"
 
 ## Report
 
-- List every topic merge and every new topic added to `# ALL TOPICS`
+- List every topic merge and every topic moved between files
 - List every task moved, as `<Title> (<file>, <H1 stage>): <old H2> -> <new H2>`
 - List every checkbox added, as `<Title> (<file>)`
 
 # Verification
 
-- [ ] Every H2 header remaining in `todo_queue.md` (outside `# ALL TOPICS`)
-      matches an entry in `# ALL TOPICS`
+- [ ] Every H1 is a stage, every H2 a topic, and every task an H3
+- [ ] No topic was added to a task that had none
+- [ ] Every file has `# BACKLOG` and `# DONE`
+- [ ] Each topic has one spelling and appears in only one `todos.md`
 - [ ] No H2 header is left with zero H3 tasks under it
-- [ ] Every H3 task still sits under the same H1 stage/section it started in
+- [ ] Every task that started under a stage still sits under it
 - [ ] Every H3 task header carries a `[ ]`, `[x]`, or `[.]` marker; markers that
       existed before the reorg are unchanged
-- [ ] Task content (title, body) is unchanged aside from its position
-- [ ] `# ALL TOPICS` order/grouping is preserved, except for additions made
-      during this pass
+- [ ] Task content (title, body) is unchanged aside from position and header level

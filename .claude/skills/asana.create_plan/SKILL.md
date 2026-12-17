@@ -21,7 +21,7 @@ argument-hint: "<QUERY>|<FILE> [--project <PROJECT>]..."
   notes
 - `--project <PROJECT>`: URL or name of a project, repeated for two or more
   - Default: the projects that the query names, else the default projects in
-    `prompts/config.md` `## Project to Asana Board Mapping`
+    `my_info.md` `## Project to Asana Board Mapping`
 
 # Rules
 
@@ -49,7 +49,7 @@ argument-hint: "<QUERY>|<FILE> [--project <PROJECT>]..."
 
 ## Resolve the Projects
 
-- Read `prompts/config.md`, as in `.claude/skills/asana.rules.md`
+- Read `my_info.md`, as in `.claude/skills/asana.rules.md`
   `# Repository Settings`
 - Read the mapping file, as in `## Project to Asana Board Mapping`
 - Load the Asana tools with `ToolSearch` if their schemas are not available
@@ -63,8 +63,7 @@ argument-hint: "<QUERY>|<FILE> [--project <PROJECT>]..."
 ## Read the Board
 
 - List the tasks and the sub-tasks of each project with `get_tasks`
-  - Request
-    `name,notes,assignee.name,due_on,completed,custom_fields,num_subtasks,permalink_url`
+  - Request the fields of `.claude/skills/asana.rules.md` `## Task Fields`
   - Follow the pagination until all the tasks are read
 - Read the comments with `get_task_stories` of the tasks that the query selects
 
@@ -96,7 +95,7 @@ argument-hint: "<QUERY>|<FILE> [--project <PROJECT>]..."
 
 - Create `asana.create_plan.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<QUERY>` or `<FILE>`, as in
-    `.claude/skills/skill.rules.md` `### Name the Output File`
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
   - If the file has `Status: pending approval`, ask the user before you replace
     it
 - Follow the template `.claude/templates/asana_plan.template.md`, with these
@@ -127,7 +126,7 @@ argument-hint: "<QUERY>|<FILE> [--project <PROJECT>]..."
 
 # Constraints
 
-- Make no Asana write call: `asana.apply_tasks` is the only skill that writes
+- Make no Asana write call: `asana.apply_tasks` applies the plan
 - Do not send messages or edit documents
 - Never plan the deletion of a task or a comment
 - Never guess an assignee, a reviewer, a company, or a deadline

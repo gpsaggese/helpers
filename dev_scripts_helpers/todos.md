@@ -17,3 +17,5 @@
 
 - use_sudo is a property of the machine
   - Make use_sudo = None and then deduce it from the config
+
+# DONE

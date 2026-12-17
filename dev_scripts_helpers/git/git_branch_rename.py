@@ -6,8 +6,9 @@ PR, and set the description of the PR.
 
 The name comes from an existing GitHub issue of this repo (`--gh_issue_id`),
 or is given as is with `--new_name`, e.g., for an issue of another repo. The
-local branch, the remote branch, and the PR title get that name. The issue is
-only read: the script never creates or changes it.
+local branch and the remote branch get that name. So does the PR title, unless it
+was customized, i.e., it differs from the name of the branch. The issue is only
+read: the script never creates or changes it.
 
 The description (`--gh_pr_body` or `--gh_pr_body_file`) is set on the PR and on
 the local branch (`git config branch.<name>.description`): Git has no
@@ -15,8 +16,8 @@ description for a remote branch. Without it, the current PR description is kept.
 
 GitHub can't change the head branch of a PR, and closes the PR when that branch
 is renamed. So a renamed branch with an open PR gets a new PR, with the same
-base, draft state, labels, and assignees, and the old PR is closed with a link to
-the new one. Comments and reviews stay on the old PR.
+base, draft state, labels, reviewers, and assignees, and the old PR is closed
+with a link to the new one. Comments and reviews stay on the old PR.
 
 The directory of a worktree and the tmux session named after the old branch are
 not renamed.
@@ -26,23 +27,23 @@ A run that failed half-way can be repeated: the steps already done are skipped.
 # Usage Example
 
 - Rename the current branch after an issue:
-> git_rename_rename.py --gh_issue_id 123
+> git_branch_rename.py --gh_issue_id 123
 
 - Show what would be done without doing it:
-> git_rename_rename.py --gh_issue_id 123 --dry_run
+> git_branch_rename.py --gh_issue_id 123 --dry_run
 
 - Set the description from a file:
-> git_rename_rename.py --gh_issue_id 123 --gh_pr_body_file description.md
+> git_branch_rename.py --gh_issue_id 123 --gh_pr_body_file description.md
 
 - Name the branch after an issue of another repo:
-> git_rename_rename.py --new_name UmdTask244_gp_scratch
+> git_branch_rename.py --new_name UmdTask244_gp_scratch
 
 - Rename a branch that is not checked out, adding a suffix to the name:
-> git_rename_rename.py --branch_name gp_20 --gh_issue_id 123 --suffix 2
+> git_branch_rename.py --branch_name gp_20 --gh_issue_id 123 --suffix 2
 
 Import as:
 
-import dev_scripts_helpers.git.git_rename_rename as dsggigrr
+import dev_scripts_helpers.git.git_branch_rename as dsggigrr
 """
 
 import argparse
@@ -206,15 +207,17 @@ def _get_open_pr(dir_name: str, branch_name: str) -> Dict[str, Any]:
     :return: PR info, or `{}` if there is no PR
         ```
         {'number': 12, 'url': 'https://github.com/org/repo/pull/12',
-         'body': '...', 'isDraft': True, 'isCrossRepository': False,
-         'baseRefName': 'master', 'labels': [], 'assignees': []}
+         'title': '...', 'body': '...', 'isDraft': True,
+         'isCrossRepository': False, 'baseRefName': 'master', 'labels': [],
+         'reviewRequests': [], 'assignees': []}
         ```
     """
     pr: Dict[str, Any] = {}
     if branch_name == "":
         return pr
     fields = (
-        "number,url,body,isDraft,isCrossRepository,baseRefName,labels,assignees"
+        "number,url,title,body,isDraft,isCrossRepository,baseRefName,labels,"
+        "reviewRequests,assignees"
     )
     cmd = (
         f"gh pr list --head {shlex.quote(branch_name)} --state open "
@@ -258,9 +261,31 @@ def _add_issue_ref(body: str, issue_ref: str) -> str:
     return body
 
 
+def _get_pr_title(
+    prs: List[Dict[str, Any]], old_names: List[str], new_name: str
+) -> str:
+    """
+    Return the title of the PR of the renamed branch.
+
+    A title that is not a name of the branch was customized, so it is kept.
+
+    :param prs: PRs of the branch, in order of precedence, `{}` if missing
+    :param old_names: old local and remote names of the branch
+    :param new_name: new name of the branch
+    :return: PR title
+    """
+    branch_names = ["", new_name, *old_names]
+    custom_titles = [
+        pr["title"] for pr in prs if pr.get("title", "") not in branch_names
+    ]
+    title = custom_titles[0] if custom_titles else new_name
+    return title
+
+
 def _create_pr(
     dir_name: str,
     branch_name: str,
+    title: str,
     old_pr: Dict[str, Any],
     body_file: str,
     *,
@@ -271,8 +296,9 @@ def _create_pr(
 
     :param dir_name: directory of the repo
     :param branch_name: head branch of the PR
-    :param old_pr: PR to replace, whose base, draft state, labels, and assignees
-        are copied, or `{}` for a draft PR against `master`
+    :param title: title of the PR
+    :param old_pr: PR to replace, whose base, draft state, labels, reviewers,
+        and assignees are copied, or `{}` for a draft PR against `master`
     :param body_file: file with the PR description
     :param dry_run: log the command without running it
     :return: URL of the new PR
@@ -281,7 +307,7 @@ def _create_pr(
         "gh pr create",
         f"--head {shlex.quote(branch_name)}",
         f"--base {shlex.quote(old_pr.get('baseRefName', 'master'))}",
-        f"--title {shlex.quote(branch_name)}",
+        f"--title {shlex.quote(title)}",
         f"--body-file {shlex.quote(body_file)}",
     ]
     if old_pr.get("isDraft", True):
@@ -294,6 +320,10 @@ def _create_pr(
         f"--assignee {shlex.quote(assignee['login'])}"
         for assignee in old_pr.get("assignees", [])
     )
+    for reviewer in old_pr.get("reviewRequests", []):
+        # A user has a `login`, a team has a `slug`, i.e., `<org>/<team>`.
+        name = reviewer.get("login") or reviewer["slug"]
+        cmd.append(f"--reviewer {shlex.quote(name)}")
     output = _run(dir_name, " ".join(cmd), dry_run=dry_run)
     url = "<new PR>"
     if not dry_run:
@@ -328,7 +358,8 @@ def _rename_in_repo(
 
     :param dir_name: directory of the repo
     :param branch_name: local branch to rename
-    :param new_name: new name of the branch and title of the PR
+    :param new_name: new name of the branch, and title of the PR unless it was
+        customized
     :param body: new description, or "" to keep the one of the PR
     :param issue_ref: reference to the issue added to the description, or ""
     :param create_pr: create a draft PR for a branch without one
@@ -344,7 +375,7 @@ def _rename_in_repo(
     if issue_ref:
         pr_body = _add_issue_ref(pr_body, issue_ref)
     body_file = os.path.join(
-        tempfile.gettempdir(), "tmp.git_rename_rename.pr_body.md"
+        tempfile.gettempdir(), "tmp.git_branch_rename.pr_body.md"
     )
     hio.to_file(body_file, pr_body)
     # Push the branch under the new name.
@@ -355,17 +386,21 @@ def _rename_in_repo(
             f"git push origin {shlex.quote(refspec)}",
             dry_run=dry_run,
         )
-    # Set the title and the description of the PR.
+    # Set the title and the description of the PR. `old_pr` comes first, since a
+    # failed run can leave a new PR behind.
+    title = _get_pr_title(
+        [old_pr, new_pr], [branch_name, remote_branch], new_name
+    )
     new_url = new_pr.get("url", "")
     if new_pr:
         cmd = (
-            f"gh pr edit {new_pr['number']} --title {shlex.quote(new_name)} "
+            f"gh pr edit {new_pr['number']} --title {shlex.quote(title)} "
             f"--body-file {shlex.quote(body_file)}"
         )
         _run(dir_name, cmd, dry_run=dry_run)
     elif old_pr or create_pr:
         new_url = _create_pr(
-            dir_name, new_name, old_pr, body_file, dry_run=dry_run
+            dir_name, new_name, title, old_pr, body_file, dry_run=dry_run
         )
     # Remove the old PR and remote branch.
     if old_pr:
@@ -527,8 +562,9 @@ def _parse() -> argparse.ArgumentParser:
         "--new_name",
         type=str,
         default="",
-        help="Full branch and PR title, for an issue of another repo; no issue "
-        "reference is added to the description",
+        help="Full branch name, also used as PR title unless it was customized, "
+        "e.g., for an issue of another repo; no issue reference is added to the "
+        "description",
     )
     body_group = parser.add_mutually_exclusive_group()
     body_group.add_argument(

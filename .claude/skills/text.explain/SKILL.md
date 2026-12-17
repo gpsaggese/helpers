@@ -36,7 +36,7 @@ argument-hint: "<TEXT>"
 - Do not print the explanation on screen
 - Write `text.explain.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<TEXT>`, as in
-    `.claude/skills/skill.rules.md` `### Name the Output File`
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
   - If the file exists, do not read it. Overwrite it
 
 # Verification

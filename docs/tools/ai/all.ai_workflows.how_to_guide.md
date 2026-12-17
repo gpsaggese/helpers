@@ -77,7 +77,7 @@
   - `tutorial_in_60_mins`: Hands-on "Learn X in 60 Minutes" tutorials
   - `tutorial_specs`: Proposals for tutorials and the class projects using them
   - `typst`: Typst chapter and slide conventions
-  - `workflow`: How-to guides and references of skills run in sequence
+  - `workflow`: How-to guide, reference, and explanation of skills run in sequence
 
 ### Skills
 - A **skill** is a specific, actionable task organized under a topic (e.g.,
@@ -373,7 +373,7 @@
   - It fixes also the other instances of the same TODO in the file
   - It removes a TODO only if it was implemented
   - If it cannot do it, it leaves the TODO and adds a comment with the reason
-- Review the diff and run the unit tests of the file
+- Review the diff and run the checks for the file type, e.g., unit tests for code
 - To fix a single TODO, pass the `rig --todo` output line instead of the file
   ```text
   claude> /todo.ai_gp <file>:<line>:# TODO(ai_gp): ...
@@ -390,7 +390,8 @@
   - Alternatively, run `/todo.annotate_with_ai <file>`
     - It annotates the file, asks you to commit, and then runs
       `/todo.ai_gp` after you confirm
-    - Test files also get the `testing.rules.md` rules
+    - It works on any file type, with the rules that `.claude/rules.md` maps to
+      the type
 - Read the TODOs and delete the ones you disagree with
 - Commit, then implement the remaining ones with `/todo.ai_gp <file>`
 
@@ -644,6 +645,8 @@
     The PR flow with small PRs and the `github_pr.*` skills
   - [`docs/documentation_meta/all.where_to_add_material.explanation.md`](/docs/documentation_meta/all.where_to_add_material.explanation.md):
     Where a fact goes: skill, rule file, how-to guide, or blog
+  - [`docs/documentation_meta/all.workflows.explanation.md`](/docs/documentation_meta/all.workflows.explanation.md):
+    Why workflows of skills are documented as they are
   - [`linters2/cc_lint.README.md`](/linters2/cc_lint.README.md): Full reference for
     `cc_lint.py`
   - [`dev_scripts_helpers/system_tools/mdm.README.md`](/dev_scripts_helpers/system_tools/mdm.README.md):
