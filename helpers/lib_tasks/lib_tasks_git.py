@@ -813,12 +813,16 @@ def git_branch_copy(  # type: ignore
     """
     Create a new branch with the same content of the current branch.
 
+    In both modes, `master` is merged into the current branch first (unless
+    `skip_git_merge_master` is set), and only then the new branch is created.
+
     With `branch_mode="copy"`, the untracked files are staged with
     `git_add_all_untracked()`, so they are copied too, except for the scratch
     files (i.e., `tmp.*` and `*.log`).
 
     :param new_branch_name: name for the new branch
-    :param skip_git_merge_master: skip merging master into current branch
+    :param skip_git_merge_master: skip merging master into current branch (by
+        default `master` is always merged first, in both modes)
     :param use_patch: apply patching instead of merging
     :param check_branch_name: enforce branch naming convention like
         `{Amp,...}TaskXYZ_...`
@@ -833,7 +837,9 @@ def git_branch_copy(  # type: ignore
         in its own git dir)
     :param dry_run: if True, log the commands without executing them
     :param branch_mode: how to create the new branch
-        - 'copy' (default): create it from `master` and squash-merge the
+        - 'copy' (default): merge `master` into the current branch (only if
+          it is a fast-forward, otherwise abort; the merge is not committed),
+          then create the new branch from `master` and squash-merge the
           current branch into it, leaving the changes uncommitted
         - 'branch': merge `master` into the current branch (committing and
           pushing the merge and the untracked files), then create the new
