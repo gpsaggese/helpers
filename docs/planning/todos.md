@@ -229,7 +229,7 @@ based on rules.md
     the `## Task` header of `.claude/rules.md`, and "What Is a Task" in the guide
   - Updated the references in helpers (skills, rules, docs, templates, `specs/`,
     `dev_scripts_helpers/repo_checks/`) and in the including `umd_classes` repo
-    (`book_AI_Software_Engineering/`, `website/`, `research/`, `policies/`)
+    (`book_AI_Software_Engineering/`, `website/`, `research/`, `research_policies/`)
     - The output file `auto_task.restack.md` is now `task.restack.md`
     - The tmp logs of `github_pr.pass_local_tests` are now `tmp.task.*.log`
     - `book_map.md`: the `task.*` rows moved to keep the skill table sorted

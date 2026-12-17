@@ -210,7 +210,7 @@ Is there something that is not compatible with the workflow rules?
 - [`blog_publishing`](/website/blog_publishing.how_to_guide.md): the links to
   `pr_process.how_to_guide.md` and `FAQ.md` do not resolve
   - The first file is in
-    [`policies/`](/policies/pr_process.how_to_guide.md)
+    [`research_policies/`](/research_policies/pr_process.how_to_guide.md)
 - [`book_scripts/README.md`](/book_scripts/README.md): names
   `extract_toc_from_text.py`, which does not exist
 
