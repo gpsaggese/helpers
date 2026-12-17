@@ -1,3 +1,8 @@
+# helpers-1.7.0
+- 2026-12-02
+- First dev image on `ghcr.io/gpsaggese/helpers` (`linux/amd64`, `linux/arm64`),
+  rebuilt with every package resolved again (HelpersTask1481)
+
 # helpers-1.6.1
 - 2026-08-10
 - Remove all the packages needed for linter

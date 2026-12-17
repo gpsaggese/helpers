@@ -16,6 +16,7 @@ import helpers.hdbg as hdbg
 import helpers.henv as henv
 import helpers.hgit as hgit
 import helpers.hsystem as hsystem
+import helpers.lib_tasks.lib_tasks_docker as hltltado
 import helpers.lib_tasks.lib_tasks_utils as hlitauti
 
 _LOG = logging.getLogger(__name__)
@@ -34,9 +35,8 @@ def print_setup(ctx):  # type: ignore
     """
     hlitauti.report_task()
     _ = ctx
-    var_names = "CSFY_ECR_BASE_PATH BASE_IMAGE".split()
-    for v in var_names:
-        print(f"{v}={hlitauti.get_default_param(v)}")
+    print(f"REGISTRY_BASE_PATH={hltltado.get_registry_base_path()}")
+    print(f"BASE_IMAGE={hlitauti.get_default_param('BASE_IMAGE')}")
 
 
 @task
