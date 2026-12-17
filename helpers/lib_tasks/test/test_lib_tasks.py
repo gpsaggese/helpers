@@ -16,6 +16,7 @@ import helpers.hserver as hserver
 import helpers.hsystem as hsystem
 import helpers.hunit_test as hunitest
 import helpers.lib_tasks as hlibtask
+import helpers.lib_tasks.lib_tasks_docker as hltltado
 import helpers.lib_tasks.lib_tasks_gh as hlitagh
 import helpers.lib_tasks.lib_tasks_utils as hlitauti
 
@@ -27,11 +28,10 @@ def _get_default_params() -> Dict[str, str]:
     Get fake params pointing to a different image so we can test the code
     without affecting the official images.
     """
-    ecr_base_path = os.environ["CSFY_ECR_BASE_PATH"]
+    registry_base_path = hltltado.get_registry_base_path()
     default_params = {
-        "CSFY_ECR_BASE_PATH": ecr_base_path,
         "BASE_IMAGE": "amp_test",
-        "HELPERS_IMAGE_PROD": f"{ecr_base_path}/helpers:prod",
+        "HELPERS_IMAGE_PROD": f"{registry_base_path}/helpers:prod",
     }
     return default_params
 
@@ -104,7 +104,7 @@ class _CheckDryRunTestCase(hunitest.TestCase):
         """
         ctx = _build_mock_context_returning_ok()
         # pylint: disable=exec-used
-        exec(f"hlibtask.{target}")
+        exec(f"hlibtask.{target}")  # noqa: S102
         # pylint: enable=exec-used
         # Check the outcome.
         if check:
@@ -145,12 +145,10 @@ class TestDryRunTasks1(hunitest.TestCase):
         # after CmampTask570 is fixed.
         cmd = f"SKIP_VERSION_CHECK=1 invoke {opts} {target} | grep -v INFO | grep -v '>>ENV<<:'"
         _, actual = hsystem.system_to_string(cmd)
-        #
         actual = hprint.remove_non_printable_chars(actual)
         # docker_ps: sudo=False
         regex = r"# \S+:"
         actual = hprint.filter_text(regex, actual)
-        #
         regex = r"(WARN|INFO)\s+hcache_simple.py"
         actual = hprint.filter_text(regex, actual)
         # Filter out `no module` warnings.
@@ -400,7 +398,6 @@ class TestDryRunTasks2(_LibTasksTestCase, _CheckDryRunTestCase):
     def test_git_branch_files(self) -> None:
         # This test needs a reference to Git master branch.
         hgit.fetch_origin_master_if_needed()
-        #
         target = "git_branch_files(ctx)"
         self._check_output(target)
 
@@ -516,6 +513,29 @@ class TestDryRunTasks2(_LibTasksTestCase, _CheckDryRunTestCase):
 # - docker_stats
 # - traceback (with checked in file)
 # - lint
+
+
+# #############################################################################
+# Test_invoke_list1
+# #############################################################################
+
+
+class Test_invoke_list1(hunitest.TestCase):
+    """
+    Test that `tasks.py` loads with no `CSFY_ECR_BASE_PATH`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that `invoke --list` succeeds without the removed env var.
+        """
+        # Prepare inputs.
+        cmd = "env -u CSFY_ECR_BASE_PATH invoke --list"
+        # Run test.
+        rc, actual = hsystem.system_to_string(cmd, abort_on_error=False)
+        # Check outputs.
+        self.assertEqual(rc, 0, actual)
+        self.assertIn("docker_pull", actual)
 
 
 # #############################################################################

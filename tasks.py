@@ -1,5 +1,4 @@
 import logging
-import os
 from typing import Any
 
 import helpers.repo_config_utils as hrecouti
@@ -181,10 +180,6 @@ _LOG = logging.getLogger(__name__)
 # #############################################################################
 
 
-# TODO(gp): Move it to lib_tasks.
-ECR_BASE_PATH = os.environ["CSFY_ECR_BASE_PATH"]
-
-
 def _run_qa_tests(ctx: Any, stage: str, version: str) -> bool:
     """
     Run QA tests to verify that the invoke tasks are working properly.
@@ -204,9 +199,6 @@ def _run_qa_tests(ctx: Any, stage: str, version: str) -> bool:
 
 
 default_params = {
-    # TODO(Nikola): Remove prefix after everything is cleaned.
-    #   Currently there are a lot dependencies on prefix.
-    "CSFY_ECR_BASE_PATH": ECR_BASE_PATH,
     # When testing a change to the build system in a branch you can use a different
     # image, e.g., `XYZ_tmp` to not interfere with the prod system.
     # "BASE_IMAGE": "amp_tmp",

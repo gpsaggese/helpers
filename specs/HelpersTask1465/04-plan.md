@@ -61,11 +61,14 @@
 - The themes run in the order of
   [`D4`](/specs/HelpersTask1465/03-decisions.md#d4-order-the-themes-as-build-rename-uv-aws)
 - `v0.1` Build green: the fast and slow test workflows pass on `master`, with no AWS
-  account, and pull the dev image from `ghcr.io/gpsaggese/`
+  account, and pull the dev image from `ghcr.io/gpsaggese/`, which
+  `repo_config.yaml` names as the only registry
   - [ ] `PR_B1`
   - [ ] `PR_B2`
   - [ ] `PR_B3`
   - [ ] `PR_B4`
+  - [ ] `PR_A2`, moved from `v0.4` per
+    [`D32`](/specs/HelpersTask1465/03-decisions.md#d32-move-pr_a2-to-v01-and-list-only-ghcr)
 - `v0.2` No Causify names: `invoke --list` works in a shell with no `CSFY_*` env var,
   no `CSFY_*`, `AM_*`, or `CK_*` name is left, and the Causify grep returns only the
   kept matches
@@ -82,7 +85,6 @@
   and no ECR registry, no company cloud value is hardcoded, and the including repo
   picks the services
   - [ ] `PR_A1`
-  - [ ] `PR_A2`
   - [ ] `PR_A3`
   - [ ] `PR_A5`
   - [ ] `PR_A6`
@@ -290,6 +292,7 @@
   pull with no cloud credentials (`I5`); each test that still fails has an issue
 - **Requirements**: [`R1`](/specs/HelpersTask1465/01-prd.md#r1-ci-runs-without-aws),
   [`R2`](/specs/HelpersTask1465/01-prd.md#r2-ci-is-green-on-master)
+- **Spec**: [`06-spec.PR_B1.md`](/specs/HelpersTask1465/06-spec.PR_B1.md)
 - **Depends on**: none
 - **Complexity**: low
 
@@ -312,9 +315,11 @@
 ### `PR_B3`: [ ] Fix the Gitleaks scan
 
 - **Background**:
-  - [`gitleaks.yml`](/.github/workflows/gitleaks.yml) fails since 2026-11-27, and
-    the last success was on 2026-11-26
-  - The cause is not diagnosed: the log ends after the `gitleaks detect` command
+  - Every scheduled run of [`gitleaks.yml`](/.github/workflows/gitleaks.yml) on
+    record (200) fails with `Leaks detected`; the push and PR runs pass, since they
+    scan only the new commits
+  - A local full-history scan of `master` with gitleaks `v8.30.1` and the repo config
+    finds 0 leaks, while CI runs `GITLEAKS_VERSION: latest` (checked on 2026-12-02)
 - **Changes**:
   - Run `gitleaks detect` on `master` and find the finding or the error
   - If the finding is a real secret, rotate the secret first, then remove it
@@ -338,13 +343,19 @@
   - `ghcr.io/gpsaggese/` has no container package until the step before `PR_B1`
   - `docker_tag_push_dev_image` in
     [`lib_tasks_docker_release.py`](/helpers/lib_tasks/lib_tasks_docker_release.py)
-    pushes only to `aws_ecr.ck` (the default) and `dockerhub.causify`
+    already pushes to `container_registry_info.ghcr` of `repo_config.yaml`, with the
+    default targets `ghcr,ecr`; the multi-arch flow pushes only to `aws_ecr.ck` and
+    `dockerhub.causify`
   - The "Dev image build and test" and "Dev image release" workflows are disabled;
     the last build, on 2026-03-16, failed
 - **Changes**:
-  - Add a GHCR target to `docker_tag_push_dev_image` and `docker_login`, and select
-    it in the `repo_config.yaml` of `helpers`, not as a default in the code, per
+  - List only `ghcr: ghcr.io/gpsaggese` in the `repo_config.yaml` of `helpers`, and
+    no registry as a default in the code, per
     [`D30`](/specs/HelpersTask1465/03-decisions.md#d30-name-the-default-registry-only-in-repo_configyaml)
+    and
+    [`D32`](/specs/HelpersTask1465/03-decisions.md#d32-move-pr_a2-to-v01-and-list-only-ghcr)
+  - `docker_tag_push_dev_image` pushes to the registries that `repo_config.yaml`
+    lists, instead of `ghcr,ecr`
   - Replace the hardcoded `ghcr.io/causify-ai` and `-u gpsaggese` of
     `common_linter.yml` with values of the repo that runs the workflow (`I4`)
   - Take the GHCR path from the repo owner instead of `ghcr.io/causify-ai`, per
@@ -352,19 +363,61 @@
   - Build the dev image and push `dev` and `dev-<version>` to
     `ghcr.io/gpsaggese/helpers`
   - Turn the two dev image workflows back on, with `packages: write`
-  - Point CI and `docker_pull` to the new path
+  - `invoke docker_pull` on a laptop moves to `PR_A2`
 - **Unit tests**:
-  - The image name built from the repo owner and the target registry
-  - The target registry is read from `repo_config.yaml`
+  - The target registries are read from `repo_config.yaml`
   - A missing registry key fails with a message that names the key
-- **Result**: CI and developers use an image that the repo owner controls
+- **Result**: CI publishes the image to a registry that the repo owner controls
 - **Acceptance**:
-  - `invoke docker_pull` pulls `ghcr.io/gpsaggese/helpers:dev`
-  - The fast tests pass with the new image as with the old one
+  - The "Dev image release" workflow pushes `dev` and `dev-<version>` to
+    `ghcr.io/gpsaggese/helpers`
+  - The fast tests pass in CI with the new image
 - **Requirements**:
   [`R3`](/specs/HelpersTask1465/01-prd.md#r3-images-in-the-repo-owner-registry)
+- **Spec**: [`06-spec.PR_B4.md`](/specs/HelpersTask1465/06-spec.PR_B4.md)
 - **Depends on**: `PR_B1`
 - **Complexity**: medium
+
+### `PR_A2`: [ ] Let the including repo pick the container registry
+
+- **Background**:
+  - `get_container_registry_url()` defaults to `ecr`
+  - `docker_tag_push_dev_image` has the targets `aws_ecr.ck` and `dockerhub.causify`
+  - [`lib_tasks_docker_release.py`](/helpers/lib_tasks/lib_tasks_docker_release.py)
+    hardcodes two ECR account URLs for the prod image
+  - `configure_specific_project()` of `thin_client_utils.sh` hardcodes an ECR
+    account URL, an AWS profile, and an S3 bucket
+- **Changes**:
+  - Keep the ECR, GHCR, and Docker Hub support, with the ECR login of
+    `invoke docker_login`
+  - Read the default registry and the URL or namespace of each registry from
+    `repo_config.yaml`
+  - Remove the default `ecr` of `get_container_registry_url()` and
+    `_DEFAULT_TARGET_REGISTRY`, per
+    [`D30`](/specs/HelpersTask1465/03-decisions.md#d30-name-the-default-registry-only-in-repo_configyaml)
+  - Put the registries behind one interface, so that a new one needs no change in the
+    callers (`I2`)
+  - Rename the targets to `ecr`, `ghcr`, and `dockerhub`
+  - Remove the hardcoded ECR account URLs from the code, the docs, and the test
+    outcomes (`PR_B4` removes the ECR URL from `repo_config.yaml`)
+  - Read the image path from `repo_config.yaml` instead of the `CSFY_ECR_BASE_PATH`
+    env var, and remove the env var, per
+    [`D32`](/specs/HelpersTask1465/03-decisions.md#d32-move-pr_a2-to-v01-and-list-only-ghcr)
+    - This is the registry part of `PR_R1`: `tasks.py` no longer reads the env var
+      at import time
+  - Rename the `ECR_BASE_PATH` build arg of `prod.Dockerfile` to a name that fits
+    any registry
+- **Unit tests**: `test_lib_tasks_docker_release.py` for each of the three
+  registries, and for a missing key
+- **Result**: the including repo picks the registry in `repo_config.yaml`
+- **Acceptance**: in a shell with no `CSFY_ECR_BASE_PATH`, `invoke docker_pull`
+  pulls `ghcr.io/gpsaggese/helpers:dev`
+- **Requirements**:
+  [`R3`](/specs/HelpersTask1465/01-prd.md#r3-images-in-the-repo-owner-registry),
+  [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-required-cloud-account)
+- **Spec**: [`06-spec.PR_A2.md`](/specs/HelpersTask1465/06-spec.PR_A2.md)
+- **Depends on**: `PR_B4`
+- **Complexity**: high, since it touches about 20 files
 
 ## v0.2: No Causify Names
 
@@ -377,15 +430,16 @@
   - [`tasks.py`](/tasks.py) imports `oms.lib_tasks_binance`, CK trading code, when it
     exists
 - **Changes**:
-  - Read the registry from `repo_config.yaml`, and fail with a clear message only in
-    the tasks that need it, per `ARCH4.1`
+  - The registry part moved to `PR_A2`, per
+    [`D32`](/specs/HelpersTask1465/03-decisions.md#d32-move-pr_a2-to-v01-and-list-only-ghcr):
+    check that no other env var is read at import time
   - Remove the `oms.lib_tasks_binance` import block
 - **Unit tests**: `invoke --list` succeeds in a subprocess with an empty environment,
   except `PATH` and `HOME` (`I4`)
 - **Result**: a new contributor runs `invoke --list` without setting any env var
 - **Requirements**:
   [`R7`](/specs/HelpersTask1465/01-prd.md#r7-invoke-works-without-company-env-vars)
-- **Depends on**: `PR_B4`
+- **Depends on**: `PR_A2`
 - **Complexity**: low
 
 ### `PR_R2`: [ ] Rename the CSFY, AM, and CK env vars to HELPERS
@@ -566,39 +620,6 @@
 - **Requirements**:
   [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-required-cloud-account)
 - **Depends on**: `PR_R4`
-- **Complexity**: medium
-
-### `PR_A2`: [ ] Let the including repo pick the container registry
-
-- **Background**:
-  - `get_container_registry_url()` defaults to `ecr`
-  - `docker_tag_push_dev_image` has the targets `aws_ecr.ck` and `dockerhub.causify`
-  - [`lib_tasks_docker_release.py`](/helpers/lib_tasks/lib_tasks_docker_release.py)
-    hardcodes two ECR account URLs for the prod image
-  - `configure_specific_project()` of `thin_client_utils.sh` hardcodes an ECR
-    account URL, an AWS profile, and an S3 bucket
-- **Changes**:
-  - Keep the ECR, GHCR, and Docker Hub support, with the ECR login of
-    `invoke docker_login`
-  - Read the default registry and the URL or namespace of each registry from
-    `repo_config.yaml`
-  - Remove the default `ecr` of `get_container_registry_url()` and
-    `_DEFAULT_TARGET_REGISTRY`, per
-    [`D30`](/specs/HelpersTask1465/03-decisions.md#d30-name-the-default-registry-only-in-repo_configyaml)
-  - Put the registries behind one interface, so that a new one needs no change in the
-    callers (`I2`)
-  - Rename the targets to `ecr`, `ghcr`, and `dockerhub`
-  - Remove the ECR URL from the `repo_config.yaml` of `helpers` and the hardcoded
-    account URLs from the code, the docs, and the test outcomes
-  - Replace the `HELPERS_ECR_BASE_PATH` env var and the `ECR_BASE_PATH` build arg of
-    `prod.Dockerfile` with names that fit any registry
-- **Unit tests**: `test_lib_tasks_docker_release.py` for each of the three
-  registries, and for a missing key
-- **Result**: the including repo picks the registry in `repo_config.yaml`
-- **Requirements**:
-  [`R3`](/specs/HelpersTask1465/01-prd.md#r3-images-in-the-repo-owner-registry),
-  [`R8`](/specs/HelpersTask1465/01-prd.md#r8-no-required-cloud-account)
-- **Depends on**: `PR_B4`, `PR_R1`
 - **Complexity**: medium
 
 ### `PR_A3`: [ ] Remove the company values from the ECS and Airflow tasks

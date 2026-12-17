@@ -54,7 +54,7 @@ def _get_docker_exec(sudo: bool) -> str:
 # ////////////////////////////////////////////////////////////////////////////
 
 
-@functools.lru_cache()
+@functools.lru_cache
 def _get_aws_cli_version() -> int:
     # > aws --version
     # aws-cli/1.19.49 Python/3.7.6 Darwin/19.6.0 botocore/1.20.49
@@ -70,6 +70,23 @@ def _get_aws_cli_version() -> int:
     major_version = int(m.group(2))
     _LOG.debug("major_version=%s", major_version)
     return major_version
+
+
+def get_registry_base_path(registry: str = "") -> str:
+    """
+    Return the base path of a container registry of `repo_config.yaml`.
+
+    E.g., `ghcr.io/gpsaggese` for `container_registry_info: {ghcr: ghcr.io/gpsaggese}`.
+
+    :param registry: name of the registry (e.g., `ghcr`, `ecr`); empty for the
+        first registry of `container_registry_info`
+    :return: the base path of the registry
+    """
+    repo_config = hrecouti.get_repo_config()
+    if not registry:
+        registry = repo_config.get_default_container_registry()
+    base_path = repo_config.get_container_registry_url(registry)
+    return base_path
 
 
 def _check_docker_login(repo_name: str) -> bool:
@@ -88,7 +105,7 @@ def _check_docker_login(repo_name: str) -> bool:
     #         },
     # ```
     _LOG.debug("json_data=%s", json_data)
-    is_logged = any(repo_name in val for val in json_data["auths"].keys())
+    is_logged = any(repo_name in val for val in json_data["auths"])
     return is_logged
 
 
@@ -145,11 +162,7 @@ def _docker_login_ecr() -> None:
     if major_version == 1:
         cmd = f"eval $(aws ecr get-login --profile {profile} --no-include-email --region {region})"
     elif major_version == 2:
-        if profile == "ck":
-            env_var = "CSFY_ECR_BASE_PATH"
-        else:
-            env_var = f"{profile.upper()}_ECR_BASE_PATH"
-        ecr_base_path = hltltaut.get_default_param(env_var)
+        ecr_base_path = get_registry_base_path(registry="ecr")
         # TODO(Nikola): Remove `_get_aws_cli_version()` and use only `aws ecr get-login-password`
         #  as it is present in both versions of `awscli`.
         cmd = (
@@ -158,7 +171,7 @@ def _docker_login_ecr() -> None:
             f"https://{ecr_base_path}"
         )
     else:
-        NotImplementedError(
+        raise NotImplementedError(
             f"Docker login for awscli v{major_version} is not implemented!"
         )
     # TODO(Grisha): fix properly. We pass `ctx` despite the fact that we do not
@@ -167,15 +180,42 @@ def _docker_login_ecr() -> None:
     hsystem.system(cmd, suppress_output=False)
 
 
+def _docker_login_ghcr() -> None:
+    """
+    Log in to the GitHub Container Registry.
+
+    The token is `GITHUB_TOKEN` when it is set (e.g., in GitHub Actions), else
+    the token of `gh auth login`. The token needs `write:packages` to push.
+    """
+    hltltaut.report_task()
+    host = get_registry_base_path(registry="ghcr").split("/")[0]
+    # The shell expands the token, so that it is not in the logged command.
+    if os.environ.get("GITHUB_TOKEN", ""):
+        user = os.environ.get("GITHUB_ACTOR", "") or "$(gh api user --jq .login)"
+        cmd = (
+            f'echo "$GITHUB_TOKEN" | docker login {host} -u {user} '
+            "--password-stdin"
+        )
+    else:
+        cmd = (
+            f"gh auth token | docker login {host} "
+            "-u $(gh api user --jq .login) --password-stdin"
+        )
+    hsystem.system(cmd, suppress_output=False)
+
+
 @task
-def docker_login(ctx, target_registry="aws_ecr.ck"):  # type: ignore
+def docker_login(ctx, target_registry=""):  # type: ignore
     """
     Log in the target registry and skip if we are in kaizenflow.
 
     :param ctx: invoke context
-    :param target_registry: target Docker image registry to log in to
-        - "dockerhub.causify": public Causify Docker image registry
-        - "aws_ecr.ck": private AWS CK ECR
+    :param target_registry: name of a registry of `container_registry_info` in
+        `repo_config.yaml`, whose kind is the name
+        - "ecr": AWS ECR
+        - "ghcr": GitHub Container Registry
+        - "dockerhub": Docker Hub
+        - "": the first registry of `container_registry_info`
     """
     _ = ctx
     hltltaut.report_task()
@@ -189,12 +229,22 @@ def docker_login(ctx, target_registry="aws_ecr.ck"):  # type: ignore
         return
     # We run everything using `hsystem.system(...)` but `ctx` is needed
     # to make the function work as an invoke target.
-    if target_registry == "aws_ecr.ck":
-        _docker_login_ecr()
-    elif target_registry == "dockerhub.causify":
-        _docker_login_dockerhub()
-    else:
-        raise ValueError(f"Invalid Docker image registry='{target_registry}'")
+    if not target_registry:
+        target_registry = (
+            hrecouti.get_repo_config().get_default_container_registry()
+        )
+    login_funcs = {
+        "ecr": _docker_login_ecr,
+        "ghcr": _docker_login_ghcr,
+        "dockerhub": _docker_login_dockerhub,
+    }
+    hdbg.dassert_in(
+        target_registry,
+        login_funcs,
+        "Invalid Docker image registry: the known registries are %s",
+        list(login_funcs.keys()),
+    )
+    login_funcs[target_registry]()
 
 
 @task
@@ -204,10 +254,9 @@ def docker_images_ls_repo(ctx, sudo=False):  # type: ignore
     """
     hltltaut.report_task()
     docker_login(ctx)
-    # TODO(gp): Move this to a var ECR_BASE_PATH="CSFY_ECR_BASE_PATH" in repo_config.py.
-    ecr_base_path = hltltaut.get_default_param("CSFY_ECR_BASE_PATH")
+    registry_base_path = get_registry_base_path()
     docker_exec = _get_docker_exec(sudo)
-    hltltaut.run(ctx, f"{docker_exec} image ls {ecr_base_path}")
+    hltltaut.run(ctx, f"{docker_exec} image ls {registry_base_path}")
 
 
 # ////////////////////////////////////////////////////////////////////////////////
@@ -311,7 +360,7 @@ def _get_base_image(base_image: str) -> str:
     if base_image == "":
         # TODO(gp): Use os.path.join.
         base_image = (
-            hltltaut.get_default_param("CSFY_ECR_BASE_PATH")
+            get_registry_base_path()
             + "/"
             + hltltaut.get_default_param("BASE_IMAGE")
         )
@@ -356,7 +405,7 @@ def get_image(
     """
     # Docker refers the default image as "latest", although in our stage
     # nomenclature we call it "dev".
-    hdbg.dassert_in(stage, "local dev prod".split())
+    hdbg.dassert_in(stage, ["local", "dev", "prod"])
     # Get the base image.
     base_image = _get_base_image(base_image)
     _dassert_is_base_image_name_valid(base_image)
@@ -371,7 +420,6 @@ def get_image(
     if version is not None and version != "":
         _dassert_is_version_valid(version)
         image.append(f"-{version}")
-    #
     image = "".join(image)
     dassert_is_image_name_valid(image)
     return image
@@ -409,7 +457,7 @@ def docker_remove_image(ctx, base_image="") -> None:  # type: ignore
             )
         else:
             _LOG.info("Successfully deleted Docker image: %s", image)
-    except Exception as e:
+    except RuntimeError as e:
         _LOG.error("Error during Docker image deletion: %s", e)
     # Display disk space after cleanup.
     _LOG.info("Disk space after cleanup:")
@@ -580,7 +628,6 @@ def _docker_pull(
     Pull images from the registry.
     """
     docker_login(ctx)
-    #
     image = get_image(base_image, stage, version)
     _LOG.info("image='%s'", image)
     dassert_is_image_name_valid(image)
@@ -602,7 +649,6 @@ def docker_pull(ctx, stage="dev", version=None, skip_pull=False):  # type: ignor
     if skip_pull:
         _LOG.warning("Skipping pulling docker image as per user request")
         return
-    #
     base_image = ""
     _docker_pull(ctx, base_image, stage, version)
 
@@ -616,7 +662,7 @@ def docker_pull_helpers(ctx, stage="prod", version=None):  # type: ignore
     :param stage: stage of the Docker image
     :param version: version of the Docker image
     """
-    base_image = hltltaut.get_default_param("CSFY_ECR_BASE_PATH") + "/helpers"
+    base_image = get_registry_base_path() + "/helpers"
     _LOG.debug("base_image=%s", base_image)
     _docker_pull(ctx, base_image, stage, version)
 
@@ -782,7 +828,6 @@ def _generate_docker_compose_file(
         "CSFY_AWS_S3_BUCKET=$CSFY_AWS_S3_BUCKET",
         "CSFY_AWS_SECRET_ACCESS_KEY=$CSFY_AWS_SECRET_ACCESS_KEY",
         "CSFY_AWS_SESSION_TOKEN=$CSFY_AWS_SESSION_TOKEN",
-        "CSFY_ECR_BASE_PATH=$CSFY_ECR_BASE_PATH",
         # The path of the outermost Git root on the host.
         f"CSFY_HOST_GIT_ROOT_PATH={git_host_root_path}",
         # The path of the outermost Git root in the Docker container.
@@ -810,7 +855,6 @@ def _generate_docker_compose_file(
     )
     api_key_env_vars = henv.get_api_key_env_vars()
     environment.extend([f"{env_var}=${env_var}" for env_var in api_key_env_vars])
-    #
     base_app_spec = {
         "cap_add": ["SYS_ADMIN"],
         "environment": environment,
@@ -1017,7 +1061,6 @@ def _get_docker_compose_files(
         get_shared_data_dirs = hserver.get_shared_data_dirs()
         use_docker_network_mode_host = hserver.use_docker_network_mode_host()
         use_main_network = hserver.use_main_network()
-    #
     if generate_docker_compose_file:
         _generate_docker_compose_file(
             stage,
@@ -1040,7 +1083,6 @@ def _get_docker_compose_files(
     key = "DOCKER_COMPOSE_FILES"
     if hltltaut.has_default_param(key):
         docker_compose_files.append(hltltaut.get_default_param(key))
-    #
     _LOG.debug(hprint.to_str("docker_compose_files"))
     for docker_compose in docker_compose_files:
         hdbg.dassert_path_exists(docker_compose)
@@ -1202,7 +1244,6 @@ def _get_docker_base_cmd(
         hdbg.dassert_isinstance(extra_env_vars, list)
         for env_var in extra_env_vars:
             docker_cmd_.append(f"{env_var}")
-    #
     docker_cmd_.append(r"""
         docker compose""")
     docker_compose_files = _get_docker_compose_files(
@@ -1384,7 +1425,6 @@ def docker_bash(  # type: ignore
     """
     _LOG.debug(hprint.func_signature_to_str("ctx"))
     hltltaut.report_task(container_dir_name=container_dir_name)
-    #
     cmd = "bash"
     docker_cmd_ = _get_docker_compose_cmd(
         base_image,
@@ -1455,7 +1495,6 @@ def _get_docker_jupyter_cmd(
     extra_env_vars = [f"PORT={port}"]
     extra_docker_run_opts = ["--service-ports"]
     service_name = "jupyter_server_test" if self_test else "jupyter_server"
-    #
     docker_cmd_ = _get_docker_compose_cmd(
         base_image,
         stage,
@@ -1506,7 +1545,6 @@ def docker_jupyter(  # type: ignore
         else:
             port = 9999
     _LOG.info("Assigned port is %s", port)
-    #
     print_docker_config = False
     docker_cmd_ = _get_docker_jupyter_cmd(
         base_image,
@@ -1532,7 +1570,6 @@ def _get_docker_dash_app_cmd(
     extra_env_vars = [f"PORT={port}"]
     extra_docker_run_opts = ["--service-ports"]
     service_name = "dash_app"
-    #
     docker_cmd_ = _get_docker_compose_cmd(
         base_image,
         stage,
@@ -1577,7 +1614,6 @@ def docker_dash_app(  # type: ignore
             port = (uid * max_idx_per_user) + git_repo_idx
         else:
             port = 9999
-    #
     _LOG.info("Assigned port is %s", port)
     print_docker_config = False
     docker_cmd_ = _get_docker_dash_app_cmd(

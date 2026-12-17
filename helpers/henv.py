@@ -83,9 +83,7 @@ def get_csfy_env_vars() -> List[str]:
     """
     # TODO(gp): We should only pass the `CSFY_` vars.
     env_var_names = [
-        v
-        for v in os.environ.keys()
-        if v.startswith("AM_") or v.startswith("CK_") or v.startswith("CSFY_")
+        v for v in os.environ if v.startswith(("AM_", "CK_", "CSFY_"))
     ]
     return env_var_names
 
@@ -128,8 +126,6 @@ def get_env_vars() -> List[str]:
         "CSFY_AWS_SESSION_TOKEN",
         # S3 bucket to use for CK.
         "CSFY_AWS_S3_BUCKET",
-        # Path to the ECR for the Docker images for CK.
-        "CSFY_ECR_BASE_PATH",
     ]
     # No duplicates.
     # TODO(gp): GFI. Use `hdbg.dassert_no_duplicates()` instead.
@@ -180,7 +176,7 @@ def get_api_key_env_vars() -> List[str]:
     """
     # Find all the env vars that end with "_API_KEY".
     env_var_names = [
-        env_var for env_var in os.environ.keys() if env_var.endswith("_API_KEY")
+        env_var for env_var in os.environ if env_var.endswith("_API_KEY")
     ]
     return env_var_names
 

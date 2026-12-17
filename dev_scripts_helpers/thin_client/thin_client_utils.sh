@@ -473,14 +473,6 @@ configure_specific_project() {
     export CSFY_AWS_PROFILE="ck"
 
     # These variables are propagated to Docker.
-    if is_dev_csfy; then
-        # Private ECR registry base path.
-        export CSFY_ECR_BASE_PATH="623860924167.dkr.ecr.eu-north-1.amazonaws.com"
-    else
-        # Public dockerhub registry base path.
-        export CSFY_ECR_BASE_PATH="causify"
-    fi
-
     export CSFY_AWS_S3_BUCKET="cryptokaizen-data"
 
     export DEV1="172.30.2.136"

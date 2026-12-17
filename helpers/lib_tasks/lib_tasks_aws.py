@@ -223,7 +223,9 @@ def _set_task_definition_config(
     )
     # Set placeholder image URL.
     # Get the base registry URL in the base region.
-    base_registry_url = hrecouti.get_repo_config().get_container_registry_url()
+    base_registry_url = hrecouti.get_repo_config().get_container_registry_url(
+        "ecr"
+    )
     # Build the region-specific ECR registry URL for the target region.
     # ECR registry URL format: `{account_id}.dkr.ecr.{region}.amazonaws.com`.
     account_id = base_registry_url.split(".")[0]
@@ -283,7 +285,6 @@ def _register_task_definition(
             region,
         )
         return
-    #
     task_definition_config = _set_task_definition_config(
         task_definition_config, task_definition_name, region, environment
     )
