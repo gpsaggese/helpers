@@ -134,6 +134,8 @@
 #### `git_branch_copy`
 
 - Create a new branch with the same content as the current branch (squash merge)
+- `master` is always merged into the current branch first (unless
+  `--skip-git-merge-master`), and only then the new branch is created
 - Copy current branch to new auto-generated name
 
   ```bash
