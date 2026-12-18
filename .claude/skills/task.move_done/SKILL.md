@@ -1,5 +1,5 @@
 ---
-description: Move completed tasks under the DONE stage of their todos.md, keeping their area
+description: Move completed tasks under the DONE stage of their tasks.md, keeping their area
 model: haiku
 argument-hint: "(no arguments)"
 ---
@@ -7,11 +7,11 @@ argument-hint: "(no arguments)"
 # Goal
 
 - Find every completed task (`### [x] <Title>`) outside `# DONE` in each
-  `<dir>/todos.md` found in the repo (`find . -name todos.md`)
+  `<dir>/tasks.md` found in the repo (`find . -name tasks.md`)
 - Move each to the `# DONE` section of the same file, under `## <Area> (DONE)` if
   it has an area
 - Leave in-progress (`[ ]`, `[.]`) tasks and nested checklist items untouched
-- No task leaves its `todos.md`: there is no archive file
+- No task leaves its `tasks.md`: there is no archive file
 
 # References
 
@@ -23,7 +23,7 @@ argument-hint: "(no arguments)"
 ## Load the Conventions
 
 - Read `.claude/skills/task.rules.md`
-- Find every `<dir>/todos.md` in the repo
+- Find every `<dir>/tasks.md` in the repo
 
 ## Find Completed Tasks
 

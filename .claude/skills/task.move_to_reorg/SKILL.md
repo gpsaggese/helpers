@@ -6,10 +6,10 @@ argument-hint: "[--only_plan]"
 
 # Goal
 
-- Find every H3 task under `# TO REORG` in each `<dir>/todos.md`
+- Find every H3 task under `# TO REORG` in each `<dir>/tasks.md`
 - For each task, find its target H1 stage (from an optional `- Priority: <Stage>`
   line in the body, default `# BACKLOG`) and its target H2 area if one fits (from
-  the areas of all the `todos.md` files)
+  the areas of all the `tasks.md` files)
 - Get explicit user confirmation of all proposed moves before changing the file
 - Move each confirmed task under `## <Area> (<Stage>)` in its H1 section of the file
   that holds the area, stripping the used `Priority:` line
@@ -26,7 +26,7 @@ argument-hint: "[--only_plan]"
 # References
 
 - `.claude/skills/task.rules.md`: defines the H1 stage / H2 area / H3 task
-  organization, the `## <Area> (<Stage>)` header convention, and section "TODO
+  organization, the `## <Area> (<Stage>)` header convention, and section "Task
   Files"
 
 # Workflow
@@ -34,7 +34,7 @@ argument-hint: "[--only_plan]"
 ## Load the Conventions
 
 - Read `.claude/skills/task.rules.md`
-- Find every `<dir>/todos.md` in the repo (`find . -name todos.md`)
+- Find every `<dir>/tasks.md` in the repo (`find . -name tasks.md`)
 - Record the bare areas of the H2 headers of each file: these are the known areas
 - The only valid target stages are `# IN PROGRESS`, `# HIGH PRIORITY`, `# BACKLOG`,
   and `# ICEBOX`
@@ -69,8 +69,8 @@ argument-hint: "[--only_plan]"
 - Before changing anything, print one line per task in the form:
 
   ```
-  ### <Title> -> <dir>/todos.md ## <Area> (<Stage>)
-  ### <Title> -> <dir>/todos.md # <Stage>
+  ### <Title> -> <dir>/tasks.md ## <Area> (<Stage>)
+  ### <Title> -> <dir>/tasks.md # <Stage>
   ```
   - The second form is for a task with no area
 
@@ -78,7 +78,7 @@ argument-hint: "[--only_plan]"
 - Flag any task whose stage came from the default (no `Priority:` tag). It is a
   guess, not a tag-driven placement
 - Stop and wait for explicit confirmation of the whole list, or corrections, before
-  any edit to a `todos.md`
+  any edit to a `tasks.md`
 
 ## Execute the Moves
 
@@ -131,4 +131,4 @@ argument-hint: "[--only_plan]"
 - [ ] Task content (title, body) is unchanged, aside from the removed `Priority:`
       line and its position
 - [ ] `# TO REORG` is removed if empty, or kept with only unresolved tasks
-- [ ] A new `todos.md` is added to git
+- [ ] A new `tasks.md` is added to git

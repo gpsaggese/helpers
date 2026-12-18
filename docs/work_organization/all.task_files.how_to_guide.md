@@ -1,8 +1,8 @@
-# TODO Files
+# Task Files
 
 ## Summary
 
-- This document describes how we track TODOs in markdown files, one `todos.md` per
+- This document describes how we track TODOs in markdown files, one `tasks.md` per
   dir, and the skills that maintain them
 - These files are for personal and agent-executable tasks
   - Team work is tracked in GitHub and Asana
@@ -15,16 +15,16 @@
 
 ## File Layout
 
-- The tasks of an area live in `<dir>/todos.md`, next to the code that the area is
+- The tasks of an area live in `<dir>/tasks.md`, next to the code that the area is
   about
   - E.g., the tasks of `notes_to_pdf.py` are in
-    `dev_scripts_helpers/documentation/todos.md`
-  - There is no single file with all the TODOs, and no master list of areas
-  - An area has its tasks in only one `todos.md`
+    `dev_scripts_helpers/documentation/tasks.md`
+  - There is no single file with all the tasks, and no master list of areas
+  - An area has its tasks in only one `tasks.md`
 - To list the files and their areas
   ```bash
-  > find . -name todos.md
-  > grep -r '^## ' --include=todos.md .
+  > find . -name tasks.md
+  > grep -r '^## ' --include=tasks.md .
   ```
 - Each file uses these header levels
   - H1: the stage of execution
@@ -40,7 +40,7 @@
   - `# TO REORG`: inbox for tasks not filed yet
   - `# DONE`: completed tasks, always the last section of the file
 - Every file has at least `# BACKLOG` and `# DONE`, even when they are empty
-- Completed tasks stay in their `todos.md`: there is no archive file
+- Completed tasks stay in their `tasks.md`: there is no archive file
 - The task markers (`[ ]`, `[.]`, `[x]`, `[F]`, `[-]`, `[?]`) are defined in section
   _"Mark the Status"_ of
   [`skill_runtime.rules.md`](/.claude/skills/skill_runtime.rules.md#mark-the-status)
@@ -64,7 +64,7 @@
   - The skill proposes the file, the stage, and the area if one fits, and waits
     for you
 - To capture a task by hand, follow the steps below
-- [ ] Add the task as an H3 under `# TO REORG` of the `todos.md` closest to the code
+- [ ] Add the task as an H3 under `# TO REORG` of the `tasks.md` closest to the code
   ```markdown
   ### Write the README of the notes_to_pdf.py tool
 
@@ -85,13 +85,13 @@
   - The skill finds the stage from the `Priority:` line, with `# BACKLOG` as the
     default
   - The skill finds the area by matching the task with the areas of all the
-    `todos.md` files
+    `tasks.md` files
   - A task moves to the file that holds its area
   - A task that fits no area stays in its file, with no area
 - The skill prints the proposed moves and waits for you
   ```
   ### Write the README of the notes_to_pdf.py tool
-      -> dev_scripts_helpers/documentation/todos.md ## notes_to_pdf.py (HIGH PRIORITY)
+      -> dev_scripts_helpers/documentation/tasks.md ## notes_to_pdf.py (HIGH PRIORITY)
   ```
   - Tasks placed by the default stage are flagged as guesses
 - Review the list, correct it, then confirm
@@ -105,10 +105,10 @@
 
 ## Execute a Task
 
-- Run `/task.execute_next <dir>/todos.md` to execute the first `[ ]` task of the file
+- Run `/task.execute_next <dir>/tasks.md` to execute the first `[ ]` task of the file
   - Add part of a title to execute that task instead
     ```
-    /task.execute_next <dir>/todos.md Task 3: Do this and that
+    /task.execute_next <dir>/tasks.md Task 3: Do this and that
     ```
   - Options
     - `--only_plan`: write the plan to `task.execute_next.<INPUT_REF>.md` and stop,
@@ -148,7 +148,7 @@
 ## Move Areas Between Files
 
 - Run `/task.split_to_dirs <FILE> <dir> <area>[,<area>...]` to move the tasks of
-  some areas from `<FILE>` into `<dir>/todos.md`
+  some areas from `<FILE>` into `<dir>/tasks.md`
   - Use it when code moves to another dir, or to migrate an old single
     `todo_queue.md`
 - Stages, markers, and task bodies are unchanged
@@ -156,7 +156,7 @@
 ## Keep the Files Tidy
 
 - Run the skills below when the files drift, e.g., after many manual edits
-  - Each skill works on every `todos.md` in the repo
+  - Each skill works on every `tasks.md` in the repo
 - Suggested order
   - [ ] `/task.move_to_reorg`: empty the inbox
   - [ ] `/task.reorg_headers`: align areas and markers
@@ -183,7 +183,7 @@
 
 ## Handle TODOs in Code
 
-- The `todos.md` files hold tasks; `TODO(ai_gp)` comments hold fixes inside a file
+- The `tasks.md` files hold tasks; `TODO(ai_gp)` comments hold fixes inside a file
 - The flow
   - [ ] `/todo.annotate_with_ai <FILE>`: add a `TODO(ai_gp): Apply <RULE>` comment
         before each point that violates the rules for the file type
@@ -200,11 +200,11 @@
 
 | Skill                    | Input                                           | What it does                                   |
 | :----------------------- | :---------------------------------------------- | :--------------------------------------------- |
-| `task.add`               | `<TEXT>\|<FILE> [--repo <DIR>...]`              | Writes a task and places it in a `todos.md`    |
+| `task.add`               | `<TEXT>\|<FILE> [--repo <DIR>...]`              | Writes a task and places it in a `tasks.md`    |
 | `task.move_to_reorg`     | `[--only_plan]`                                 | Files the tasks of `# TO REORG`, after confirm |
 | `task.execute_next`      | `<FILE> [<TITLE>] [--only_plan] [--no_confirm]` | Executes the next or the named task            |
 | `task.move_done`         | none                                            | Moves `[x]` tasks under `# DONE`               |
-| `task.split_to_dirs`     | `<FILE> <dir> <area>[,<area>...]`             | Moves areas into `<dir>/todos.md`             |
+| `task.split_to_dirs`     | `<FILE> <dir> <area>[,<area>...]`             | Moves areas into `<dir>/tasks.md`             |
 | `task.reorg_headers`     | none                                            | Aligns areas and markers                      |
 | `task.reorg_in_progress` | none                                            | Aligns the stage with the marker               |
 | `todo.annotate_with_ai`  | `<FILE>`                                        | Adds `TODO(ai_gp)` for rule violations         |
@@ -213,7 +213,7 @@
 ## Sources
 
 - [`task.rules.md`](/.claude/skills/task.rules.md): format and location of
-  `todos.md`
+  `tasks.md`
 - [`skill_runtime.rules.md`](/.claude/skills/skill_runtime.rules.md): meaning of
   the markers and how to write notes under a task
 - [`task.add`](/.claude/skills/task.add/SKILL.md): write and place a new task

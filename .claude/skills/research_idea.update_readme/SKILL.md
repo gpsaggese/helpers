@@ -11,7 +11,7 @@ argument-hint: "(no arguments)"
 # Workflow
 
 ## Find the Files to Process
-- Find the idea files `research/ideas/*.md`, excluding `README.md` and `todos.md`
+- Find the idea files `research/ideas/*.md`, excluding `README.md` and `tasks.md`
 - Build the list `<FILES>` of the idea files that
   - Have no row in the table yet, or
   - Changed since the last commit of `research/ideas/README.md`, e.g.,

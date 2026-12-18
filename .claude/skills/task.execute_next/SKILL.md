@@ -1,12 +1,12 @@
 ---
-description: Execute the next, or a named, `[ ]` task of a TODO file and track its marker
+description: Execute the next, or a named, `[ ]` task of a task file and track its marker
 model: sonnet
 argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
 ---
 
 # Goal
 
-- Select one task in the TODO file `<FILE>`, confirm it with the user, and
+- Select one task in the task file `<FILE>`, confirm it with the user, and
   execute it
   - The task that `<TITLE>` names, or else the first task marked `[ ]`
 - Track the status of the task in `<FILE>`
@@ -143,7 +143,7 @@ argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
 
 # Conventions
 
-- Follow `.claude/skills/task.rules.md` for the structure of a TODO file
+- Follow `.claude/skills/task.rules.md` for the structure of a task file
 - Follow `.claude/skills/skill_runtime.rules.md` section "Keep the Plan Updated"
   for the markers and the notes
 
@@ -188,12 +188,12 @@ argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
   ```
 - **Good** (`<TITLE>` selects a task that is not the first open one)
   ```text
-  > /task.execute_next todos.md Rename project
+  > /task.execute_next tasks.md Rename project
   Selected: ### [ ] Rename project to sw_project
   ```
 - **Bad** (no title matches, and the run takes another task instead)
   ```text
-  > /task.execute_next todos.md Delete project
+  > /task.execute_next tasks.md Delete project
   Selected: ### [ ] Expand the flow to have milestones for features
   ```
 - **Good** (the marker is `[F]` and the note gives the reason)

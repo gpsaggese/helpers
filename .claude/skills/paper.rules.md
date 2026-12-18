@@ -111,7 +111,7 @@ A strong CS academic tone reflects the conventional structure:
   - `papers/template/paper.tex` and `papers/template/style.tex` define it
 - Split the paper into chapter files like `papers/Noesis/*.tex`
 - Copy only the layout from a reference paper, not its content
-  - Do not copy `papers/Noesis/business/` or `papers/Noesis/todos.md`
+  - Do not copy `papers/Noesis/business/` or `papers/Noesis/tasks.md`
 
 ## Paper Directory
 

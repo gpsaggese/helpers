@@ -3,7 +3,7 @@
 
 ## Execution Stages
 
-- TODOs are organized in different stage of execution, using H1 markdown headers,
+- Tasks are organized in different stages of execution, using H1 markdown headers,
   e.g.,
   ```
   # IN PROGRESS
@@ -29,7 +29,7 @@
 
 ## Header Levels
 
-- Every TODO file uses the same header levels
+- Every task file uses the same header levels
   - H1 `#`: the stage, e.g., `# IN PROGRESS`, `# DONE`
   - H2 `##`: the area, `## <Area> (<Stage>)`, which is optional
   - H3 `###`: the task, `### [<marker>] <Title>`
@@ -73,12 +73,12 @@
   ## umd_msml610 (ICEBOX)
   ```
   - Skills match areas by the bare name, without the stage suffix
-- There is no master list of areas: the areas are the H2 headers of the `todos.md`
+- There is no master list of areas: the areas are the H2 headers of the `tasks.md`
   files
   ```
-  > grep -r '^## ' --include=todos.md .
+  > grep -r '^## ' --include=tasks.md .
   ```
-- An area has its tasks in only one `todos.md`
+- An area has its tasks in only one `tasks.md`
 
 ## Task
 
@@ -98,13 +98,13 @@
   - E.g., `### [?] Use a makefile` is not sure: skip for now
   - `task.execute_next` selects only a `[ ]` task, and skips a `[-]` or `[?]` task
     without asking, since the user sets these tags
-- To execute a task of a TODO file (the first `[ ]` one, or one named by part of
+- To execute a task of a task file (the first `[ ]` one, or one named by part of
   its title), use
   `.claude/skills/task.execute_next/SKILL.md`
 
 ## DONE Section
 
-- A completed task stays in its `todos.md`: there is no `DONE.md` or other archive
+- A completed task stays in its `tasks.md`: there is no `DONE.md` or other archive
   file
 - When a task is done, mark it `[x]` and move it to the `# DONE` section of the same
   file
@@ -116,19 +116,19 @@
     `.claude/skills/task.move_done/SKILL.md`
 - Leave a task marked `[F]` in its place, since it is not done
 
-## TODO Files
+## Task Files
 
-- A task lives in `<dir>/todos.md`, in the dir of the code that it is about
+- A task lives in `<dir>/tasks.md`, in the dir of the code that it is about
   - E.g., the tasks of `notes_to_pdf.py` are in
-    `dev_scripts_helpers/documentation/todos.md`
+    `dev_scripts_helpers/documentation/tasks.md`
   - One file can hold several areas
-  - There is no single file with all the TODOs
-- To get the full list of tasks, find every `todos.md` in the repo and its submodules
+  - There is no single file with all the tasks
+- To get the full list of tasks, find every `tasks.md` in the repo and its submodules
   ```
-  > find . -name todos.md
+  > find . -name tasks.md
   ```
 - A new task with an area goes in the file that already holds the area
-  - To find it, search the `todos.md` files for `## <Area> (`
-- Otherwise use the `todos.md` in the dir of its code, creating it if needed
-- To move the tasks of an area into another `todos.md`, e.g., from an old
+  - To find it, search the `tasks.md` files for `## <Area> (`
+- Otherwise use the `tasks.md` in the dir of its code, creating it if needed
+- To move the tasks of an area into another `tasks.md`, e.g., from an old
   `todo_queue.md`, use `.claude/skills/task.split_to_dirs/SKILL.md`
