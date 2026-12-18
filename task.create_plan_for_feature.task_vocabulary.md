@@ -193,9 +193,28 @@
   - Checks: `pre-commit.py` passed, no `todos.md` file or name is left except in this
     plan, and the path-resolving script finds no new broken reference (two files
     moved with their old broken references)
-- [ ] PR8 (umd_classes): Rename `todos.md` to `tasks.md`, update the references, and
+- [x] PR8 (umd_classes): Rename `todos.md` to `tasks.md`, update the references, and
       bump `helpers_root`
   - Depends on: PR7 (it is built on the head of PR7, and re-bumped after the merge)
+  - Branch `UmdTask1162_Process_Align_the_task_vocabulary_8`, from `origin/master`
+    of `umd_classes`, with no stacked base
+  - Renamed 16 `todos.md` files, not 14, with `git mv`: no collision, and the
+    `tasks.md` at the root is unchanged
+  - Updated 31 files that name `todos.md` or a skill or doc renamed in PR3, PR4, and
+    PR7: `research/ideas/*.md`, `research/Estimate_academic_paper_quality/`, the
+    book sources (including their `// From:` lines), `research/agentic_sw_eng/`,
+    `research_policies/`, and three blog drafts
+  - Found with the search of `git.update_references/SKILL.md`: tracked files, no
+    symlinks, no `helpers_root`. The skill itself was not run, since its pause to
+    ask the user conflicts with an unattended run
+  - Skipped on purpose: `gp_todos.md` in `research/Noesis/docs/README.md` is a
+    different file, and `papers/Comparison_of_Data_Science_Agents/paper.md` has
+    "task.**", which is not a skill name
+  - `helpers_root` points to the head of `<BASE>_7`: re-bump it to `master` after
+    the stack merges
+  - The uncommitted `class_project/**/*.csv` changes of the user are not in the PR
+  - Checks: `pre-commit.py` passed, and a search of the tracked files finds no old
+    name, and `find ~/src/umd_classes1 -name todos.md` finds nothing
 - [ ] PR9 (notes): The same as PR8, in `~/src/notes1`
   - Depends on: PR7
   - Not done: the user chose to skip it in this run, since `~/src/notes1` has
