@@ -208,7 +208,7 @@ Rules for writing structured text using bullet lists
   - **Bad**
     ```
     This document covers how to publish documents, books, and blogs across
-    different repos (e.g., `//helpers`, `//csfy`, `//tutorials`, and
+    different repos (e.g., `//helpers`, `//notes`, `//tutorials`, and
     `//umd_classes`)
     ```
   - **Good**
@@ -219,7 +219,7 @@ Rules for writing structured text using bullet lists
       - Blogs
       across different repos, e.g.,
       - `//helpers`
-      - `//csfy`
+      - `//notes`
       - `//tutorials`
       - `//umd_classes`
     ```

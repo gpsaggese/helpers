@@ -239,7 +239,6 @@
 	...
 	error[unresolved-attribute] linters/utils.py:101:22: Type `list[str]` has no attribute `replace`
 	error[unresolved-import] main_pytest.py:15:8: Cannot resolve imported module `junitparser`
-	error[unresolved-import] tasks.py:122:10: Cannot resolve imported module `oms.lib_tasks_binance`
 	...
 
 	# To format the output for a cfile:

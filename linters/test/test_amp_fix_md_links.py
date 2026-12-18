@@ -233,8 +233,8 @@ class Test_fix_links(hunitest.TestCase):
         """
         # Prepare inputs.
         txt_incorrect = r"""
-            - [Fix Markdown links](https://github.com/causify-ai/helpers/blob/master/linters/amp_fix_md_links.py)
-            - [LLM Tutorial](https://github.com/causify-ai/tutorials/blob/master/llms/tutorial-openai_new.ipynb)
+            - [Fix Markdown links](https://github.com/gpsaggese/helpers/blob/master/linters/amp_fix_md_links.py)
+            - [LLM Tutorial](https://github.com/gpsaggese/tutorials/blob/master/llms/tutorial-openai_new.ipynb)
         """
         file_name = "test.md"
         file_path = self.write_input_file(txt_incorrect, file_name)
@@ -243,7 +243,7 @@ class Test_fix_links(hunitest.TestCase):
         # Check.
         expected = [
             "- [Fix Markdown links](/linters/amp_fix_md_links.py)",
-            "- [LLM Tutorial](https://github.com/causify-ai/tutorials/blob/master/llms/tutorial-openai_new.ipynb)",
+            "- [LLM Tutorial](https://github.com/gpsaggese/tutorials/blob/master/llms/tutorial-openai_new.ipynb)",
         ]
         self.assertEqual(expected, updated_lines)
 
@@ -290,7 +290,7 @@ class Test_fix_links(hunitest.TestCase):
         # Prepare inputs.
         text = r"""
         http://github.com/google/styleguide/blob/gh-pages/docguide/style.md
-        - Https://github.com/causify-ai/tutorials/blob/master/llms/tutorial-openai_new.ipynb
+        - Https://github.com/gpsaggese/tutorials/blob/master/llms/tutorial-openai_new.ipynb
         """
         file_name = "test_bare_links.md"
         file_path = self.write_input_file(text, file_name)
@@ -299,7 +299,7 @@ class Test_fix_links(hunitest.TestCase):
         # Check.
         expected = [
             "[http://github.com/google/styleguide/blob/gh-pages/docguide/style.md](http://github.com/google/styleguide/blob/gh-pages/docguide/style.md)",
-            "- [https://github.com/causify-ai/tutorials/blob/master/llms/tutorial-openai_new.ipynb](https://github.com/causify-ai/tutorials/blob/master/llms/tutorial-openai_new.ipynb)",
+            "- [https://github.com/gpsaggese/tutorials/blob/master/llms/tutorial-openai_new.ipynb](https://github.com/gpsaggese/tutorials/blob/master/llms/tutorial-openai_new.ipynb)",
         ]
         self.assertEqual(expected, actual)
 
@@ -465,10 +465,10 @@ class Test_fix_links(hunitest.TestCase):
         txt_incorrect = r"""
 
         - Markdown-style link with an http GH company link
-          - [helpers/hgit.py](https://github.com/causify-ai/helpers/blob/master/helpers/hgit.py)
+          - [helpers/hgit.py](https://github.com/gpsaggese/helpers/blob/master/helpers/hgit.py)
 
         - Markdown-style link with an http GH company link and a text label
-          - [Here](https://github.com/causify-ai/helpers/blob/master/helpers/hgit.py)
+          - [Here](https://github.com/gpsaggese/helpers/blob/master/helpers/hgit.py)
 
         - Markdown-style link with an http external link
           - [AirFlow UI](http://172.30.2.44:8090/home).

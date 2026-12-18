@@ -221,7 +221,7 @@ flowchart LR
   [way](https://pypi.org/project/pytest-rerunfailures/#re-run-individual-failures)
   to provide a rerun delay for individual tests. However, we can't use it for
   now due to
-  [#693 (comment)](https://github.com/cryptokaizen/cmamp/issues/693#issuecomment-989456031)
+  #693 (comment)
 
 ### Compute Test Coverage
 
@@ -594,8 +594,6 @@ flowchart LR
   `html_coverage/grisha_CmTask1038_Tool_to_extract_the_dependency_from_a_project`
   - `html_coverage` is the common dir on S3 for coverage reports
 - After publishing the report, you can open the report via a local web browser
-  - See the details in
-    [htmlcov server](https://github.com/causify-ai/cmamp/blob/master/docs/infra/ck.use_htmlcov_server.how_to_guide.md)
   - E.g.
     [http://172.30.2.44/html_coverage/grisha_CmTask1038_Tool_to_extract_the_dependency_from_a_project/](http://172.30.2.44/html_coverage/grisha_CmTask1038_Tool_to_extract_the_dependency_from_a_project/)
 
@@ -750,8 +748,6 @@ flowchart LR
      `> /app/dev_scripts/notebooks/run_notebook.py --notebook ... --no_suppress_output`
 4. Scroll up the logs and see a report about the problem, notebooks failures
    will be displayed as well
-   - E.g.,
-     <img width="756" src="https://github.com/kaizen-ai/kaizenflow/assets/31514660/43a2854e-ae4e-450d-95fd-f16df0a53c79">
 
 ## Running Tests on GH Actions
 

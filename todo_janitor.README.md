@@ -50,7 +50,7 @@
   > gh pr view
   ```
   ```text
-  gp_scratch_36 causify-ai/helpers#1330
+  gp_scratch_36 gpsaggese/helpers#1330
   Draft - gpsaggese (GP Saggese) wants to merge 2 commits into master from
   gp_scratch_36 - about 4 minutes ago
   +2359 -836 - Checks passing

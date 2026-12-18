@@ -132,9 +132,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
         thin_environ_dir, "tmp.requirements.txt"
     )
     shutil.copy(requirements_path, tmp_requirements_path)
-    if platform.system() == "Darwin" or (
-        platform.system() == "Linux" and not hserver.is_dev_csfy()
-    ):
+    if platform.system() in ("Darwin", "Linux"):
         # Pinning down the package version for running locally on Mac and Linux,
         # see HelpersTask377.
         with open(tmp_requirements_path, "a") as f:

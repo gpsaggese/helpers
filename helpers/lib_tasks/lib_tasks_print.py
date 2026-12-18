@@ -42,7 +42,7 @@ def print_setup(ctx):  # type: ignore
 @task
 def print_tasks(ctx, as_code=False):  # type: ignore
     """
-    Print all the available tasks in `lib_tasks.py`.
+    Print all the available tasks in `helpers/lib_tasks/*.py`.
 
     These tasks might be exposed or not by different.
 
@@ -52,12 +52,9 @@ def print_tasks(ctx, as_code=False):  # type: ignore
     hlitauti.report_task()
     _ = ctx
     func_names = []
-    lib_tasks_file_name = os.path.join(
-        hgit.get_amp_abs_path(), "helpers/lib_tasks.py"
-    )
-    hdbg.dassert_file_exists(lib_tasks_file_name)
-    # TODO(gp): Use __file__ instead of hardwiring the file.
-    cmd = rf'\grep "^@task" -A 1 {lib_tasks_file_name} | grep def'
+    lib_tasks_dir = os.path.join(hgit.find_helpers_root(), "helpers/lib_tasks")
+    hdbg.dassert_dir_exists(lib_tasks_dir)
+    cmd = rf'\grep -h "^@task" -A 1 {lib_tasks_dir}/*.py | grep def'
     # def print_setup(ctx):  # type: ignore
     # def git_pull(ctx):  # type: ignore
     # def git_fetch_master(ctx):  # type: ignore

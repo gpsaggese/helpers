@@ -83,15 +83,15 @@
 - These emails look like:
 
         Samarth KaPatel <notifications@github.com>
-        to cryptokaizen/orange, Subscribed
+        to myorg/orange, Subscribed
 
-        cryptokaizen/cmamp#4765
+        myorg/cmamp#4765
         - Refactoring amp_path on orange
-        - PR in cmamp - cryptokaizen/cmamp#4788
+        - PR in cmamp - myorg/cmamp#4788
         ________________________________________________________________
 
         You can view, comment on, or merge this pull request online at:
-        https://github.com/cryptokaizen/orange/pull/411
+        https://github.com/myorg/orange/pull/411
 
         Commit Summary
         - B2b4940 orange fix
@@ -102,8 +102,8 @@
         - M dataflow_orange/system/Cx/test/test_master_pnl_real_time_observer_notebook.py (5)
 
         Patch Links:
-        - Https://github.com/cryptokaizen/orange/pull/411.patch
-        - Https://github.com/cryptokaizen/orange/pull/411.diff
+        - Https://github.com/myorg/orange/pull/411.patch
+        - Https://github.com/myorg/orange/pull/411.diff
 
 - These emails have the words: "You can view, comment on, or merge this pull
   request online at:" in the body of the email
@@ -113,9 +113,9 @@
 - These emails look like:
 
         Samarth KaPatel <notifications@github.com>
-        to Review, kaizen-ai/kaizenflow
+        to Review, myorg/myrepo
 
-        @samarth9008 requested your review on: #436 Update Signing_up_for_Kaizenflow.md.
+        @samarth9008 requested your review on: #436 Update Signing_up.md.
         __
         Reply to this email directly, view it on GitHub, or unsubscribe.
         You are receiving this because your review was requested.
@@ -123,7 +123,7 @@
   or:
 
         Grigorii Pomazkin <notifications@github.com>
-        to cryptokaizen/cmamp, Mention
+        to myorg/cmamp, Mention
 
         @PomazkinG commented on this pull request.
         ________________________________________________________________________
@@ -148,7 +148,7 @@
 - These emails look like:
 
         Grigorii Pomazkin <notifications@github.com>
-        to cryptokaizen/cmamp, Push
+        to myorg/cmamp, Push
 
         @PomazkinG pushed 1 commit.
         - 65496bb Merge branch 'master' into CmTask4707_fix_coverage_test

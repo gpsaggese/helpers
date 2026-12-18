@@ -14,7 +14,6 @@
 #
 # The script also:
 #   - Renders any images in the .tex files via render_images.py
-#   - Copies the resulting PDF to Google Drive (if mounted)
 #   - Opens the PDF in Skim on macOS (if installed)
 #
 
@@ -42,7 +41,6 @@ Arguments:
 The script also:
   - Renders any images found in the .tex files via
     helpers_root/dev_scripts_helpers/documentation/render_images.py
-  - Copies the resulting PDF to Google Drive (if the mount point exists)
   - Opens the PDF in Skim on macOS (if Skim is installed)
 
 Examples:
@@ -125,28 +123,6 @@ fi;
 
 LOGFILE=paper.log
 grep -E "LaTeX Warning:|Package .* Warning:|Class .* Warning:" "$LOGFILE"
-
-# Copy to Google Drive locations if they exist
-GDRIVE_PAPERS="/Users/saggese/Library/CloudStorage/GoogleDrive-gp@causify.ai/Shared drives/Eng - External (GP)/Papers/"
-GDRIVE_INTERNAL="/Users/saggese/Library/CloudStorage/GoogleDrive-gp@causify.ai/Shared drives/Eng - External (GP)/Internal_Papers_Latest"
-
-if [[ -d "$GDRIVE_PAPERS" ]]; then
-    echo "Copying to Google Drive Papers folder..."
-    cmd="cp -f $PDF_FILE_NAME '$GDRIVE_PAPERS'"
-    echo $cmd
-    eval $cmd
-else
-    echo "Warning: Google Drive Papers folder not found, skipping copy"
-fi
-
-if [[ -d "$GDRIVE_INTERNAL" ]]; then
-    echo "Copying to Google Drive Internal Papers folder..."
-    cmd="cp -f $PDF_FILE_NAME '$GDRIVE_INTERNAL'"
-    echo $cmd
-    eval $cmd
-else
-    echo "Warning: Google Drive Internal Papers folder not found, skipping copy"
-fi
 
 # Check if we're on macOS
 if [[ "$OSTYPE" == "darwin"* ]]; then

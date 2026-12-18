@@ -28,7 +28,7 @@ def _get_instance_ip():
 
 
 def _get_instance_id():
-    return os.environ["AM_INST_ID"]
+    return os.environ["HELPERS_INST_ID"]
 
 
 def _gest_inst_status():

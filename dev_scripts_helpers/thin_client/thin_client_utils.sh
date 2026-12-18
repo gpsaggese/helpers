@@ -314,24 +314,24 @@ activate_venv() {
 }
 
 
-set_csfy_env_vars() {
+set_helpers_env_vars() {
     # """
     # Set environment variables identifying the current host (name, OS, user,
     # OS version).
     # """
-    echo "# set_csfy_env_vars()"
+    echo "# set_helpers_env_vars()"
     #
-    export CSFY_HOST_NAME=$(hostname)
-    echo "CSFY_HOST_NAME=$CSFY_HOST_NAME"
+    export HELPERS_HOST_NAME=$(hostname)
+    echo "HELPERS_HOST_NAME=$HELPERS_HOST_NAME"
     #
-    export CSFY_HOST_OS_NAME=$(uname)
-    echo "CSFY_HOST_OS_NAME=$CSFY_HOST_OS_NAME"
+    export HELPERS_HOST_OS_NAME=$(uname)
+    echo "HELPERS_HOST_OS_NAME=$HELPERS_HOST_OS_NAME"
     #
-    export CSFY_HOST_USER_NAME=$(whoami)
-    echo "CSFY_HOST_USER_NAME=$CSFY_HOST_USER_NAME"
+    export HELPERS_HOST_USER_NAME=$(whoami)
+    echo "HELPERS_HOST_USER_NAME=$HELPERS_HOST_USER_NAME"
     #
-    export CSFY_HOST_OS_VERSION=$(uname -r)
-    echo "CSFY_HOST_OS_VERSION=$CSFY_HOST_OS_VERSION"
+    export HELPERS_HOST_OS_VERSION=$(uname -r)
+    echo "HELPERS_HOST_OS_VERSION=$HELPERS_HOST_OS_VERSION"
 }
 
 
@@ -354,9 +354,9 @@ set_path() {
     if [[ -n "$GIT_ROOT_DIR" ]]; then
         # `GIT_ROOT_DIR` is available outside the container.
         GIT_ROOT=$GIT_ROOT_DIR
-    elif [[ -n "$CSFY_GIT_ROOT_PATH" ]]; then
-        # `CSFY_GIT_ROOT_PATH` is available inside the container.
-        GIT_ROOT=$CSFY_GIT_ROOT_PATH
+    elif [[ -n "$HELPERS_GIT_ROOT_PATH" ]]; then
+        # `HELPERS_GIT_ROOT_PATH` is available inside the container.
+        GIT_ROOT=$HELPERS_GIT_ROOT_PATH
     fi
     export PATH=$(pwd):$PATH
     dtrace "GIT_ROOT=$GIT_ROOT"
@@ -435,32 +435,6 @@ set_pythonpath() {
 }
 
 
-is_dev_csfy() {
-    # """
-    # Check if the current host is one of the development servers.
-    #
-    # Matches against known host names (dev1, dev2, dev3) both from `uname -n`
-    # and the `CSFY_HOST_NAME` environment variable.
-    #
-    # :return: 0 (true) if on a dev server, 1 (false) otherwise
-    # """
-    # Check if we are running on the dev servers.
-    # Get the host name.
-    host_name=$(uname -n)
-    host_names=("dev1" "dev2" "dev3")
-    # Get the host name from the environment variable.
-    csfy_host_name="${CSFY_HOST_NAME:-}"
-    echo "host_name=$host_name csfy_host_name=$csfy_host_name"
-    if [[ " ${host_names[@]} " =~ " $host_name " ]] || [[ " ${host_names[@]} " =~ " $csfy_host_name " ]]; then
-        # Returns true, running the setup from dev servers.
-        return 0
-    else
-        # Running the setup from local machine.
-        return 1
-    fi
-}
-
-
 configure_specific_project() {
     # """
     # Configure environment variables specific to the project (AWS, ECR, etc.).
@@ -470,16 +444,16 @@ configure_specific_project() {
     # """
     echo "# configure_specific_project()"
     # AWS profiles which are propagated to Docker.
-    export CSFY_AWS_PROFILE="ck"
+    export HELPERS_AWS_PROFILE="ck"
 
     # These variables are propagated to Docker.
-    export CSFY_AWS_S3_BUCKET="cryptokaizen-data"
+    export HELPERS_AWS_S3_BUCKET="cryptokaizen-data"
 
     export DEV1="172.30.2.136"
     export DEV2="172.30.2.128"
 
     # Print some specific env vars.
-    printenv | egrep "AM_|CK_|AWS_|CSFY_" | sort
+    printenv | egrep "HELPERS_|AWS_" | sort
 
     # Set up custom path to the alembic.ini file.
     # See https://alembic.sqlalchemy.org/en/latest/tutorial.html#editing-the-ini-file
@@ -589,20 +563,20 @@ set_up_docker_aws() {
     # Unsets empty AWS credential variables and configures the 'am' profile.
     # """
     echo "# set_up_docker_aws()"
-    if [[ $AM_AWS_ACCESS_KEY_ID == "" ]]; then
-        unset AM_AWS_ACCESS_KEY_ID
+    if [[ $HELPERS_AWS_ACCESS_KEY_ID == "" ]]; then
+        unset HELPERS_AWS_ACCESS_KEY_ID
     else
-        echo "AM_AWS_ACCESS_KEY_ID='$AM_AWS_ACCESS_KEY_ID'"
+        echo "HELPERS_AWS_ACCESS_KEY_ID='$HELPERS_AWS_ACCESS_KEY_ID'"
     fi;
-    if [[ $AM_AWS_SECRET_ACCESS_KEY == "" ]]; then
-        unset AM_AWS_SECRET_ACCESS_KEY
+    if [[ $HELPERS_AWS_SECRET_ACCESS_KEY == "" ]]; then
+        unset HELPERS_AWS_SECRET_ACCESS_KEY
     else
-        echo "AM_AWS_SECRET_ACCESS_KEY='***'"
+        echo "HELPERS_AWS_SECRET_ACCESS_KEY='***'"
     fi;
-    if [[ $AM_AWS_DEFAULT_REGION == "" ]]; then
-        unset AM_AWS_DEFAULT_REGION
+    if [[ $HELPERS_AWS_DEFAULT_REGION == "" ]]; then
+        unset HELPERS_AWS_DEFAULT_REGION
     else
-        echo "AM_AWS_DEFAULT_REGION='$AM_AWS_DEFAULT_REGION'"
+        echo "HELPERS_AWS_DEFAULT_REGION='$HELPERS_AWS_DEFAULT_REGION'"
     fi;
     aws configure --profile am list || true
 }
@@ -666,11 +640,11 @@ function parse_yaml {
     #   Given YAML file with content:
     #   repo_info:
     #       repo_name: cmamp
-    #       github_repo_account: causify-ai
+    #       github_repo_account: myorg
     #
     #   Calling: parse_yaml config.yaml "REPO_CONFIG_"
     #   Outputs: REPO_CONFIG_repo_info_repo_name="cmamp"
-    #            REPO_CONFIG_repo_info_github_repo_account="causify-ai"
+    #            REPO_CONFIG_repo_info_github_repo_account="myorg"
     #
     # See https://stackoverflow.com/questions/5014632/how-can-i-parse-a-yaml-file-from-a-linux-shell-script
     # """

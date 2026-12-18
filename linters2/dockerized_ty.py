@@ -42,7 +42,7 @@ def _run_dockerized_ty(
     _LOG.debug(hprint.func_signature_to_str())
     container_image = "tmp.ty"
     dockerfile = r"""
-    FROM causify/helpers:dev
+    FROM ghcr.io/gpsaggese/helpers:dev
 
     RUN sudo bash -c "(source /venv/bin/activate; pip install ty)"
     """
@@ -56,7 +56,7 @@ def _run_dockerized_ty(
         is_caller_host, use_sibling_container_for_callee
     )
     # docker run -it --rm --user $(id -u):$(id -g) \
-    #   -e AM_GDRIVE_PATH -e AM_TELEGRAM_TOKEN \
+    #   -e HELPERS_GDRIVE_PATH -e HELPERS_TELEGRAM_TOKEN \
     #   ...
     #   --workdir /app --mount
     #   type=bind,source=/Users/saggese/src/umd_msml6101,target=/app \

@@ -8,15 +8,15 @@ echo "##> $FILE_NAME"
 echo "UID="$(id -u)
 echo "GID="$(id -g)
 
-echo "CSFY_USE_HELPERS_AS_NESTED_MODULE=$CSFY_USE_HELPERS_AS_NESTED_MODULE"
-echo "CSFY_HOST_GIT_ROOT_PATH=$CSFY_HOST_GIT_ROOT_PATH"
-echo "CSFY_GIT_ROOT_PATH=$CSFY_GIT_ROOT_PATH"
+echo "HELPERS_USE_HELPERS_AS_NESTED_MODULE=$HELPERS_USE_HELPERS_AS_NESTED_MODULE"
+echo "HELPERS_HOST_GIT_ROOT_PATH=$HELPERS_HOST_GIT_ROOT_PATH"
+echo "HELPERS_GIT_ROOT_PATH=$HELPERS_GIT_ROOT_PATH"
 
 # - Source `utils.sh`.
 # NOTE: we can't use $0 to find the path since we are sourcing this file.
-echo "CSFY_HELPERS_ROOT_PATH=$CSFY_HELPERS_ROOT_PATH"
+echo "HELPERS_ROOT_PATH=$HELPERS_ROOT_PATH"
 
-SOURCE_PATH="${CSFY_HELPERS_ROOT_PATH}/dev_scripts_helpers/thin_client/thin_client_utils.sh"
+SOURCE_PATH="${HELPERS_ROOT_PATH}/dev_scripts_helpers/thin_client/thin_client_utils.sh"
 echo "> source $SOURCE_PATH ..."
 if [[ ! -f $SOURCE_PATH ]]; then
     echo -e "ERROR: Can't find $SOURCE_PATH"
@@ -25,7 +25,7 @@ fi
 source $SOURCE_PATH
 
 # Container info.
-echo "AM_CONTAINER_VERSION='$AM_CONTAINER_VERSION'"
+echo "HELPERS_CONTAINER_VERSION='$HELPERS_CONTAINER_VERSION'"
 
 # Configure the environment.
 source devops/docker_run/docker_setenv.sh
@@ -35,12 +35,12 @@ source devops/docker_run/docker_setenv.sh
 
 # Configure Docker.
 # Enable dind unless the user specifies otherwise (needed for prod image).
-if [[ -z "$CSFY_ENABLE_DIND" ]]; then
-    CSFY_ENABLE_DIND=1
-    echo "CSFY_ENABLE_DIND=$CSFY_ENABLE_DIND"
+if [[ -z "$HELPERS_ENABLE_DIND" ]]; then
+    HELPERS_ENABLE_DIND=1
+    echo "HELPERS_ENABLE_DIND=$HELPERS_ENABLE_DIND"
 fi;
 
-if [[ $CSFY_ENABLE_DIND == 1 ]]; then
+if [[ $HELPERS_ENABLE_DIND == 1 ]]; then
     set_up_docker_in_docker
 fi;
 
@@ -63,12 +63,12 @@ fi;
 set_up_docker_git
 
 # Check set-up.
-if [[ $CK_TEST_SETUP ]]; then
+if [[ $HELPERS_TEST_SETUP ]]; then
     set_up_docker_aws
     ./devops/docker_run/test_setup.sh
 
     # Test the installed packages.
-    if [[ $CSFY_ENABLE_DIND == 1 ]]; then
+    if [[ $HELPERS_ENABLE_DIND == 1 ]]; then
         VAL=$(docker -v)
         echo "docker -v: $VAL"
         VAL=$(docker-compose -v)

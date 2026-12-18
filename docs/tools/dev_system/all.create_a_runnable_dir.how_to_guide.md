@@ -29,12 +29,12 @@
     - Follow
       [all.create_a_super_repo_with_helpers.how_to_guide.md](/docs/tools/dev_system/all.create_a_super_repo_with_helpers.how_to_guide.md)
       to create a runnable dir that is a super repo
-  - A sub directory under a super-repo (e.g. `//cmamp/ck.infra`)
+  - A sub directory under a super-repo (e.g. `//cmamp/infra`)
 
 ## A Runnable Dir as Sub Directory Under a Super-Repo
 
 ```bash
-> export RUNNABLE_DIR="ck.infra"
+> export RUNNABLE_DIR="infra"
 > export RUNNABLE_DIR_SUFFIX="cmamp_infra"
 ```
 
@@ -151,7 +151,7 @@
   > echo $SRC_DIR
   ./helpers_root/dev_scripts_helpers/thin_client
   > echo $DST_DIR
-  ./ck.infra/dev_scripts_cmamp_infra/thin_client
+  ./infra/dev_scripts_cmamp_infra/thin_client
   > ./helpers_root/helpers/create_links.py --src_dir $SRC_DIR --dst_dir $DST_DIR --replace_links --use_relative_paths
   ```
 
@@ -160,7 +160,7 @@
 - Some common files can be replaced with symbolic links
 
   ```bash
-  # Runnable dir is "ck.infra" in this case.
+  # Runnable dir is "infra" in this case.
   > ./helpers_root/helpers/create_links.py --src_dir ./helpers_root --dst_dir $RUNNABLE_DIR --replace_links --use_relative_paths
   ```
 
@@ -202,7 +202,7 @@
 
 ### 8) Test the Code
 
-- Run tests from the runnable dir (e.g. `cmamp/ck.infra`)
+- Run tests from the runnable dir (e.g. `cmamp/infra`)
 
   ```bash
   # If the version of the locally built image is 1.0.0.
@@ -213,8 +213,8 @@
 
 - Run tests from the root dir (e.g. `cmamp`)
   ```bash
-  > main_pytest.py run_fast_tests --dir ck.infra
-  > main_pytest.py run_slow_tests --dir ck.infra
+  > main_pytest.py run_fast_tests --dir infra
+  > main_pytest.py run_slow_tests --dir infra
   ```
 
 ### 9) Add the Dependency Lock Files to the Commit

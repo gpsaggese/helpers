@@ -18,7 +18,6 @@ _AWS_PROFILE = "ck"
 
 
 @pytest.mark.requires_aws
-@pytest.mark.requires_ck_infra
 class TestReadDataFromS3(hunitest.TestCase):
     @pytest.mark.skip(
         reason="An AWS IAM policy explicitly denies access to the unit test "

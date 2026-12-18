@@ -29,9 +29,10 @@ files in the directory of the input are processed. This replaces the obsolete
 - Full build with bibliography (two passes, bibtex, two more passes):
 > run_latex.py --input book.tex --num_passes 3
 
-- Build, open the PDF in Skim (default), and also copy it to Google Drive (not
-  run by default):
-> run_latex.py --input book.tex --action copy_to_gdrive
+- Build, open the PDF in Skim (default), and also copy it to a Google Drive
+  folder mounted on the host (not run by default):
+> run_latex.py --input book.tex --action copy_to_gdrive \
+    --gdrive_dir ~/Library/CloudStorage/GoogleDrive-user@example.com/Papers
 
 - Watch mode: rebuild on file changes, skip opening on subsequent runs:
 > run_latex.py --input book.tex --daemon
@@ -244,18 +245,6 @@ def _compile_latex(
 # #############################################################################
 
 
-# Google Drive folders to copy the resulting PDF to, if they are mounted on the
-# host.
-_GDRIVE_PAPERS_DIR = (
-    "/Users/saggese/Library/CloudStorage/GoogleDrive-gp@causify.ai/"
-    "Shared drives/Eng - External (GP)/Papers"
-)
-_GDRIVE_INTERNAL_DIR = (
-    "/Users/saggese/Library/CloudStorage/GoogleDrive-gp@causify.ai/"
-    "Shared drives/Eng - External (GP)/Internal_Papers_Latest"
-)
-
-
 def _compress_pdf(out_file_path: str) -> None:
     """
     Compress the compiled PDF in place via `compress_pdf.py`.
@@ -268,16 +257,19 @@ def _compress_pdf(out_file_path: str) -> None:
     hsystem.system(cmd, suppress_output=False, log_level=logging.DEBUG)
 
 
-def _copy_to_google_drive(out_file_path: str) -> None:
+def _copy_to_google_drive(out_file_path: str, gdrive_dirs: List[str]) -> None:
     """
     Copy the compiled PDF to the Google Drive folders.
 
-    Mirrors the shell script's behavior: copy only into folders that are actually
-    mounted on the host, warning and skipping otherwise.
+    Copy only into folders that are actually mounted on the host, warning and
+    skipping otherwise.
 
     :param out_file_path: path to the compiled PDF to copy
+    :param gdrive_dirs: Google Drive folders to copy the PDF to
     """
-    for gdrive_dir in (_GDRIVE_PAPERS_DIR, _GDRIVE_INTERNAL_DIR):
+    if not gdrive_dirs:
+        _LOG.warning("No `--gdrive_dir` passed: skipping the copy")
+    for gdrive_dir in gdrive_dirs:
         if os.path.isdir(gdrive_dir):
             _LOG.info("Copying '%s' to '%s'", out_file_path, gdrive_dir)
             shutil.copy2(out_file_path, gdrive_dir)
@@ -319,6 +311,15 @@ def _parse() -> argparse.ArgumentParser:
         help=(
             "Number of `pdflatex` compilation passes: 1 (quick), "
             "2 (resolve cross-references), 3 (full build with bibliography)"
+        ),
+    )
+    parser.add_argument(
+        "--gdrive_dir",
+        action="append",
+        default=[],
+        help=(
+            "Google Drive folder to copy the PDF to with the `copy_to_gdrive` "
+            "action (can be repeated)"
         ),
     )
     hdaemon.add_daemon_arg(parser)
@@ -378,7 +379,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
             elif action == "compress_pdf":
                 _compress_pdf(out_file_path)
             elif action == "copy_to_gdrive":
-                _copy_to_google_drive(out_file_path)
+                _copy_to_google_drive(out_file_path, args.gdrive_dir)
             elif action == "open_pdf":
                 hopen.open_file(out_file_path)
             else:

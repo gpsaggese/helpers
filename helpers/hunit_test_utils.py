@@ -458,18 +458,6 @@ def execute_only_on_ci() -> None:
         pytest.skip("Only run in CI")
 
 
-def execute_only_on_dev4() -> None:
-    is_dev4_ = hserver.is_dev4()
-    if not is_dev4_:
-        pytest.skip("Only run on dev4")
-
-
-def execute_only_on_dev_csfy() -> None:
-    is_dev_csfy_ = hserver.is_dev_csfy()
-    if not is_dev_csfy_:
-        pytest.skip("Only run on dev CSFY")
-
-
 def execute_only_on_mac(*, version: Optional[str] = None) -> None:
     is_host_mac_ = hserver.is_host_mac()
     if version:
@@ -484,11 +472,11 @@ def check_env_to_str(
     actual = henv.env_to_str(system_signature=False)
     actual = hprint.filter_text("get_name", actual)
     actual = hprint.filter_text("get_repo_map", actual)
-    actual = hprint.filter_text("CSFY_HOST_", actual)
+    actual = hprint.filter_text("HELPERS_HOST_", actual)
     if skip_secrets_vars:
         # TODO(gp): Difference between amp and cmamp.
         actual = hprint.filter_text(
-            "AM_AWS_|CSFY_AWS_|GH_ACTION_ACCESS_TOKEN", actual
+            "HELPERS_AWS_|GH_ACTION_ACCESS_TOKEN", actual
         )
     self_.assert_equal(actual, expected, fuzzy_match=True, purify_text=True)
 

@@ -10,7 +10,7 @@
 | Milestone                   | Target date | Status      | PR |
 | :-------------------------- | :---------- | :---------- | :- |
 | `v0.1` Build green          | Not set     | Not started |    |
-| `v0.2` No Causify names     | Not set     | Not started |    |
+| `v0.2` No Causify names     | 2026-12-03  | Done        | #1491-#1495 |
 | `v0.3` One package manager  | Not set     | Not started |    |
 | `v0.4` Optional cloud       | Not set     | Not started |    |
 | `v0.5` Lean dev image       | Not set     | Not started |    |
@@ -20,6 +20,18 @@
 ## Built
 
 - The plan docs of the project: see [`README.md`](/specs/HelpersTask1465/README.md)
+- `v0.2` (issue #1490): the env vars are `HELPERS_*`, and the Causify code and
+  names are gone except the paths of `D37`
+  - The dev image `helpers-2.0.0` is on `ghcr.io/gpsaggese/helpers:dev` and
+    `:dev-2.0.0` (`linux/amd64`, `linux/arm64`, same packages as `1.7.0`)
+  - Tested on 2026-12-03: the image sets `HELPERS_CONTAINER_VERSION=2.0.0`, and
+    `env` in the container has no `CSFY_`, `AM_`, or `CK_` var
+  - Fast tests: 4264 passed, 3 failed; slow tests: 51 passed, 1 failed
+    - `Test_get_gh_issue_title::test4` fails also on `1.7.0` (`gh` HTTP 401)
+    - `Test_notes_to_pdf_latex_colors::test4` fails also on `1.7.0`
+    - The two grep tests failed on the first changelog entry, which quoted the old
+      names; fixed in the entry
+  - Follow-up: issue #1496 removes the `orange` and `lemonade` repo names
 
 ## Findings
 
@@ -179,7 +191,7 @@
       `//tutorials`
     - `repo_config_utils.py` branches on `orange` and `lemonade`
     - `hgit.py` checks for the repos `amp`, `cmamp`, `sorr`, `lem`, and `lime`
-    - `tasks.py` imports `oms.lib_tasks_binance`
+    - `tasks.py` imports `oms.lib_tasks_binance` (removed by `PR_R1`, issue #1490)
 
 16. Company values outside `repo_config.yaml` (read in the code on 2026-11-30)
     - `haws.py` and `hsecrets.py` hardcode the AWS profile `ck`
@@ -197,6 +209,31 @@
 18. The "Known Gaps" section that
     [`all.design_invariants.explanation.md`](/docs/tools/helpers/all.design_invariants.explanation.md)
     refers to does not exist (read on 2026-11-30)
+
+19. `invoke --list` with an empty environment (tested on 2026-12-02, `v0.1` code)
+    - `env -i PATH=<venv>:/usr/bin:/bin HOME=$HOME invoke --list` exits 0: after
+      `PR_A2`, `tasks.py` reads no env var at import time
+
+20. Env var names and GitHub values (counted on 2026-12-02)
+    - 812 matches of 72 `CSFY_*`, `AM_*`, `CK_*` names in 82 files; all are in the
+      mapping of [`06-spec.PR_R2.md`](/specs/HelpersTask1465/06-spec.PR_R2.md)
+    - The workflows read `vars.CSFY_AWS_*` and `secrets.CSFY_AWS_*`, which the repo
+      does not set; the repo has `CK_AWS_*`, `CK_ECR_BASE_PATH`, `CK_TELEGRAM_TOKEN`,
+      `CK_TG_BUILDBOT_*`, unused since the move
+
+21. Test markers (read in the code on 2026-12-02)
+    - `requires_aws` marks 19 tests but is not registered in `pytest.ini`
+    - `requires_ck_infra` marks 49 tests in 16 files: some need AWS, some run only
+      inside `amp`, and `S3Mock_TestCase` uses `moto`
+
+22. Code tied to an including repo, beyond finding 15 (read on 2026-12-02)
+    - `mount_as_submodule` of `lib_tasks_docker.py` is logged and never read
+    - `hgit.get_amp_abs_path()` (about 10 callers) works in `helpers` only because
+      `get_extra_amp_repo_sym_name()` returns `gpsaggese/helpers`
+    - `lib_tasks_docker.py` still has the ECR account `623860924167` (dead cache
+      code) and the secret id `causify_dockerhub`
+    - The build tasks read `devops/docker_build/*.Dockerfile` relative to the current
+      dir, so an including repo builds from its own Dockerfiles
 
 ## Next
 
@@ -225,3 +262,9 @@
 |            | `D21`; `D23` supersedes `D15`, and `PR_A6` now removes the AWS CLI          |
 |            | Aligned the plan with the design invariants: added `R20`-`R22`, `PR_R5`,    |
 |            | `PR_T5`, and `D29`-`D31` (proposed)                                         |
+| 2026-12-02 | Wrote the task plan and the specs of `v0.2` (`PR_R2`-`PR_R5`); accepted     |
+|            | `D31`, `D33`-`D36`; added the docs rule to the conventions of `04-plan.md`  |
+|            | Opened the `v0.2` stack: #1491-#1494 and #1495 (`PR_R4`); `D37` proposed    |
+| 2026-12-03 | Merged the `v0.2` stack #1491-#1495 into the specs branch; accepted         |
+|            | `D37`; removed the QA test hook of the release tasks; filed #1496           |
+|            | Released the dev image `helpers-2.0.0` with the `HELPERS_*` env vars        |

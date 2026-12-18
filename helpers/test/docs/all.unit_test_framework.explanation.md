@@ -209,8 +209,8 @@ flowchart TD
 - `pytest-rerunfailures` re-runs timed-out fast tests twice and slow/superslow
   tests once to reduce flakiness from transient timing issues
 - Additional markers for infrastructure requirements:
-  - `@pytest.mark.requires_ck_infra` — needs CK cloud infra
-  - `@pytest.mark.requires_ck_aws` — needs AWS connection
+  - `@pytest.mark.requires_aws` — needs AWS credentials and a test bucket;
+    skipped when `hserver.has_aws_access()` is false
   - `@pytest.mark.requires_docker_in_docker` — needs Docker-in-Docker
 
 ---

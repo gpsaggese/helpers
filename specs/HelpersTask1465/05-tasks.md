@@ -192,3 +192,179 @@
   and timed out (5 s, 30 s)
 - Tests: `Test_is_inside_ci_without_aws1`, two marker tests; the marker tests that
   mock `is_inside_ci` also mock the new function
+
+# [x] Cleanup v0.2: No Causify Names
+
+## Overview
+
+### Repo
+
+- [x] helpers (https://github.com/gpsaggese/helpers)
+
+### Problem
+
+- `helpers` still carries the names and the behavior of the Causify setup:
+  `CSFY_*`, `AM_*`, and `CK_*` env vars, Causify server checks, CK test markers,
+  branches on the names of the including repos, and Causify links
+- Goal: `invoke --list` works in a shell with no `CSFY_*` env var, no `CSFY_*`,
+  `AM_*`, or `CK_*` name is left, and the Causify grep returns only the matches of
+  `D37`
+- Roadmap: `v0.2` of
+  [`04-plan.md`](/specs/HelpersTask1465/04-plan.md#v02-no-causify-names)
+- Decisions:
+  [`D33`](/specs/HelpersTask1465/03-decisions.md#d33-rename-the-env-vars-in-one-pr-with-one-commit-per-area)-[`D36`](/specs/HelpersTask1465/03-decisions.md#d36-remove-the-branches-on-repo-names-with-no-new-key)
+- The PRs merge as one stack, on top of the `v0.1` code
+  (`HelpersTask1465_v0.1_specs`, which holds the merged `v0.1` stack)
+
+### Info
+
+- **Type**: refactoring
+- **Reason of the problem**: `helpers` was split out of the Causify repos and kept
+  their names and setups
+- **Confidence in the fix**: high for `PR_R1`, `PR_R2`; medium for `PR_R3`, `PR_R5`,
+  `PR_R4`
+- **Fix complexity**: low (`PR_R1`) to high (`PR_R2`)
+- **Verification plan**:
+  - `env -i PATH=... HOME=... invoke --list` succeeds after `PR_R1`
+  - `git grep -w -E "(CSFY|AM|CK)_[A-Z0-9_]*" -- . ':!specs'` is empty after
+    `PR_R2`
+  - The fast and slow workflows pass with no AWS after each PR
+  - A temp repo with its own `repo_config.yaml` gets its own image path after
+    `PR_R5`
+  - The Causify grep returns only the paths of `D37` after `PR_R4`
+
+### Solution
+
+- [x] PR_R1: Remove the `oms` import of `tasks.py`, and test `invoke --list` with
+      an empty environment
+  - Depends on: nothing (`v0.1` stack)
+- [x] PR_R2: Rename the `CSFY_*`, `AM_*`, and `CK_*` env vars to `HELPERS_*`
+  - Depends on: PR_R1
+- [x] PR_R3: Remove the Causify host checks, and replace the CK markers with
+      `requires_aws`
+  - Depends on: PR_R2
+- [x] PR_R5: Remove the branches on including repos, and log in only when a pull
+      fails
+  - Depends on: PR_R3
+- [x] PR_R4: Remove the remaining Causify names, and list the matches that stay
+  - Depends on: PR_R5
+
+## PR_R1: Make tasks.py Work Without Company Env Vars
+
+### PR_R1: Changes
+
+- No spec: one import block removed and one test changed
+- Fact (tested on 2026-12-02 on the `v0.1` code): `env -i PATH=<venv>:/usr/bin:/bin
+  HOME=$HOME invoke --list` exits 0, since `PR_A2` removed `CSFY_ECR_BASE_PATH`;
+  no other env var is read at import time
+- `tasks.py:134-144`: remove the `oms.lib_tasks_binance` import block and its
+  comment
+- `helpers/lib_tasks/test/test_lib_tasks.py:523` `Test_invoke_list1`: run
+  `env -i PATH="$PATH" HOME="$HOME" invoke --list` instead of
+  `env -u CSFY_ECR_BASE_PATH invoke --list` (`I4`), and update the docstrings
+- `linters2/lint.README.md:242`: drop the `oms.lib_tasks_binance` example
+- Update finding 15 of `07-progress.md`
+- Docs: `docs/tools/dev_system/all.create_a_super_repo_with_helpers.how_to_guide.md`
+  says that `invoke --list` needs no env var
+
+## PR_R2: Rename the Env Vars to HELPERS
+
+### PR_R2: Spec
+
+- Design, mapping, test plan, and risks:
+  [`06-spec.PR_R2.md`](/specs/HelpersTask1465/06-spec.PR_R2.md)
+
+### PR_R2: Changes
+
+- Commit 1, Python: the 26 code files, 12 test files, and 14 golden outcomes of the
+  spec; the prefix code of `henv.py`, `hs3.py`, `lib_tasks_pytest.py`,
+  `hunit_test_utils.py`, `hunit_test_purification.py`; `get_csfy_env_vars()` ->
+  `get_helpers_env_vars()`, `is_csfy_dind_enabled()` -> `is_dind_enabled()`
+- Commit 2, shell and devops: `thin_client_utils.sh` (with `set_csfy_env_vars()` ->
+  `set_helpers_env_vars()`), `setenv.sh`, `entrypoint.sh`, `docker_setenv.sh`,
+  `dev.Dockerfile`, `devops/docker_build/utils.sh`, `devops/env/default.env`, and
+  the scripts in `dev_scripts_helpers/`
+- Commit 3, workflows: the 6 workflows read `vars.HELPERS_*` and
+  `secrets.HELPERS_*`
+- Commit 4, docs: 14 docs, 2 skills, 1 notebook; remove the `AM_ECR_BASE_PATH`
+  leftovers
+- Delete `CmTask1292_Rename_old_aws_env_vars.*` and
+  `HelpersTask135_Rename_IS_SUPER_REPO_var.sh`
+- Add `helpers/test/test_no_company_env_vars.py`
+- Rebuild and push the dev image (`HELPERS_CONTAINER_VERSION`) before the merge
+- Migration note: the old -> new table (`R19`)
+- Docs: the env var names in the docs are renamed by commit 4; add the old -> new
+  table to `docs/tools/dev_system/all.devops_docker.reference.md`, section `env/`
+
+## PR_R3: Replace the Causify Host Detection and the CK Pytest Markers
+
+### PR_R3: Spec
+
+- Design, test plan, and risks:
+  [`06-spec.PR_R3.md`](/specs/HelpersTask1465/06-spec.PR_R3.md)
+
+### PR_R3: Changes
+
+- `hserver.py`: remove `is_dev_csfy()`, `is_dev4()`, `is_ig_prod()`,
+  `is_host_csfy_server()`, `get_dev_csfy_host_names()`, the `csfy_server` setups,
+  `get_docker_user()`, `get_docker_shared_group()`, `is_AM_S3_available()`,
+  `is_CK_S3_available()`; add `has_aws_access()`; `is_prod_csfy()` ->
+  `is_inside_prod_container()`; keep `is_host_gp_mac()`
+- Update the callers: `lib_tasks_pytest.py`, `lib_tasks_perms.py`,
+  `lib_tasks_docker.py`, `thin_client/build.py`, `thin_client_utils.py`,
+  `thin_client_utils.sh`, `hs3.py`, `hsql_test.py`, `hdocker.py`,
+  `hunit_test_utils.py`, and the tests
+- Markers: register `requires_aws`; remove `requires_ck_infra` and
+  `requires_ck_aws` from `pytest.ini`, the 16 test files, `lib_tasks_pytest.py`,
+  `CLAUDE.md`, `pytest_skip_conditions.md`, and the docs of `helpers/test/docs/`
+- Migration note: the removed functions and markers (`I8`)
+- Docs: the markers in `CLAUDE.md`, `pytest_skip_conditions.md`,
+  `helpers/test/docs/all.unit_test_framework.explanation.md`,
+  `helpers/test/docs/all.write_unit_tests.how_to_guide.md`; the setups (Mac, Linux,
+  CI, prod) in `helpers/README.md` and
+  `docs/onboarding/intern.set_up_development_on_laptop.how_to_guide.md`
+
+## PR_R5: Remove the Branches on Including Repos
+
+### PR_R5: Spec
+
+- Design, test plan, and risks:
+  [`06-spec.PR_R5.md`](/specs/HelpersTask1465/06-spec.PR_R5.md)
+
+### PR_R5: Changes
+
+- `repo_config_utils.py`: delete `get_extra_amp_repo_sym_name()`
+- `hserver.py`: delete the `//dev_tools` branch of `enable_privileged_mode()`; delete
+  `skip_submodules_test()` and its 3 calls in `lib_tasks_pytest.py`
+- `lib_tasks_docker.py`: delete the `//helpers` skip of `docker_login`;
+  `_docker_pull()` pulls first and logs in only on failure; delete
+  `mount_as_submodule`
+- `hgit.py`: delete `is_amp()`, `is_cmamp()`, `is_lem()`, `is_lime()`,
+  `is_in_amp_as_submodule()`, `is_in_amp_as_supermodule()`; simplify
+  `get_amp_abs_path()`
+- `git_branch_diff.py`: diff every submodule of `get_submodule_paths()`
+- Delete the tests that run only inside `amp`
+- Add `helpers/test/test_including_repo.py` and the import-graph test
+- Docs:
+  - `docs/tools/dev_system/all.create_a_super_repo_with_helpers.how_to_guide.md`:
+    add `container_registry_info` (from `v0.1`, missing) to the `repo_config.yaml`
+    example, and say how an including repo pulls and pushes its own image
+  - `docs/tools/dev_system/all.devops_docker.how_to_guide.md`: `docker_pull` logs in
+    only when the pull fails
+
+## PR_R4: Remove the Remaining Causify and CK Names
+
+### PR_R4: Spec
+
+- Design, test plan, and risks:
+  [`06-spec.PR_R4.md`](/specs/HelpersTask1465/06-spec.PR_R4.md)
+
+### PR_R4: Changes
+
+- One commit per category of the spec: links, registries and images, ECR account and
+  Docker Hub secret, issue ids, names in code, build files, old notebooks and scripts
+- `hgit.get_amp_abs_path()` -> `get_code_root_abs_path()` and its callers
+- Add `D37` (Keep the listed Causify matches) to `03-decisions.md`
+- Add the Causify grep test
+- Docs: the links and names in the docs are fixed by the PR itself; the rename of
+  `get_amp_abs_path()` goes in the migration note

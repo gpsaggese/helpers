@@ -10,7 +10,7 @@ The script operates on the repo of the current dir (e.g., run it from
 outermost repo or of one of its submodules (e.g., `helpers`). A PR number refers
 to the PR numbering of that repo.
 
-The worktree is created in `$AM_SRC_DIR` (or `~/src`) as
+The worktree is created in `$HELPERS_SRC_DIR` (or `~/src`) as
 `<dir_suffix>_worktree_<issue_id>` (e.g., `helpers_worktree_1354`), so that
 the `thin_client/tmux.py` of the repo can build the tmux session on top of it
 (windows `dbash1..3`, `regr`, `jupyter`).
@@ -536,7 +536,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
     _LOG.info("repo_root='%s' dir_suffix='%s'", repo_root, dir_suffix)
     # Find what to create.
     branch_name = _get_branch_name(args.branch_name, args.pr_number)
-    src_dir = os.environ.get("AM_SRC_DIR", os.path.expanduser("~/src"))
+    src_dir = os.environ.get("HELPERS_SRC_DIR", os.path.expanduser("~/src"))
     worktree_dir, index = _get_worktree_names(branch_name, dir_suffix, src_dir)
     _LOG.info("branch_name='%s' worktree_dir='%s'", branch_name, worktree_dir)
     if args.action != "delete":

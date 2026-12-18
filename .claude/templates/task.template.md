@@ -6,7 +6,7 @@
 
 ### Repo
 
-- [ ] helpers (https://github.com/causify-ai/helpers)
+- [ ] helpers (https://github.com/gpsaggese/helpers)
 - [ ] umd_classes (https://github.com/gpsaggese/gpsaggese.github.io)
 - ...
 
