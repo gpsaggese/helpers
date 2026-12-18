@@ -20,16 +20,29 @@
 
 ### Mark the Status
 
+- This section is the only definition of the markers: every other file links here
+  and does not redefine them
 - Mark each item of the plan with a checkbox
   - `[ ]`: not started
-  - `[.]`: in progress, or done only in part
+  - `[.]`: in progress, i.e., a run is working on the item
   - `[x]`: done and verified
-  - `[F]`: failed
+  - `[F]`: failed, or done only in part
+  - `[-]`: skip, the user does not want the item
+  - `[?]`: not sure, skip for now: the item has an open question for the user
+- A run selects only an item marked `[ ]`
+  - It never selects an item marked `[.]`, `[x]`, `[F]`, `[-]`, or `[?]`
+- `[-]` and `[?]` are tags that the user sets, with different intents
+  - `[-]` is a decision: leave the item as it is
+  - `[?]` is an open question: the item comes back as `[ ]` after the user answers
+  - A run never changes the marker of an item marked `[-]` or `[?]`, and never asks
+    about it, also when the user names the item
+  - A run reports that it skipped the item, and goes on
 - Add the missing checkboxes: `- [ ]` for a list item, `## [ ] <Title>` for a header
 - Set `[.]` before you start an item, and `[x]` right after you verify it
   - Update the plan at each change, not at the end of the run
-- Leave a skipped item `[ ]`
-- A skill can add other markers
+  - Set `[F]` when the item fails or is done only in part, and add a note
+- Leave an item that the run skips `[ ]`
+- A skill can add other markers, but it does not redefine these
 
 ### Add Notes Under the Task
 
@@ -54,7 +67,7 @@
   - [x] Add the retry to the upload
     - Added `_upload_with_retry()` in `hs3.py`
     - Retry only on timeouts, since an auth error does not heal
-  - [.] Test the upload
+  - [F] Test the upload
     - Unit tests pass
     - Not done: end-to-end test, since it needs AWS access
   ```

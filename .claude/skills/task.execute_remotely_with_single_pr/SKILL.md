@@ -136,8 +136,10 @@ argument-hint: "<FILE>|<ISSUE_NUM>|<ISSUE_URL> [--only_plan]"
 
 - Keep `<FILE>`, or the body of the input GH issue, updated with status and notes,
   per `.claude/skills/task.rules.md` section "Track Task Status"
-  - `[.]`: dispatched, with the remote run unfinished
-  - `[x]`: the PR is ready for human review
+  - The markers are defined in `.claude/skills/skill_runtime.rules.md` section
+    "Mark the Status"
+  - Mark a task `[.]` when it is dispatched, until the remote run ends
+  - Mark a task `[x]` when the PR is ready for human review
 - Note under each task the PR link and the result of the run
 
 ## Report the Queue
