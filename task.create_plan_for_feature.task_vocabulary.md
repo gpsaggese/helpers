@@ -119,6 +119,8 @@
     this plan file (also in the glossary), and the records of the past
     `auto_task` to `task` rename in `docs/planning/todos.md`, which describe what
     happened then
+  - A second commit updates 5 more files in `dev_scripts_helpers/` and `specs/`: the
+    first commit staged only `.claude` and `docs`
   - `.claude/commands/`, `.claude/settings*`, and `~/.claude/CLAUDE.md` have no
     reference
   - Checks: `pre-commit.py` passed, and a script that resolves every `.claude/`
