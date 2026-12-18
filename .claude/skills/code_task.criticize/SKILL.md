@@ -1,5 +1,5 @@
 ---
-description: Review a plan or GitHub issue for a `task` before execution
+description: Review a plan or GitHub issue for a `code_task` before execution
 model: haiku
 argument-hint: "<FILE>|<GITHUB_ISSUE_NUM>"
 ---
@@ -32,24 +32,24 @@ argument-hint: "<FILE>|<GITHUB_ISSUE_NUM>"
 - Identify the repos the change affects. This decides whether a PR spans
   multiple repos
   - Update the `### Repo` checklist of the plan,
-    following `.claude/skills/task.rules.md` section "Multi-Repo Issues,
+    following `.claude/skills/code_task.rules.md` section "Multi-Repo Issues,
     Branches, and PRs"
   - If more than one repo is checked, each `PR<NUM>` line in `### Solution` must name
     its target repo. An unlabeled `PR<NUM>` in a multi-repo task is an unclear
     plan (see "Ask for Clarification Before Executing an Unclear Plan" in
-    `.claude/skills/task.rules.md`)
+    `.claude/skills/code_task.rules.md`)
   - Do not add or edit a `## Companion PRs` section. Once PRs exist,
     `git_create_issue_and_branch.py` generates it, per
-    `.claude/skills/task.rules.md` "Multi-Repo Issues, Branches, and PRs"
+    `.claude/skills/code_task.rules.md` "Multi-Repo Issues, Branches, and PRs"
 
-- If the task is not perfectly clear, follow `.claude/skills/task.rules.md`
+- If the task is not perfectly clear, follow `.claude/skills/code_task.rules.md`
   section "Ask for Clarification Before Executing an Unclear Plan"
 
 ## Output Results
 
-- Follow `.claude/skills/task.rules.md`
-- Write the output to `task.criticize.<INPUT_REF>.md` in the current dir, in
-  the format `.claude/templates/task.template.md`
+- Follow `.claude/skills/code_task.rules.md`
+- Write the output to `code_task.criticize.<INPUT_REF>.md` in the current dir, in
+  the format `.claude/templates/code_task.template.md`
   - `<INPUT_REF>` comes from `<FILE>`, or is `Issue<GITHUB_ISSUE_NUM>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 
@@ -60,7 +60,7 @@ argument-hint: "<FILE>|<GITHUB_ISSUE_NUM>"
 
 # Verification
 
-- [ ] The output file is `task.criticize.<INPUT_REF>.md` in the current dir
+- [ ] The output file is `code_task.criticize.<INPUT_REF>.md` in the current dir
 - [ ] The problem statement is clear and unambiguous
 - [ ] The proposed solution is clear and unambiguous
 - [ ] For a project plan or task file, each version has one sentence and at most

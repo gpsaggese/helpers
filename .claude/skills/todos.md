@@ -29,7 +29,7 @@ https://docs.github.com/en/pull-requests/get-started/about-stacked-prs
 │ 6   │ ..._invoke_tasks_6 │ #1428 — documentation updates                            │ #1427  │
 └─────┴────────────────────┴──────────────────────────────────────────────────────────┴────────┘
 
-### [.] /task.restack
+### [.] /code_task.restack
 - Have a mechanism to restack all the PRs by propagating the changes across the stack
 
 # BACKLOG
@@ -53,29 +53,29 @@ https://docs.github.com/en/pull-requests/get-started/about-stacked-prs
 //
 //- Review the task with
 //  ```
-//  claude> /task.criticize tasks.md
+//  claude> /code_task.criticize tasks.md
 //  ```
 //
 //- Then kick off the execution
 //  ```
-//  claude> /task.execute_with_stacked_prs tasks.md
-//  claude> /task.execute_interactively tasks.md
+//  claude> /code_task.execute_with_stacked_prs tasks.md
+//  claude> /code_task.execute_interactively tasks.md
 //  ```
 //
-// /task.execute_remotely_with_single_pr tasks.md
+// /code_task.execute_remotely_with_single_pr tasks.md
 //
 //- // TODO(ai_gp): Describe the auto task rules
 //
-//.claude/skills/task.rules.md
-//.claude/templates/task.template.md
+//.claude/skills/code_task.rules.md
+//.claude/templates/code_task.template.md
 //
 //- Describe the task skills
 //
 //> mdm skill l task
-//task.create_specs_from_todos
-//task.criticize
-//task.execute_interactively
-//task.execute_with_stacked_prs
+//code_task.create_specs_from_todos
+//code_task.criticize
+//code_task.execute_interactively
+//code_task.execute_with_stacked_prs
 //
 //- Once everything is clear
 //
@@ -89,7 +89,7 @@ https://docs.github.com/en/pull-requests/get-started/about-stacked-prs
 //
 //### Document the flow for
 //
-///task.execute_remotely_with_single_pr
+///code_task.execute_remotely_with_single_pr
 //
 //This even creates automatically the issue and branch or one
 //can do it manually with:
@@ -235,14 +235,14 @@ Fix the output
 - Improve
   ```
   # Create instr.md with the instructions
-  /task.criticize instr.md
+  /code_task.criticize instr.md
   ```
 
 - Create the list of CC tasks from the cfile
   ```
-  claude> /task.create_specs_from_todos cfile
+  claude> /code_task.create_specs_from_todos cfile
   ```
-- Review and edit `task.create_specs_from_todos.cfile.md`
+- Review and edit `code_task.create_specs_from_todos.cfile.md`
 - This is the master list of what needs to be done
 
 #### Local flow

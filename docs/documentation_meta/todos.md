@@ -12,7 +12,7 @@ Is there something that is not compatible with the workflow rules?
 - Mostly skills
 
 │ tools/ai/all.ai_workflows.how_to_guide.md                │ Index of AI workflows by topic (start here)
-│ tools/ai/all.task.how_to_guide.md                        │ Task list to merged PR
+│ tools/ai/all.code_task.how_to_guide.md                        │ Task list to merged PR
 │ tools/ai/all.create_pr_with_claude_code.how_to_guide.md  │ Creating a PR
 │ planning/all.plan_work.how_to_guide.md                   │ Idea to merged PR
 │ work_organization/all.todo_files.how_to_guide.md         │ TODO queue lifecycle
@@ -155,7 +155,7 @@ Is there something that is not compatible with the workflow rules?
 | Doc                                                                                                           | Target     | Changes                                                                                                      |
 | :------------------------------------------------------------------------------------------------------------ | :--------- | :----------------------------------------------------------------------------------------------------------- |
 | [`all.ai_workflows`](/helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md)                            | Index      | Move coding and notebook workflows out. Replace topic list and skill tables with `mdm skill list`            |
-| [`all.task`](/helpers_root/docs/tools/ai/all.task.how_to_guide.md)                                            | Full set   | One diagram for create, criticize, execute, restack. Move options to the reference                           |
+| [`all.code_task`](/helpers_root/docs/tools/ai/all.code_task.how_to_guide.md)                                            | Full set   | One diagram for create, criticize, execute, restack. Move options to the reference                           |
 | [`all.create_pr_with_claude_code`](/helpers_root/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md) | Guide only | Add the diagram. Make it the one home for "get the PR green"                                                 |
 | [`all.plan_work`](/helpers_root/docs/planning/all.plan_work.how_to_guide.md)                                  | Guide only | One section per goal (Define, Plan, Build, Close). Link instead of repeating PR steps. Move doc list out     |
 | [`all.todo_files`](/helpers_root/docs/work_organization/all.todo_files.how_to_guide.md)                       | Full set   | Pilot: all steps are skills. Link `todo.rules.md` for the format. Generate "Skills at a Glance"              |
@@ -199,8 +199,8 @@ Is there something that is not compatible with the workflow rules?
 - [`how_to.Work_on_slides`](/class_scripts/how_to.Work_on_slides.md):
   - `/book_chapter.fix_headings` misses its first argument, `<SMD_FILE>`
   - One command uses `lecture_commentary/` instead of `lectures_commentary/`
-- [`all.task`](/helpers_root/docs/tools/ai/all.task.how_to_guide.md): the
-  paragraph on who commits in `/task.execute_interactively` contradicts itself
+- [`all.code_task`](/helpers_root/docs/tools/ai/all.code_task.how_to_guide.md): the
+  paragraph on who commits in `/code_task.execute_interactively` contradicts itself
 - [`all.ai_workflows`](/helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md):
   - Links to `all.manual_flow.how_to_guide.md`, which does not exist
     - The issue to tmux guide names the same file

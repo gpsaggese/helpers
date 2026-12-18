@@ -139,7 +139,7 @@ argument-hint: "<GOAL>|<TOPIC>|<SKILL>... [--type how_to|reference|explanation] 
 # Examples
 
 - Guides written by hand that chain skills, for tone and depth:
-  - `docs/tools/ai/all.task.how_to_guide.md`
+  - `docs/tools/ai/all.code_task.how_to_guide.md`
   - `docs/planning/all.plan_work.how_to_guide.md`
 
 # Verification

@@ -108,8 +108,23 @@
   - The `todo.execute_next` run on a test file with one task per marker is done once,
     after PR5
   - Checks: `pre-commit.py` passed, no rename so no `/skill.check_refs`
-- [ ] PR3 (helpers): Rename the `task.*` skills to `code_task.*`
+- [x] PR3 (helpers): Rename the `task.*` skills to `code_task.*`
   - Depends on: PR1
+  - Renamed with `git mv`: 7 skill dirs, `code_task.rules.md`,
+    `code_task.template.md`, and `all.code_task.how_to_guide.md`
+  - Updated 26 files that named them, plus the bare `task` of the code-task sense
+    (`rules.md` header "Code Task", the guide, the topic list of
+    `all.ai_workflows.how_to_guide.md`)
+  - Left on purpose: the `task.create_plan_for_feature.task_vocabulary.md` name of
+    this plan file (also in the glossary), and the records of the past
+    `auto_task` to `task` rename in `docs/planning/todos.md`, which describe what
+    happened then
+  - `.claude/commands/`, `.claude/settings*`, and `~/.claude/CLAUDE.md` have no
+    reference
+  - Checks: `pre-commit.py` passed, and a script that resolves every `.claude/`
+    and `docs/` path in the `.md` files of `.claude`, `docs`, and `specs` finds no
+    new broken reference against PR2 (28 pre-existing ones are unchanged), used
+    instead of `/skill.check_refs`
 - [ ] PR4 (helpers): Rename the `todo.*` skills for `### [ ]` files to `task.*`, and
       the task-file "topic" to "area"
   - Depends on: PR2, PR3 (it frees the name `task`)
