@@ -5,7 +5,9 @@ argument-hint: "<FILE> [--only_plan]"
 ---
 
 # Goal
-- Implement all the `TODO(ai_gp)` items in the passed file `<FILE>`
+- Implement the `TODO(ai_gp)` items in the passed file `<FILE>` that are to do: with
+  no marker, or marked `[ ]`
+- Leave the items marked `[-]` or `[?]` unchanged, per `.claude/skills/todo.rules.md`
 - Follow the rules that `.claude/rules.md` maps to the type of `<FILE>`
 
 # Plan Only (`--only_plan`)
@@ -33,6 +35,13 @@ argument-hint: "<FILE> [--only_plan]"
 - If a TODO names a rule, as in `TODO(ai_gp): Apply <RULE>` from
   `/todo.annotate_with_ai`, apply that rule from `<RULES>`
 
+## Select the TODOs
+- Follow `.claude/skills/todo.rules.md` section "Use a Marker"
+- Implement only a TODO with no marker, or marked `[ ]`
+- Leave a TODO marked `[-]` or `[?]` as it is: do not implement, edit, remove, or ask
+  about it
+  - List it in the final report as skipped
+
 ## Renaming and Moving Objects
 - When renaming an object, update all its references in the code base
   - When renaming or moving files, update imports
@@ -47,6 +56,7 @@ argument-hint: "<FILE> [--only_plan]"
 
 ## Fix TODOs Around the Code
 - When fixing a TODO, check the same file for more instances of it and fix those too
+  - Do not fix an instance that has its own TODO marked `[-]` or `[?]`
 
 ## Remove TODOs
 - Remove a `TODO` only if it was implemented
@@ -60,10 +70,22 @@ argument-hint: "<FILE> [--only_plan]"
 # Conventions
 - Follow the rules files `<RULES>` selected in "Determine the Rules to Apply"
 
+# Examples
+- A Python file with four TODOs
+  ```python
+  # TODO(ai_gp): Rename `foo` -> `bar`
+  # TODO(ai_gp): [ ] Add a docstring
+  # TODO(ai_gp): [-] Skip this for now
+  # TODO(ai_gp): [?] Do we need this function?
+  ```
+  - Implement and remove the first two: no marker, and `[ ]`
+  - Leave the `[-]` and `[?]` TODOs unchanged, and list them as skipped
+
 # Verification
 - [ ] `<RULES>` were printed and each change follows them
 - [ ] The checks that `<RULES>` ask for pass on each changed file
 - [ ] `pre-commit.py` passes on the changed files
 - [ ] Each implemented TODO is removed, and each other one says why it remains
+- [ ] Each TODO marked `[-]` or `[?]` is unchanged and listed as skipped
 - [ ] Grep in the repo for the renamed or removed objects to confirm there are no
       hanging references
