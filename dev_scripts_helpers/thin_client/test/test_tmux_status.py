@@ -2,10 +2,13 @@ import os
 import unittest.mock as umock
 from typing import List
 
+import pytest
+
 import helpers.hprint as hprint
 import helpers.hsystem as hsystem
 import helpers.hunit_test as hunitest
 
+pytest.importorskip("tabulate")
 import dev_scripts_helpers.thin_client.tmux_status as dsthctmst
 
 # #############################################################################
