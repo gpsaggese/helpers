@@ -1,5 +1,18 @@
 # BACKLOG
 
+### [ ] Fail pre-commit and CI on misplaced LFS files
+
+- **Type**: improvement
+- **Importance**: medium
+- **Fix complexity**: medium
+- **Ready**: no
+- **Description**:
+  - A clone without `git lfs install` can commit a `*.pdf`/`*.png`/`*.html` as a
+    plain blob instead of an LFS pointer, and no gate catches it
+- **Solution**:
+  - Run `git lfs install` in `install_hooks.py`; run `git lfs fsck --pointers` in
+    `pre-commit.py` or CI (TBD: which); test with a misplaced `*.png`
+
 ## git_create_issue_and_branch.py (BACKLOG)
 
 ### [ ] Rename to git_create_work_bundle.py, or a better name?
