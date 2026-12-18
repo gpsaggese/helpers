@@ -26,7 +26,6 @@
 - Current topics include:
   - `architecture`: Architecture and design documentation, including project design
     docs
-  - `task`: Automated task definitions and workflows
   - `bash`: Bash scripting and shell commands
   - `blog`: Blog post creation and formatting
   - `book`: Book table of contents review
@@ -37,6 +36,7 @@
   - `bookmark`: Links mapped to research ideas and blog files
   - `C4`: C4 diagrams (Context, Container, Component, Code) in PlantUML
   - `cfile`: vim cfile conventions
+  - `code_task`: Automated code task definitions and workflows
   - `coding`: Python code style and conventions
   - `coding_qa`: Python code review for bugs, with fixes and test cases
   - `demo`: Storyboard scripts and images for narrated explainer videos
@@ -144,7 +144,7 @@
   `slides.template.md`, `github_pr_split_plan.template.md`,
   `github_pr_description.template.md`, `book_map.template.md`,
   `graphviz.template.md`, `tikz.template.md`, `typst.template.typ`,
-  `task.template.md`, `specs.template.md`, `research_idea.template.md`,
+  `code_task.template.md`, `specs.template.md`, `research_idea.template.md`,
   `related_python_packages.template.md`, `tutorial_specs.template.md`, and the
   `project_*.template.md` family for the
   docs of a project
@@ -617,8 +617,8 @@
   - Without Claude Code, or to split a PR into child PRs
     (`github_pr.create_child`):
     [`docs/tools/git/all.manual_flow.how_to_guide.md`](/docs/tools/git/all.manual_flow.how_to_guide.md)
-- Delegate a task list to agents (`task.*`)
-  - [`docs/tools/ai/all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md)
+- Delegate a task list to agents (`code_task.*`)
+  - [`docs/tools/ai/all.code_task.how_to_guide.md`](/docs/tools/ai/all.code_task.how_to_guide.md)
 - Review code with LLMs (`llm_transform.py`, `ai_review.py`, `inject_todos.py`)
   - [`docs/tools/ai/all.ai_review.how_to_guide.md`](/docs/tools/ai/all.ai_review.how_to_guide.md)
 - Decide where a new fact goes and add it (`docs.add_content`, `rules.add`,
@@ -635,7 +635,7 @@
     project
   - [`docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md`](/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md):
     Do a task with Claude Code, from picking the task to a PR
-  - [`docs/tools/ai/all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md):
+  - [`docs/tools/ai/all.code_task.how_to_guide.md`](/docs/tools/ai/all.code_task.how_to_guide.md):
     Delegate a task list to agents, from GitHub issue to merged PR
   - [`docs/tools/ai/all.ai_review.how_to_guide.md`](/docs/tools/ai/all.ai_review.how_to_guide.md):
     Review flows with LLMs (`llm_transform.py`, `ai_review.py`, `inject_todos.py`)

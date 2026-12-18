@@ -20,8 +20,8 @@ argument-hint: "[--only_plan]"
 - Use after a PR in the middle or bottom of a stack was reviewed and changed,
   and the branches stacked on top of it need those changes
 - Do not use this to build a new stack. Use
-  `/task.execute_with_stacked_prs` instead
-- Follow `.claude/skills/task.rules.md` section "Ask for Clarification
+  `/code_task.execute_with_stacked_prs` instead
+- Follow `.claude/skills/code_task.rules.md` section "Ask for Clarification
   Before Executing an Unclear Plan" when a PR's description is unclear. Do not
   guess and merge blind
 
@@ -29,10 +29,10 @@ argument-hint: "[--only_plan]"
 
 ## Create Only the Plan (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/task.rules.md` section
+- With `--only_plan`, follow `.claude/skills/code_task.rules.md` section
   "Create Only a Plan with `--only_plan`"
 - Run only "Discover the Full Stack", "Print the Stack", and the creation of
-  `task.restack.md`, then stop without waiting for a confirmation
+  `code_task.restack.md`, then stop without waiting for a confirmation
 
 ## Discover the Full Stack
 
@@ -70,7 +70,7 @@ argument-hint: "[--only_plan]"
 
 ## Create and Confirm the Propagation Plan
 
-- Create `task.restack.md` listing, for every consecutive pair
+- Create `code_task.restack.md` listing, for every consecutive pair
   `(PR_i, PR_i+1)`, including `(master, PR_1)` when the bottom PR is behind the
   default branch, as one `- [ ]` item per pair:
   - What `PR_i` changed, from its GH description and
@@ -81,7 +81,7 @@ argument-hint: "[--only_plan]"
 
 ## Propagate Changes Down the Stack
 
-- Keep `task.restack.md` updated per `.claude/skills/skill_runtime.rules.md`
+- Keep `code_task.restack.md` updated per `.claude/skills/skill_runtime.rules.md`
   section "Keep the Plan Updated"
 - Process pairs bottom-up, one at a time, so each merge includes everything
   propagated so far. Start with `(master, PR_1)` when it is in the plan
@@ -128,7 +128,7 @@ argument-hint: "[--only_plan]"
 
 # Conventions
 
-- Follow `.claude/skills/task.rules.md` for clarification conventions
+- Follow `.claude/skills/code_task.rules.md` for clarification conventions
 - Follow `.claude/skills/github_pr.get_ready_to_merge/SKILL.md` to get each PR's
   CI green
 
@@ -145,11 +145,11 @@ argument-hint: "[--only_plan]"
 
 # Verification
 
-- [ ] The output file is `task.restack.md` in the current dir
+- [ ] The output file is `code_task.restack.md` in the current dir
 - [ ] The full stack was discovered from `master` up through the top PR, matching
       GitHub's actual base chain, and the bottom PR's mergeability against
       `master` was checked
-- [ ] `task.restack.md` lists every consecutive pair and was confirmed
+- [ ] `code_task.restack.md` lists every consecutive pair and was confirmed
       by the user before any branch was touched
 - [ ] Each processed item of the plan has its status and its notes
 - [ ] Every merge between stacked branches is a merge commit, not a rebase. No

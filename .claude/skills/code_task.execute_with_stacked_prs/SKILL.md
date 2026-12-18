@@ -11,7 +11,7 @@ argument-hint: "<FILE> [--only_plan]"
   - Branch each one from the previous branch, so the PRs stack in review order
 - Create the whole stack without stopping for review
   - The user reviews, edits, and merges each PR bottom-up later
-- Follow `.claude/skills/task.rules.md` for how tasks are queued, specified,
+- Follow `.claude/skills/code_task.rules.md` for how tasks are queued, specified,
   and named
 
 ## Input
@@ -24,7 +24,7 @@ argument-hint: "<FILE> [--only_plan]"
 
 - Use only when tasks favor stacked execution: complete specs, a real dependency
   chain, and a user who prefers one batch review over interruptions
-- If a spec is unclear, follow `.claude/skills/task.rules.md` section "Ask for
+- If a spec is unclear, follow `.claude/skills/code_task.rules.md` section "Ask for
   Clarification Before Executing an Unclear Plan". Do not build on a guess
 - Resolve all doubts with the user before you start, so the stack runs uninterrupted
 
@@ -32,12 +32,12 @@ argument-hint: "<FILE> [--only_plan]"
 
 ## Create Only the Plan (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/task.rules.md` section
+- With `--only_plan`, follow `.claude/skills/code_task.rules.md` section
   "Create Only a Plan with `--only_plan`"
 
 ## Confirm the Task List
 
-- Follow `.claude/skills/task.rules.md` section "Confirm the Task List Before
+- Follow `.claude/skills/code_task.rules.md` section "Confirm the Task List Before
   Executing". Each ordered task is one branch
 - Keep the stack linear: branch `<ID+1>` from `<ID>`, in plan order
 - A task can depend on an earlier task and not on the one just before it (e.g.,
@@ -82,7 +82,7 @@ argument-hint: "<FILE> [--only_plan]"
 
 ## Create the Issue and the First Branch (`_1`)
 
-- Follow `.claude/skills/task.rules.md` section "One GitHub Issue Is the Unit
+- Follow `.claude/skills/code_task.rules.md` section "One GitHub Issue Is the Unit
   of Work": one issue covers the whole stack
 - For a stack in a submodule, use the commands in "Pick the Repo That Stacks"
   instead of the commands in this section and the next one
@@ -125,7 +125,7 @@ argument-hint: "<FILE> [--only_plan]"
 ## Keep the Plan Updated
 
 - Keep `<FILE>` updated, with status and notes, per
-  `.claude/skills/task.rules.md` section "Track Task Status"
+  `.claude/skills/code_task.rules.md` section "Track Task Status"
 - Mark a task `[x]` once its tests pass and its PR is open
 - Commit the update of `<FILE>` on the branch of the task
 
@@ -157,11 +157,11 @@ argument-hint: "<FILE> [--only_plan]"
 
 # Conventions
 
-- Follow `.claude/skills/task.rules.md` for queue, spec, naming, and coding and
+- Follow `.claude/skills/code_task.rules.md` for queue, spec, naming, and coding and
   testing conventions
-- If a task needs splitting mid-run, use `.claude/templates/task.template.md`
+- If a task needs splitting mid-run, use `.claude/templates/code_task.template.md`
 - If the issue changes both the outer repo and a submodule (see
-  `.claude/skills/task.rules.md` "Multi-Repo Issues, Branches, and PRs"), only
+  `.claude/skills/code_task.rules.md` "Multi-Repo Issues, Branches, and PRs"), only
   the outer repo stacks
   - The submodule gets one companion branch and PR, since
     `invoke git_branch_create --suffix` does not fan out to submodules
@@ -176,7 +176,7 @@ argument-hint: "<FILE> [--only_plan]"
 
 # Constraints
 
-- Follow `.claude/skills/task.rules.md` sections "The User Owns Commit and
+- Follow `.claude/skills/code_task.rules.md` sections "The User Owns Commit and
   Merge Decisions" and "One GitHub Issue Is the Unit of Work"
 - Do not start the next task before the current task's tests pass. An untested task
   compounds into everything stacked on it

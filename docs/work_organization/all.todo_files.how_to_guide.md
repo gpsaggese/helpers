@@ -129,8 +129,8 @@
   - Commit when you are happy with the result
 - If you reject the task at the confirmation, it goes back to `[ ]`
 - If the task needs more than one PR, split it first
-  - `task.create_plan_for_feature` breaks a feature into a sequence of PRs
-  - `task.create_specs_from_todos` writes the plan for a list of TODOs
+  - `code_task.create_plan_for_feature` breaks a feature into a sequence of PRs
+  - `code_task.create_specs_from_todos` writes the plan for a list of TODOs
 - A `[F]` task keeps its notes
   - Fix the cause, reset the marker to `[ ]`, and run the skill again
 

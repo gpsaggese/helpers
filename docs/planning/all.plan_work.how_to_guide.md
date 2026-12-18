@@ -146,9 +146,9 @@
     _"Point to the Plan, Do Not Copy It"_
   - **Branch and PR**: `.claude/skills/github_pr.rules.md` sections
     _"Name Branches After the Issue"_ and _"Keep PRs Reviewable"_
-- Delegate a task list to an AI agent with the `task` flow
+- Delegate a task list to an AI agent with the `code_task` flow
   - See
-    [`docs/tools/ai/all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md)
+    [`docs/tools/ai/all.code_task.how_to_guide.md`](/docs/tools/ai/all.code_task.how_to_guide.md)
 
 ## Follow the Architecture Rules
 
@@ -158,7 +158,7 @@
   - Each rule has a tag `ARCH<N>.<M>`, e.g., `ARCH3.2`
 - The skills apply the rules, so you do not need to remember them
   - `/sw_project.write_design`: see its section _"Apply the Architecture Rules"_
-  - `/task.create_plan_for_feature`: see its section _"Decompose into PRs"_
+  - `/code_task.create_plan_for_feature`: see its section _"Decompose into PRs"_
   - Code written by an agent follows them through `.claude/rules.md`
 - Cite the tag in a design doc, a spec, a PR description, and a review comment
 - Record a departure from a rule as a decision in `03-decisions.md`
@@ -180,7 +180,7 @@
     _"Define Each Version"_
 - Review the plan before executing it
 - When the work on a version starts, break it into PRs with specs for the complex
-  PRs with `/task.create_plan_for_feature`
+  PRs with `/code_task.create_plan_for_feature`
   - It writes one task file per version, e.g., `05-tasks.v0.1.md` for `v0.1`
 
 ## Keep a Progress Log
@@ -272,11 +272,11 @@
 - **Commands**:
   ```text
   claude> /sw_project.create_plan <SPECS_DIR>/02-design.architecture.md
-  claude> /task.criticize <SPECS_DIR>/04-plan.md
+  claude> /code_task.criticize <SPECS_DIR>/04-plan.md
 
   # Once per version, when its work starts (e.g., `v0.1`).
-  claude> /task.create_plan_for_feature <SPECS_DIR>/04-plan.md v0.1
-  claude> /task.criticize <SPECS_DIR>/05-tasks.v0.1.md
+  claude> /code_task.create_plan_for_feature <SPECS_DIR>/04-plan.md v0.1
+  claude> /code_task.criticize <SPECS_DIR>/05-tasks.v0.1.md
   ```
 - **Gates**:
   - Teammate OK on `04-plan.md`
@@ -290,21 +290,21 @@
 - **Commands**:
   ```text
   # Choose one execution mode.
-  claude> /task.execute_interactively <SPECS_DIR>/05-tasks.v0.1.md
-  claude> /task.execute_with_stacked_prs <SPECS_DIR>/05-tasks.v0.1.md
-  claude> /task.execute_remotely_with_single_pr <SPECS_DIR>/05-tasks.v0.1.md
+  claude> /code_task.execute_interactively <SPECS_DIR>/05-tasks.v0.1.md
+  claude> /code_task.execute_with_stacked_prs <SPECS_DIR>/05-tasks.v0.1.md
+  claude> /code_task.execute_remotely_with_single_pr <SPECS_DIR>/05-tasks.v0.1.md
   ```
 - Rules for the flow:
-  - Review the plan with `/task.criticize` before any execution skill
-    - See `.claude/skills/task.rules.md` section _"Review Specs Before
+  - Review the plan with `/code_task.criticize` before any execution skill
+    - See `.claude/skills/code_task.rules.md` section _"Review Specs Before
       Executing"_
   - Choose the execution mode with
-    [`docs/tools/ai/all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md#step-3-choose-an-execution-mode)
+    [`docs/tools/ai/all.code_task.how_to_guide.md`](/docs/tools/ai/all.code_task.how_to_guide.md#step-3-choose-an-execution-mode)
   - Authorize the agent to commit and push only for the automated modes
     - See
-      [`docs/tools/ai/all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md#prerequisite-authorize-git-commits-and-pushes)
+      [`docs/tools/ai/all.code_task.how_to_guide.md`](/docs/tools/ai/all.code_task.how_to_guide.md#prerequisite-authorize-git-commits-and-pushes)
   - Let a human merge: no skill or AI should merge a PR
-    - See `.claude/skills/task.rules.md` section
+    - See `.claude/skills/code_task.rules.md` section
       _"The User Owns Commit and Merge Decisions"_
   - Commit between two skills, so that each skill gives a separate diff to review
     - See
@@ -330,7 +330,7 @@
   claude> /github_pr.split_branch
 
   # After review comments.
-  claude> /task.restack
+  claude> /code_task.restack
   ```
 - **Gates**:
   - The new code is tested at least 80%
@@ -422,7 +422,7 @@
 | `02.<N>-design.<component>.md` | `/sw_project.write_design`                                | [`02.1-design.component.md`](/docs/planning/template/02.1-design.component.md)   |
 | `03-decisions.md`              | `/sw_project.write_design`, `/sw_project.update_progress` | [`03-decisions.md`](/docs/planning/template/03-decisions.md)                     |
 | `04-plan.md`                   | `/sw_project.create_plan`                                 | [`04-plan.md`](/docs/planning/template/04-plan.md)                               |
-| `05-tasks.v<X.Y>.md`           | `/task.create_plan_for_feature`                           | [`05-tasks.v0.1.md`](/docs/planning/template/05-tasks.v0.1.md)                   |
+| `05-tasks.v<X.Y>.md`           | `/code_task.create_plan_for_feature`                           | [`05-tasks.v0.1.md`](/docs/planning/template/05-tasks.v0.1.md)                   |
 | `07-progress.md`               | `/sw_project.create_plan`, `/sw_project.update_progress`  | [`07-progress.md`](/docs/planning/template/07-progress.md)                       |
 | `08-how_we_work.md`            | By hand                                                   | [`08-how_we_work.md`](/docs/planning/template/08-how_we_work.md)                 |
 | `09-onboarding.md`             | By hand                                                   | [`09-onboarding.md`](/docs/planning/template/09-onboarding.md)                   |
@@ -476,7 +476,7 @@
       Prd -> Arch [label="  /sw_project.write_design"];
       Arch -> Component [label="  /sw_project.write_design"];
       Component -> Plan [label="  /sw_project.create_plan"];
-      Plan -> Tasks [label="  /task.create_plan_for_feature"];
+      Plan -> Tasks [label="  /code_task.create_plan_for_feature"];
       Tasks -> Merged [label="  Execute one PR at a time"];
       Merged -> Progress [label="  /sw_project.update_progress"];
       Merged -> Decisions [label="  /sw_project.update_progress"];
@@ -504,7 +504,7 @@
 - Doing a task with Claude Code, from task to PR:
   [`docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md`](/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md)
 - Delegating tasks to AI agents:
-  [`docs/tools/ai/all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md)
+  [`docs/tools/ai/all.code_task.how_to_guide.md`](/docs/tools/ai/all.code_task.how_to_guide.md)
 - Claude skills and rules:
   [`docs/tools/ai/all.ai_workflows.how_to_guide.md`](/docs/tools/ai/all.ai_workflows.how_to_guide.md)
 - Organizing your work (roles, blockers, communication):

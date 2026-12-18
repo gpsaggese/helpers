@@ -13,7 +13,7 @@ argument-hint: "<FILE>|<ISSUE_NUM>|<ISSUE_URL> [--only_plan]"
   independent and asynchronous, with no local checkout doing the work
 - A task's whole spec lands in one PR: Claude on GitHub may push several commits for
   different parts, but must never open a second PR for the same task
-- Follow `.claude/skills/task.rules.md` for how tasks are queued, specified,
+- Follow `.claude/skills/code_task.rules.md` for how tasks are queued, specified,
   and named
 
 ## Inputs
@@ -25,17 +25,17 @@ argument-hint: "<FILE>|<ISSUE_NUM>|<ISSUE_URL> [--only_plan]"
 
 - Use it when tasks are clear enough for an unattended agent, and need no local
   interactivity, local Docker container, or hands-on debugging
-- Prefer `.claude/skills/task.execute_interactively/SKILL.md` for exploratory
+- Prefer `.claude/skills/code_task.execute_interactively/SKILL.md` for exploratory
   tasks or a tight local feedback loop
-- Prefer `.claude/skills/task.execute_with_stacked_prs/SKILL.md` for a real
+- Prefer `.claude/skills/code_task.execute_with_stacked_prs/SKILL.md` for a real
   dependency chain that must be branched from each other
-- Follow `.claude/skills/task.rules.md` section "Ask for Clarification Before
+- Follow `.claude/skills/code_task.rules.md` section "Ask for Clarification Before
   Executing an Unclear Plan" when the spec is unclear or incomplete: a remote run
   must not build on a guess
 
 # Conventions
 
-- Follow `.claude/skills/task.rules.md` for queue, spec, naming, and
+- Follow `.claude/skills/code_task.rules.md` for queue, spec, naming, and
   coding/testing conventions. They apply to the code Claude on GitHub writes
 - Claude on GitHub starts only on an explicit `@claude` mention in an issue's title
   or body, or in an issue or PR comment, per
@@ -55,7 +55,7 @@ argument-hint: "<FILE>|<ISSUE_NUM>|<ISSUE_URL> [--only_plan]"
 
 ## Create Only the Plan (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/task.rules.md` section
+- With `--only_plan`, follow `.claude/skills/code_task.rules.md` section
   "Create Only a Plan with `--only_plan`"
 
 ## Create Issue, if Needed
@@ -64,15 +64,15 @@ argument-hint: "<FILE>|<ISSUE_NUM>|<ISSUE_URL> [--only_plan]"
 
 ### Confirm the Task List
 
-- Read `<FILE>`, in the format of `.claude/templates/task.template.md`
+- Read `<FILE>`, in the format of `.claude/templates/code_task.template.md`
 
-- Follow `.claude/skills/task.rules.md` section "Confirm the Task List Before
+- Follow `.claude/skills/code_task.rules.md` section "Confirm the Task List Before
   Executing" for the format and the problem/solution check
 
 ### Create the Issue, Branch, and Draft PR
 
 - Locally, create the issue and a draft PR for the task, named per
-  `.claude/skills/task.rules.md`
+  `.claude/skills/code_task.rules.md`
 
   ```bash
   > git_create_issue_and_branch.py \
@@ -81,7 +81,7 @@ argument-hint: "<FILE>|<ISSUE_NUM>|<ISSUE_URL> [--only_plan]"
   ```
 
   - By default this opens a branch/PR only in the outer repo. Pass `--submodules` if
-    the task also touches a submodule, per `.claude/skills/task.rules.md`
+    the task also touches a submodule, per `.claude/skills/code_task.rules.md`
   - With `--submodules`, once a PR exists in several repos, this call also refreshes
     the issue's `## Companion PRs` section. No separate `--update_pr_links` step is
     needed, since the PR is created now
@@ -135,7 +135,7 @@ argument-hint: "<FILE>|<ISSUE_NUM>|<ISSUE_URL> [--only_plan]"
 ## Keep the Plan Updated
 
 - Keep `<FILE>`, or the body of the input GH issue, updated with status and notes,
-  per `.claude/skills/task.rules.md` section "Track Task Status"
+  per `.claude/skills/code_task.rules.md` section "Track Task Status"
   - The markers are defined in `.claude/skills/skill_runtime.rules.md` section
     "Mark the Status"
   - Mark a task `[.]` when it is dispatched, until the remote run ends

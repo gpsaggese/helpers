@@ -56,16 +56,16 @@ Based on the files that you need to operate, read and follow the corresponding r
   - The rules `.claude/skills/workflow.rules.md`
   - The template `.claude/templates/workflow.template.md`
 
-## Task
+## Code Task
 
-- For writing or reviewing a `task` plan (GitHub issue problem / solution) you
+- For writing or reviewing a `code_task` plan (GitHub issue problem / solution) you
   MUST follow:
-  - The rules `.claude/skills/task.rules.md`
-  - The template `.claude/templates/task.template.md`
-- For writing the spec sections of one complex PR inside a `task` plan you
+  - The rules `.claude/skills/code_task.rules.md`
+  - The template `.claude/templates/code_task.template.md`
+- For writing the spec sections of one complex PR inside a `code_task` plan you
   MUST follow the template `.claude/templates/specs.template.md`
 - For executing a sequence of ready tasks as a stack of branches and PRs you MUST
-  follow `.claude/skills/task.execute_with_stacked_prs/SKILL.md`
+  follow `.claude/skills/code_task.execute_with_stacked_prs/SKILL.md`
 
 ## Asana
 
