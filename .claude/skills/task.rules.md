@@ -31,17 +31,17 @@
 
 - Every TODO file uses the same header levels
   - H1 `#`: the stage, e.g., `# IN PROGRESS`, `# DONE`
-  - H2 `##`: the topic, `## <Topic> (<Stage>)`, which is optional
+  - H2 `##`: the area, `## <Area> (<Stage>)`, which is optional
   - H3 `###`: the task, `### [<marker>] <Title>`
 - A task is always an H3, under an H1 stage
-- A topic is optional: do not require one, and do not add one only to fill the level
-- Put the tasks with no topic right after the H1, before its first H2, so that they
-  do not fall under a topic
+- An area is optional: do not require one, and do not add one only to fill the level
+- Put the tasks with no area right after the H1, before its first H2, so that they
+  do not fall under an area
 
-## Topic
+## Area
 
-- A "topic" groups several related tasks and uses H2 markdown headers
-  - Some topics are general engineering
+- An "area" groups several related tasks and uses H2 markdown headers
+  - Some areas are general engineering
     ```
     ## Unit tests
     ...
@@ -54,17 +54,17 @@
     ## Worktree
     ...
     ```
-  - Some topics are related to specific tools
+  - Some areas are related to specific tools
     ```
     ## notes_to_pdf.py
     ...
     ## invoke gh_watch
     ...
     ```
-- Use the same topic name in all the stages
-  - A task that has a topic goes under the H2 of that topic
-- Since the same topic name repeats under multiple H1 stages, each H2 header must be
-  suffixed with its stage in parenthesis, `## <Topic> (<Stage>)`, e.g.,
+- Use the same area name in all the stages
+  - A task that has an area goes under the H2 of that area
+- Since the same area name repeats under multiple H1 stages, each H2 header must be
+  suffixed with its stage in parenthesis, `## <Area> (<Stage>)`, e.g.,
   ```
   ## umd_msml610 (IN PROGRESS)
   ...
@@ -72,35 +72,35 @@
   ...
   ## umd_msml610 (ICEBOX)
   ```
-  - Skills match topics by the bare name, without the stage suffix
-- There is no master list of topics: the topics are the H2 headers of the `todos.md`
+  - Skills match areas by the bare name, without the stage suffix
+- There is no master list of areas: the areas are the H2 headers of the `todos.md`
   files
   ```
   > grep -r '^## ' --include=todos.md .
   ```
-- A topic has its tasks in only one `todos.md`
+- An area has its tasks in only one `todos.md`
 
 ## Task
 
 - Each task is represented by a H3 markdown header, under its stage, and under its
-  topic if it has one
+  area if it has one
   ```
   ### [ ] Finish dev_scripts_helpers/ai/README.md
   - ...
   - ...
   ```
 - Write the body of a task following the template
-  `.claude/templates/todo_issue.template.md`, with the header demoted to `###`
+  `.claude/templates/task.template.md`, with the header demoted to `###`
 - To turn a problem description into a task, placed in the right file, use
-  `.claude/skills/todo.add/SKILL.md`
+  `.claude/skills/task.add/SKILL.md`
 - The marker of a task is defined in `.claude/skills/skill_runtime.rules.md`
   section "Mark the Status"
   - E.g., `### [?] Use a makefile` is not sure: skip for now
-  - `todo.execute_next` selects only a `[ ]` task, and skips a `[-]` or `[?]` task
+  - `task.execute_next` selects only a `[ ]` task, and skips a `[-]` or `[?]` task
     without asking, since the user sets these tags
 - To execute a task of a TODO file (the first `[ ]` one, or one named by part of
   its title), use
-  `.claude/skills/todo.execute_next/SKILL.md`
+  `.claude/skills/task.execute_next/SKILL.md`
 
 ## DONE Section
 
@@ -110,10 +110,10 @@
   file
   - `# DONE` is the last section of the file: add it at the end if it is missing
   - Move the whole block, unchanged: header, body, and notes
-  - Put a task from `## <Topic> (<Stage>)` under `## <Topic> (DONE)`
-  - Put a task with no topic directly under `# DONE`, before its first H2
-  - `todo.execute_next` does this move; for a task marked by hand, use
-    `.claude/skills/todo.move_done/SKILL.md`
+  - Put a task from `## <Area> (<Stage>)` under `## <Area> (DONE)`
+  - Put a task with no area directly under `# DONE`, before its first H2
+  - `task.execute_next` does this move; for a task marked by hand, use
+    `.claude/skills/task.move_done/SKILL.md`
 - Leave a task marked `[F]` in its place, since it is not done
 
 ## TODO Files
@@ -121,14 +121,14 @@
 - A task lives in `<dir>/todos.md`, in the dir of the code that it is about
   - E.g., the tasks of `notes_to_pdf.py` are in
     `dev_scripts_helpers/documentation/todos.md`
-  - One file can hold several topics
+  - One file can hold several areas
   - There is no single file with all the TODOs
 - To get the full list of tasks, find every `todos.md` in the repo and its submodules
   ```
   > find . -name todos.md
   ```
-- A new task with a topic goes in the file that already holds the topic
-  - To find it, search the `todos.md` files for `## <Topic> (`
+- A new task with an area goes in the file that already holds the area
+  - To find it, search the `todos.md` files for `## <Area> (`
 - Otherwise use the `todos.md` in the dir of its code, creating it if needed
-- To move the tasks of a topic into another `todos.md`, e.g., from an old
-  `todo_queue.md`, use `.claude/skills/todo.split_to_dirs/SKILL.md`
+- To move the tasks of an area into another `todos.md`, e.g., from an old
+  `todo_queue.md`, use `.claude/skills/task.split_to_dirs/SKILL.md`

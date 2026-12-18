@@ -89,7 +89,7 @@ argument-hint: "[<PR_NUM>|<URL>|<PR_NAME>|--staged]"
   ```
   docs(skills): rename ai_task_queue.md to todo_queue.md
 
-  - Update the TODO skills and todo.rules.md to the new file name
+  - Update the TODO skills and task.rules.md to the new file name
   - Add the TODO queue how-to guide
 
   Refs: #1451

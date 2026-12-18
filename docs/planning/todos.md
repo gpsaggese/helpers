@@ -120,7 +120,7 @@ should be renamed to use `sw_project` instead of `project`
   - Updated the references in the including `umd_classes` repo, e.g.,
     `book_AI_Software_Engineering/` and `research/`
   - Kept the old name only where it is the subject of the rename: the body of this
-    task and the example task in `todo.execute_next/SKILL.md`
+    task and the example task in `task.execute_next/SKILL.md`
 
 ### [x] Rename /coding.todoai_gp to /todo.ai_gp
 

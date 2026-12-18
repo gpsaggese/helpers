@@ -125,9 +125,20 @@
     and `docs/` path in the `.md` files of `.claude`, `docs`, and `specs` finds no
     new broken reference against PR2 (28 pre-existing ones are unchanged), used
     instead of `/skill.check_refs`
-- [ ] PR4 (helpers): Rename the `todo.*` skills for `### [ ]` files to `task.*`, and
+- [x] PR4 (helpers): Rename the `todo.*` skills for `### [ ]` files to `task.*`, and
       the task-file "topic" to "area"
   - Depends on: PR2, PR3 (it frees the name `task`)
+  - Renamed with `git mv`: 7 skill dirs, `task.rules.md`, `task.template.md` (from
+    `todo_issue.template.md`), and `all.task_files.how_to_guide.md`
+  - Only 13 files named the old skills, not 30: the 13 are updated
+  - "topic" became "area" on 166 lines of the 9 files
+    - Kept "topic" in the example task of `task.execute_next` that renames skills
+      by their topic `project`, since that is the skill-name sense
+    - The prose "TODO file" and the section "TODO Files" stay: PR7 renames them with
+      `todos.md`
+  - `todo.ai_gp` and `todo.annotate_with_ai` are unchanged
+  - Checks: `pre-commit.py` passed, grep of the old names finds only this plan, and
+    the path-resolving script finds no new broken reference against PR3
 - [ ] PR5 (helpers): Allow `[-]` and `[?]` in embedded TODOs
   - Depends on: PR2, PR4 (it frees the name `todo.rules.md`)
 - [ ] PR6 (helpers): Switch `## PR<NUM>: <Title>` to `### [ ] PR<NUM>: <Title>`
