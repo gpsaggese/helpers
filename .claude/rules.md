@@ -84,6 +84,11 @@ Based on the files that you need to operate, read and follow the corresponding r
 - For a TODO file organized by execution stage (`<dir>/todos.md`) you MUST follow
   `.claude/skills/task.rules.md`
 
+## Embedded TODOs
+
+- For a `TODO(<USER>): <text>` comment embedded in a file, and its markers, you MUST
+  follow `.claude/skills/todo.rules.md`
+
 ## Git
 
 - For summarizing changes as a commit message you MUST follow

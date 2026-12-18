@@ -105,8 +105,8 @@
     did not list
   - `asana.execute_todo` keeps `[.]` for an item that waits for a `By hand` step: it
     reads as "in progress", so it is unchanged
-  - The `todo.execute_next` run on a test file with one task per marker is done once,
-    after PR5
+  - The `todo.execute_next` run on a test file with one task per marker is in the
+    notes of PR5
   - Checks: `pre-commit.py` passed, no rename so no `/skill.check_refs`
 - [x] PR3 (helpers): Rename the `task.*` skills to `code_task.*`
   - Depends on: PR1
@@ -141,8 +141,20 @@
   - `todo.ai_gp` and `todo.annotate_with_ai` are unchanged
   - Checks: `pre-commit.py` passed, grep of the old names finds only this plan, and
     the path-resolving script finds no new broken reference against PR3
-- [ ] PR5 (helpers): Allow `[-]` and `[?]` in embedded TODOs
+- [x] PR5 (helpers): Allow `[-]` and `[?]` in embedded TODOs
   - Depends on: PR2, PR4 (it frees the name `todo.rules.md`)
+  - New `.claude/skills/todo.rules.md`, listed in `.claude/rules.md` under
+    "Embedded TODOs"
+  - Updated `todo.ai_gp`, `todo.annotate_with_ai`,
+    `code_task.create_specs_from_todos`, and `asana.execute_todo`, each with an
+    example of the markers
+  - `todo.annotate_with_ai` also does not annotate a point that already has a
+    `TODO(ai_gp)` with any marker, so that a `[-]` or `[?]` of the user is not
+    overridden by a second TODO: this is not in the plan
+  - The `task.execute_next` run on a test file with one task per marker could not be
+    done: the session did not load the renamed skill. The selection text was
+    checked by reading instead, and it selects only the `[ ]` task
+  - Checks: `pre-commit.py` passed
 - [ ] PR6 (helpers): Switch `## PR<NUM>: <Title>` to `### [ ] PR<NUM>: <Title>`
   - Depends on: PR3, PR4
 - [ ] PR7 (helpers): Rename `todos.md` to `tasks.md` in `helpers_root`

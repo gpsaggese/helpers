@@ -18,6 +18,16 @@ argument-hint: "<TODO_FILE>"
     ```
     ./helpers/hmarkdown_coloring.py:235:def colorize_bullet_points_in_slide(...
     ```
+- Skip a TODO marked `[-]` or `[?]`, per `.claude/skills/todo.rules.md` section
+  "Use a Marker"
+  - The marker is the text right after `TODO(<USER>):`
+  - Do not write a block for it, and list it at the end of the answer
+  - E.g., only the third TODO gets a block
+    ```text
+    ./helpers/hdbg.py:12:# TODO(ai_gp): [-] Skip this for now
+    ./helpers/hio.py:40:# TODO(ai_gp): [?] Do we need this function?
+    ./helpers/hsystem.py:88:# TODO(ai_gp): Add a timeout
+    ```
 - Read each TODO and understand the problem
 - If it's a bug:
   - Find the root cause
@@ -59,7 +69,8 @@ argument-hint: "<TODO_FILE>"
 # Verification
 - [ ] The output file is
       `code_task.create_specs_from_todos.<INPUT_REF>.md` in the current dir
-- [ ] The plan file contains one issue block per input TODO
+- [ ] The plan file contains one issue block per input TODO not marked `[-]` or `[?]`
+- [ ] Each TODO marked `[-]` or `[?]` is listed as skipped, with no block
 - [ ] Every issue block has type, reason, proposed fix, confidence, complexity, and
   verification plan filled in
 - [ ] Issues are ordered by increasing complexity, starting from the highest

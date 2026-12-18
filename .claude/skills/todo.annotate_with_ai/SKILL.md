@@ -23,6 +23,10 @@ argument-hint: "<FILE>"
 ## Annotate with TODOs
 - Annotate every point in `<FILE>` that violates `<RULES>`, adding before it a
   comment `TODO(ai_gp): Apply <RULE>`
+- Write each new TODO with no marker, i.e., to do, per
+  `.claude/skills/todo.rules.md`
+- Do not annotate a point that already has a `TODO(ai_gp)`, whatever its marker, so
+  that a `[-]` or a `[?]` set by the user stays
 - Write the comment in the syntax of the file type
   - `#` for Python, shell, and YAML
   - `<!-- ... -->` for markdown
@@ -44,6 +48,12 @@ argument-hint: "<FILE>"
   self.assertIn("Total failing tests: 2", actual)
   ```
 
+- E.g., a point with a TODO marked `[-]` is not annotated again
+  ```markdown
+  <!-- TODO(ai_gp): [-] Apply "Avoid level 4 headers (####)" -->
+  #### Options
+  ```
+
 ## Ask User to Continue
 - Ask the user to commit and then ask to continue
 - If the user says to continue, run the skill `/todo.ai_gp` on `<FILE>`
@@ -53,4 +63,5 @@ argument-hint: "<FILE>"
 - [ ] Confirm every violation of `<RULES>` in `<FILE>` is caught and annotated
       with a TODO
 - [ ] Each TODO uses the comment syntax of the file type
+- [ ] Each new TODO has no marker, and no point with a TODO got a second one
 - [ ] Only TODO comments were added: check with `git diff <FILE>`
