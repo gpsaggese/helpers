@@ -26,7 +26,7 @@ argument-hint: "<FILE> [--commits] [--only_plan]"
   2, 3, ...) and its own PR, stacked on the previous one
 - **Commits** (`--commits`): all the tasks share one branch `<BASE>` and one PR, with
   one commit per task
-  - A `## PR<NUM>: <Title>` section of `<FILE>` is then one commit, not one PR
+  - A `### [ ] PR<NUM>: <Title>` section of `<FILE>` is then one commit, not one PR
 - Use the commits mode only when the user passes `--commits` or asks for it
 - Both modes stop after each task for the user to review
 
@@ -61,7 +61,7 @@ argument-hint: "<FILE> [--commits] [--only_plan]"
 - Read `<FILE>` and follow `.claude/skills/code_task.rules.md` section "Confirm the
   Task List Before Executing" for the format and the problem/solution check
 - Make sure each task is clear. Add a plan of 5 markdown bullets to each task, in a
-  `### PR<NUM>: Execution Plan` section
+  `#### PR<NUM>: Execution Plan` section
 - If the order or a dependency is unclear, follow the "Ask for Clarification Before
   Executing an Unclear Plan" section of `.claude/skills/code_task.rules.md` before
   starting

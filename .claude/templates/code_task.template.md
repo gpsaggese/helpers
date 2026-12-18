@@ -26,21 +26,23 @@
 
 ### Solution
 
-- [ ] PR1: <Goal of first task>
+- PR1: <Goal of first task>
   - Depends on: nothing
-- [ ] PR2: <Goal of second task>
+- PR2: <Goal of second task>
   - Depends on: PR1
 
-## PR1: <Title of First Task>
+## Plan
 
-### PR1: Changes
+### [ ] PR1: <Title of First Task>
+
+#### PR1: Changes
 
 - <Change 1>
 - <Change 2>
 
-## PR2: <Title of Second Task>
+### [ ] PR2: <Title of Second Task>
 
-### PR2: Changes
+#### PR2: Changes
 
 - <Change 1>
 - <Change 2>
