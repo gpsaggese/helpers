@@ -93,7 +93,7 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
   `Plan` header, next to the specs
   - Give the header a level one deeper than the header that contains it
     - E.g., `#### Plan` inside a `###` section
-  - This is the one case where a level 4 header is allowed, see
+  - This is one of the two cases where a level 4 header is allowed, see
     `.claude/skills/code_task.rules.md` section "Use One File with Headers"
 - Write bullets per `.claude/skills/markdown.rules.md` and
   `.claude/skills/text.rules.md`, with minimal text
@@ -102,7 +102,7 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
 ## Write a Spec for a PR
 
 - Add the sections of `.claude/templates/specs.template.md` under the
-  `## PR<NUM>: <Title>` block of the plan file
+  `### [ ] PR<NUM>: <Title>` block of the plan file
   - Put `PR<NUM>: Scope` before `PR<NUM>: Changes`, and the other sections after it
   - Do not create separate `spec.*.md` files
 - In a project specs dir, read `04-plan.md`, per

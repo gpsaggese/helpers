@@ -37,7 +37,7 @@
   - A run never changes the marker of an item marked `[-]` or `[?]`, and never asks
     about it, also when the user names the item
   - A run reports that it skipped the item, and goes on
-- Add the missing checkboxes: `- [ ]` for a list item, `## [ ] <Title>` for a header
+- Add the missing checkboxes: `- [ ]` for a list item, `### [ ] <Title>` for a header
 - Set `[.]` before you start an item, and `[x]` right after you verify it
   - Update the plan at each change, not at the end of the run
   - Set `[F]` when the item fails or is done only in part, and add a note

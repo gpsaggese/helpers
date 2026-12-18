@@ -66,8 +66,11 @@
 - See `.claude/skills/code_task.create_specs_from_todos/SKILL.md` for the
   TODO-to-plan skill
 
-- One file holds the whole plan, including the specs: `#` for the feature, `##` for
-  each PR, `###` for each section
+- One file holds the whole plan, including the specs
+  - `#` for the feature
+  - `##` for `Overview` and `Plan`
+  - `###` for each PR, with its status marker: `### [ ] PR<NUM>: <Title>`
+  - `####` for each section of a PR
 
 ## Step 2: Criticize the Plan
 

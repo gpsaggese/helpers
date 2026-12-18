@@ -231,7 +231,7 @@
 
 ## Write a Spec for a Complex PR
 
-- Write the spec of a complex PR as sections of its `## <PR_ID>` block in the task
+- Write the spec of a complex PR as sections of its `### [ ] <PR_ID>` block in the task
   file of its version, `05-tasks.v<X.Y>.md`, instead of growing its entry in
   `04-plan.md`
 - Do not create a separate file per spec
@@ -317,7 +317,7 @@
 - The id is stable: never reuse it and never renumber it
 - List the PRs in roadmap order, not in id order
 - Use the plan id in the files derived from the plan
-  - **Spec**: headers `### PR_M10: <Section>` in `05-tasks.v<X.Y>.md`
+  - **Spec**: headers `#### PR_M10: <Section>` in `05-tasks.v<X.Y>.md`
   - **Task list**: label the PR block `PR_M10`, not `PR1`, when the task list comes
     from `04-plan.md`
 

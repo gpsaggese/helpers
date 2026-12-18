@@ -155,8 +155,28 @@
     done: the session did not load the renamed skill. The selection text was
     checked by reading instead, and it selects only the `[ ]` task
   - Checks: `pre-commit.py` passed
-- [ ] PR6 (helpers): Switch `## PR<NUM>: <Title>` to `### [ ] PR<NUM>: <Title>`
+- [x] PR6 (helpers): Switch `## PR<NUM>: <Title>` to `### [ ] PR<NUM>: <Title>`
   - Depends on: PR3, PR4
+  - Option B: the PRs are `### [ ] PR<NUM>: <Title>` under a new `## Plan`, and
+    their sections are H4, which `code_task.rules.md` now allows
+  - `### Solution` stays as an index of the PRs with no checkbox, and the status
+    is in the header marker: updated `code_task.rules.md` "Track Task Status"
+  - Changed: `code_task.template.md`, `specs.template.md` (11 sections),
+    `docs/planning/template/05-tasks.v0.1.md`, `github_pr_split_plan.template.md`
+    (also under `## Plan`), `code_task.create_plan_for_feature`,
+    `code_task.execute_interactively`, `sw_project.rules.md`,
+    `skill_runtime.rules.md`, and the how-to guide
+  - Not changed, since they have no header to change: `code_task.criticize` (its
+    `PR<NUM>` line in `### Solution` is still the index) and
+    `sw_project.update_progress` (it ticks the roadmap `04-plan.md`)
+  - Not changed: `specs/HelpersTask1465/05-tasks.md` and its `06-spec.*.md` use
+    `## PR_<ID>`. The plan expected no plan file in flight, but this one is: it
+    keeps the old header until the user converts it
+  - Check: a script that applies the selection rule of `task.execute_next` (an H3
+    with a marker, with the H4 sections in its body) selects the PRs of both
+    templates. The skill itself could not be run in this session. It would also
+    print a hint for the marked H1 `# [ ] <Title of the GitHub Issue>`
+  - Checks: `pre-commit.py` passed
 - [ ] PR7 (helpers): Rename `todos.md` to `tasks.md` in `helpers_root`
   - Depends on: PR4
 - [ ] PR8 (umd_classes): Rename `todos.md` to `tasks.md`, update the references, and

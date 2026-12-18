@@ -15,7 +15,7 @@
   wrote it, per `.claude/skills/skill_runtime.rules.md` section
   `## Generated File Provenance`
   - A comment does not render and does not add an item to the task list
-- It has one `## PR<NUM>: <Title>` section per PR
+- It has one `### [ ] PR<NUM>: <Title>` section per PR, under `## Plan`
 - When the plan comes from a project `<SPECS_DIR>/04-plan.md`, label each PR with its
   plan id (e.g., `PR_M10`) instead of a running number, per
   `.claude/skills/sw_project.rules.md` section "Name the PRs"
@@ -26,16 +26,20 @@
   - A person then reviews one document
 - Use headers so that a person can point to any part:
   - `#`: the feature, one per GitHub issue
-  - `##`: `Overview`, then one per PR
-  - `###`: one per section
+  - `##`: `Overview`, then `Plan`
+  - `###`: one per section of the overview, and one per PR
     - Under `## Overview`: `Repo`, `Problem`, `Info`, `Solution`
-    - Under a PR: `PR<NUM>: <Section>`, so that each header is unique
+    - Under `## Plan`: `[ ] PR<NUM>: <Title>`, with the status marker of the PR
+  - `####`: one per section of a PR, `PR<NUM>: <Section>`, so that each header is
+    unique
 - Do not use level 4 headers: use list items
+  - Exception: the sections of a `### [ ] PR<NUM>` header
   - Exception: the `Plan` header that `/code_task.create_plan_for_feature` adds next
     to the specs has a level one deeper than the header that contains it, e.g.,
     `#### Plan` inside a `###` section
-- Keep only the goal and the dependencies of each PR in `### Solution`
-  - Put the changes of a PR in `### PR<NUM>: Changes`
+- Keep only the goal and the dependencies of each PR in `### Solution`, as an index
+  with no status
+  - Put the changes of a PR in `#### PR<NUM>: Changes`
 
 ## Ask for Clarification Before Executing an Unclear Plan
 
@@ -77,7 +81,8 @@
 ## Track Task Status
 
 - Follow `.claude/skills/skill_runtime.rules.md` section "Keep the Plan Updated"
-- Mark the status and add the notes in the `### Solution` checklist
+- Mark the status in the marker of the `### [ ] PR<NUM>` header, and add the notes
+  as bullets under that header
   - The markers are defined in `.claude/skills/skill_runtime.rules.md` section
     "Mark the Status"
   - A task that is dispatched, with the run in progress, is `[.]`

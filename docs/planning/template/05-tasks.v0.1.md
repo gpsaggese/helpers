@@ -25,69 +25,71 @@
 
 ### Solution
 
-- [ ] `PR_A1`: <Goal of the first PR>
+- `PR_A1`: <Goal of the first PR>
   - Depends on: nothing
-- [ ] `PR_A2`: <Goal of the second PR>
+- `PR_A2`: <Goal of the second PR>
   - Depends on: `PR_A1`
 - At most 10 PRs: split a bigger version in `04-plan.md`
 
-## PR_A1: <Title of a Simple PR>
+## Plan
 
-### PR_A1: Changes
+### [ ] PR_A1: <Title of a Simple PR>
+
+#### PR_A1: Changes
 
 - <Change 1>
 - <Change 2>
 
-## PR_A2: <Title of a Complex PR>
+### [ ] PR_A2: <Title of a Complex PR>
 
 <!-- Spec sections from `.claude/templates/specs.template.md` -->
 
-### PR_A2: Scope
+#### PR_A2: Scope
 
 - <What was requested and what these sections specify>
 
-### PR_A2: Changes
+#### PR_A2: Changes
 
 - <Change 1>
 - <Change 2>
 
-### PR_A2: Design Decisions
+#### PR_A2: Design Decisions
 
 - <Decision>: <why, against the alternatives>
 
-### PR_A2: Trade-off and Alternative Design
+#### PR_A2: Trade-off and Alternative Design
 
 - <Alternative>: <why not chosen>
 
-### PR_A2: Out of Scope
+#### PR_A2: Out of Scope
 
 - <Excluded item>: <why, and where it is tracked>
 
-### PR_A2: Current State
+#### PR_A2: Current State
 
 - `<file.py>`: <what exists and the gap>
 
-### PR_A2: Implementation
+#### PR_A2: Implementation
 
 - `<file.py>`: `<Class>`
   - <Interface: parameters, public methods, return types>
 
-### PR_A2: Interaction with Existing Code
+#### PR_A2: Interaction with Existing Code
 
 - <Call sites that change, data flow, backward compatibility>
 
-### PR_A2: Configuration and Secrets
+#### PR_A2: Configuration and Secrets
 
 - <New env var or config, with its default, or "Not applicable">
 
-### PR_A2: Unit Test Plan
+#### PR_A2: Unit Test Plan
 
 - `<test_file.py>::<TestClass>`: <what is verified>
 
-### PR_A2: Risks and Limitations to Call Out
+#### PR_A2: Risks and Limitations to Call Out
 
 - <Risk>
 
-### PR_A2: Result (to Fill in Once Implemented)
+#### PR_A2: Result (to Fill in Once Implemented)
 
 - <What was built vs. deferred, and any deviation from this spec>
