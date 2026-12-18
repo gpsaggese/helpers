@@ -38,7 +38,7 @@ This directory has no subdirectories.
   ./.claude/skills/todo.ai_gp
   ./dev_scripts_helpers/llms/inject_todos.py
 
-./.claude/skills/task.create_specs_from_todos
+./.claude/skills/code_task.create_specs_from_todos
 
 # Description of Executables
 
