@@ -76,7 +76,7 @@ argument-hint: "<DIR>"
 ## Classify the Files
 
 - Put each file in exactly one kind:
-  - `doc`: `README.md`, `*.README.md`, files under `docs/`, `log.md`, `todos.md`
+  - `doc`: `README.md`, `*.README.md`, files under `docs/`, `log.md`, `tasks.md`
   - `test`: files under `test/` or named `test_*.py`
   - `code`: all the other `*.py` and `*.sh` files
   - `data`: prompts, YAML, CSV, JSON, and other inputs read by the code

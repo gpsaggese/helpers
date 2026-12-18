@@ -79,9 +79,9 @@ Based on the files that you need to operate, read and follow the corresponding r
   - The rules `.claude/skills/email.rules.md`
   - For an email file: the template `.claude/templates/email.template.md`
 
-## TODO Files
+## Task Files
 
-- For a TODO file organized by execution stage (`<dir>/todos.md`) you MUST follow
+- For a task file organized by execution stage (`<dir>/tasks.md`) you MUST follow
   `.claude/skills/task.rules.md`
 
 ## Embedded TODOs

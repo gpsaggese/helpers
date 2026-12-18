@@ -101,7 +101,7 @@
 | `summarize_chapters.py`               | Summarize markdown chapter files into bullets with an LLM                           | LLM and audio           |
 | `summarize_md.README.md`              | Doc of `summarize_md.py`                                                            | LLM and audio           |
 | `summarize_md.py`                     | Summarize each section of a markdown file to a fraction of its size with an LLM     | LLM and audio           |
-| `todos.md`                            | Open and finished tasks on the tools of the dir                                     | Docs                    |
+| `tasks.md`                            | Open and finished tasks on the tools of the dir                                     | Docs                    |
 | `transform_pandoc_ast_to_typst.py`    | Rewrite a `pandoc` JSON AST for Typst: columns, colored math, and small code        | Notes and slides        |
 | `transform_text.README.md`            | Doc of `transform_text.py`                                                          | Lint and transform text |
 | `transform_text.py`                   | Apply one text transformation (TOC, headers, lists, markdown clean-up) to a file    | Lint and transform text |
@@ -1684,7 +1684,7 @@
   - **Code**: bottom up in the import graph, then the entry points in the order of
     the sections of `# Description of Executables`, then the archived scripts
   - **Docs**: `README.md`, then the README of each script in the order of the
-    code, then `todos.md`
+    code, then `tasks.md`
   - **Tests**: in the order of the code that they test, then the sample input
   - **Data**: the templates of `notes_to_pdf.py`, the styles of `open_md.py`, and
     the video viewer
@@ -1756,7 +1756,7 @@
 | [ ]  | `dev_scripts_helpers/documentation/summarize_md.README.md`                     | doc  | 199   | 7    | no      | none                                                          | none                                                                           |
 | [ ]  | `dev_scripts_helpers/documentation/generate_images.README.md`                  | doc  | 84    | 3    | no      | none                                                          | none                                                                           |
 | [ ]  | `dev_scripts_helpers/documentation/open_md.README.md`                          | doc  | 244   | 9    | no      | none                                                          | none                                                                           |
-| [ ]  | `dev_scripts_helpers/documentation/todos.md`                                   | doc  | 364   | 13   | no      | none                                                          | none                                                                           |
+| [ ]  | `dev_scripts_helpers/documentation/tasks.md`                                   | doc  | 364   | 13   | no      | none                                                          | none                                                                           |
 | [ ]  | `dev_scripts_helpers/documentation/test/__init__.py`                           | test | 0     | 1    | no      | none                                                          | none                                                                           |
 | [ ]  | `dev_scripts_helpers/documentation/test/test_documentation_utils.py`           | test | 1181  | 30   | no      | none                                                          | none                                                                           |
 | [ ]  | `dev_scripts_helpers/documentation/test/test_lint_text.py`                     | test | 4988  | 125  | no      | none                                                          | none                                                                           |

@@ -1,5 +1,5 @@
 ---
-description: Turn a problem description into a task from the task template and place it in a todos.md
+description: Turn a problem description into a task from the task template and place it in a tasks.md
 model: sonnet
 argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 ---
@@ -9,9 +9,9 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 - Given a free-text description of a problem from the user, write a task that follows
   the template `.claude/templates/task.template.md`, so the task can become a
   GitHub issue
-- Propose the file `<dir>/todos.md`, the H1 stage, and the H2 area if one fits,
+- Propose the file `<dir>/tasks.md`, the H1 stage, and the H2 area if one fits,
   then add the task after the user confirms
-  - The file is an existing `todos.md` or a new one next to the code
+  - The file is an existing `tasks.md` or a new one next to the code
 
 # No Confirm (`--no_confirm`)
 
@@ -21,7 +21,7 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 # References
 
 - `.claude/skills/task.rules.md`: H1 stages, optional `## <Area> (<Stage>)` areas,
-  H3 tasks, and section "TODO Files"
+  H3 tasks, and section "Task Files"
 - `.claude/templates/task.template.md`: the header and the fields of the task
 
 # Workflow
@@ -49,9 +49,9 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
     > git rev-parse --show-toplevel
     > git submodule status
     ```
-- List every `todos.md` under the roots
+- List every `tasks.md` under the roots
   ```bash
-  > find <ROOT> -name todos.md -not -path "*/.git/*" -not -path "*/.venv/*" \
+  > find <ROOT> -name tasks.md -not -path "*/.git/*" -not -path "*/.venv/*" \
       -not -path "*/node_modules/*"
   ```
   - Skip a copy of a file inside a nested clone of a repo already searched, e.g.,
@@ -65,21 +65,21 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 
 ## Check for Duplicates
 
-- Compare the problem with the H3 tasks of every `todos.md`
-- If a task in a `todos.md` already covers it, propose to extend that task instead of
+- Compare the problem with the H3 tasks of every `tasks.md`
+- If a task in a `tasks.md` already covers it, propose to extend that task instead of
   adding a new one, quoting its title and file
   - **Good**:
-    `Extend ### [ ] Improve invoke git_file_version in helpers_root/dev_scripts_helpers/git/todos.md`
+    `Extend ### [ ] Improve invoke git_file_version in helpers_root/dev_scripts_helpers/git/tasks.md`
 
 ## Choose the Location
 
 - Pick the file with the first rule that matches
-  - An existing `todos.md` with an H2 area equal to the subject (e.g.,
+  - An existing `tasks.md` with an H2 area equal to the subject (e.g.,
     `## git_file_version`)
-  - The `todos.md` in the dir of the code of the subject
-  - The `todos.md` in the nearest parent dir of the code, inside the same repo
-    - Propose a new `todos.md` in the dir of the code as the second candidate
-  - A new `todos.md` in the dir of the code, when no dir from the code up to the repo
+  - The `tasks.md` in the dir of the code of the subject
+  - The `tasks.md` in the nearest parent dir of the code, inside the same repo
+    - Propose a new `tasks.md` in the dir of the code as the second candidate
+  - A new `tasks.md` in the dir of the code, when no dir from the code up to the repo
     root has one
 - If the subject has no code dir (e.g., a general problem), ask the user for the dir
 - Pick the area
@@ -97,7 +97,7 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 
 - Follow the template `.claude/templates/task.template.md`
 - Write the header as `### [ ] <Title>`, not `# [ ] <Title>` as in the template,
-  since in a todo file `#` is a stage, `##` an area, and `###` a task
+  since in a task file `#` is a stage, `##` an area, and `###` a task
   - `<Title>` is an imperative phrase under 10 words that can become the issue title
   - **Bad**: `### [ ] notes_to_pdf.py problem with images`
   - **Good**: `### [ ] Make notes_to_pdf.py fail on missing images`
@@ -138,7 +138,7 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 
 ## Add the Task
 
-- After the confirmation, insert the task in the chosen `todos.md`
+- After the confirmation, insert the task in the chosen `tasks.md`
   - If the file is new, create it with the format of `.claude/skills/task.rules.md`:
     `# BACKLOG`, `# DONE`, the H1 of the stage, the H2 if any, and the task
   - With an area, append the task at the end of `## <Area> (<Stage>)` under
@@ -176,10 +176,10 @@ argument-hint: "<TEXT>|<FILE> [--repo <DIR>...] [--no_confirm]"
 - [ ] **Ready** is `no` if the task has a `TBD`
 - [ ] Every fact in the task comes from the input text or from the repo; the unknown
       parts say `TBD`
-- [ ] The task is in a `todos.md` under `# <Stage>`: under `## <Area> (<Stage>)`
+- [ ] The task is in a `tasks.md` under `# <Stage>`: under `## <Area> (<Stage>)`
       if it has an area, before the first H2 if it has none
 - [ ] No line of the target file other than the new task (and new headers) changed:
       check with `git diff <FILE>`
-- [ ] A new `todos.md` is added to git
+- [ ] A new `tasks.md` is added to git
 - [ ] No edit happened before the user confirmed, unless `--no_confirm`
 - [ ] `--no_confirm`: no question was asked, and each skipped action has a reason

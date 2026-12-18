@@ -1,12 +1,12 @@
 ---
-description: Reorganize every todos.md so tasks are under stages and areas are uniform
+description: Reorganize every tasks.md so tasks are under stages and areas are uniform
 model: haiku
 argument-hint: "(no arguments)"
 ---
 
 # Goal
 
-- Give each `<dir>/todos.md` its levels: H1 stage, optional H2 area, H3 task
+- Give each `<dir>/tasks.md` its levels: H1 stage, optional H2 area, H3 task
 - Align the H2 area headers of each file
 - Merge duplicate or overlapping areas, and keep each area in a single file
 - Move each H3 task that is under the wrong H2 area to the correct one, without
@@ -17,14 +17,14 @@ argument-hint: "(no arguments)"
 # References
 
 - `.claude/skills/task.rules.md`: defines the H1 stage / optional H2 area / H3 task
-  organization and section "TODO Files"
+  organization and section "Task Files"
 
 # Workflow
 
 ## Load the Conventions
 
 - Read `.claude/skills/task.rules.md`
-- Find every `<dir>/todos.md` in the repo (`find . -name todos.md`)
+- Find every `<dir>/tasks.md` in the repo (`find . -name tasks.md`)
 - Record the bare areas of the H2 headers of each file, in order of first
   appearance
 
@@ -52,7 +52,7 @@ argument-hint: "(no arguments)"
   - Placeholder headers with no descriptive name (e.g. `## ?`) are never kept:
     move each of their tasks under an area that fits, or leave it with no area
   - Otherwise keep it as its own H2
-- An area found in two `todos.md` files belongs to the file in the dir of its code:
+- An area found in two `tasks.md` files belongs to the file in the dir of its code:
   ask the user before moving its tasks there
 - Do not guess on an ambiguous case: list it and ask the user before proceeding
 
@@ -90,7 +90,7 @@ argument-hint: "(no arguments)"
 - [ ] Every H1 is a stage, every H2 an area, and every task an H3
 - [ ] No area was added to a task that had none
 - [ ] Every file has `# BACKLOG` and `# DONE`
-- [ ] Each area has one spelling and appears in only one `todos.md`
+- [ ] Each area has one spelling and appears in only one `tasks.md`
 - [ ] No H2 header is left with zero H3 tasks under it
 - [ ] Every task that started under a stage still sits under it
 - [ ] Every H3 task header carries a `[ ]`, `[x]`, or `[.]` marker; markers that

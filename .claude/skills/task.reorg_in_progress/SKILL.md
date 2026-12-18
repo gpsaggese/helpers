@@ -1,5 +1,5 @@
 ---
-description: Reorganize every todos.md so in-progress tasks, not-started tasks, and mislabeled area headers sit under the right H1 stage
+description: Reorganize every tasks.md so in-progress tasks, not-started tasks, and mislabeled area headers sit under the right H1 stage
 model: haiku
 argument-hint: "(no arguments)"
 ---
@@ -25,8 +25,8 @@ argument-hint: "(no arguments)"
 ## Load the Conventions
 
 - Read `.claude/skills/task.rules.md`
-- Run the skill once per `<dir>/todos.md` found in the repo
-  (`find . -name todos.md`)
+- Run the skill once per `<dir>/tasks.md` found in the repo
+  (`find . -name tasks.md`)
 - Identify the H1 stage headers of the file (e.g., `# IN PROGRESS`,
   `# HIGH PRIORITY`, `# BACKLOG`, `# ICEBOX`)
 - When a move needs a stage that the file lacks, create its H1 in the order of

@@ -177,8 +177,22 @@
     templates. The skill itself could not be run in this session. It would also
     print a hint for the marked H1 `# [ ] <Title of the GitHub Issue>`
   - Checks: `pre-commit.py` passed
-- [ ] PR7 (helpers): Rename `todos.md` to `tasks.md` in `helpers_root`
+- [x] PR7 (helpers): Rename `todos.md` to `tasks.md` in `helpers_root`
   - Depends on: PR4
+  - Renamed the 16 files with `git mv`: no directory had both names, so nothing
+    collided, and the empty `tasks.md` at the root is unchanged
+  - 17 files mention `todos.md`, not 19: all updated, including `paper.rules.md`,
+    which names `papers/Noesis/todos.md` in `umd_classes` (renamed in PR8)
+  - Renamed the prose too: the section "TODO Files" is now "Task Files" in
+    `task.rules.md`, `rules.md`, and the how-to guide, and "TODO file" is "task file"
+    in the `task.*` skills
+  - The embedded-todo wording stays, e.g., "Review the TODOs" in the how-to guide
+  - The record of the past `auto_task` rename sits in `docs/planning/tasks.md` now
+  - The private skills of `~/src/notes1/dot_claude/.claude/skills/` do not name
+    `todos.md`
+  - Checks: `pre-commit.py` passed, no `todos.md` file or name is left except in this
+    plan, and the path-resolving script finds no new broken reference (two files
+    moved with their old broken references)
 - [ ] PR8 (umd_classes): Rename `todos.md` to `tasks.md`, update the references, and
       bump `helpers_root`
   - Depends on: PR7 (it is built on the head of PR7, and re-bumped after the merge)

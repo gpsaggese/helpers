@@ -91,7 +91,7 @@ flickering one
 
 ### [ ] Improve sw_project flow
 
-docs/planning/todos.md
+docs/planning/tasks.md
 - [ ] HelpersTask1451_Implement_tools_to_automate_PR_review_2
 - [ ] Merged HelpersTask1451_Implement_tools_to_automate_PR_review_1 (helpers,
   research)
@@ -99,7 +99,7 @@ docs/planning/todos.md
 ### [ ] Automate PR flow
 
 - /Users/saggese/src/umd_classes3 -> HelpersTask1451_Implement_tools_to_automate_PR_review_1
-dev_scripts_helpers/repo_checks/todos.md
+dev_scripts_helpers/repo_checks/tasks.md
 
 ### [ ] Kill UmdTask1018_Improve_LaTeX_flow_1
 
