@@ -30,7 +30,7 @@ argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
 # Input Format
 
 - `<FILE>` is a markdown file where each task is an H3 header, with a marker before
-  the title, per `.claude/skills/todo.rules.md` section "Header Levels"
+  the title, per `.claude/skills/task.rules.md` section "Header Levels"
   ```markdown
   ### [ ] Expand the flow to have milestones for features
 
@@ -47,9 +47,9 @@ argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
     quotes
   - E.g., `Task 3`, `Do this and that`, or `Task 3: Do this and that`
 - A task is an H3 header whose text starts with a marker `[<C>]`
-  - H1 headers are stages (e.g., `# BACKLOG`) and H2 headers are topics (e.g.,
+  - H1 headers are stages (e.g., `# BACKLOG`) and H2 headers are areas (e.g.,
     `## Unit tests (BACKLOG)`)
-  - If a marked header is H1 or H2, tell the user and suggest `todo.reorg_headers`
+  - If a marked header is H1 or H2, tell the user and suggest `task.reorg_headers`
   - Ignore the headers inside fenced code blocks
 - The body of a task is the text from the line after its header to the line before
   the next header of the same or a higher level
@@ -135,7 +135,7 @@ argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
     reason and what is missing
   - Do not leave the marker `[.]` at the end of the run
 - Move a task marked `[x]` to the `# DONE` section, per
-  `.claude/skills/todo.rules.md` section "DONE Section"
+  `.claude/skills/task.rules.md` section "DONE Section"
 - Print a report with
   - The title and the final marker of the task
   - The changed files
@@ -143,7 +143,7 @@ argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
 
 # Conventions
 
-- Follow `.claude/skills/todo.rules.md` for the structure of a TODO file
+- Follow `.claude/skills/task.rules.md` for the structure of a TODO file
 - Follow `.claude/skills/skill_runtime.rules.md` section "Keep the Plan Updated"
   for the markers and the notes
 
@@ -188,12 +188,12 @@ argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
   ```
 - **Good** (`<TITLE>` selects a task that is not the first open one)
   ```text
-  > /todo.execute_next todos.md Rename project
+  > /task.execute_next todos.md Rename project
   Selected: ### [ ] Rename project to sw_project
   ```
 - **Bad** (no title matches, and the run takes another task instead)
   ```text
-  > /todo.execute_next todos.md Delete project
+  > /task.execute_next todos.md Delete project
   Selected: ### [ ] Expand the flow to have milestones for features
   ```
 - **Good** (the marker is `[F]` and the note gives the reason)
