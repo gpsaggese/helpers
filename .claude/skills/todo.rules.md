@@ -93,9 +93,11 @@
   `.claude/templates/todo_issue.template.md`, with the header demoted to `###`
 - To turn a problem description into a task, placed in the right file, use
   `.claude/skills/todo.add/SKILL.md`
-- The marker of a task follows `.claude/skills/skill_runtime.rules.md` section
-  "Mark the Status": `[ ]` not started, `[.]` in progress, `[x]` done, `[F]`
-  failed
+- The marker of a task is defined in `.claude/skills/skill_runtime.rules.md`
+  section "Mark the Status"
+  - E.g., `### [?] Use a makefile` is not sure: skip for now
+  - `todo.execute_next` selects only a `[ ]` task, and skips a `[-]` or `[?]` task
+    without asking, since the user sets these tags
 - To execute a task of a TODO file (the first `[ ]` one, or one named by part of
   its title), use
   `.claude/skills/todo.execute_next/SKILL.md`
