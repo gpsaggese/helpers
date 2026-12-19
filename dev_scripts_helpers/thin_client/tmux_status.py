@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 
 # /// script
-# dependencies = ["tabulate"]
+# dependencies = ["iterm2", "tabulate"]
 # ///
 
 """
@@ -42,10 +42,11 @@ With `--reset` the session is also cleaned up:
   `umd_classes1 (master)`. This sets the tmux options `set-titles` and
   `set-titles-string` of the session, so the name is updated only by the next
   reset. A session whose active pane is not in a Git repo is not renamed
-- on macOS the iTerm2 tabs attached to the session are also renamed with
-  AppleScript, which works even when the profile ignores the titles sent by
-  programs. iTerm2 appends `(tmux)` to the name, if the profile shows the job
-  name in the title
+- on macOS the iTerm2 tabs attached to the session are also renamed through the
+  iTerm2 Python API, which works even when the profile ignores the titles sent
+  by programs. The API must be enabled in iTerm2 (Settings > General > Magic >
+  Enable Python API), otherwise a warning is reported. The tab title and the
+  window title are both set to the name, without the job name (e.g., `(tmux)`)
 
 # Usage Example
 
@@ -85,13 +86,15 @@ import dev_scripts_helpers.thin_client.tmux_status as dsthctmst
 """
 
 import argparse
+import asyncio
 import logging
 import os
 import re
 import shlex
 import sys
-from typing import Dict, List, NamedTuple, Tuple
+from typing import Dict, List, NamedTuple, Set, Tuple
 
+import iterm2
 import tabulate
 
 import helpers.hdaemon as hdaemon
@@ -114,23 +117,6 @@ _MAX_PROMPT_LINES = 2
 
 # Maximum number of characters of the branch in the terminal window title.
 _MAX_BRANCH_LEN = 10
-
-# AppleScript naming the iTerm2 session on a TTY. TTY and name are passed as
-# arguments to avoid quoting issues.
-_ITERM_RENAME_SCRIPT = """
-on run argv
-  if application "iTerm2" is not running then return
-  tell application "iTerm2"
-    repeat with w in windows
-      repeat with t in tabs of w
-        repeat with s in sessions of t
-          if tty of s is (item 1 of argv) then set name of s to (item 2 of argv)
-        end repeat
-      end repeat
-    end repeat
-  end tell
-end run
-"""
 
 # Flags that don't stop a shell from being interactive.
 _INTERACTIVE_SHELL_FLAGS = {"-i", "-l", "--login"}
@@ -798,13 +784,41 @@ def _get_terminal_title(dir_name: str) -> str:
     return title
 
 
+async def _rename_iterm_sessions_async(ttys: Set[str], title: str) -> None:
+    """
+    Name the iTerm2 tabs and windows showing a set of TTYs.
+
+    :param ttys: TTYs of the iTerm2 sessions to rename, e.g., `/dev/ttys013`
+    :param title: new name of the tabs and windows
+    """
+    connection = await iterm2.Connection.async_create()
+    app = await iterm2.async_get_app(connection)
+    # The title is an interpolated string, where `\(` starts an expression.
+    value = title.replace("\\", "\\\\")
+    # Show only the session name in the window title, dropping the job name
+    # (e.g., `(tmux)`).
+    profile = iterm2.LocalWriteOnlyProfile()
+    profile.set_title_components([iterm2.TitleComponents.SESSION_NAME])
+    for window in app.terminal_windows:
+        for tab in window.tabs:
+            for session in tab.sessions:
+                tty = await session.async_get_variable("tty")
+                if tty not in ttys:
+                    continue
+                _LOG.debug("Renaming the iTerm2 session on '%s'", tty)
+                await session.async_set_name(title)
+                await session.async_set_profile_properties(profile)
+                # The tab bar shows the title of the tab, not the session name.
+                await tab.async_set_title(value)
+
+
 def _rename_iterm_tabs(pane_id: str, title: str) -> None:
     """
     Rename the iTerm2 tabs attached to the session of a pane.
 
     iTerm2 ignores the title sent by `tmux` when the profile disables
     "Applications in terminal may change the title", while it accepts a name
-    set through AppleScript.
+    set through its Python API.
 
     :param pane_id: tmux pane id identifying the session, e.g., `%12`
     :param title: new name of the tabs
@@ -816,16 +830,23 @@ def _rename_iterm_tabs(pane_id: str, title: str) -> None:
         "-F '#{client_tty}<|>#{client_termtype}'"
     )
     _, output = hsystem.system_to_string(cmd)
+    ttys = set()
     for line in output.splitlines():
         tty, term_type = line.split("<|>")
-        if not term_type.startswith("iTerm2"):
-            continue
-        args = " ".join(map(shlex.quote, [_ITERM_RENAME_SCRIPT, tty, title]))
-        # E.g., macOS can deny the permission to control iTerm2, which must not
-        # stop the script.
-        rc = hsystem.system(f"osascript -e {args}", abort_on_error=False)
-        if rc != 0:
-            _LOG.warning("Can't rename the iTerm2 tab on '%s'", tty)
+        if term_type.startswith("iTerm2"):
+            ttys.add(tty)
+    if not ttys:
+        return
+    try:
+        asyncio.run(_rename_iterm_sessions_async(ttys, title))
+    except Exception as e:  # noqa: BLE001
+        # E.g., the Python API is disabled or the permission to use it is
+        # denied, which must not stop the script.
+        _LOG.warning(
+            "Can't rename the iTerm2 tabs: %s (enable Settings > General > "
+            "Magic > Enable Python API)",
+            repr(e),
+        )
 
 
 def _set_terminal_titles(panes: List[_Pane], *, dry_run: bool = False) -> None:

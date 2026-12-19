@@ -44,6 +44,7 @@
   - `docs`: Adding content to docs without redundancy
   - `figure`: Figure creation and polish (descriptions, SVG, TikZ)
   - `git`: Git operations (move, delete, merge conflicts, update references)
+  - `github_issue`: Creation of a GitHub issue and its addition to a project
   - `github_pr`: Pull requests (naming, description, child PRs) and CI checks
   - `github_project`: Titles of the issues in a GitHub project
   - `graphviz`: Graphviz diagrams (flat, architecture, and causal graph styles)

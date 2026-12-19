@@ -18,7 +18,8 @@
   - **Script files**:
     - Defined in `helpers_root/dev_scripts_helpers/git`
   - **Agent skills**:
-    - Defined in `.claude/skills/github_pr.*/SKILL.md` and
+    - Defined in `.claude/skills/github_issue.*/SKILL.md`,
+      `.claude/skills/github_pr.*/SKILL.md`, and
       `.claude/skills/github_project.*/SKILL.md`
     - Run via `/<skill_name>` from Claude Code
 - Invoke, scripts, and skills related to Git start with `git_`, while ones related to

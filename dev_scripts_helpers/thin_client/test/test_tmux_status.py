@@ -1,6 +1,7 @@
 import os
 import unittest.mock as umock
-from typing import List
+from typing import List, Optional
+from unittest.mock import Mock
 
 import pytest
 
@@ -8,8 +9,11 @@ import helpers.hprint as hprint
 import helpers.hsystem as hsystem
 import helpers.hunit_test as hunitest
 
+# Skip this test suite if the packages of the `uv` script are not installed.
+pytest.importorskip("iterm2")
 pytest.importorskip("tabulate")
-import dev_scripts_helpers.thin_client.tmux_status as dsthctmst
+
+import dev_scripts_helpers.thin_client.tmux_status as dsthctmst  # noqa: E402
 
 # #############################################################################
 # Test_get_program_name
@@ -545,13 +549,16 @@ class Test_set_terminal_titles(hunitest.TestCase):
 
 
 class Test_rename_iterm_tabs(hunitest.TestCase):
-    def test1(self) -> None:
+    def helper(
+        self, clients: str, *, side_effect: Optional[Exception] = None
+    ) -> Mock:
         """
-        Test that only the iTerm2 clients are renamed.
+        Rename the tabs of the clients of a pane.
+
+        :param clients: output of `tmux list-clients`
+        :param side_effect: exception raised by the iTerm2 API, if any
+        :return: mock of the function renaming the iTerm2 sessions
         """
-        # Prepare inputs.
-        clients = "/dev/ttys001<|>iTerm2 3.5\n/dev/ttys002<|>xterm 390"
-        # Run test.
         with (
             umock.patch.object(dsthctmst.sys, "platform", "darwin"),
             umock.patch.object(
@@ -560,14 +567,48 @@ class Test_rename_iterm_tabs(hunitest.TestCase):
                 return_value=(0, clients),
             ),
             umock.patch.object(
-                dsthctmst.hsystem, "system", return_value=0
-            ) as mock_system,
+                dsthctmst,
+                "_rename_iterm_sessions_async",
+                side_effect=side_effect,
+            ) as mock_rename,
         ):
             dsthctmst._rename_iterm_tabs("%1", "repo (master)")
+        return mock_rename
+
+    def test1(self) -> None:
+        """
+        Test that only the iTerm2 clients are renamed.
+        """
+        # Prepare inputs.
+        clients = "/dev/ttys001<|>iTerm2 3.5\n/dev/ttys002<|>xterm 390"
+        # Run test.
+        mock_rename = self.helper(clients)
         # Check outputs.
-        mock_system.assert_called_once()
-        cmd = mock_system.call_args.args[0]
-        self.assertTrue(cmd.endswith("/dev/ttys001 'repo (master)'"), cmd)
+        mock_rename.assert_called_once_with({"/dev/ttys001"}, "repo (master)")
+
+    def test2(self) -> None:
+        """
+        Test that nothing is renamed when no client is iTerm2.
+        """
+        # Prepare inputs.
+        clients = "/dev/ttys002<|>xterm 390"
+        # Run test.
+        mock_rename = self.helper(clients)
+        # Check outputs.
+        mock_rename.assert_not_called()
+
+    def test3(self) -> None:
+        """
+        Test that a failure of the iTerm2 API does not stop the script.
+        """
+        # Prepare inputs.
+        clients = "/dev/ttys001<|>iTerm2 3.5"
+        # Run test.
+        mock_rename = self.helper(
+            clients, side_effect=OSError("Python API disabled")
+        )
+        # Check outputs.
+        mock_rename.assert_called_once()
 
 
 # #############################################################################
