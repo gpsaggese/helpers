@@ -13,7 +13,18 @@
   - Run `git lfs install` in `install_hooks.py`; run `git lfs fsck --pointers` in
     `pre-commit.py` or CI (TBD: which); test with a misplaced `*.png`
 
-## git_create_issue_and_branch.py (BACKLOG)
+### [ ] Add a script for i git_branch_copy --branch-mode branch
+
+- **Type**: feature
+- **Importance**: low
+- **Fix complexity**: medium
+- **Ready**: no
+- **Description**:
+  - `i git_branch_copy --branch-mode branch` exists only as an `invoke` task in
+    `lib_tasks_git.py`; there is no standalone script, as for `git_merge_master.py`
+- **Solution**:
+  - Add a script in `dev_scripts_helpers/git/` with the same options (TBD: name, and
+    whether `i git_branch_copy` calls it); add a unit test next to the others
 
 ### [ ] Rename to git_create_work_bundle.py, or a better name?
 
@@ -21,8 +32,6 @@
 
 Create a tarball + a set of files to remove and apply them
 dev_scripts_helpers/git/git_backup_branch.sh
-
-## git_file_version (BACKLOG)
 
 ### [ ] Improve invoke git_file_version
 
@@ -63,8 +72,6 @@ Improve the script so that it compares one-by-one
 
 To open all versions in vim, run:
   ./tmp.git_file_version.sh
-
-## git_merge_master.py (BACKLOG)
 
 ### [ ] Speed up git_merge_master.py and sync a branch first
 
