@@ -1,6 +1,8 @@
 - This file contains the conventions for creating, queuing, and executing an
   `task`: a unit of work an agent completes end to end (spec, branch, PR) with
   minimal supervision
+- The terms `task`, `todo`, and `code_task` are defined in
+  `docs/documentation_meta/all.glossary.reference.md`
 
 # Plan Format
 
