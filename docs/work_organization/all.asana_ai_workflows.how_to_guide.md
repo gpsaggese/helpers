@@ -268,6 +268,8 @@ flowchart TD
 - It writes `asana.execute_todo.md` in the current directory
   - Do not commit it: it holds private data
   - Mark an item `[-]` to never execute it
+    - The markers are defined in section _"Mark the Status"_ of
+      [`skill_runtime.rules.md`](/.claude/skills/skill_runtime.rules.md#mark-the-status)
 - It changes nothing in Asana, so the TODOs stay until you remove them
 - Options:
   - `--workspace <WORKSPACE>`: name or URL of one project (default: all)

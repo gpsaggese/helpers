@@ -78,6 +78,8 @@
 
 - Follow `.claude/skills/skill_runtime.rules.md` section "Keep the Plan Updated"
 - Mark the status and add the notes in the `### Solution` checklist
+  - The markers are defined in `.claude/skills/skill_runtime.rules.md` section
+    "Mark the Status"
   - A task that is dispatched, with the run in progress, is `[.]`
 
 ## The User Owns Commit and Merge Decisions

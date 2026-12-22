@@ -41,11 +41,11 @@
   - `# DONE`: completed tasks, always the last section of the file
 - Every file has at least `# BACKLOG` and `# DONE`, even when they are empty
 - Completed tasks stay in their `todos.md`: there is no archive file
-- The task markers
-  - `[ ]`: not started
-  - `[.]`: in progress
-  - `[x]`: done and verified
-  - `[F]`: failed, or done only in part
+- The task markers (`[ ]`, `[.]`, `[x]`, `[F]`, `[-]`, `[?]`) are defined in section
+  _"Mark the Status"_ of
+  [`skill_runtime.rules.md`](/.claude/skills/skill_runtime.rules.md#mark-the-status)
+  - `todo.execute_next` selects only a `[ ]` task
+  - It skips a `[-]` (skip) or a `[?]` (not sure, skip for now) task without asking
 
 ## Task Lifecycle
 

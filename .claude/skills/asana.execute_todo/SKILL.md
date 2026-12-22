@@ -98,7 +98,8 @@ argument-hint: "[--workspace <WORKSPACE>] [--tag <TAG>] [--only_plan]"
 
 - If the plan file exists, read it
   - A TODO is the pair of its task URL and its text
-  - Skip the items marked `[x]` (done) and `[-]` (the user does not want it)
+  - Skip the items marked `[x]` and `[-]`, which are defined in
+    `.claude/skills/skill_runtime.rules.md` section "Mark the Status"
   - Keep the edits of the user to the other items
 - Skip a TODO whose draft exists already, as found with `list_drafts` in each
   mailbox, and record the draft in the plan
@@ -173,7 +174,8 @@ argument-hint: "[--workspace <WORKSPACE>] [--tag <TAG>] [--only_plan]"
 - Update the plan after each item, as in `.claude/skills/skill_runtime.rules.md`
   section "Keep the Plan Updated"
   - Add the note `**Draft ID**: <DRAFT_ID>, not sent`
-  - Mark `[x]` an item that is done, and `[.]` an item with a `By hand` step
+  - Mark `[x]` an item that is done, and `[.]` an item that waits for a `By hand`
+    step
 
 ## Report
 

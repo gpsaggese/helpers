@@ -53,12 +53,11 @@ argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
   - Ignore the headers inside fenced code blocks
 - The body of a task is the text from the line after its header to the line before
   the next header of the same or a higher level
-- The markers follow `.claude/skills/skill_runtime.rules.md` section "Mark the
-  Status", with these meanings
-  - `[ ]`: not started
-  - `[.]`: in progress, i.e., a run is working on the task
-  - `[x]`: done and verified
-  - `[F]`: failed, or done only in part
+- The markers are defined in `.claude/skills/skill_runtime.rules.md` section "Mark
+  the Status"
+  - A run selects only a task marked `[ ]`
+  - A run skips a task marked `[-]` or `[?]` without asking, since the user sets
+    these tags
 
 # Workflow
 
@@ -66,7 +65,8 @@ argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
 
 - Read `<FILE>` and list its tasks in file order
 - Without `<TITLE>`, select the first task marked `[ ]`
-  - Skip the tasks marked `[.]` (another run works on them), `[x]`, and `[F]`
+  - Skip the tasks marked `[.]` (another run works on them), `[x]`, `[F]`, `[-]`,
+    and `[?]`
   - If no task is marked `[ ]`, report it and stop
 - With `<TITLE>`, select the task whose title contains `<TITLE>`
   - Ignore the case and the marker
@@ -74,7 +74,10 @@ argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
   - A title equal to `<TITLE>` wins over a partial match, and a `[ ]` task wins
     over a task with another marker
   - If several tasks still match, list them and ask the user to pick one
-  - If the task is not marked `[ ]`, report its marker and ask whether to run it
+  - If the task is marked `[-]` or `[?]`, report that it is skipped, and stop
+    without asking
+  - If the task is marked otherwise and not `[ ]`, report its marker and ask
+    whether to run it
   - If no task matches, list the `[ ]` tasks and stop
   - With `--no_confirm`, stop instead of asking
 - Mark the selected task `[.]` in `<FILE>` right away, before you read other files
@@ -150,6 +153,8 @@ argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
 - Update the marker in `<FILE>` at each change of status, not at the end of the run
 - Do not commit, push, or create a PR, unless the user asks
 - Do not delete a task from `<FILE>`: a move to `# DONE` keeps it
+- Do not run, mark, or move a task marked `[-]` or `[?]`, even if `<TITLE>` names
+  it
 
 # Examples
 
@@ -206,7 +211,7 @@ argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
 
 - [ ] `--no_confirm`: no question was asked, and each skipped action has a reason
 - [ ] The selected task matches `<TITLE>`, or without `<TITLE>` is the first task
-      of `<FILE>` marked `[ ]`
+      of `<FILE>` marked `[ ]`, skipping the tasks marked `[-]` and `[?]`
 - [ ] The task was marked `[.]` right after it was selected (unless `--only_plan`)
 - [ ] The user confirmed the task before any file changed (unless `--no_confirm`)
 - [ ] Each processed item of the plan has its status and its notes

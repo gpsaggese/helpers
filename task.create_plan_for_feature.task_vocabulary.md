@@ -93,8 +93,21 @@
   - `asana.add.stand_up_desk_adia.md` and `test_tmux_status*.py` are not staged, so
     nothing else needed to be set aside
   - Checks: `pre-commit.py` passed, no rename so no `/skill.check_refs`
-- [ ] PR2 (helpers): Define the status markers once, with `[-]` and `[?]`
+- [x] PR2 (helpers): Define the status markers once, with `[-]` and `[?]`
   - Depends on: PR1
+  - The single definition is `skill_runtime.rules.md` section "Mark the Status": it
+    has the six markers and the selection rule
+  - `[.]` is "in progress" and `[F]` is "failed, or done only in part": the example
+    of the section now uses `[F]` for a partly done item
+  - The `todo.execute_next/SKILL.md` and `todo.rules.md` behavior was ported from
+    `gp` (`3ca6468d1`), with the marker definitions replaced by links
+  - Also replaced the definition in `all.todo_files.how_to_guide.md`, which the plan
+    did not list
+  - `asana.execute_todo` keeps `[.]` for an item that waits for a `By hand` step: it
+    reads as "in progress", so it is unchanged
+  - The `todo.execute_next` run on a test file with one task per marker is done once,
+    after PR5
+  - Checks: `pre-commit.py` passed, no rename so no `/skill.check_refs`
 - [ ] PR3 (helpers): Rename the `task.*` skills to `code_task.*`
   - Depends on: PR1
 - [ ] PR4 (helpers): Rename the `todo.*` skills for `### [ ]` files to `task.*`, and
