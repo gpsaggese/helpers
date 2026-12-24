@@ -199,6 +199,8 @@ argument-hint: "<ASANA_PROJECT>|--all"
 - **Duplicate task** (`## Create a New Task`): two open tasks of one project with the
   same name, after lowercasing and removing punctuation. Class `Manual`: the skill
   never deletes or merges a task
+  - Skip the `For` sub-tasks under different parents, as in
+    `.claude/skills/asana.rules.md` `## Task for Several People`
 
 # Workflow
 

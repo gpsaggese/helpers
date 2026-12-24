@@ -69,6 +69,32 @@ argument-hint: "(no arguments)"
 - Linux equivalents: `~/.cache`, `/var/cache`, `/var/log`, and package-manager
   caches (`apt`, `dnf`, `pacman`)
 
+## Check Claude Code and Claude Desktop Directories
+
+- Measure the directories that grow with each session or update:
+
+  ```bash
+  > /usr/bin/du -sh /private/tmp/claude-*/*/* 2>/dev/null | sort -rh | head -15
+  > /usr/bin/du -sh ~/.local/share/claude/versions/* 2>/dev/null
+  > /usr/bin/du -shH ~/.claude 2>/dev/null
+  > /usr/bin/du -sh ~/.claude/projects ~/Library/Caches/claude-cli-nodejs 2>/dev/null
+  > /usr/bin/du -sh ~/Library/Application\ Support/Claude/* 2>/dev/null | sort -rh
+  ```
+
+- **Session temp files** (`/private/tmp/claude-*`, or `/tmp/claude-*` on Linux):
+  needs manual review
+  - An open session can use a folder, and a folder can hold wanted results
+- **Old versions** (`~/.local/share/claude/versions`): reclaimable, except the
+  one that `ls -l ~/.local/bin/claude` points to
+  - An open session can still run an older version
+- **Transcripts** (`~/.claude/projects`): needs manual review, since they are
+  used to resume sessions
+  - `~/.claude` can be a symlink, so keep `-H` to measure its target
+- **CLI cache** (`~/Library/Caches/claude-cli-nodejs`): reclaimable
+- **Desktop app data** (`~/Library/Application Support/Claude`): needs manual
+  review
+  - The VM images in `vm_bundles` can be the largest item
+
 ## Spot-Check Dev Artifacts
 
 - Look for large, likely-stale developer artifacts: `venv`/`.venv` directories,

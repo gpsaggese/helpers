@@ -152,7 +152,18 @@ argument-hint: "<QUERY> [--workspace <WORKSPACE>] [--only_plan]"
 
 ## Report
 
-- Print the link of each created or updated task
+- Print each created or updated task as `<TITLE>: <LINK>`, one per line
+  - `<TITLE>`: the name of the task
+  - `<LINK>`: its `permalink_url`, as a plain URL and not a markdown link
+  - Indent each sub-task under its parent task
+  - Use this format also for any other task that the skill names with its link,
+    e.g., a similar task, or a task with nothing new
+  - It replaces the format of `.claude/skills/asana.apply_tasks/SKILL.md`
+    `### Print the Link and Record the Result`
+  ```text
+  Write the onboarding doc: <TASK_URL>
+    Review the draft of the onboarding doc: <SUBTASK_URL>
+  ```
 - Print what was not written, with the reason
 - Print the path of the plan
 
@@ -199,4 +210,5 @@ argument-hint: "<QUERY> [--workspace <WORKSPACE>] [--only_plan]"
       happened
 - [ ] The plan was printed and approved before the first write
 - [ ] Each processed item of the plan has its status and its notes
+- [ ] Each task that the report names has the format `<TITLE>: <LINK>`
 - [ ] A second run of the same query adds no duplicate task, sub-task, or comment
