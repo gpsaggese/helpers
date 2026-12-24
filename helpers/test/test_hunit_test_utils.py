@@ -3,6 +3,8 @@ import os
 import subprocess
 from typing import Callable, List, Optional
 
+import invoke
+
 import helpers.hio as hio
 import helpers.hprint as hprint
 import helpers.hsystem as hsystem
@@ -989,6 +991,28 @@ class Test_capture_sys_calls(hunitest.TestCase):
             pass
         # Check outputs.
         self.assertEqual(len(sys_calls), expected_num_sys_calls)
+
+    def test9(self) -> None:
+        """
+        Capture a `ctx.run()` call of `invoke`, including its `cd` prefix.
+        """
+        # Prepare inputs.
+        ctx = invoke.Context()
+
+        def test_calls() -> None:
+            with ctx.cd("/some_dir"):
+                ctx.run("echo hello", pty=True)
+
+        # Prepare outputs.
+        expected = r"""[
+        {
+        'function': invoke.run,
+        'args': ('cd /some_dir && echo hello',),
+        'kwargs': {'pty': True},
+        },
+        ]"""
+        # Run test.
+        self._assert_sys_calls(test_calls, expected)
 
 
 # #############################################################################

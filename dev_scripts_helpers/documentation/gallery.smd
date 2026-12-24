@@ -1,0 +1,91 @@
+// type=UMD_slides
+// slides_engine=typst
+//
+// Gallery of how `styled-table` from `pandoc_touying.typ` renders tables in
+// Typst slides.
+//
+// > notes_to_pdf.py --input dev_scripts_helpers/documentation/gallery.smd \
+//     --output tmp.gallery.pdf --type slides --toc_type navigation
+
+# Tables
+
+* Columns Fit Their Content
+
+- By default each column is as wide as its content
+
+```{=typst}
+#styled-table(
+  headers: ("Dimension", "Data Science", "Decision Science"),
+  rows: (
+    ("Goal", "Predict outcomes", "Choose best actions"),
+    ("Method", "Statistical models, ML", "Causal models, decision theory"),
+    ("Output", "Forecast", "Action, uncertainty, expected outcome"),
+    ("Data", "Observations", "Observations + causal structure"),
+  ),
+)
+```
+
+* Short Table
+
+- A table with little content is narrow and centered
+- `bold-first-col: false` is for columns of the same kind
+
+```{=typst}
+#styled-table(
+  headers: ("Cause", "Effect"),
+  rows: (
+    ("Rain", "Wet road"),
+    ("Price cut", "More sales"),
+  ),
+  bold-first-col: false,
+)
+```
+
+* Long Cells Wrap
+
+- A column with long text wraps, and the short columns stay on one line
+
+```{=typst}
+#styled-table(
+  headers: ("Level", "Meaning"),
+  rows: (
+    ("Predictive", "Estimates what will happen if the system keeps behaving as it did when the data was collected"),
+    ("Causal", "Estimates what will happen if somebody acts on the system and changes how it behaves"),
+  ),
+)
+```
+
+* Explicit Column Widths
+
+- `col-widths` sets the relative size of each column and fills the whole table
+  width, here `(1fr, 2fr, 1fr)`
+
+```{=typst}
+#styled-table(
+  headers: ("Method", "Idea", "Cost"),
+  rows: (
+    ("Baseline", "Predict the average", "Low"),
+    ("Proposed", "Model the causal graph", "High"),
+  ),
+  col-widths: (1fr, 2fr, 1fr),
+)
+```
+
+* Caption, Font Size, and Table Width
+
+- `caption` adds a title, `size` scales the text, and `width` is the share of the
+  slide that the table can use
+
+```{=typst}
+#styled-table(
+  headers: ("Method", "Accuracy", "Speed"),
+  rows: (
+    ("Baseline", "75%", "Fast"),
+    ("Proposed", "92%", "Slow"),
+  ),
+  caption: "Comparison of two methods",
+  col-widths: (1fr, 1fr, 1fr),
+  size: 0.6em,
+  width: 100%,
+)
+```

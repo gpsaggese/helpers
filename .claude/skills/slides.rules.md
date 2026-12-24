@@ -712,7 +712,8 @@
   (required)
 - **caption**: Optional table caption displayed below the table
 - **col-widths**: Optional array of column width specifications
-  - **Default**: equal widths (`1fr` for each column)
+  - **Default**: each column fits its content (`auto`)
+  - See `dev_scripts_helpers/documentation/gallery.smd` for rendered examples
   - **Example**: `(1fr, 1.5fr, 1fr)` makes middle column 50% wider
 - **bold-first-col**: Optional boolean to bold the first column (default:
   `true`)
