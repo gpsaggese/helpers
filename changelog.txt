@@ -1,3 +1,8 @@
+# helpers-2.5.0
+- 2026-12-25
+- Install the Python package `tabulate` 0.10.0 (HelpersTask1465), used by
+  `hpandas_utils.py` and `convert_table.py`
+
 # helpers-2.4.0
 - 2026-12-04
 - Install `pyright` 1.1.414 and `pre-commit`, so `invoke lint` runs them in
