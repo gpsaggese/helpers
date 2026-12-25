@@ -517,6 +517,23 @@ def check_tmp_log_files(
 # #############################################################################
 
 
+def _find_ruff() -> Optional[str]:
+    """
+    Find the `ruff` executable that the hook should run.
+
+    Look first next to `sys.executable`, i.e., in the thin venv that runs the
+    hook, which pins the `ruff` version, then on `PATH`.
+
+    :return: path to `ruff`, or None if it is not found
+    """
+    ruff_path: Optional[str] = os.path.join(
+        os.path.dirname(sys.executable), "ruff"
+    )
+    if not os.access(ruff_path, os.X_OK):
+        ruff_path = shutil.which("ruff")
+    return ruff_path
+
+
 def check_ruff_format(
     abort_on_error: bool = True, file_list: Optional[List[str]] = None
 ) -> None:
@@ -531,9 +548,13 @@ def check_ruff_format(
         - Default: the staged/modified files from `_get_files()`
     """
     func_name = _report()
-    if not hsystem.check_exec("ruff"):
-        _LOG.warning("'ruff' is not available: skipping check")
-        _handle_error(func_name, False, abort_on_error)
+    ruff_path = _find_ruff()
+    if ruff_path is None:
+        _LOG.error(
+            "'ruff' is not available: run `source "
+            "dev_scripts_helpers/thin_client/setenv.sh` to use the thin venv"
+        )
+        _handle_error(func_name, True, abort_on_error)
         return
     if file_list is None:
         file_list = _get_files()
@@ -550,11 +571,11 @@ def check_ruff_format(
     files_str = " ".join(file_list)
     # Run `ruff`, which can rewrite the files in place.
     error = False
-    cmd = f"ruff check --fix {files_str}"
+    cmd = f"{ruff_path} check --fix {files_str}"
     rc = _system(cmd, abort_on_error=False, verbose=True)
     if rc != 0:
         error = True
-    cmd = f"ruff format {files_str}"
+    cmd = f"{ruff_path} format {files_str}"
     rc = _system(cmd, abort_on_error=False, verbose=True)
     if rc != 0:
         error = True
@@ -882,6 +903,10 @@ def check_python_compile(
 # #############################################################################
 
 
+# Same version as `GITLEAKS_VERSION` in `.github/workflows/gitleaks.yml`.
+_GITLEAKS_IMAGE = "zricethezav/gitleaks:v8.30.1"
+
+
 def check_gitleaks(abort_on_error: bool = True) -> None:
     """
     Check that the code does not contain any leaked secrets.
@@ -929,7 +954,7 @@ def check_gitleaks(abort_on_error: bool = True) -> None:
           -e GIT_CONFIG_COUNT=1 \
           -e GIT_CONFIG_KEY_0=safe.directory \
           -e GIT_CONFIG_VALUE_0='*' \
-          zricethezav/gitleaks:latest \
+          {_GITLEAKS_IMAGE} \
           -c {config_path} \
           git {repo_path} --pre-commit --staged --verbose
         """
@@ -940,7 +965,7 @@ def check_gitleaks(abort_on_error: bool = True) -> None:
         {docker_cmd} run --rm \
           -v {repo_path}:{repo_path} \
           -w {repo_path} \
-          zricethezav/gitleaks:latest \
+          {_GITLEAKS_IMAGE} \
           -c {config_path} \
           git {repo_path} --pre-commit --staged --verbose
         """
