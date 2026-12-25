@@ -624,7 +624,7 @@ Check-list:
 ### QA for Prod Image
 - In dev_scripts repo test:
   ```
-  > i lint --files "linters/amp_black.py"
+  > i lint --files "linters2/lint.py"
   ```
 - In amp repo make sure:
   ```
