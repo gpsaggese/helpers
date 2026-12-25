@@ -224,17 +224,18 @@
     ```bash
     > i docker_bash --stage local --version <VERSION>
     ```
-  - Verify what package was installed with `pip show {package name}`, e.g.,
+  - Verify what package was installed with `uv pip show`, e.g.,
     ```bash
-    > pip show pytest-rerunfailures
+    > uv pip show --python /venv/bin/python pytest-rerunfailures
+    Using Python 3.12.3 environment at: /venv
     Name: pytest-rerunfailures
-    Version: 10.2
-    Summary: pytest plugin to re-run tests to eliminate flaky failures
-    ...
-    Location: /venv/lib/python3.8/site-packages
-    Requires: pytest, setuptools
+    Version: 16.7
+    Location: /venv/lib/python3.12/site-packages
+    Requires: packaging, pytest
     Required-by:
     ```
+    - Pass `--python /venv/bin/python`: without it `uv` looks at the system
+      Python
   - Run regressions for the local image, i.e.
     ```bash
     > i run_fast_tests --stage local --version <VERSION>
@@ -245,7 +246,8 @@
 - Send a PR with the updated `pyproject.toml` and `uv.lock` and any other change
   needed to make the tests pass
 - Release the new image following the
-  [Release a Docker image](#how-to-test-a-package-in-a-docker-container) section
+  [Release a multi-architecture dev image](#release-a-multi-architecture-dev-image)
+  section
 
 ## How to Find Unused Packages
 - While installing Python packages we need to make sure that we do not install
