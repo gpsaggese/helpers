@@ -2151,7 +2151,10 @@ class Test_lint_text2(hunitest.TestCase):
         # Run function: save the intermediate `prettier` files in the scratch
         # space, instead of the current dir.
         actual = dshdllite._perform_actions(
-            lines, file_name, tmp_dir=scratch_dir
+            lines,
+            file_name,
+            actions=dshdllite.DEFAULT_ACTIONS,
+            tmp_dir=scratch_dir,
         )
         # Check.
         actual = "\n".join(actual)
@@ -2240,19 +2243,14 @@ class Test_lint_text2(hunitest.TestCase):
             - World
         """
         expected = r"""
-        <!-- toc -->
-
-        - [Good](#good)
-          * [Bad](#bad)
-
-        <!-- tocstop -->
-
         # Good
+
         - Good time management
           1. Choose the right tasks
           - Avoid non-essential tasks
 
         ## Bad
+
         - Hello
           - World
         """
@@ -2279,11 +2277,7 @@ class Test_lint_text2(hunitest.TestCase):
         """
         expected = r"""
         <!-- toc -->
-
-
-
         <!-- tocstop -->
-
         - Good
         - Hello
         ```test
@@ -2303,12 +2297,12 @@ class Test_lint_text2(hunitest.TestCase):
         """
         txt = _get_text_problematic_for_prettier1()
         expected = r"""
-        * Python Formatting
+        - Python formatting
         - Python has several built-in ways of formatting strings
           1. `%` format operator
           2. `format` and `str.format`
 
-        * `%` Format Operator
+        - `%` format operator
         - Text template as a format string
           - Values to insert are provided as a value or a `tuple`
         """
@@ -2329,7 +2323,7 @@ class Test_lint_text2(hunitest.TestCase):
            ```
         """
         expected = r"""
-        - str.format
+        - `str.format`
         - Python 3 allows to format multiple values, e.g.,
           ```python
           key = 'my_var'
@@ -2364,13 +2358,8 @@ class Test_lint_text2(hunitest.TestCase):
         author: Test Author
         ---
 
-        <!-- toc -->
-
-        - [Main Content](#main-content)
-
-        <!-- tocstop -->
-
         # Main Content
+
         - This is a list
           - With nested items
         """
@@ -2404,18 +2393,13 @@ class Test_lint_text2(hunitest.TestCase):
         title: Test
         ---
 
-        <!-- toc -->
-
-        - [Section 1](#section-1)
-        - [Section 2](#section-2)
-
-        <!-- tocstop -->
-
         # Section 1
-        Content here.
+
+        Content here
 
         # Section 2
-        More content.
+
+        More content
         """
         file_name = "test.md"
         self.helper(txt, expected, file_name)
@@ -2554,7 +2538,7 @@ class Test_lint_text_py1(hunitest.TestCase):
             out_lines = dshdllite._perform_actions(
                 lines,
                 in_file,
-                actions=None,
+                actions=dshdllite.DEFAULT_ACTIONS,
                 width=80,
                 use_dockerized_prettier=True,
                 use_dockerized_markdown_toc=True,
@@ -2655,7 +2639,6 @@ class Test_lint_text_py1(hunitest.TestCase):
         \begin{document}
           \maketitle
 
-        % ##############################################################################
           \section{Introduction}
 
           This is a test LaTeX document with some text. Lorem ipsum dolor sit amet, consectetur
@@ -2663,7 +2646,6 @@ class Test_lint_text_py1(hunitest.TestCase):
           aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris
           nisi ut aliquip ex ea commodo consequat
 
-        % ##############################################################################
           \section{Content}
 
           Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
