@@ -19,6 +19,22 @@ File location:
   [`/dev_scripts_helpers/thin_client/pyproject.toml`](/dev_scripts_helpers/thin_client/pyproject.toml),
   pinned by its `uv.lock`
 
+### How to Add a Package
+
+- Add the package to the group `thin` (or `gh`, for the GH Actions) of
+  [`/dev_scripts_helpers/thin_client/pyproject.toml`](/dev_scripts_helpers/thin_client/pyproject.toml),
+  with a comment that says what needs it
+- Update the lock, which adds the package and keeps the versions of the other
+  packages:
+  ```bash
+  > uv lock --directory dev_scripts_helpers/thin_client
+  ```
+- Rebuild the thin environment, which runs `uv sync --frozen`:
+  ```bash
+  > dev_scripts_helpers/thin_client/build.py
+  ```
+- Send a PR with the updated `pyproject.toml` and `uv.lock`
+
 ### Packages
 
 - `boto3`
@@ -33,6 +49,9 @@ File location:
 - `uv`
   - The pinned version of `required-version` in `pyproject.toml`
   - Runs `uv sync` in `build.py`, and `uv lock` to update `uv.lock`
+
+- `tabulate`
+  - Prints the tables of `tmux_status.py`
 
 - `tqdm`
   - Widely used for showing the progress of the process for example:
