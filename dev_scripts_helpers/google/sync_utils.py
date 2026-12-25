@@ -16,9 +16,10 @@ import logging
 import os
 import shlex
 import shutil
-from typing import Any, Callable, List, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import helpers.hdbg as hdbg
+import helpers.hgit as hgit
 import helpers.hgoogle_drive_api as hgodrapi
 import helpers.hio as hio
 import helpers.hprint as hprint
@@ -56,6 +57,21 @@ class DocType:
     time_file_name: str
     # What is lost by writing a tab.
     overwrite_warning: str
+
+
+@dataclasses.dataclass(frozen=True)
+class TabOps:
+    """
+    Rename, delete and reorder the tabs of a document.
+    """
+
+    # Rename the tabs, given `(old_name, new_name)` for each one, without
+    # changing the document with `--dry_run`.
+    rename: Callable[[List[Tuple[str, str]]], None]
+    # Delete the tabs with the given names.
+    delete: Callable[[List[str]], None]
+    # Set the order of the tabs to the order of the given names.
+    reorder: Callable[[List[str]], None]
 
 
 # #############################################################################
@@ -104,6 +120,7 @@ def add_sync_args(
         "the local files and the %s. The tabs are still downloaded"
         % doc_type.name,
     )
+    hgodrapi.add_tab_management_args(parser)
     return parser
 
 
@@ -128,6 +145,25 @@ def parse_sync_args(args: argparse.Namespace) -> List[str]:
             "",
             "--no_confirm requires --accept, since `vimdiff` is not run",
         )
+    if args.rename_tabs_file or args.delete_other_tabs:
+        hdbg.dassert_eq(
+            args.tabname,
+            ALL_TABS,
+            "--rename_tabs_file and --delete_other_tabs require --tabname %s",
+            ALL_TABS,
+        )
+    if args.delete_other_tabs:
+        hdbg.dassert_ne(
+            args.accept,
+            "theirs",
+            "--accept theirs keeps the tabs that --delete_other_tabs deletes",
+        )
+    if args.rename_tabs_file and ("compare" in actions or "upload" in actions):
+        hdbg.dassert_in(
+            "download",
+            actions,
+            "--rename_tabs_file changes the document: add `--action download`",
+        )
     return actions
 
 
@@ -150,6 +186,39 @@ def get_tmp_prefix(input_file: str, script_name: str) -> str:
     stem = os.path.splitext(base_name)[0]
     tmp_prefix = os.path.join(dir_name, f"tmp.{script_name}.{stem}", base_name)
     return tmp_prefix
+
+
+def build_cmd(
+    script_name: str,
+    url: str,
+    file_opt: str,
+    file_name: str,
+    google_auth: str,
+    log_level: str,
+) -> str:
+    """
+    Build the command line to run a script reading or writing all the tabs.
+
+    :param script_name: name of the script, e.g., `to_gsheet.py`
+    :param url: URL of the document
+    :param file_opt: option selecting the local files, e.g., `--input_file`
+    :param file_name: prefix of the local files
+    :param google_auth: value of `--google_auth`
+    :param log_level: verbosity of the called script
+    :return: command line
+    """
+    _LOG.debug(hprint.to_str("script_name url file_opt file_name"))
+    cmd = [
+        shlex.quote(hgit.find_file_in_git_tree(script_name)),
+        f"--url {shlex.quote(url)}",
+        f"--tabname {ALL_TABS}",
+        f"{file_opt} {shlex.quote(file_name)}",
+        "--overwrite",
+        f"--google_auth {google_auth}",
+        f"-v {log_level}",
+    ]
+    cmd = " ".join(cmd)
+    return cmd
 
 
 def _read_text(file_name: str) -> str:
@@ -226,8 +295,70 @@ def _match_one_tab(
     return [(remote_name, input_file, remote_file)]
 
 
+def _get_file_renames(
+    input_file: str, renames: List[Tuple[str, str]], ext: str
+) -> List[Tuple[str, str]]:
+    """
+    Get the local files to rename to follow the renames of the tabs.
+
+    :param input_file: prefix of the local files
+    :param renames: `(old_name, new_name)` for each tab to rename
+    :param ext: extension of the files, e.g., `.csv`
+    :return: `(file_name, new_file_name)` for each local file with an old name
+    """
+    files = hgodrapi.get_tab_files(input_file, ext, allow_empty=True)
+    name_to_file = {
+        tab_name.casefold(): (tab_id, file_name)
+        for tab_id, tab_name, file_name in files
+    }
+    file_renames = []
+    for old_name, new_name in renames:
+        if old_name.casefold() not in name_to_file:
+            continue
+        if old_name.casefold() != new_name.casefold():
+            hdbg.dassert_not_in(
+                new_name.casefold(),
+                name_to_file,
+                "There are local files for both the tabs '%s' and '%s'",
+                old_name,
+                new_name,
+            )
+        tab_id, file_name = name_to_file[old_name.casefold()]
+        new_file_name = hgodrapi.get_tab_file_name(
+            input_file, tab_id, new_name, ext
+        )
+        file_renames.append((file_name, new_file_name))
+    return file_renames
+
+
+def _get_tab_files(
+    prefix: str,
+    ext: str,
+    new_names: Dict[str, str],
+    *,
+    allow_empty: bool = False,
+) -> List[Tuple[int, str, str]]:
+    """
+    Get the tab files, as if some tabs were already renamed.
+
+    :param new_names: map from the old to the new name of the renamed tabs
+    :return: as in `hgodrapi.get_tab_files()`
+    """
+    files = [
+        (tab_id, new_names.get(tab_name, tab_name), file_name)
+        for tab_id, tab_name, file_name in hgodrapi.get_tab_files(
+            prefix, ext, allow_empty=allow_empty
+        )
+    ]
+    return files
+
+
 def _match_all_tabs(
-    input_file: str, tmp_prefix: str, ext: str
+    input_file: str,
+    tmp_prefix: str,
+    ext: str,
+    *,
+    new_names: Optional[Dict[str, str]] = None,
 ) -> List[Tuple[str, str, str]]:
     """
     Match the local files with the downloaded tabs by tab name.
@@ -235,12 +366,15 @@ def _match_all_tabs(
     :param input_file: prefix of the local files
     :param tmp_prefix: prefix of the downloaded files
     :param ext: extension of the files, e.g., `.csv`
+    :param new_names: map from the old to the new name of the tabs, to match the
+        tabs as if they were already renamed
     :return: `(tab_name, local_file, remote_file)` for each tab, first the tabs
         of the document and then the tabs only in local
         - `remote_file` is empty for a tab only in local
         - `local_file` may not exist for a tab only in the document
     """
-    files = hgodrapi.get_tab_files(input_file, ext, allow_empty=True)
+    new_names = new_names or {}
+    files = _get_tab_files(input_file, ext, new_names, allow_empty=True)
     local_tabs = {
         tab_name.casefold(): (tab_name, file_name)
         for _, tab_name, file_name in files
@@ -250,7 +384,7 @@ def _match_all_tabs(
         len(files),
         "Two local files store tabs with the same name, ignoring the case",
     )
-    remote_files = hgodrapi.get_tab_files(tmp_prefix, ext)
+    remote_files = _get_tab_files(tmp_prefix, ext, new_names)
     # A Google Doc can have many tabs with the same name.
     hdbg.dassert_eq(
         len({tab_name.casefold() for _, tab_name, _ in remote_files}),
@@ -438,9 +572,13 @@ def _upload(
     upload_tabs: List[Tuple[str, str]],
     tmp_prefix: str,
     upload_fn: Callable[[str], None],
+    delete_tab_names: List[str],
+    ordered_tab_names: List[str],
+    tab_ops: Optional[TabOps],
 ) -> None:
     """
-    Write the confirmed tabs, if the document did not change after the download.
+    Write and delete the confirmed tabs, if the document did not change after the
+    download.
 
     All the tabs are written with a single call after a single check, since each
     write changes the modification time of the document.
@@ -452,8 +590,12 @@ def _upload(
     :param upload_tabs: `(tab_name, local_file)` for each tab to write
     :param tmp_prefix: prefix of the downloaded files
     :param upload_fn: write the tabs stored in the files with a given prefix
+    :param delete_tab_names: names of the tabs to delete
+    :param ordered_tab_names: names of the tabs in the desired order, or empty
+        to keep the order
+    :param tab_ops: operations on the tabs, needed to delete or reorder
     """
-    if upload_tabs:
+    if upload_tabs or delete_tab_names:
         # The user can take a long time, so check for changes of other people.
         new_doc_time = hgodrapi.get_google_file_modified_time(
             credentials, file_id
@@ -464,6 +606,9 @@ def _upload(
             "The %s changed after the download: download it again",
             doc_type.name,
         )
+    else:
+        _LOG.info("No tab of the %s to write or delete", doc_type.name)
+    if upload_tabs:
         # The upload script needs a set of files with only the tabs to write.
         # The dir is emptied, since a previous `upload` may have left other tabs.
         upload_dir = os.path.join(os.path.dirname(tmp_prefix), "to_upload")
@@ -475,8 +620,12 @@ def _upload(
             )
             shutil.copyfile(local_file, tab_file)
         upload_fn(upload_prefix)
-    else:
-        _LOG.info("The %s was not changed", doc_type.name)
+    # Reorder before deleting, since a Google Doc without its first tab can't
+    # be reordered. Delete after writing, since a document can't have zero tabs.
+    if ordered_tab_names:
+        tab_ops.reorder(ordered_tab_names)  # type: ignore[union-attr]
+    if delete_tab_names:
+        tab_ops.delete(delete_tab_names)  # type: ignore[union-attr]
 
 
 # #############################################################################
@@ -524,6 +673,9 @@ def sync(
     accept: str,
     no_confirm: bool,
     dry_run: bool,
+    rename_tabs_file: str = "",
+    delete_other_tabs: bool = False,
+    tab_ops: Optional[TabOps] = None,
 ) -> None:
     """
     Compare the local files with the tabs and, after confirmation, update them.
@@ -540,16 +692,41 @@ def sync(
     :param accept: value of `--accept`
     :param no_confirm: upload without asking
     :param dry_run: only report what would be done, after the download
+    :param rename_tabs_file: value of `--rename_tabs_file`
+    :param delete_other_tabs: value of `--delete_other_tabs`
+    :param tab_ops: operations on the tabs, required with `rename_tabs_file`
+        and `delete_other_tabs`
     """
     _LOG.debug(
         hprint.to_str("input_file tab_name actions accept no_confirm dry_run")
     )
+    _LOG.debug(hprint.to_str("rename_tabs_file delete_other_tabs"))
     # The local files may not exist, but their dir is needed to save them.
     hio.create_enclosing_dir(input_file, incremental=True)
     tmp_prefix = get_tmp_prefix(input_file, doc_type.script_name)
     time_file = os.path.join(
         os.path.dirname(tmp_prefix), doc_type.time_file_name
     )
+    if rename_tabs_file or delete_other_tabs:
+        hdbg.dassert_is_not(tab_ops, None)
+    if delete_other_tabs:
+        # Without local files, e.g., with a wrong prefix, all the tabs would be
+        # deleted.
+        hgodrapi.get_tab_files(input_file, doc_type.ext)
+    renames = hgodrapi.read_tab_rename_file(rename_tabs_file)
+    if renames:
+        # Check the local files before changing the document.
+        file_renames = _get_file_renames(input_file, renames, doc_type.ext)
+        tab_ops.rename(renames)  # type: ignore[union-attr]
+        for file_name, new_file_name in file_renames:
+            _LOG.info(
+                "%sRenaming '%s' to '%s'",
+                "[DRY_RUN] " if dry_run else "",
+                file_name,
+                new_file_name,
+            )
+            if not dry_run:
+                os.rename(file_name, new_file_name)
     if "download" in actions:
         _download(credentials, file_id, tmp_prefix, time_file, download_fn)
     hdbg.dassert_file_exists(
@@ -557,13 +734,31 @@ def sync(
     )
     doc_time = datetime.datetime.fromisoformat(hio.from_file(time_file))
     if tab_name == ALL_TABS:
-        tabs = _match_all_tabs(input_file, tmp_prefix, doc_type.ext)
+        # A dry run does not rename, so match the tabs as if they were renamed.
+        new_names = dict(renames) if dry_run else {}
+        tabs = _match_all_tabs(
+            input_file, tmp_prefix, doc_type.ext, new_names=new_names
+        )
     else:
         tabs = _match_one_tab(input_file, tmp_prefix, tab_name, doc_type)
     _report_tabs(tabs, doc_time, doc_type.name)
     # Compare and, if needed, merge and upload.
     upload_tabs: List[Tuple[str, str]] = []
+    delete_tab_names: List[str] = []
     for name, local_file, remote_file in tabs:
+        # A tab only in the document.
+        if delete_other_tabs and remote_file and not os.path.exists(local_file):
+            if "upload" not in actions:
+                continue
+            if dry_run:
+                action = "delete" if no_confirm else "ask to delete"
+                _LOG.warning("[DRY_RUN] Would %s the tab '%s'", action, name)
+            elif no_confirm or hsystem.query_yes_no(
+                f"Delete the tab '{name}'? The links to it stop working",
+                abort_on_no=False,
+            ):
+                delete_tab_names.append(name)
+            continue
         status = _get_status(local_file, remote_file, doc_type.name)
         if status == "identical":
             continue
@@ -589,6 +784,19 @@ def sync(
             no_confirm=no_confirm,
         ):
             upload_tabs.append((name, local_file))
+    ordered_tab_names: List[str] = []
+    if delete_other_tabs and "upload" in actions and not dry_run:
+        # Order the tabs as the `<ID>` of the local files.
+        local_names = [
+            tab_name.casefold()
+            for _, tab_name, _ in hgodrapi.get_tab_files(
+                input_file, doc_type.ext
+            )
+        ]
+        ordered_tab_names = sorted(
+            [name for name, _, _ in tabs if name.casefold() in local_names],
+            key=lambda name: local_names.index(name.casefold()),
+        )
     _upload(
         doc_type,
         credentials,
@@ -597,4 +805,7 @@ def sync(
         upload_tabs,
         tmp_prefix,
         upload_fn,
+        delete_tab_names,
+        ordered_tab_names,
+        tab_ops,
     )

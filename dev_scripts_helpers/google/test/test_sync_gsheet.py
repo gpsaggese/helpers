@@ -132,7 +132,7 @@ class Test__sync(hunitest.TestCase):
             ),
             umock.patch.object(dshgosyut.os, "system", side_effect=_vimdiff),
             umock.patch.object(
-                dshgosygs.hgit,
+                dshgosyut.hgit,
                 "find_file_in_git_tree",
                 side_effect=lambda name: name,
             ),

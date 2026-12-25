@@ -405,7 +405,7 @@ and Drive-URL-to-local-path conversion.
   - Only if the local file is different from the tab, since this removes the
     images and the comment anchors of the tab
   - Never uploads an empty or missing local file
-  - Never deletes a tab
+  - Deletes a tab only with `--delete_other_tabs`
 - `--no_confirm` uploads without asking. With `compare` it requires `--accept`
 - `--dry_run` only reports the differences
 - Does not write if the Google Doc changed after the download
@@ -473,7 +473,7 @@ and Drive-URL-to-local-path conversion.
   - Only if the local file is different from the tab, since this removes the
     formulas of the tab
   - Never uploads an empty or missing local file
-  - Never deletes a tab
+  - Deletes a tab only with `--delete_other_tabs`
 - `--no_confirm` uploads without asking. With `compare` it requires `--accept`
 - `--dry_run` only reports the differences
 - Does not write if the Google Sheet changed after the download
@@ -513,6 +513,55 @@ and Drive-URL-to-local-path conversion.
       --tabname _ALL_ \
       --action download \
       --action compare
+  ```
+
+## Rename and Delete Tabs
+
+- The options of `to_gdoc.py`, `to_gsheet.py`, `sync_gdoc.py` and
+  `sync_gsheet.py`, which need `--url`
+- `--rename_tabs_file <file>`: rename tabs, keeping their links
+  - The file has a line `"old tab","new tab name"` for each tab
+  - The tabs are renamed before anything is written
+  - A rename already applied is skipped, so the command can be run again
+- `--delete_other_tabs`: delete the tabs that are not written and order the other
+  ones as the local files
+  - The tabs with the same name of a file are overwritten and keep their links
+  - The links to the deleted tabs stop working, and so do the formulas of a
+    Google Sheet using them
+  - The deleted content is only in the version history of the document
+- With `to_gdoc.py` and `to_gsheet.py`
+  - Without an input, only rename the tabs
+  - `--delete_other_tabs` needs many tabs to write, e.g., `--tabname _ALL_`, and
+    does not ask for confirmation
+- With `sync_gdoc.py` and `sync_gsheet.py`
+  - Both options need `--tabname _ALL_`
+  - The local files with the old names are renamed too
+  - With `--action`, `--rename_tabs_file` needs the `download` phase if
+    `compare` or `upload` run
+  - `--delete_other_tabs` asks before deleting each tab, unless `--no_confirm`
+- Google Docs limitation: the API can't rename or move the tabs of a Doc whose
+  first default tab `t.0` was deleted (HTTP 500)
+  - The scripts fail before renaming and skip the reordering
+  - Rename and move these tabs in the web UI
+  - Deleting that tab with `--delete_other_tabs` causes this for the Doc
+
+### Examples
+
+- Only rename tabs:
+  ```bash
+  > to_gdoc.py \
+      --url "https://docs.google.com/document/d/ABC123/edit" \
+      --rename_tabs_file renames.csv
+  ```
+
+- Make the tabs of a Doc match the local files, renaming some of them:
+  ```bash
+  > sync_gdoc.py \
+      --input_file document.md \
+      --url "https://docs.google.com/document/d/ABC123/edit" \
+      --tabname _ALL_ \
+      --rename_tabs_file renames.csv \
+      --delete_other_tabs
   ```
 
 ## `create_google_drive_map.py`

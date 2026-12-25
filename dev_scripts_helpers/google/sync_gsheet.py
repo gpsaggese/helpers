@@ -27,8 +27,9 @@ All Tabs (`--tabname _ALL_`):
 - The files and the tabs are matched by tab name, ignoring the case
   - `<ID>` only gives the order in which the new tabs are added
 - A tab only in the Google Sheet gets a new local file, unless `--accept ours`
-- The tabs only in the Google Sheet are never deleted
-- A renamed tab is seen as a new tab plus a tab only in the Google Sheet
+- The tabs only in the Google Sheet are deleted only with --delete_other_tabs
+- A renamed tab is seen as a new tab plus a tab only in the Google Sheet, unless it
+  is renamed with --rename_tabs_file
 
 Phases (`--action`, which can be repeated; by default all of them run):
 - `download`: download the tabs
@@ -132,11 +133,9 @@ import dev_scripts_helpers.google.sync_gsheet as dshgosygs
 
 import argparse
 import logging
-import shlex
 from typing import Any, List
 
 import helpers.hdbg as hdbg
-import helpers.hgit as hgit
 import helpers.hgoogle_drive_api as hgodrapi
 import helpers.hparser as hparser
 import helpers.hprint as hprint
@@ -161,39 +160,6 @@ _DOC_TYPE = dshgosyut.DocType(
 # #############################################################################
 
 
-def _build_cmd(
-    script_name: str,
-    url: str,
-    file_opt: str,
-    file_name: str,
-    google_auth: str,
-    log_level: str,
-) -> str:
-    """
-    Build the command line to run `from_gsheet.py` or `to_gsheet.py`.
-
-    :param script_name: name of the script
-    :param url: Google Sheets URL
-    :param file_opt: option selecting the local files, e.g., `--input_file`
-    :param file_name: prefix of the local files
-    :param google_auth: value of `--google_auth`
-    :param log_level: verbosity of the called script
-    :return: command line
-    """
-    _LOG.debug(hprint.to_str("script_name url file_opt file_name"))
-    cmd = [
-        shlex.quote(hgit.find_file_in_git_tree(script_name)),
-        f"--url {shlex.quote(url)}",
-        f"--tabname {dshgosyut.ALL_TABS}",
-        f"{file_opt} {shlex.quote(file_name)}",
-        "--overwrite",
-        f"--google_auth {google_auth}",
-        f"-v {log_level}",
-    ]
-    cmd = " ".join(cmd)
-    return cmd
-
-
 # #############################################################################
 # Sync
 # #############################################################################
@@ -211,6 +177,8 @@ def _sync(
     dry_run: bool,
     google_auth: str,
     log_level: str,
+    rename_tabs_file: str = "",
+    delete_other_tabs: bool = False,
 ) -> None:
     """
     Compare the local files with the tabs and, after confirmation, update them.
@@ -224,10 +192,26 @@ def _sync(
     _LOG.debug(hprint.to_str("url google_auth log_level"))
 
     def _run(script_name: str, file_opt: str, file_name: str) -> None:
-        cmd = _build_cmd(
+        cmd = dshgosyut.build_cmd(
             script_name, url, file_opt, file_name, google_auth, log_level
         )
         hsystem.system(cmd, suppress_output=False)
+
+    def _delete(tab_names: List[str]) -> None:
+        for name in tab_names:
+            _LOG.warning("Deleting tab '%s'", name)
+            hgodrapi.delete_tab_from_gsheet(url, name, credentials=credentials)
+
+    def _reorder(tab_names: List[str]) -> None:
+        # A tab whose upload was not confirmed is not in the Google Sheet.
+        existing_tabs = hgodrapi.get_tabs_from_gsheet(
+            url, credentials=credentials
+        )
+        hgodrapi.reorder_tabs_in_gsheet(
+            url,
+            [name for name in tab_names if name in existing_tabs],
+            credentials=credentials,
+        )
 
     dshgosyut.sync(
         _DOC_TYPE,
@@ -241,6 +225,15 @@ def _sync(
         accept=accept,
         no_confirm=no_confirm,
         dry_run=dry_run,
+        rename_tabs_file=rename_tabs_file,
+        delete_other_tabs=delete_other_tabs,
+        tab_ops=dshgosyut.TabOps(
+            rename=lambda renames: hgodrapi.rename_tabs_in_gsheet(
+                url, renames, dry_run=dry_run, credentials=credentials
+            ),
+            delete=_delete,
+            reorder=_reorder,
+        ),
     )
 
 
@@ -322,6 +315,8 @@ def _main(parser: argparse.ArgumentParser) -> None:
         accept=args.accept,
         no_confirm=args.no_confirm,
         dry_run=args.dry_run,
+        rename_tabs_file=args.rename_tabs_file,
+        delete_other_tabs=args.delete_other_tabs,
         google_auth=args.google_auth,
         log_level=args.log_level,
     )
