@@ -1,3 +1,6 @@
+- The terms used here (task, todo, marker, stage, area) are defined in
+  `docs/documentation_meta/all.glossary.reference.md`
+
 ## Execution Stages
 
 - TODOs are organized in different stage of execution, using H1 markdown headers,
