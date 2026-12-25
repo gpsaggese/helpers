@@ -49,13 +49,12 @@ some helpful tips and resources to guide you through your first review.
 - The file paths should be relative to the repo root
   - Command example:
   ```bash
-  > i lint --files="docs/coding/all.str_to_df.how_to_guide.md linters/utils.py"
+  > i lint --files="docs/coding/all.str_to_df.how_to_guide.md linters2/linter_utils.py"
   ```
   - Output example:
     ```bash
     docs/coding/all.str_to_df.how_to_guide.md: 'docs/coding/all.str_to_df.how_to_guide.md' is not referenced in README.md [check_md_reference]
     docs/coding/all.str_to_df.how_to_guide.md:79: 'figs/str_to_df/image1.png' does not follow the format 'figs/all.str_to_df.how_to_guide.md/XYZ' [fix_md_links]
-    linters/utils.py:294: [R0916(too-many-boolean-expressions), get_dirs_with_missing_init] Too many boolean expressions in if statement (6/5) [pylint]
     ```
   - `i lint` has options for many workflows. E.g., you can automatically lint
     all the files that you touched in your PR with `--branch`, the files in the
@@ -84,11 +83,9 @@ some helpful tips and resources to guide you through your first review.
 - Here are some links to example code:
   - Classes, functions and scripts:
     - [`/linters2/import_check/show_imports.py`](/linters2/import_check/show_imports.py)
-    - [`/linters/amp_fix_md_links.py`](/linters/amp_fix_md_links.py)
     - [`/helpers/lib_tasks_lint.py`](/helpers/lib_tasks_lint.py)
   - Unit tests:
     - [`/linters2/import_check/test/test_show_imports.py`](/linters2/import_check/test/test_show_imports.py)
-    - [`/linters/test/test_amp_fix_md_links.py`](/linters/test/test_amp_fix_md_links.py)
     - [`/helpers/test/test_lib_tasks_lint.py`](/helpers/test/test_lib_tasks_lint.py)
 
 ## Edit Code/Text Written by AI

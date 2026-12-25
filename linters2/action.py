@@ -20,7 +20,7 @@ Pedantic=0 -> discard lints from a) and b)
 
 Import as:
 
-import linters.action as liaction
+import linters2.action as liaction
 """
 
 import logging
@@ -30,7 +30,8 @@ from typing import List, Tuple
 
 import helpers.hdbg as hdbg
 import helpers.hgit as hgit
-import linters.utils as liutils
+
+import linters2.linter_utils as llinutil
 
 _LOG = logging.getLogger(__name__)
 
@@ -63,7 +64,7 @@ class Action:
         Execute the action.
 
         :param file_name: name of the file to process
-        :param pendantic: True if it needs to be run in angry mode
+        :param pedantic: pedantic level (see the module docstring)
         :return: list of strings representing the output
         """
         hdbg.dassert(file_name)
@@ -122,7 +123,7 @@ class Action:
         :return: True if the file should be skipped, False otherwise
         """
         return self.skip_file_on_mismatch(
-            file_name, not liutils.is_py_file(file_name)
+            file_name, not llinutil.is_py_file(file_name)
         )
 
     def skip_if_not_ipynb(self, file_name: str) -> bool:
@@ -156,7 +157,7 @@ class Action:
         """
         return self.skip_file_on_mismatch(
             file_name,
-            not liutils.is_py_file(file_name)
+            not llinutil.is_py_file(file_name)
             and not file_name.endswith(".ipynb"),
         )
 
@@ -191,37 +192,3 @@ class Action:
     ## @abc.abstractmethod
     def _execute(self, file_name: str, pedantic: int) -> List[str]:
         raise NotImplementedError
-
-
-# #############################################################################
-# CompositeAction
-# #############################################################################
-
-
-class CompositeAction(Action):
-    def __init__(self, actions: List[Action]) -> None:
-        super().__init__()
-        self._actions = actions
-
-    def check_if_possible(self) -> bool:
-        """
-        Check if all sub-actions could be run.
-
-        :return: a boolean
-        """
-        for action in self._actions:
-            if not action.check_if_possible():
-                return False
-        return True
-
-    def _execute(self, file_name: str, pedantic: int) -> List[str]:
-        """
-        Execute all sub-actions.
-
-        :param file_name: name of the file to process
-        :param pendantic: configuration of angry mode
-        """
-        output: List[str] = []
-        for action in self._actions:
-            output.extend(action.execute(file_name, pedantic))
-        return output

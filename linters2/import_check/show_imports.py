@@ -30,7 +30,8 @@ import helpers.hdbg as hdbg
 import helpers.hio as hio
 import helpers.hparser as hparser
 import helpers.hsystem as hsystem
-import linters.utils as liutils
+
+import linters2.linter_utils as llinutil
 
 _LOG = logging.getLogger(__name__)
 
@@ -84,7 +85,7 @@ class _PydepsRunner:
         """
         self.show_cycles = show_cycles
         # Check if the input dir is valid for imports retrieval.
-        invalid_dirs = liutils.get_dirs_with_missing_init(
+        invalid_dirs = llinutil.get_dirs_with_missing_init(
             module_path, exclude_unimported_dirs
         )
         if invalid_dirs:
@@ -222,21 +223,20 @@ class _NodeInfo:
         :param reference_path: reference module path
         """
         is_external = False
-        if self.path is not None:
-            if not self.path.startswith(reference_path):
-                is_external = True
-                # Temporary fix in order not to mark as external those modules that
-                # have the same names as some modules from `helpers`, which have been
-                # added to PYTHONPATH.
-                helpers_modules = [
-                    "github_labels",
-                    "helpers",
-                    "import_check",
-                    "linters",
-                ]
-                for helpers_module in helpers_modules:
-                    if helpers_module in self.path:
-                        is_external = False
+        if self.path is not None and not self.path.startswith(reference_path):
+            is_external = True
+            # Temporary fix in order not to mark as external those modules that
+            # have the same names as some modules from `helpers`, which have been
+            # added to PYTHONPATH.
+            helpers_modules = [
+                "github_labels",
+                "helpers",
+                "import_check",
+                "linters",
+            ]
+            for helpers_module in helpers_modules:
+                if helpers_module in self.path:
+                    is_external = False
         self.is_external = is_external
 
     def check_is_file(self) -> None:
@@ -244,9 +244,8 @@ class _NodeInfo:
         Check if the node is a file dependency.
         """
         is_file = False
-        if self.path is not None:
-            if not self.path.endswith("__init__.py"):
-                is_file = True
+        if self.path is not None and not self.path.endswith("__init__.py"):
+            is_file = True
         self.is_file = is_file
 
 
@@ -389,20 +388,24 @@ class _NodesInfo:
             imported_by_modified = []
             for imp in node_info.imported_by:
                 imp_modified = imp
-                if imp in mapped_nodes_info:
-                    if not mapped_nodes_info[imp].is_external:
-                        # Update the import if it is an internal dependency.
-                        imp_modified = f"{prefix}.{imp}"
+                if (
+                    imp in mapped_nodes_info
+                    and not mapped_nodes_info[imp].is_external
+                ):
+                    # Update the import if it is an internal dependency.
+                    imp_modified = f"{prefix}.{imp}"
                 imported_by_modified.append(imp_modified)
             modified_node_info.imported_by = imported_by_modified
         if node_info.imports is not None:
             imports_modified = []
             for imp in node_info.imports:
                 imp_modified = imp
-                if imp in mapped_nodes_info:
-                    if not mapped_nodes_info[imp].is_external:
-                        # Update the import if it is an internal dependency.
-                        imp_modified = f"{prefix}.{imp}"
+                if (
+                    imp in mapped_nodes_info
+                    and not mapped_nodes_info[imp].is_external
+                ):
+                    # Update the import if it is an internal dependency.
+                    imp_modified = f"{prefix}.{imp}"
                 imports_modified.append(imp_modified)
             modified_node_info.imports = imports_modified
         return modified_node_info
@@ -500,7 +503,7 @@ class DependenceGraphComputer:
         """
         # Sort the node names by length; used for checking the truncated imports' names.
         sorted_nodes = sorted(
-            list(self.structured_graph.nodes()), key=len, reverse=True
+            self.structured_graph.nodes(), key=len, reverse=True
         )
         for node_info in self._nodes_info.nodes_info:
             if node_info.imports is not None:
@@ -618,7 +621,9 @@ class DependenceGraphComputer:
         # Find cycles in the graph.
         simple_cycles = list(nx.simple_cycles(self.structured_graph))
         # Find the nodes that belong to cyclic dependencies.
-        nodes_in_cycles: List[str] = sum(simple_cycles, [])
+        nodes_in_cycles: List[str] = [
+            node for cycle in simple_cycles for node in cycle
+        ]
         # Remove all the other nodes.
         for node in self.structured_graph.nodes():
             if node not in nodes_in_cycles:
@@ -680,7 +685,7 @@ class DependenceGraphComputer:
         directories[-1] = {}
         # For each node of the graph, extract the structure of the directory
         # containing it.
-        for node in sorted((self.structured_graph.nodes())):
+        for node in sorted(self.structured_graph.nodes()):
             if self._mapped_nodes_info[node].is_external:
                 # If external, apply level -1.
                 directories[-1][node] = []
@@ -773,7 +778,7 @@ class DependenceGraphComputer:
         # a subgraph for each directory of that level.
         for dir_level in reversed(range(1, max_level + 1)):
             dir_level_directories = directories[dir_level]
-            for dir_ in dir_level_directories.keys():
+            for dir_ in dir_level_directories:
                 if dir_ not in self._subgraphs:
                     # Create a corresponding subgraph if it doesn't already exist.
                     # The subgraph name is simply the name of directory.
@@ -790,7 +795,7 @@ class DependenceGraphComputer:
                 directories = self._update_lower_level_directories(
                     directories, dir_level
                 )
-        root_graph_name = list(directories[1].keys())[0]
+        root_graph_name = next(iter(directories[1]))
         # Add the external dependencies to the root graph.
         for ext_node in directories[-1]:
             self._add_external_node(ext_node)
