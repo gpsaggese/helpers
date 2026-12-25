@@ -741,6 +741,11 @@ def is_mdformat_available(backend: str) -> bool:
         raise ValueError("Invalid backend='%s'" % backend)
 
 
+# `strif` 3.2.0 (2026-12-15) breaks `flowmark --auto` with "Error: Empty
+# backup_suffix", for every `flowmark` version.
+_FLOWMARK_UVX_WITH = "--with 'strif<3.2.0'"
+
+
 def is_flowmark_available(backend: str) -> bool:
     """
     Check if flowmark executable is available for the given backend.
@@ -901,11 +906,17 @@ def _format_with_flowmark(
         opts = ["--auto", f"-w {width}", tmp_file]
         if backend == "uvx-rs":
             _LOG.debug("Using flowmark via uvx-rs for formatting")
-            cmd_parts = ["uvx", "--from flowmark", "flowmark"]
+            cmd_parts = [
+                "uvx",
+                _FLOWMARK_UVX_WITH,
+                "--from flowmark",
+                "flowmark",
+            ]
         elif backend == "uvx":
             _LOG.debug("Using flowmark via uvx for formatting")
             cmd_parts = [
                 "uvx",
+                _FLOWMARK_UVX_WITH,
                 "flowmark",
             ]
         elif backend == "global-rs":
