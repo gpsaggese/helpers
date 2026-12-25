@@ -1,64 +1,118 @@
-# TOC
+# Summary
 
-- **Title**: <primary title>
-- <alternative framing of same topic>
+## Title
 
-- **Target audience:**
-  - E.g.,
-    - Senior engineers, domain experts, practitioners with X background
-    - Prerequisites: knowledge of Y, experience with Z
+- <PRIMARY_TITLE>
+- <ALTERNATIVE_TITLE>
 
-# Part I: <Part Title>
+## Target Audience
 
-- Part I establishes the "why" and "what"
-  - Introduces core problems, motivations, and foundational concepts that the
-    book addresses
-  - E.g., "Why Businesses Need Decisions, not Predictions" in a causal ML book.
+- <READER>
+- <PREREQUISITES>
 
-## 1, <Chapter Title>
+## Approach of the Book
+
+- Focus on:
+  - <FOCUS>
+- Resources to go one level deeper:
+  - <RESOURCE>
+
+## Short TOC
+
+- <PART_TITLE>
+  - 01: <CHAPTER_TITLE_1>
+  - 02: <CHAPTER_TITLE_2>
+
+## All Lesson Materials
+
+- `<SOURCE_DIR>/all_tocs.md`
+- `<SOURCE_DIR>/lectures_source/*.smd`
+
+# Roadmap
+
+| Chap                    | Slides              | Slides % | Criticize | Tutorial              | Book |
+| :---------------------- | :------------------ | :------- | :-------- | :-------------------- | :--- |
+| **<PART_TITLE>**        |                     |          |           |                       |      |
+| 01: <CHAPTER_TITLE_1>   | Lesson01.01_<T>.smd |          |           | L01_01_<NAME>.ipynb   |      |
+| 02: <CHAPTER_TITLE_2>   | N/A                 |          |           |                       |      |
+
+## Tutorials
+
+> find <BOOK>/tutorials -name '*.ipynb'
+
+```
+<BOOK>/tutorials/L01_<NAME>/L01_01_<NAME>.ipynb
+```
+
+## TODOs
+
+- <CROSS_CHAPTER_TODO>
+
+# Detailed TOC
+
+# Part I: <PART_TITLE>
+
+- <WHAT_THE_PART_COVERS>
+
+## 01: <CHAPTER_TITLE_1>
 
 ### Goals
-- Goal 1
-- Goal 2
+
+- <GOAL_1>
+- <GOAL_2>
+- <GOAL_3>
 
 ### Topics
-- <Detailed description of concept, problem, or technique>
-- <Detailed description of concept, problem, or technique>
-- <Detailed description of concept, problem, or technique>
+
+- <TOPIC>
+  - <SUBTOPIC>
+  - <SUBTOPIC>
+  - Why AI:
+    - <PROBLEM>
+      - <HOW_AI_HELPS>
 
 ### TODO
-- [ ] <E.g., add worked examples from industry>
-- [ ] <E.g., integrate case studies>
-- [ ] <E.g., fill gaps in theory coverage>
 
-### Lessons
-- `lesson path` <path to existing lecture, tutorial, or resource>
-  - <coverage>: <one-liner on what this resource covers and how it fits; coverage levels>
+- [ ] <OPEN_ITEM>
 
-### Tutorials
-- <Tutorial title>: <brief description of what it teaches>
+### Slides
 
-### Related packages
-- <package_name> (<popularity>): <brief description of what it does and relevance>
-  - Example: `DoWhy (6,600): Causal inference using graphical models`
+- `<BOOK>/lectures_source/Lesson01.01_<T>.smd`
 
-### Related books
-- Reference to books following the conventions of `.claude/skills/references.rules.md`
-- [B001] <Author et al.>, "<Title>" (<Year>)
+### Lesson Materials
 
-### Related papers
-- Reference to papers following the conventions of `.claude/skills/references.rules.md`
-- [P001] <Author et al.>, "<Title>" (<Year>) <lInk>
+- `<SOURCE_FILE>`
+  - [<PCT>%]: <TOPICS_COVERED>
+- _Not covered_
+  - [<PCT>%]: <TOPICS_NOT_COVERED>
 
-## 2, <Chapter Title>
+### Notes
 
-...
+- <NOTE>
 
-# Part II: ...
+## 02: <CHAPTER_TITLE_2>
 
-...
+### Goals
+
+- <GOAL_1>
+- <GOAL_2>
+- <GOAL_3>
+
+### Topics
+
+- <TOPIC>
+  - <SUBTOPIC>
+
+### Slides
+
+- N/A: no dedicated deck yet
+
+### Lesson Materials
+
+// TODO(gp): Fill the lesson materials
 
 # Appendix
 
-- Optional: reference materials, glossary, notation, supplementary math, FAQs, or
-  additional resources.
+## <APPENDIX_SECTION>
+
+- <ITEM>

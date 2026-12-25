@@ -22,7 +22,8 @@ argument-hint: "[<DIR>]"
 
 - Follow the template `.claude/templates/review_create_demo.template.md`
 - Follow `.claude/skills/text.rules.md` and `.claude/skills/markdown.rules.md`
-- Name each file in backticks, with its path from the repo root
+- Link each file per
+  `.claude/skills/markdown.rules.md` section _"Links to Files and Dirs"_
 - Put each command in a fenced `bash` block, with `>` before the command
 - Take facts from the dir's README and from the files a run leaves. If a fact is
   not clear, write `unknown` and do not guess
@@ -34,7 +35,7 @@ argument-hint: "[<DIR>]"
 - Take the dir from the arguments. If none is given, use the current dir
   - If the dir does not exist, report the error and stop
 - Write `code_demo.md` in the dir. The name is fixed, so it does not follow
-  `## Generated File Naming` of `.claude/skills/skill.rules.md`
+  `## Generated File Naming` of `.claude/skills/skill_runtime.rules.md`
   - If the file exists, read it, then overwrite it
 - Take the dir's `README.md`
   - If it does not exist, report the error and stop. Tell the user to run
@@ -132,7 +133,7 @@ argument-hint: "[<DIR>]"
 - [ ] The five template parts are present, in order
 - [ ] The command, flags, and input file exist, and the flags appear in `--help`
 - [ ] The file says what the demo needs, costs, and how long it takes
-- [ ] The paths in the file are from the repo root
+- [ ] Every file reference is a link from the repo root
 - [ ] Every file the demo makes is in the table, with its content and stage
 - [ ] The example result comes from a past run's summary files, and says so
 - [ ] The file has no diagram and no invented command

@@ -2566,25 +2566,20 @@ class Test_notes_to_pdf_color_abbrevs_in_math(hunitest.TestCase):
         r"""
         Test `--slides_engine typst`.
 
-        The pipeline fails. For Typst output,
-        `hmarkdo.process_color_commands()` (the pre-pandoc, line-based
-        `\red{}`/`\teal{}`/`\blue{}`/`\violet{}` -> Typst substitution)
-        explicitly skips lines with math delimiters, and the AST-based Typst
-        color transform in `transform_pandoc_ast_to_typst.py` only recognizes
-        literal `\textcolor{...}{...}`, not the abbreviation macros. Neither
-        mechanism expands the abbreviation macros inside `$$...$$` / `$...$`,
-        so pandoc's math parser sees an unknown control sequence and, with
-        `--fail-if-warnings` (the default), the pipeline aborts.
+        The color abbreviation macros inside `$$...$$` / `$...$` are left
+        untouched by `hmarkdo.process_color_commands()` and converted by the
+        AST-based transform in `transform_pandoc_ast_to_typst.py`.
         """
         # Prepare inputs.
         slides_engine = "typst"
         # Run test.
         rc, output = self.helper(slides_engine)
-        # Check outputs: the pipeline aborts because pandoc cannot convert
-        # the raw `\red{...}` control sequence inside math to Typst.
-        self.assertEqual(rc, 1, msg=f"Expected failure but got:\n{output}")
-        expected = r"unexpected control sequence \red"
-        self.assertIn(expected, output)
+        # Check outputs.
+        self.assertEqual(rc, 0, msg=f"notes_to_pdf.py failed:\n{output}")
+        out_file = os.path.join(self.get_scratch_space(), "output.typ")
+        out_txt = hio.from_file(out_file)
+        for color in ["red", "teal", "blue", 'rgb("#8B00FF")']:
+            self.assertIn(f"#text(fill: {color})[$", out_txt)
 
 
 # #############################################################################

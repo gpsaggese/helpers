@@ -9,11 +9,9 @@ argument-hint: "<TEST_FILE> [--only_plan]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
-- Write the plan to `testing.move_test_code.<INPUT_REF>.md`, then stop without
-  executing the skill
-  - Stop before "Get User Confirmation"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
+- Stop before "Get User Confirmation"
 
 # Workflow
 
@@ -42,8 +40,5 @@ argument-hint: "<TEST_FILE> [--only_plan]"
   - `.claude/skills/testing.rules.md`
 
 # Verification
-- [ ] `--only_plan` (check only this item): the plan is in
-      `testing.move_test_code.<INPUT_REF>.md` in the current dir, has the `Generated
-      by` line, and nothing was executed
 - [ ] Run the moved tests and confirm they still pass
 - [ ] Confirm no test logic changed during the move

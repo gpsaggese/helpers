@@ -43,18 +43,11 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]..."
 
 ## Find the Issue
 
-- Pick the first match, in this order:
-  - `closingIssuesReferences` from the metadata
-  - The issue number next to a keyword in the PR body: `Closes`, `Fixes`, `Resolves`,
-    `Related to`, `Part of`, or a full issue URL
-    - Ignore other `#<NUM>` refs in the body, often sibling PRs in a stack
-  - The `Task<NUM>` token in the head branch name
-    - E.g., `UmdTask640_Noesis_PR_S4_spec` gives `640`
-  - If nothing matches, write `none` for both `Issue` and `Issue link`
-- Get the issue link from GitHub, do not build it by hand:
-  ```bash
-  > gh issue view <ISSUE_NUM> --repo <OWNER>/<REPO> --json url,state
-  ```
+- Find the issue of the PR following `.claude/skills/github_pr.rules.md`
+  `## Find the Issue of a PR`
+- Write `Issue` as `#<ISSUE_NUM>` and `Issue link` as the `url` from GitHub
+  - If the issue has no link, write `unknown` for `Issue link`
+  - If the PR has no issue, write `none` for both `Issue` and `Issue link`
 
 ## Build the Fields
 
@@ -110,6 +103,14 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]..."
   - Otherwise: `CI passed`
 - Shorten a check name over 40 characters to its tool or job identifier
   - E.g., `Run pytest_log on class content dirs` becomes `pytest_log`
+
+## Copy the PR Description
+
+- Write `body` from the metadata in `PR Description`, verbatim
+  - Do not summarize, rewrap, reformat, or correct it
+- Put it in a fenced `markdown` block, so its headers do not mix with the file's
+  - Use 4 backticks, or more than the longest backtick fence in the body
+- If the body is empty, write `- none` with no fenced block
 
 ## Write What Changes
 
@@ -235,10 +236,10 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]..."
 ## Write the Output
 
 - Write one file per PR in the current directory:
-  `github_pr.describe.<PR_NAME>.txt`
+  `github_pr.describe.<PR_NAME>.md`
   - Follow the template `.claude/templates/github_pr_review.template.md`
 - For 2 or more PRs, also write
-  `github_pr.describe.<INPUT_REF>.review_order.txt`
+  `github_pr.describe.<INPUT_REF>.review_order.md`
   - `<INPUT_REF>` is the first `<PR_NAME>` plus `_and_<N>_more`
   - Follow the template `.claude/templates/github_pr_review_order.template.md`
   - List one entry per PR, in review order
@@ -260,6 +261,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]..."
 - Wrap each line to ~85 characters
   - Indent a continuation line to align with the text after its bullet marker
   - Do not break a URL, an inline code span, or a fenced code block
+- The copied body in `PR Description` is exempt from the bullet and wrap rules
 - Put each shell command in a fenced `bash` block, one command per line, with a
   `> ` prefix
 - **Bad** (several facts in one bullet)
@@ -291,7 +293,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]..."
 
 # Examples
 
-- File `github_pr.describe.UmdTask640_Noesis_PR_S4_spec.txt` for
+- File `github_pr.describe.UmdTask640_Noesis_PR_S4_spec.md` for
   `https://github.com/gpsaggese/gpsaggese.github.io/pull/742`:
   ````markdown
   # PR #742: UmdTask640_Noesis_PR_S4_spec
@@ -318,6 +320,16 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]..."
   - **Base**: `master`
   - **Size**: 4 files, +396 / -2
   - **Reference material**: `research/Noesis/docs/06-spec.PR_S4.md`
+
+  ## PR Description
+
+  ````markdown
+  ## What
+
+  - Add the spec of contract-window monitoring and market reporting
+
+  Part of #640
+  ````
 
   ## How to Check It Out
 
@@ -358,14 +370,14 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]..."
 
 - Screen output for the list `742 744 747`, where #744 and #747 are stacked:
   ```text
-  github_pr.describe.UmdTask640_Noesis_PR_S4_spec_and_2_more.review_order.txt
-  github_pr.describe.UmdTask640_Noesis_PR_S4_spec.txt
-  github_pr.describe.UmdTask640_Noesis_PR_S4_sink.txt
-  github_pr.describe.UmdTask640_Noesis_PR_S4_worker.txt
+  github_pr.describe.UmdTask640_Noesis_PR_S4_spec_and_2_more.review_order.md
+  github_pr.describe.UmdTask640_Noesis_PR_S4_spec.md
+  github_pr.describe.UmdTask640_Noesis_PR_S4_sink.md
+  github_pr.describe.UmdTask640_Noesis_PR_S4_worker.md
   ```
 
 - File
-  `github_pr.describe.UmdTask640_Noesis_PR_S4_spec_and_2_more.review_order.txt`
+  `github_pr.describe.UmdTask640_Noesis_PR_S4_spec_and_2_more.review_order.md`
   for the same list:
   ```markdown
   # Suggested Review Order
@@ -374,25 +386,26 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]..."
 
   1. #742 UmdTask640_Noesis_PR_S4_spec
      - Spec that #744 and #747 implement
-     - Review: `github_pr.describe.UmdTask640_Noesis_PR_S4_spec.txt`
+     - Review: `github_pr.describe.UmdTask640_Noesis_PR_S4_spec.md`
   2. #744 UmdTask640_Noesis_PR_S4_sink
      - Stacked on #742
      - Adds the interface used by #747
-     - Review: `github_pr.describe.UmdTask640_Noesis_PR_S4_sink.txt`
+     - Review: `github_pr.describe.UmdTask640_Noesis_PR_S4_sink.md`
   3. #747 UmdTask640_Noesis_PR_S4_worker
      - Stacked on #744
      - Uses the interface from #744
-     - Review: `github_pr.describe.UmdTask640_Noesis_PR_S4_worker.txt`
+     - Review: `github_pr.describe.UmdTask640_Noesis_PR_S4_worker.md`
   ```
 
 # Verification
 
 - [ ] Every PR resolved from the arguments has its own file
-      `github_pr.describe.<PR_NAME>.txt`
+      `github_pr.describe.<PR_NAME>.md`
 - [ ] Each file has the H2 sections of the template, with the same names and order
 - [ ] Each file has the line
       `Generated by .claude/skills/github_pr.describe/SKILL.md`, with the
       path in backticks
+- [ ] `PR Description` matches `body` from the metadata, inside a fenced block
 - [ ] `What Changes` has exactly 5 bullets
 - [ ] `Review complexity` and `Quality score` are whole numbers from 1 to 5, each with
       reasons that cite evidence
@@ -404,7 +417,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]..."
 - [ ] Prose lines are at most ~85 characters, with continuation lines aligned to the
       bullet text
 - [ ] The screen shows only the file names and the errors, not the review
-- [ ] `Issue link` is the `url` returned by `gh issue view`
+- [ ] `Issue link` is the `url` returned by GitHub, not built by hand
 - [ ] `Size` matches `changedFiles`, `additions`, and `deletions` from the metadata
 - [ ] `Status` CI result matches `gh pr checks <PR_URL>`
 - [ ] Every path in `Reference material` exists in the PR `files` list

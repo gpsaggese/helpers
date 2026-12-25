@@ -59,3 +59,20 @@ This document contains the rules to follow to write and organize GitHub issues
   Depends on: #744
   ```
 - Add every child issue of a tagged parent to the same project as the parent
+
+## Point to the Plan, Do Not Copy It
+
+- Point to the section of the plan or of the spec that the issue implements, do not
+  copy it (DRY)
+- Put a non-trivial design in the issue, so that a teammate approves it before the
+  code is written
+  - State what changes, which files, which interfaces, which tests, and which choices
+    are still open
+
+## Track Each Checklist Item
+
+- Treat a bulleted task list in an issue or in a review comment as work to do
+  - Track each item in GitHub and mark it as done there
+  - Tick each box with a short link to the result, e.g.,
+    `- [x] Update the master plan: PR #123`
+  - Create a separate issue for each large item

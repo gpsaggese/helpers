@@ -7,6 +7,9 @@ Conventions for writing a README for a directory with executables
     `.claude/skills/readme_file.rules.md`
 - Follow the template `.claude/templates/readme_dir.template.md`
 - To write the README, use the skill `.claude/skills/readme_dir.create/SKILL.md`
+- Write the README of each executable first, then the README of the dir
+- Update the READMEs in the PR that changes the arguments of an executable, or
+  that adds, renames, or removes a file in the dir
 
 # Overall Structure
 
@@ -197,8 +200,7 @@ Conventions for writing a README for a directory with executables
   - **File table**: one row per file or per group of files, with the columns
     `File | Written by | Content`
   - **Why this layout**: one bullet per choice
-    - Link each choice to its design decision, with a link from the repo root and
-      an anchor
+    - Link each choice to its design decision, with an anchor
     - E.g., ``[`D29`](/path/to/docs/03-decisions.md#d29-numbered-stage-files-in-the-output-dir)``
   - **Closing bullet**: the code file that defines the names, and the rules file
     that governs the layout
@@ -263,7 +265,7 @@ Conventions for writing a README for a directory with executables
     `code_tour.md`
   - **Map**: bullets with the purpose, the entry points in run order, the layers
     bottom first, and the cycles in the import graph
-    - Write the path from the repo root for every file, with one line of purpose
+    - Link every file, with one line of purpose
   - **Testing** (`## Testing`): the commands to run the tests, in the dev env and in
     Docker
   - **Files and Reading Time** (`## Files and Reading Time`):
@@ -275,7 +277,9 @@ Conventions for writing a README for a directory with executables
   - Order the `code` rows bottom up in the import graph, with the entry points last
   - Say the order in a bullet above the table, and say that it differs from the order
     of the checklist, which mixes the kinds
-- Write the paths from the repo root in all the columns of the table, so that the
+- Write every file link per
+  `.claude/skills/markdown.rules.md` section _"Links to Files and Dirs"_
+- Link the files in all the columns of the table, so that the
   reader can open them
 - The README is a row of the table: set its `Lines` to the size of the final README
 - Example: the last section of

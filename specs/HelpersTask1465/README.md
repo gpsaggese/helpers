@@ -18,8 +18,8 @@
 
 - The dir has no subdir: all the docs sit at the top level
   - The number at the start of a name is the slot of the doc and gives the reading
-    order, see `.claude/skills/project.rules.md` section "Name the Docs with a Slot
-    Number"
+    order, see `.claude/skills/sw_project.rules.md` section "Name the Docs with a
+    Slot Number"
 - Slot `05` (tasks) holds the task plan of each version, written when its work
   starts
 - Slot `06` holds the specs of the complex PRs

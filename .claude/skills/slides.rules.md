@@ -550,7 +550,7 @@
 
 - This ordering places context and definition first, then concrete examples,
   evaluation, and finally applications, mirroring the pedagogical progression
-  from abstract to concrete.
+  from abstract to concrete
 
 ### Example1
 - **Good**
@@ -914,6 +914,15 @@ Use these commands consistently across all slides:
   - Use another split only when the content needs it
     - E.g., 70/30 for a narrow figure or 50/50 for two comparable blocks
   - Make the two widths sum to 100%
+
+# Verification
+
+## Verify Rendering
+
+- After you create or change slides, make sure that they render correctly, e.g.,
+  ```bash
+  > gen_slides.py -i <FILE> --notes_to_pdf_args="--skip_action open_pdf"
+  ```
 
 # Examples and Templates
 - Follow the template `.claude/templates/slides.template.md`

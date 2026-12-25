@@ -91,16 +91,53 @@ def get_branch_name(dir_name: str = ".") -> str:
     return output
 
 
-def is_master_checked_out_elsewhere(dir_name: str) -> bool:
+def _is_master_being_rebased_or_bisected(dir_name: str) -> bool:
     """
-    Return whether `master` is checked out in another worktree.
+    Return whether some worktree is rebasing or bisecting `master`.
 
-    Git refuses to fetch into a branch that is checked out in a worktree, so in
-    this case local `master` can't be updated from the repo in `dir_name`.
+    In this state `HEAD` is detached, so Git does not report `master` as checked
+    out, but it still considers the branch in use.
 
     :param dir_name: directory containing the git repository
-    :return: True if the current branch is not `master` and some worktree has
-        `master` checked out
+    :return: True if a rebase or a bisect of `master` is in progress
+    """
+    cmd = f"cd {dir_name} && git rev-parse --git-common-dir"
+    _, common_dir = hsystem.system_to_one_line(cmd)
+    # The path is relative to `dir_name`, unless it is absolute.
+    common_dir = os.path.join(dir_name, common_dir)
+    # The state is stored in the git dir of each worktree, i.e., the common dir
+    # for the main worktree and `worktrees/<name>` for the other ones.
+    pattern = os.path.join(glob.escape(common_dir), "worktrees", "*")
+    git_dirs = [common_dir] + glob.glob(pattern)
+    # Map each state file to its content when `master` is involved.
+    state_files = {
+        "rebase-merge/head-name": "refs/heads/master",
+        "rebase-apply/head-name": "refs/heads/master",
+        "BISECT_START": "master",
+    }
+    file_paths = [
+        (os.path.join(git_dir, file_name), value)
+        for git_dir in git_dirs
+        for file_name, value in state_files.items()
+    ]
+    is_in_use = any(
+        os.path.exists(file_path) and hio.from_file(file_path).strip() == value
+        for file_path, value in file_paths
+    )
+    return is_in_use
+
+
+def is_master_checked_out_elsewhere(dir_name: str) -> bool:
+    """
+    Return whether `master` is in use by another worktree.
+
+    Git refuses to fetch into a branch that a worktree has checked out, is
+    rebasing, or is bisecting, so in these cases local `master` can't be updated
+    from the repo in `dir_name`.
+
+    :param dir_name: directory containing the git repository
+    :return: True if the current branch is not `master` and some worktree is
+        using `master`
     """
     _LOG.debug(hprint.to_str("dir_name"))
     # `%(worktreepath)` is empty when `master` is not checked out anywhere.
@@ -109,7 +146,10 @@ def is_master_checked_out_elsewhere(dir_name: str) -> bool:
         "git for-each-ref --format='%(worktreepath)' refs/heads/master"
     )
     _, worktree_path = hsystem.system_to_string(cmd)
-    is_elsewhere = worktree_path != "" and get_branch_name(dir_name) != "master"
+    is_in_use = worktree_path != "" or _is_master_being_rebased_or_bisected(
+        dir_name
+    )
+    is_elsewhere = is_in_use and get_branch_name(dir_name) != "master"
     _LOG.debug("return=%s", is_elsewhere)
     return is_elsewhere
 

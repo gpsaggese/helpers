@@ -1,12 +1,13 @@
 # IN PROGRESS
 
-## Bookmarks flow (IN PROGRESS)
-
 ### [.] Improve Bookmark flow
 
 - PR: `HelpersTask1354_Improve_bookmarking_flow`
+- Worktree: `~/src/helpers_worktree_1354`
+  - `~/go_helpers --index _worktree_1354`
 
 dev_scripts_helpers/download/update_bookmarks.sh
+dev_scripts_helpers/download/README.md
 
 Add the info
 
@@ -63,8 +64,6 @@ export LINKS_GSHEET=https://docs.google.com/spreadsheets/d/1i6Z7v2TzPdftR9BQ5Ia6
 
 # BACKLOG
 
-## Bookmarks flow (BACKLOG)
-
 ### [ ] Update the CSV instead of the gsheet
 
 ### [ ] Add score to the template
@@ -86,3 +85,5 @@ cd '/Users/saggese/Library/CloudStorage/GoogleDrive-saggese@gmail.com/My Drive/H
 ### [ ] Increase number of bullet points
 
 ### [ ] Process also non HN articles
+
+# DONE

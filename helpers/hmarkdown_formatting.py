@@ -453,9 +453,23 @@ def format_md_links_to_latex_format(
     empty_bracket_pattern = r"\[\]\(([^\)]+)\)"
     # Pattern for image links: ![...](...).
     image_link_pattern = r"!\[.*?\]\([^\)]+\)"
+    # Pattern for raw Typst spans (e.g., inline code): `...`{=typst}.
+    raw_typst_pattern = r"`[^`]*`\{=typst\}"
     for line in lines:
         # Process the line for all URL patterns.
         processed_line = line
+        # Store raw Typst spans temporarily, since a link added inside them
+        # is emitted verbatim and breaks the Typst compilation.
+        raw_placeholders = []
+
+        def store_raw_span(match, raw_placeholders=raw_placeholders):
+            placeholder = f"__RAW_SPAN_{len(raw_placeholders)}__"
+            raw_placeholders.append(match.group(0))
+            return placeholder
+
+        processed_line = re.sub(
+            raw_typst_pattern, store_raw_span, processed_line
+        )
         # Store image links temporarily to avoid processing them.
         image_placeholders = []
 
@@ -576,6 +590,9 @@ def format_md_links_to_latex_format(
         # Restore image links.
         for i, image_link in enumerate(image_placeholders):
             temp_line = temp_line.replace(f"__IMAGE_LINK_{i}__", image_link)
+        # Restore raw Typst spans.
+        for i, raw_span in enumerate(raw_placeholders):
+            temp_line = temp_line.replace(f"__RAW_SPAN_{i}__", raw_span)
         result.append(temp_line)
     if output_format == "typst":
         # The transformations above always build the LaTeX-style

@@ -355,7 +355,9 @@ class Test_find_docker_file1(hunitest.TestCase):
             "core/foo/utils.py",
             "core/bar/utils.py",
         ]
-        candidate_files = [os.path.join(helpers_root, f) for f in candidate_files]
+        candidate_files = [
+            os.path.join(helpers_root, f) for f in candidate_files
+        ]
         actual = hgit.find_docker_file(
             file_name,
             root_dir=helpers_root,
@@ -375,7 +377,9 @@ class Test_find_docker_file1(hunitest.TestCase):
             "bar/dataflow/utils.py",
             "core/foo/utils.py",
         ]
-        candidate_files = [os.path.join(helpers_root, f) for f in candidate_files]
+        candidate_files = [
+            os.path.join(helpers_root, f) for f in candidate_files
+        ]
         actual = hgit.find_docker_file(
             file_name,
             root_dir=helpers_root,
@@ -435,6 +439,102 @@ class Test_extract_gh_issue_number_from_branch(hunitest.TestCase):
         expected = "None"
         # Run test.
         self._helper(branch_name, expected)
+
+
+# #############################################################################
+# Test_is_master_checked_out_elsewhere
+# #############################################################################
+
+
+class Test_is_master_checked_out_elsewhere(hunitest.TestCase):
+    """
+    Test `hgit.is_master_checked_out_elsewhere()` on a real repo with worktrees.
+    """
+
+    def helper(self, master_worktree_cmds: List[str], expected: bool) -> None:
+        """
+        Create a repo on branch `feature` and check the function output.
+
+        :param master_worktree_cmds: git commands to run in a second worktree
+            that has `master` checked out; no worktree is added if empty
+        :param expected: expected return value
+        """
+        # Prepare inputs.
+        scratch_dir = self.get_scratch_space()
+        repo_dir = os.path.join(scratch_dir, "repo")
+        worktree_dir = os.path.abspath(os.path.join(scratch_dir, "worktree"))
+        hsystem.system(f"git init {repo_dir}")
+        cmds = [
+            "config user.name test",
+            "config user.email test@test.com",
+            "config core.hooksPath /dev/null",
+            "checkout -b master",
+            "commit --allow-empty -m commit1",
+            "commit --allow-empty -m commit2",
+            "commit --allow-empty -m commit3",
+            "checkout -b feature",
+        ]
+        for cmd in cmds:
+            hsystem.system(f"git -C {repo_dir} {cmd}")
+        if master_worktree_cmds:
+            hsystem.system(
+                f"git -C {repo_dir} worktree add {worktree_dir} master"
+            )
+        for cmd in master_worktree_cmds:
+            # A rebase stopped by a failing command returns an error.
+            hsystem.system(f"git -C {worktree_dir} {cmd}", abort_on_error=False)
+        # Run test.
+        actual = hgit.is_master_checked_out_elsewhere(repo_dir)
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test that `master` is not in use when no worktree has it.
+        """
+        # Prepare inputs.
+        master_worktree_cmds: List[str] = []
+        # Prepare outputs.
+        expected = False
+        # Run test.
+        self.helper(master_worktree_cmds, expected)
+
+    def test2(self) -> None:
+        """
+        Test that `master` checked out in another worktree is detected.
+        """
+        # Prepare inputs.
+        master_worktree_cmds = ["status"]
+        # Prepare outputs.
+        expected = True
+        # Run test.
+        self.helper(master_worktree_cmds, expected)
+
+    def test3(self) -> None:
+        """
+        Test that `master` being rebased in another worktree is detected.
+        """
+        # Prepare inputs.
+        master_worktree_cmds = ["rebase --exec false HEAD~1"]
+        # Prepare outputs.
+        expected = True
+        # Run test.
+        self.helper(master_worktree_cmds, expected)
+
+    def test4(self) -> None:
+        """
+        Test that `master` being bisected in another worktree is detected.
+        """
+        # Prepare inputs.
+        master_worktree_cmds = [
+            "bisect start",
+            "bisect bad HEAD",
+            "bisect good HEAD~2",
+        ]
+        # Prepare outputs.
+        expected = True
+        # Run test.
+        self.helper(master_worktree_cmds, expected)
 
 
 # #############################################################################

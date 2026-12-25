@@ -535,6 +535,19 @@
                         overriding any other setting
   ```
 
+### Google Auth
+
+- Use `helpers.hgoogle_drive_api.add_google_auth_arg()` and call
+  `hgodrapi.parse_google_auth_arg(args)` after `hdbg.init_logger()` in `_main()`
+  ```verbatim
+  --google_auth {auto,service_account,oauth}
+                        How to log in to the Google API: `service_account` uses the key
+                        '~/.config/gspread_pandas/google_secret.json', `oauth` logs in
+                        with your Google account in the browser using the client ID
+                        '~/.config/gspread_pandas/google_oauth_client.json', `auto` uses
+                        `service_account` if its key exists and `oauth` otherwise
+  ```
+
 ### Config Override
 
 - Use `config_root.config.config_utils.add_config_override_args()`

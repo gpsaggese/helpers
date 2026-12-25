@@ -38,6 +38,8 @@ thin = [
     "ruff==0.17.6",
     # For tools like `publish_notebook.py`.
     "s3fs",
+    # For `tmux_status.py`.
+    "tabulate",
     "tqdm",
 ]
 # Packages of the CI jobs.
@@ -51,5 +53,6 @@ gh = [
     # For helpers that read `repo_config.yaml`.
     "pyyaml",
     "s3fs",
+    "tabulate",
     "tqdm",
 ]

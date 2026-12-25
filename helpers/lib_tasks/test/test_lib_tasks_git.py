@@ -1054,63 +1054,6 @@ class Test_git_branch_delete_merged(hunitest.TestCase):
 
 
 # #############################################################################
-# Test__get_open_pr_info
-# #############################################################################
-
-
-class Test__get_open_pr_info(hunitest.TestCase):
-    """
-    Test `_get_open_pr_info()`.
-    """
-
-    def test1(self) -> None:
-        """
-        Test that a non-zero return code means no PR: return `None`.
-        """
-        # Prepare inputs.
-        branch_name = "HelpersTask1_Foo"
-        # Run test.
-        with umock.patch.object(
-            hsystem, "system_to_string", return_value=(1, "")
-        ):
-            actual = hltltagi._get_open_pr_info(branch_name)
-        # Check outputs.
-        self.assertIsNone(actual)
-
-    def test2(self) -> None:
-        """
-        Test that a closed/merged PR (state != OPEN) returns `None`.
-        """
-        # Prepare inputs.
-        branch_name = "HelpersTask1_Foo"
-        txt = '{"number": 1, "title": "t", "state": "MERGED"}'
-        # Run test.
-        with umock.patch.object(
-            hsystem, "system_to_string", return_value=(0, txt)
-        ):
-            actual = hltltagi._get_open_pr_info(branch_name)
-        # Check outputs.
-        self.assertIsNone(actual)
-
-    def test3(self) -> None:
-        """
-        Test that an open PR's info dict is returned as-is.
-        """
-        # Prepare inputs.
-        branch_name = "HelpersTask1_Foo"
-        txt = '{"number": 1, "title": "t", "state": "OPEN"}'
-        # Prepare outputs.
-        expected = {"number": 1, "title": "t", "state": "OPEN"}
-        # Run test.
-        with umock.patch.object(
-            hsystem, "system_to_string", return_value=(0, txt)
-        ):
-            actual = hltltagi._get_open_pr_info(branch_name)
-        # Check outputs.
-        self.assert_equal(str(actual), str(expected))
-
-
-# #############################################################################
 # Test_git_branch_rename
 # #############################################################################
 
@@ -1119,6 +1062,28 @@ class Test_git_branch_rename(hunitest.TestCase):
     """
     Test `git_branch_rename()`.
     """
+
+    def helper(self, new_name: str, dry_run: bool, expected_flags: str) -> None:
+        """
+        Check the command run by `git_branch_rename()`.
+
+        :param new_name: new name of the branch
+        :param dry_run: value of the `dry_run` task option
+        :param expected_flags: expected flags after `--no_create_pr`
+        """
+        # Prepare inputs.
+        ctx = httestlib._build_mock_context_returning_ok()
+        old_name = "HelpersTask1_Foo"
+        # Prepare outputs.
+        script_path = hsystem.find_file_in_repo("git_branch_rename.py")
+        cmd = f"{script_path} --new_name {new_name} --no_create_pr"
+        expected = f"call('{cmd}{expected_flags}', echo=False, pty=True)"
+        # Run test.
+        with umock.patch.object(hgit, "get_branch_name", return_value=old_name):
+            hltltagi.git_branch_rename(ctx, new_name, dry_run=dry_run)
+        # Check outputs.
+        actual = _get_ctx_run_calls(ctx)
+        self.assert_equal(actual, expected)
 
     def test1(self) -> None:
         """
@@ -1137,138 +1102,18 @@ class Test_git_branch_rename(hunitest.TestCase):
 
     def test2(self) -> None:
         """
-        Test the rename sequence when there is no open PR to carry over.
+        Test that the script is run without creating a missing PR.
         """
-        # Prepare inputs.
-        ctx = httestlib._build_mock_context_returning_ok()
-        old_name = "HelpersTask1_Foo"
-        new_name = "HelpersTask1_Bar"
-        # Prepare outputs.
-        expected = f"""
-        call('git branch -m {new_name}', echo=False)
-        call('git push origin --delete {old_name}', echo=False)
-        call('git branch --unset-upstream {new_name}', echo=False)
-        call('git push origin {new_name}', echo=False)
-        call('git push origin -u {new_name}', echo=False)
-        """
-        # Run test.
-        with (
-            umock.patch.object(hgit, "get_branch_name", return_value=old_name),
-            umock.patch.object(hsystem, "query_yes_no"),
-            umock.patch.object(hltltagi, "_get_open_pr_info", return_value=None),
-            umock.patch.object(hltltagh, "gh_create_pr") as mock_create_pr,
-        ):
-            hltltagi.git_branch_rename(ctx, new_name)
-        # Check outputs.
-        actual = _get_ctx_run_calls(ctx)
-        self.assert_equal(actual, expected, fuzzy_match=True, dedent=True)
-        mock_create_pr.assert_not_called()
+        # Run test and check output.
+        self.helper("HelpersTask1_Bar", False, "")
 
     def test3(self) -> None:
         """
-        Test that an open PR matching the old branch name is recreated.
+        Test that `dry_run=True` is passed to the script.
         """
-        # Prepare inputs.
-        ctx = httestlib._build_mock_context_returning_ok()
-        old_name = "HelpersTask1_Foo"
-        new_name = "HelpersTask1_Bar"
-        pr_info = {
-            "number": 17,
-            "title": old_name,
-            "body": "body text",
-            "isDraft": True,
-            "labels": [{"name": "bug"}],
-            "reviewRequests": [{"login": "reviewer1"}],
-            "assignees": [{"login": "assignee1"}],
-        }
-        # Run test.
-        with (
-            umock.patch.object(hgit, "get_branch_name", return_value=old_name),
-            umock.patch.object(hsystem, "query_yes_no"),
-            umock.patch.object(
-                hltltagi, "_get_open_pr_info", return_value=pr_info
-            ),
-            umock.patch.object(hltltagh, "gh_create_pr") as mock_create_pr,
-        ):
-            hltltagi.git_branch_rename(ctx, new_name)
-        # Check outputs.
-        mock_create_pr.assert_called_once_with(
-            ctx,
-            body="body text",
-            draft=True,
-            title=new_name,
-            reviewer="reviewer1",
-            labels="bug",
-            assignee="assignee1",
-        )
-        actual = _get_ctx_run_calls(ctx)
-        self.assertIn(f"gh pr comment {pr_info['number']}", actual)
-
-    def test4(self) -> None:
-        """
-        Test that a PR with a custom title is not carried over.
-        """
-        # Prepare inputs.
-        ctx = httestlib._build_mock_context_returning_ok()
-        old_name = "HelpersTask1_Foo"
-        new_name = "HelpersTask1_Bar"
-        pr_info = {
-            "number": 17,
-            "title": "Custom title",
-            "body": "body text",
-            "isDraft": True,
-            "labels": [],
-            "reviewRequests": [],
-            "assignees": [],
-        }
-        # Run test.
-        with (
-            umock.patch.object(hgit, "get_branch_name", return_value=old_name),
-            umock.patch.object(hsystem, "query_yes_no"),
-            umock.patch.object(
-                hltltagi, "_get_open_pr_info", return_value=pr_info
-            ),
-            umock.patch.object(hltltagh, "gh_create_pr") as mock_create_pr,
-        ):
-            hltltagi.git_branch_rename(ctx, new_name)
-        # Check outputs.
-        mock_create_pr.assert_not_called()
-        actual = _get_ctx_run_calls(ctx)
-        self.assertNotIn("gh pr comment", actual)
-
-    def test5(self) -> None:
-        """
-        Test that `dry_run=True` skips the prompt, the git commands, and
-        PR recreation.
-        """
-        # Prepare inputs.
-        ctx = httestlib._build_mock_context_returning_ok()
-        old_name = "HelpersTask1_Foo"
-        new_name = "HelpersTask1_Bar"
-        pr_info = {
-            "number": 17,
-            "title": old_name,
-            "body": "body text",
-            "isDraft": True,
-            "labels": [],
-            "reviewRequests": [],
-            "assignees": [],
-        }
-        # Run test.
-        with (
-            umock.patch.object(hgit, "get_branch_name", return_value=old_name),
-            umock.patch.object(hsystem, "query_yes_no") as mock_query,
-            umock.patch.object(
-                hltltagi, "_get_open_pr_info", return_value=pr_info
-            ),
-            umock.patch.object(hltltagh, "gh_create_pr") as mock_create_pr,
-        ):
-            hltltagi.git_branch_rename(ctx, new_name, dry_run=True)
-        # Check outputs.
-        mock_query.assert_not_called()
-        mock_create_pr.assert_not_called()
-        actual = _get_ctx_run_calls(ctx)
-        self.assertEqual(actual, "")
+        # Run test and check output.
+        expected_flags = " --dry_run --no_abort_if_not_clean"
+        self.helper("HelpersTask1_Bar", True, expected_flags)
 
 
 # #############################################################################
@@ -1642,6 +1487,78 @@ class Test_git_branch_copy(hunitest.TestCase):
             expected_lookups,
             expected_create_cmd,
         )
+
+    def test11(self) -> None:
+        """
+        Test that `branch_mode="branch"` merges `master` and branches from the
+        current branch, without copying its content.
+        """
+        # Prepare inputs.
+        ctx = httestlib._build_mock_context_returning_ok()
+        curr_branch_name = "gp"
+        new_branch_name = "gp_1"
+        branch_mode = "branch"
+        # Prepare outputs.
+        expected = f"""
+        call('invoke git_merge_master', echo=False)
+        call("invoke git_branch_create --branch-name '{new_branch_name}' --no-only-branch-from-master --skip-branch-exists-check", echo=False)
+        """
+        # Run test.
+        with (
+            umock.patch.object(
+                hgit, "get_branch_name", return_value=curr_branch_name
+            ),
+            umock.patch.object(
+                hgit,
+                "get_branch_next_name",
+                return_value=new_branch_name,
+            ),
+        ):
+            hltltagi.git_branch_copy(ctx, branch_mode=branch_mode)
+        # Check outputs.
+        actual = _get_ctx_run_calls(ctx)
+        self.assert_equal(actual, expected, fuzzy_match=True, dedent=True)
+
+    def test12(self) -> None:
+        """
+        Test that `branch_mode="branch"` raises for an existing target branch,
+        before running any command.
+        """
+        # Prepare inputs.
+        ctx = httestlib._build_mock_context_returning_ok()
+        curr_branch_name = "gp"
+        new_branch_name = "gp_1"
+        branch_mode = "branch"
+        # Run test.
+        with (
+            umock.patch.object(
+                hgit, "get_branch_name", return_value=curr_branch_name
+            ),
+            umock.patch.object(hgit, "does_branch_exist", return_value=True),
+            self.assertRaises(AssertionError),
+        ):
+            hltltagi.git_branch_copy(
+                ctx,
+                new_branch_name=new_branch_name,
+                branch_mode=branch_mode,
+            )
+        # Check outputs.
+        actual = _get_ctx_run_calls(ctx)
+        self.assert_equal(actual, "")
+
+    def test13(self) -> None:
+        """
+        Test that an unknown `branch_mode` raises before running any command.
+        """
+        # Prepare inputs.
+        ctx = httestlib._build_mock_context_returning_ok()
+        branch_mode = "invalid"
+        # Run test.
+        with self.assertRaises(AssertionError):
+            hltltagi.git_branch_copy(ctx, branch_mode=branch_mode)
+        # Check outputs.
+        actual = _get_ctx_run_calls(ctx)
+        self.assert_equal(actual, "")
 
 
 # #############################################################################

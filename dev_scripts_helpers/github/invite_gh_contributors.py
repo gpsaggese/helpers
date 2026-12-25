@@ -284,6 +284,7 @@ def _parse() -> argparse.ArgumentParser:
         action="store_true",
         help="Show what would be done without actually doing it",
     )
+    hgodrapi.add_google_auth_arg(parser)
     hparser.add_verbosity_arg(parser)
     return parser
 
@@ -316,6 +317,7 @@ def _get_github_token() -> str:
 def _main(parser: argparse.ArgumentParser) -> None:
     args = parser.parse_args()
     hdbg.init_logger(verbosity=args.log_level, use_exec_path=True)
+    hgodrapi.parse_google_auth_arg(args)
     gh_token = _get_github_token()
     if args.csv_file:
         usernames = extract_usernames_from_csv(args.csv_file)

@@ -26,9 +26,11 @@
 - Send the email to:
   - Permanent team members and people on a 3-month trial: `eng@...`
   - Interns and collaborators: `contributors@...`
-- Use the subject `TODO` (all caps), to make it easier to filter emails by subject
+- Use the subject `TODO - <date>` (`TODO` in all caps), to make it easier to filter
+  emails by subject
 - Reply to your previous TODO email, so that at least the last week of TODOs is
   included
+  - Change the date in the subject
 
 ## Email Content
 
@@ -73,7 +75,7 @@
 ```text
 To: eng@...
 
-Subject: TODO
+Subject: TODO - <date>
 
 Hi all,
 
@@ -96,7 +98,7 @@ Issues:
 ```text
 To: eng@...
 
-Subject: TODO
+Subject: TODO - 2023-05-25
 
 Hi all,
 

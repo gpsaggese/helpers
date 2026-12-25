@@ -69,7 +69,7 @@ argument-hint: "<FILE>"
 ## Save the Output
 - Save the output in `text.extract_ideas.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<FILE>`, as in
-    `.claude/skills/skill.rules.md` `### Name the Output File`
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 - Run `lint_text.py -i` to format the output file
 
 # Verification

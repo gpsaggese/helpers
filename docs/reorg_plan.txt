@@ -385,7 +385,7 @@ Paths use current file names (two files were renamed, see 0.2).
   use as the model; replace "Be GP's right hand" by "sponsor"
 - [ ] docs/planning/all.plan_work.how_to_guide.md: good. Inline a mini example
   (the current one lives in another repo); link to
-  .claude/skills/auto_task.rules.md
+  .claude/skills/task.rules.md
 
 ### 1.7 docs/blogging, docs/build_system
 - [ ] all.publish_blogs.how_to_guide.md: the post template is broken (frontmatter
@@ -414,7 +414,7 @@ Paths use current file names (two files were renamed, see 0.2).
   `review_architecture` do not exist (only review_llm, review_correctness,
   review_refactoring); wrong template name `all.how_to_guide_template_doc.md`;
   overlaps dev_scripts_helpers/llms/README.md
-- [ ] all.auto_task.how_to_guide.md: add TOC; says the hook is
+- [ ] all.task.how_to_guide.md: add TOC; says the hook is
   ~/.claude/hooks/check_git_auth.sh but the repo ships .claude/hooks/ and
   .claude/settings.json wires only check_file_rules.sh. Explain installation; link
   .github/workflows/claude.yml for remote mode
@@ -521,7 +521,7 @@ Paths use current file names (two files were renamed, see 0.2).
   is now in dev_scripts_helpers/coding_tools/), edgar/ and amp/ examples
 - [ ] thin_environment/*: the file list in thin_environment.reference is wrong
   (real: sync_super_repo.sh, test_helpers.sh, test_super_repo.sh,
-  create_all_helpers_links.py, tmux_reset.py, README.md); package lists do not
+  create_all_helpers_links.py, tmux_status.py, README.md); package lists do not
   match the real requirements files; links pinned to old-org blobs; stale
   dev_scripts/client_setup/ paths
 
@@ -655,7 +655,7 @@ Paths use current file names (two files were renamed, see 0.2).
   filing is covered by github_pr.pass_ci_tests + pytest.fix_ci_tests),
   all.datapull_DAGmeister, all.inframeister (alert triage becomes agent-first),
   all.asana_utils, all.rollout (to a checklist), all.use_github (branch / PR
-  naming is in auto_task.rules.md and github_pr.write_title_and_description)
+  naming is in task.rules.md and github_pr.write_title_and_description)
 - [ ] blogging/all.ghost_platform: delete the Jekyll / Hugo notes and the
   10-screenshot GUI walkthrough
 - [ ] build_system/all.pytest_allure.how_to_guide: buckets and IP
@@ -695,7 +695,7 @@ Paths use current file names (two files were renamed, see 0.2).
 - [ ] planning/all.plan_work
 
 ### 2.6 KEEP as is / UPDATE only
-- KEEP: tools/ai/all.auto_task, tools/dev_system/all.devops_docker_auto_release.
+- KEEP: tools/ai/all.task, tools/dev_system/all.devops_docker_auto_release.
   explanation, tools/helpers/all.hplayback, tools/helpers/all.asyncio,
   tools/codebase/all.import_check.reference, build_system/all.pytest_allure.
   explanation, work_organization/all.project_lead, work_organization/

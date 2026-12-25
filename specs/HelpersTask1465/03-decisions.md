@@ -11,7 +11,8 @@
 
 - **Decision**: put the docs of the project in `specs/HelpersTask1465/`
   - The docs moved there from `docs/projects/cleanup/`
-  - The dir plays the role of `<project>/docs/` in `.claude/skills/project.rules.md`
+  - The dir plays the role of `<project>/docs/` in
+    `.claude/skills/sw_project.rules.md`
 - **Why**: the project changes the whole repo, so it has no code dir of its own, and
   a new dir at the repo root goes against
   [`R12`](/specs/HelpersTask1465/01-prd.md#r12-clean-repo-root)

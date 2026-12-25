@@ -190,8 +190,11 @@ def _preprocess_txt(
         if re.match(r"#+ [#\/\-\=]{6,}$", line):
             continue
         # 3) Transforms * and ** bullets to - STAR and - SSTAR (temporary markers).
-        line = re.sub(r"^\s*\*\s+", "- STAR", line)
-        line = re.sub(r"^\s*\*\*\s+", "- SSTAR", line)
+        # Only top-level `*` bullets need a marker: `prettier` already keeps the
+        # nesting of the indented ones. `**` is not a markdown bullet, so it
+        # needs a marker at any level, preserving the indentation.
+        line = re.sub(r"^\*\s+", "- STAR", line)
+        line = re.sub(r"^(\s*)\*\*\s+", r"\1- SSTAR", line)
         # 4) Format math equations.
         #   $$E_{in} = \frac{1}{N} \sum_i e(h(\vx_i), y_i)$$
         # into:
@@ -1151,7 +1154,7 @@ def _postprocess_txt(lines: List[str], in_file_name: str) -> List[str]:
     for i, line in enumerate(txt.split("\n")):
         # Undo the transformation `* -> STAR`.
         line = re.sub(r"^\-(\s*)STAR", r"*\1", line, count=0)
-        line = re.sub(r"^\-(\s*)SSTAR", r"**\1", line, count=0)
+        line = re.sub(r"^(\s*)\-(\s*)SSTAR", r"\1**\2", line, count=0)
         # Remove empty lines.
         line = re.sub(
             r"^\s*\n(\s*\$\$)", r"\1", line, count=0, flags=re.MULTILINE

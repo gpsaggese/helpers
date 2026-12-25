@@ -34,7 +34,7 @@ import dev_scripts_helpers.dockerize.lib_pandoc as dshdlipa
 
 _LOG = logging.getLogger(__name__)
 
-# How to encode the links to files with a repo-root path.
+# How to encode the links to files and dirs.
 _LINK_TYPES = ("master", "branch", "local")
 _DEFAULT_LINK_TYPE = "local"
 
@@ -47,10 +47,22 @@ _TOC_MARKER = "<!-- toc -->"
 # Branch used by `--link_type master`.
 _MASTER_BRANCH = "master"
 
-# Inline markdown link to a repo-root path, e.g., `[text](/docs/a.md#sec)`.
-# Images (`![alt](...)`) and protocol-relative URLs (`//host/...`) don't match.
-_REPO_ROOT_LINK_RE = re.compile(
-    r"(?<!!)(\[[^\]]*\])\((/(?!/)[^)\s#]*)(#[^)\s]*)?\)"
+# Inline markdown link to a file or dir, e.g., `[text](/docs/a.md#sec)` or
+# `[text](../a.md)`. A code span is matched too, so that a link inside it is
+# left as it is.
+_LINK_RE = re.compile(
+    r"""
+    (?P<code>(?P<ticks>`+).+?(?P=ticks))  # Code span.
+    |
+    (?<!!)                                # Not an image.
+    (?P<text>\[[^\]]*\])                   # `[text]`.
+    \(
+    # Not protocol-relative (`//host`) and without a scheme (e.g., `https:`).
+    (?P<path>(?!//|[a-zA-Z][a-zA-Z0-9+.-]*:)[^)\s#<]+)
+    (?P<anchor>\#[^)\s]*)?                 # Optional `#section`.
+    \)
+    """,
+    re.VERBOSE,
 )
 
 # #############################################################################
@@ -92,14 +104,23 @@ def _strip_rendered_source_blocks(file_path: str) -> None:
 
 def _get_stem(input_file: str) -> str:
     """
-    Return the input basename without extension, used to name its outputs.
+    Return the input path without extension, used to name its outputs.
 
-    E.g., 'docs/design.architecture.md' -> 'design.architecture'.
+    The path is relative to the current dir, with the dirs joined by `.`, so
+    that files with the same basename in different dirs get different outputs,
+    e.g., 'docs/design.architecture.md' -> 'docs.design.architecture'. A file
+    outside the current dir uses its absolute path, e.g., '/data/a.md' ->
+    'data.a'.
 
     :param input_file: path to the input markdown file
-    :return: basename without the last extension
+    :return: path without the last extension, with `.` as separator
     """
-    return os.path.splitext(os.path.basename(input_file))[0]
+    path = os.path.relpath(input_file)
+    if path == os.pardir or path.startswith(os.pardir + os.sep):
+        path = os.path.abspath(input_file).lstrip(os.sep)
+    path = os.path.splitext(path)[0]
+    stem = path.replace(os.sep, ".")
+    return stem
 
 
 def _run_render_images(input_file: str) -> str:
@@ -251,13 +272,16 @@ def _open_on_github(input_file: str) -> None:
 
 def _encode_links(file_path: str, input_file: str, link_type: str) -> None:
     """
-    Rewrite the links with a repo-root path in a file, in place.
+    Rewrite the links to files and dirs in a file, in place.
 
-    A link like `[prd](/docs/prd.md#goal)` is relative to the root of the repo
-    containing `input_file`: it resolves on GitHub but not in a page opened from
-    disk, where `/docs/prd.md` means the root of the file system.
-    Links in fenced code blocks, images, and links with other targets are left
-    as they are.
+    The rendered page is not in the dir of `input_file`, so the browser can't
+    resolve its links as GitHub does:
+    - A link like `[prd](/docs/prd.md#goal)` is relative to the root of the repo
+      containing `input_file`, while in a page opened from disk `/docs/prd.md`
+      means the root of the file system
+    - A link like `[prd](../prd.md)` is relative to the dir of `input_file`
+    Links in code spans and fenced code blocks, images, anchors, and URLs are
+    left as they are.
 
     :param file_path: path to the file to rewrite in place (a copy of
         `input_file`)
@@ -271,11 +295,11 @@ def _encode_links(file_path: str, input_file: str, link_type: str) -> None:
     """
     hdbg.dassert_in(link_type, _LINK_TYPES)
     lines = hio.from_file(file_path).split("\n")
-    # Avoid querying git when there is nothing to rewrite.
-    if not any(_REPO_ROOT_LINK_RE.search(line) for line in lines):
-        return
-    repo_root = _find_git_root_for_file(input_file)
-    _LOG.debug("link_type=%s repo_root=%s", link_type, repo_root)
+    # Resolve the links from the real location of the file, since it can be
+    # reached through a symlink (e.g., `.claude`).
+    real_input_file = os.path.realpath(input_file)
+    input_dir = os.path.dirname(real_input_file)
+    _LOG.debug("link_type=%s input_dir=%s", link_type, input_dir)
     # Remote URL and ref of each repo that a link points to.
     repos: Dict[str, Tuple[str, str]] = {}
 
@@ -287,9 +311,20 @@ def _encode_links(file_path: str, input_file: str, link_type: str) -> None:
         return repos[root]
 
     def _encode(match: re.Match) -> str:
-        text, path, anchor = match.group(1), match.group(2), match.group(3) or ""
-        rel_path = path.lstrip("/")
-        abs_path = os.path.join(repo_root, rel_path)
+        # Leave a code span as it is.
+        if match.group("code"):
+            return match.group(0)
+        text, anchor = match.group("text"), match.group("anchor") or ""
+        # Decode, e.g., `%20`, so that the URL is not encoded twice.
+        path = urllib.parse.unquote(match.group("path"))
+        if path.startswith("/"):
+            repo_root = _find_git_root_for_file(real_input_file)
+            abs_path = os.path.join(repo_root, path.lstrip("/"))
+        else:
+            abs_path = os.path.normpath(os.path.join(input_dir, path))
+            # `normpath()` removes the trailing slash that marks a dir.
+            if path.endswith("/"):
+                abs_path += "/"
         if link_type == "local":
             url = "file://" + urllib.parse.quote(abs_path)
         else:
@@ -310,6 +345,7 @@ def _encode_links(file_path: str, input_file: str, link_type: str) -> None:
                 target_rel_path = ""
             elif path.endswith("/"):
                 target_rel_path += "/"
+            target_rel_path = urllib.parse.quote(target_rel_path)
             url = f"{remote_url}/{kind}/{ref}/{target_rel_path}"
         return f"{text}({url}{anchor})"
 
@@ -319,7 +355,7 @@ def _encode_links(file_path: str, input_file: str, link_type: str) -> None:
         if line.lstrip().startswith("```"):
             in_fence = not in_fence
         elif not in_fence:
-            line = _REPO_ROOT_LINK_RE.sub(_encode, line)
+            line = _LINK_RE.sub(_encode, line)
         out_lines.append(line)
     hio.to_file(file_path, "\n".join(out_lines))
 
@@ -442,6 +478,7 @@ def _render_with_pandoc(
     live_reload: bool = False,
     link_type: str = _DEFAULT_LINK_TYPE,
     toc_depth: int = 0,
+    toc_side_file: str = "",
 ) -> None:
     """
     Render markdown with pandoc to HTML and open in browser.
@@ -451,16 +488,20 @@ def _render_with_pandoc(
     :param force_rebuild: Force rebuild Docker image (for dockerized only)
     :param use_sudo: Use sudo for Docker (for dockerized only)
     :param style_file: path to an HTML snippet (e.g., a `<style>` block) injected
-        into the `<head>` via pandoc's `--include-in-header`; None means use
-        pandoc's bare default styling
+        into the `<head>` via pandoc's `--include-in-header`; None or an empty
+        string means use pandoc's bare default styling
     :param skip_open: don't open the rendered output (used for `--daemon` watch
         re-runs, where the first run already opened it)
     :param live_reload: make the HTML reload itself in the browser when it is
         re-rendered (used by `--daemon`), see `_inject_live_reload()`
-    :param link_type: how to encode the links with a repo-root path, see
+    :param link_type: how to encode the links to files and dirs, see
         `_encode_links()`
     :param toc_depth: depth of the table of contents added by pandoc, 0 for no
         table of contents
+    :param toc_side_file: path to an HTML snippet that moves the table of
+        contents to a sidebar on the left, injected after `style_file`; an
+        empty string means leave the table of contents at the top of the page
+        (no effect without a table of contents)
     """
     _LOG.info("Rendering with pandoc (backend=%s): '%s'", backend, input_file)
     # Validate input file exists.
@@ -468,20 +509,22 @@ def _render_with_pandoc(
     # Preprocess with render_images.
     processed_file = _run_render_images(input_file)
     _encode_links(processed_file, input_file, link_type)
-    # Name the output after the input basename without extension, so that
-    # several previews can coexist, e.g., 'docs/design.architecture.md' ->
-    # 'tmp.design.architecture.html'.
-    input_basename = os.path.splitext(os.path.basename(input_file))[0]
-    output_file = f"tmp.{input_basename}.html"
+    # Name the output after the input path, so that several previews can
+    # coexist, e.g., 'docs/design.architecture.md' ->
+    # 'tmp.docs.design.architecture.html'.
+    output_file = f"tmp.{_get_stem(input_file)}.html"
     file_dir = _compute_resource_path(input_file, processed_file)
     toc_opts = f"--toc --toc-depth={toc_depth} " if toc_depth > 0 else ""
     # Add the optional style/header-include and matching syntax highlighting.
     style_opts = ""
-    if style_file is not None:
+    if style_file:
         hdbg.dassert_file_exists(style_file)
         style_opts = (
-            f"--highlight-style=pygments --include-in-header={style_file}"
+            f"--highlight-style=pygments --include-in-header={style_file} "
         )
+    if toc_depth > 0 and toc_side_file:
+        hdbg.dassert_file_exists(toc_side_file)
+        style_opts += f"--include-in-header={toc_side_file} "
     if backend == "global":
         # Run pandoc to HTML.
         cmd = (
@@ -548,7 +591,7 @@ def _render_with_pdf(
     :param use_sudo: Use sudo for Docker (for dockerized only)
     :param skip_open: don't open the rendered output (used for `--daemon` watch
         re-runs, where the first run already opened it)
-    :param link_type: how to encode the links with a repo-root path, see
+    :param link_type: how to encode the links to files and dirs, see
         `_encode_links()`
     :param toc_depth: depth of the table of contents added by pandoc, 0 for no
         table of contents
@@ -610,7 +653,7 @@ def _render_with_grip(
         re-runs, where the first run already opened it)
     :param live_reload: make the HTML reload itself in the browser when it is
         re-rendered (used by `--daemon`), see `_inject_live_reload()`
-    :param link_type: how to encode the links with a repo-root path, see
+    :param link_type: how to encode the links to files and dirs, see
         `_encode_links()`
     """
     _LOG.info("Rendering with grip (backend=%s): '%s'", backend, input_file)
@@ -653,7 +696,7 @@ def _render_with_grip_daemon(
 
     :param input_file: Path to markdown file
     :param backend: "global" or "dockerized"
-    :param link_type: how to encode the links with a repo-root path, see
+    :param link_type: how to encode the links to files and dirs, see
         `_encode_links()`
     """
     _LOG.info("Starting grip daemon (backend=%s): '%s'", backend, input_file)
@@ -707,11 +750,12 @@ def _get_files_to_render(args: argparse.Namespace) -> List[str]:
         files = hseinout.filter_files_by_extensions(files, "md", "")
     hdbg.dassert_lt(0, len(files), "No files selected")
     if args.mode != "github":
-        # The outputs are named after the input basename, so two files with the
-        # same basename (in different dirs) would overwrite each other.
+        # The outputs are named after the input path, so two files mapping to
+        # the same name (e.g., 'a.b/c.md' and 'a/b.c.md') would overwrite each
+        # other.
         stems = [_get_stem(file_) for file_ in files]
         hdbg.dassert_no_duplicates(
-            stems, "Files must have distinct basenames, got: %s", files
+            stems, "Files must have distinct output names, got: %s", files
         )
     return files
 
@@ -738,6 +782,10 @@ def _build_render_cmd(args: argparse.Namespace, input_file: str) -> str:
         cmd.append("--toc")
     if args.no_toc:
         cmd.append("--no_toc")
+    if args.no_toc_side:
+        cmd.append("--no_toc_side")
+    if args.no_style:
+        cmd.append("--no_style")
     if args.css:
         cmd.append(f"--css {shlex.quote(args.css)}")
     if args.dockerized_force_rebuild:
@@ -752,7 +800,10 @@ def _build_render_cmd(args: argparse.Namespace, input_file: str) -> str:
 
 
 def _render_file(
-    args: argparse.Namespace, input_file: str, style_file: str
+    args: argparse.Namespace,
+    input_file: str,
+    style_file: str,
+    toc_side_file: str,
 ) -> None:
     """
     Render a single file according to the selected mode.
@@ -760,6 +811,8 @@ def _render_file(
     :param args: parsed command line arguments
     :param input_file: file to render
     :param style_file: HTML snippet to include in the header (pandoc mode only)
+    :param toc_side_file: HTML snippet moving the TOC to a left sidebar, empty
+        string to keep the TOC on top (pandoc mode only)
     """
     if args.mode == "github":
         _open_on_github(input_file)
@@ -774,6 +827,7 @@ def _render_file(
             live_reload=args.live_reload,
             link_type=args.link_type,
             toc_depth=_get_toc_depth(args, input_file),
+            toc_side_file=toc_side_file,
         )
     elif args.mode == "pdf":
         _render_with_pdf(
@@ -829,8 +883,8 @@ def _parse() -> argparse.ArgumentParser:
         type=str,
         choices=list(_LINK_TYPES),
         default=_DEFAULT_LINK_TYPE,
-        help="How to encode the links with a repo-root path (e.g., "
-        "`[prd](/docs/prd.md)`) in the rendered output: `local` for a "
+        help="How to encode the links to files and dirs (e.g., "
+        "`[prd](/docs/prd.md)` or `[prd](../prd.md)`) in the output: `local` for a "
         "`file://` URL, `branch` for a GitHub URL on the current branch, "
         "`master` for a GitHub URL on the `master` branch (ignored by "
         "`--mode github`)",
@@ -849,13 +903,20 @@ def _parse() -> argparse.ArgumentParser:
         help="(pandoc and pdf modes only) Don't add a table of contents",
     )
     parser.add_argument(
+        "--no_toc_side",
+        action="store_true",
+        help="(pandoc mode only) Keep the table of contents at the top of the "
+        "page instead of in a sidebar on the left",
+    )
+    parser.add_argument(
         "--toc_depth",
         type=int,
         default=_DEFAULT_TOC_DEPTH,
         help="(pandoc and pdf modes only) Depth of the table of contents, "
         "from 1 to 6",
     )
-    parser.add_argument(
+    style_group = parser.add_mutually_exclusive_group()
+    style_group.add_argument(
         "--css",
         type=str,
         default=None,
@@ -863,6 +924,13 @@ def _parse() -> argparse.ArgumentParser:
         "`<style>` block) to inject into the output via pandoc's "
         "--include-in-header, overriding the default GitHub-like style "
         "(bigger font, yellowish verbatim, wider layout)",
+    )
+    style_group.add_argument(
+        "--no_style",
+        action="store_true",
+        help="(pandoc mode only) Render with the default pandoc style, without "
+        "the GitHub-like style, the colored headers, the header links, and the "
+        "TOC sidebar",
     )
     hdaemon.add_daemon_arg(
         parser,
@@ -923,10 +991,13 @@ def _main(parser: argparse.ArgumentParser) -> None:
     # Resolve the style/header-include: explicit --css wins, otherwise
     # default to the bundled GitHub-like style.
     style_file = ""
-    if args.mode == "pandoc":
+    toc_side_file = ""
+    if args.mode == "pandoc" and not args.no_style:
         style_file = args.css or hgit.find_file("github_style.html")
+        if not args.no_toc_side:
+            toc_side_file = hgit.find_file("github_style_toc_side.html")
     for input_file in files:
-        _render_file(args, input_file, style_file)
+        _render_file(args, input_file, style_file, toc_side_file)
 
 
 if __name__ == "__main__":

@@ -22,6 +22,12 @@
 - **Size**: <NUM_FILES> files, +<ADDITIONS> / -<DELETIONS>
 - **Reference material**: `<PATH>`
 
+## PR Description
+
+````markdown
+<PR_BODY>
+````
+
 ## How to Check It Out
 
 ```bash

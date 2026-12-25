@@ -10,7 +10,7 @@
   - How-to guides for humans
   - Skills
 - The same fact often ends up in more than one place
-  - E.g., the branch naming pattern, or the table of `auto_task` skills
+  - E.g., the branch naming pattern, or the table of `task` skills
 - Problems caused by copies:
   - Copies drift: one is updated and the others go stale
   - An agent that reads a stale copy follows it
@@ -116,10 +116,10 @@
 ### Examples
 
 - Branch naming pattern of an issue
-  - Home: `.claude/skills/auto_task.rules.md`
+  - Home: `.claude/skills/task.rules.md`
   - How-to guides and blogs link to it
 - Order "criticize the plan, then execute", and the choice of execution mode
-  - Home: `docs/tools/ai/all.auto_task.how_to_guide.md`
+  - Home: `docs/tools/ai/all.task.how_to_guide.md`
 - Table of skills for the whole flow, from idea to merged PR
   - Belongs in: `docs/planning/all.plan_work.how_to_guide.md`
 - What `/github_pr.pass_ci_tests` does
@@ -183,5 +183,5 @@
   writing docs
 - `docs/planning/all.plan_work.how_to_guide.md`: how we plan and track project work
 - `docs/tools/ai/all.ai_workflows.how_to_guide.md`: topics, skills, and rules
-- `docs/tools/ai/all.auto_task.how_to_guide.md`: from task list to merged PR
+- `docs/tools/ai/all.task.how_to_guide.md`: from task list to merged PR
 - `.claude/skills/skill.rules.md`: conventions for writing skills
