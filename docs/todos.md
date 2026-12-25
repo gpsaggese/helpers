@@ -7,7 +7,7 @@ Use /text.merge_into
 ### [ ] Add docs about Build container
 - Add documentation to unit tests
 
-export CSFY_DOCKER_ENGINE='docker'; invoke docker_build_local_image --version 1.6.0  -d
+export HELPERS_DOCKER_ENGINE='docker'; invoke docker_build_local_image --version 1.6.0  -d
 
 ### [ ] Add docs about Unit tests
 
@@ -16,12 +16,12 @@ export CSFY_DOCKER_ENGINE='docker'; invoke docker_build_local_image --version 1.
 docker desktop restart
 
 ```
-> export CSFY_DOCKER_ENGINE="docker"; i docker_bash --stage=local -v 1.6.0
-> export CSFY_DOCKER_ENGINE="docker"; i docker_cmd --stage=local -v 1.6.0 --cmd "pytest_log dev_scripts_helpers"
+> export HELPERS_DOCKER_ENGINE="docker"; i docker_bash --stage=local -v 1.6.0
+> export HELPERS_DOCKER_ENGINE="docker"; i docker_cmd --stage=local -v 1.6.0 --cmd "pytest_log dev_scripts_helpers"
 
-> export CSFY_DOCKER_ENGINE="docker"; pytest_log dev_scripts_helpers
+> export HELPERS_DOCKER_ENGINE="docker"; pytest_log dev_scripts_helpers
 
-> export CSFY_DOCKER_ENGINE="apple"; pytest_log dev_scripts_helpers
+> export HELPERS_DOCKER_ENGINE="apple"; pytest_log dev_scripts_helpers
 ```
 
 ### [ ] Document testing shortcuts

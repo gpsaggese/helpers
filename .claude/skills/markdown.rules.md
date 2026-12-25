@@ -393,7 +393,7 @@ This document contains all the rules that must be followed when writing markdown
 - A blog post, a PR or issue description, an email, or an Asana task cannot use a
   path from the root of the repo: use the full URL
   - E.g.,
-    ``[`helpers/hcache_simple.py`](https://github.com/causify-ai/helpers/blob/master/helpers/hcache_simple.py)``
+    ``[`helpers/hcache_simple.py`](https://github.com/gpsaggese/helpers/blob/master/helpers/hcache_simple.py)``
   - Get the URL with `to_github.py --input <path>`, adding `--use_master` for
     `master`
 

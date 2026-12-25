@@ -157,7 +157,7 @@ If not, rename them
 
 ## notes_to_pdf.py (BACKLOG)
 HelperTask1276: Port slides flow to typst
-https://github.com/causify-ai/helpers/issues/1276
+https://github.com/gpsaggese/helpers/issues/1276
 
 ### [ ] Convert md tables to typst natively
 
