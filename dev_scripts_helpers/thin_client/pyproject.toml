@@ -35,7 +35,7 @@ thin = [
     # See https://github.com/psf/requests/issues/6707 for more details.
     "requests<=2.31.0",
     # Needed by the pre-commit git hook to format / lint touched Python files.
-    "ruff",
+    "ruff==0.17.6",
     # For tools like `publish_notebook.py`.
     "s3fs",
     "tqdm",
