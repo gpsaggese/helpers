@@ -106,4 +106,4 @@
 
 ## PR_T3: Result (to Fill in Once Implemented)
 
-- TBD
+- Done in #1530 (v0.6 stack, issue #1521)

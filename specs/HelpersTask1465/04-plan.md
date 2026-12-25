@@ -63,58 +63,58 @@
 - `v0.1` Build green: the fast and slow test workflows pass on `master`, with no AWS
   account, and pull the dev image from `ghcr.io/gpsaggese/`, which
   `repo_config.yaml` names as the only registry
-  - [ ] `PR_B1`
-  - [ ] `PR_B2`
-  - [ ] `PR_B3`
-  - [ ] `PR_B4`
-  - [ ] `PR_A2`, moved from `v0.4` per
+  - [x] `PR_B1`
+  - [x] `PR_B2`
+  - [x] `PR_B3`
+  - [x] `PR_B4`
+  - [x] `PR_A2`, moved from `v0.4` per
     [`D32`](/specs/HelpersTask1465/03-decisions.md#d32-move-pr_a2-to-v01-and-list-only-ghcr)
 - `v0.2` No Causify names: `invoke --list` works in a shell with no `CSFY_*` env var,
   no `CSFY_*`, `AM_*`, or `CK_*` name is left, and the Causify grep returns only the
   kept matches
-  - [ ] `PR_R1`
-  - [ ] `PR_R2`
-  - [ ] `PR_R3`
-  - [ ] `PR_R5`
-  - [ ] `PR_R4`
+  - [x] `PR_R1`
+  - [x] `PR_R2`
+  - [x] `PR_R3`
+  - [x] `PR_R5`
+  - [x] `PR_R4`
 - `v0.3` One package manager: the dev image builds with `uv sync` from `uv.lock`, and
   nothing installs Poetry
-  - [ ] `PR_U2`
-  - [ ] `PR_U1`
-  - [ ] `PR_U3`
+  - [x] `PR_U2`
+  - [x] `PR_U1`
+  - [x] `PR_U3`
 - `v0.4` Optional cloud services: `repo_config.yaml` of `helpers` has no S3 bucket
   and no ECR registry, no company cloud value is hardcoded, and the including repo
   picks the services
   - The stack order is `PR_A1`, `PR_A5`, `PR_A3`, `PR_A6`, per
     [`D49`](/specs/HelpersTask1465/03-decisions.md#d49-order-the-v04-stack-as-a1-a5-a3-a6)
-  - [ ] `PR_A1`
-  - [ ] `PR_A5`
-  - [ ] `PR_A3`
-  - [ ] `PR_A6`
+  - [x] `PR_A1`
+  - [x] `PR_A5`
+  - [x] `PR_A3`
+  - [x] `PR_A6`
 - `v0.5` Lean dev image: `invoke lint` runs `pyright` in the container, the
   container works for any host user, and the build is reproducible
-  - [ ] `PR_D1`
-  - [ ] `PR_D2`
-  - [ ] `PR_D3`
-  - [ ] `PR_D4`
-  - [ ] `PR_D5`
-  - [ ] `PR_D6`
-  - [ ] `PR_D7`
-  - [ ] `PR_D8`
+  - [x] `PR_D1`
+  - [x] `PR_D2`
+  - [x] `PR_D3`
+  - [x] `PR_D4`
+  - [x] `PR_D5`
+  - [x] `PR_D6`
+  - [x] `PR_D7`
+  - [x] `PR_D8`
 - `v0.6` Clean repo: a clean repo root, one linter framework, and dev tools that fail
   loudly
   - The stack order is `PR_C1`, `PR_C2`, `PR_C3`, `PR_T1`, `PR_T2`, `PR_T4`,
     `PR_L1`, `PR_L2`, `PR_T3`, `PR_T5`, with no image release
-  - [ ] `PR_C1`
-  - [ ] `PR_C2`
-  - [ ] `PR_C3`
-  - [ ] `PR_L1`
-  - [ ] `PR_L2`
-  - [ ] `PR_T1`
-  - [ ] `PR_T2`
-  - [ ] `PR_T3`
-  - [ ] `PR_T4`
-  - [ ] `PR_T5`
+  - [x] `PR_C1`
+  - [x] `PR_C2`
+  - [x] `PR_C3`
+  - [x] `PR_L1`
+  - [x] `PR_L2`
+  - [x] `PR_T1`
+  - [x] `PR_T2`
+  - [x] `PR_T3`
+  - [x] `PR_T4`
+  - [x] `PR_T5`
 - `v0.7` Docs site: the `docs/` Markdown is published with a new platform, and MkDocs
   is gone
   - [ ] `PR_W1`
@@ -259,7 +259,7 @@
 # PRs
 ## v0.1: Build Green
 
-### `PR_B1`: [ ] Make the AWS step of the CI workflows optional
+### `PR_B1`: [x] Make the AWS step of the CI workflows optional
 
 - **Background**:
   - Four workflows run `aws-actions/configure-aws-credentials@v1`:
@@ -305,7 +305,7 @@
 - **Depends on**: none
 - **Complexity**: low
 
-### `PR_B2`: [ ] Stop the daily run of the MkDocs workflow
+### `PR_B2`: [x] Stop the daily run of the MkDocs workflow
 
 - **Background**:
   - [`publish_mkdocs.yml`](/.github/workflows/publish_mkdocs.yml) runs every day and
@@ -321,7 +321,7 @@
 - **Depends on**: none
 - **Complexity**: low
 
-### `PR_B3`: [ ] Fix the Gitleaks scan
+### `PR_B3`: [x] Fix the Gitleaks scan
 
 - **Background**:
   - Every scheduled run of [`gitleaks.yml`](/.github/workflows/gitleaks.yml) on
@@ -339,7 +339,7 @@
 - **Depends on**: none
 - **Complexity**: unknown until the cause is found
 
-### `PR_B4`: [ ] Publish the dev image to the GHCR of the repo owner
+### `PR_B4`: [x] Publish the dev image to the GHCR of the repo owner
 
 - **Background**:
   - `invoke docker_pull` pulls `$CSFY_ECR_BASE_PATH/helpers:dev`, and CI sets
@@ -387,7 +387,7 @@
 - **Depends on**: `PR_B1`
 - **Complexity**: medium
 
-### `PR_A2`: [ ] Let the including repo pick the container registry
+### `PR_A2`: [x] Let the including repo pick the container registry
 
 - **Background**:
   - `get_container_registry_url()` defaults to `ecr`
@@ -430,7 +430,7 @@
 
 ## v0.2: No Causify Names
 
-### `PR_R1`: [ ] Make tasks.py work without company env vars
+### `PR_R1`: [x] Make tasks.py work without company env vars
 
 - **Background**:
   - [`tasks.py`](/tasks.py) runs
@@ -452,7 +452,7 @@
 - **Depends on**: `PR_A2`
 - **Complexity**: low
 
-### `PR_R2`: [ ] Rename the CSFY, AM, and CK env vars to HELPERS
+### `PR_R2`: [x] Rename the CSFY, AM, and CK env vars to HELPERS
 
 - **Background**:
   - The code, the workflows, and the docs use `CSFY_*`, `AM_*`, and `CK_*` names
@@ -492,7 +492,7 @@
 - **Depends on**: `PR_R1`
 - **Complexity**: high
 
-### `PR_R3`: [ ] Replace the Causify host detection and the CK pytest markers
+### `PR_R3`: [x] Replace the Causify host detection and the CK pytest markers
 
 - **Background**:
   - [`hserver.py`](/helpers/hserver.py) detects Causify hosts, e.g., `is_dev_csfy()`
@@ -515,7 +515,7 @@
 - **Depends on**: `PR_R2`
 - **Complexity**: medium
 
-### `PR_R5`: [ ] Remove the branches on including repos
+### `PR_R5`: [x] Remove the branches on including repos
 
 - **Background**: see finding 15 of
   [`07-progress.md`](/specs/HelpersTask1465/07-progress.md)
@@ -542,7 +542,7 @@
 - **Depends on**: `PR_R3`
 - **Complexity**: medium
 
-### `PR_R4`: [ ] Remove the remaining Causify and CK names
+### `PR_R4`: [x] Remove the remaining Causify and CK names
 
 - **Background**: after `PR_R1`-`PR_R3` and `PR_R5`, the Causify grep still matches
   names, links, and build files
@@ -565,7 +565,7 @@
 
 ## v0.3: One Package Manager
 
-### `PR_U2`: [ ] Lock the thin environment with uv and remove Poetry
+### `PR_U2`: [x] Lock the thin environment with uv and remove Poetry
 
 - **Background**:
   - [`requirements.txt`](/dev_scripts_helpers/thin_client/requirements.txt) of the
@@ -595,7 +595,7 @@
 - **Depends on**: `PR_R4` (the `v0.2` code)
 - **Complexity**: medium
 
-### `PR_U1`: [ ] Build the dev image with uv
+### `PR_U1`: [x] Build the dev image with uv
 
 - **Background**:
   - [`devops/docker_build/pyproject.toml`](/devops/docker_build/pyproject.toml) uses
@@ -650,7 +650,7 @@
   `--update-lock` runs
 - **Complexity**: high
 
-### `PR_U3`: [ ] Remove the unused packages and the old pins of the image
+### `PR_U3`: [x] Remove the unused packages and the old pins of the image
 
 - **Background**: `PR_U1` moves the dependencies as they are, per
   [`D44`](/specs/HelpersTask1465/03-decisions.md#d44-clean-the-image-dependencies-in-their-own-pr)
@@ -671,7 +671,7 @@
 
 ## v0.4: Optional Cloud Services
 
-### `PR_A1`: [ ] Make the S3 buckets optional in repo_config.yaml
+### `PR_A1`: [x] Make the S3 buckets optional in repo_config.yaml
 
 - **Background**: `s3_bucket_info` of [`repo_config.yaml`](/repo_config.yaml) lists
   `s3://cryptokaizen-*` buckets and a private IP
@@ -691,7 +691,7 @@
 - **Complexity**: medium
 - **Spec**: [`06-spec.PR_A1.md`](/specs/HelpersTask1465/06-spec.PR_A1.md)
 
-### `PR_A5`: [ ] Use the standard AWS env vars in the AWS library
+### `PR_A5`: [x] Use the standard AWS env vars in the AWS library
 
 - **Changes**:
   - Replace `HELPERS_AWS_*` with the standard AWS env vars in `haws`, `hs3`,
@@ -711,7 +711,7 @@
 - **Complexity**: medium
 - **Spec**: [`06-spec.PR_A5.md`](/specs/HelpersTask1465/06-spec.PR_A5.md)
 
-### `PR_A3`: [ ] Remove the company values from the ECS and Airflow tasks
+### `PR_A3`: [x] Remove the company values from the ECS and Airflow tasks
 
 - **Changes**:
   - Keep the ECS tasks of
@@ -737,7 +737,7 @@
 - **Complexity**: medium
 - **Spec**: [`06-spec.PR_A3.md`](/specs/HelpersTask1465/06-spec.PR_A3.md)
 
-### `PR_A6`: [ ] Remove the AWS CLI from the image
+### `PR_A6`: [x] Remove the AWS CLI from the image
 
 - **Background**:
   - `os_packages.txt` runs `install_os_aws_cli.sh`, which downloads the latest AWS
@@ -764,7 +764,7 @@
 
 ## v0.5: Lean Dev Image
 
-### `PR_D1`: [ ] Install pyright, pre-commit, and ruff in the image
+### `PR_D1`: [x] Install pyright, pre-commit, and ruff in the image
 
 - **Background**: `invoke lint` runs `linters2/lint.py` in `helpers:prod` with the
   `pyright` action, but nothing in `devops/docker_build/` installs `pyright`
@@ -779,7 +779,7 @@
   [`R5`](/specs/HelpersTask1465/01-prd.md#r5-lint-runs-pyright-in-the-container)
 - **Complexity**: low
 
-### `PR_D2`: [ ] Delete the unused build files and the dead code of the image
+### `PR_D2`: [x] Delete the unused build files and the dead code of the image
 
 - **Changes**:
   - Delete `fstab` (mounts an S3 bucket and a CIFS share on a private IP) and
@@ -797,7 +797,7 @@
 - **Unit tests**: the image builds and the fast tests pass
 - **Complexity**: low
 
-### `PR_D3`: [ ] Fix the build args of docker_build_local_image
+### `PR_D3`: [x] Fix the build args of docker_build_local_image
 
 - **Changes**:
   - `CLEAN_UP_INSTALLATION`: `--no-cleanup-installation` passes the string `False`,
@@ -808,7 +808,7 @@
 - **Unit tests**: the build command of `docker_build_local_image` for each option
 - **Complexity**: low
 
-### `PR_D4`: [ ] Source thin_client_utils.sh once in the container
+### `PR_D4`: [x] Source thin_client_utils.sh once in the container
 
 - **Changes**:
   - Keep the `source` of `thin_client_utils.sh` and the `set_up_docker_git` call
@@ -819,7 +819,7 @@
 - **Unit tests**: the container starts and the fast tests pass
 - **Complexity**: low
 
-### `PR_D5`: [ ] Use the docker compose plugin instead of a docker-compose download
+### `PR_D5`: [x] Use the docker compose plugin instead of a docker-compose download
 
 - **Background**: `install_dind.sh` downloads the latest standalone `docker-compose`
   from the GitHub API at build time, so the build is not reproducible and can hit
@@ -835,7 +835,7 @@
   [`R4`](/specs/HelpersTask1465/01-prd.md#r4-reproducible-image-build)
 - **Complexity**: low
 
-### `PR_D6`: [ ] Modernize the build inputs of the image
+### `PR_D6`: [x] Modernize the build inputs of the image
 
 - **Changes**:
   - Pick the build context in the `tar` command and delete `dockerignore.dev`,
@@ -849,7 +849,7 @@
   `git status` shows no `.dockerignore`
 - **Complexity**: low
 
-### `PR_D7`: [ ] Create the container user in the entrypoint
+### `PR_D7`: [x] Create the container user in the entrypoint
 
 - **Background**:
   - [`create_users.sh`](/devops/docker_build/create_users.sh) and
@@ -867,7 +867,7 @@
 - **Depends on**: `PR_D4`
 - **Complexity**: high
 
-### `PR_D8`: [ ] Fix Docker-in-Docker and keep sibling containers
+### `PR_D8`: [x] Fix Docker-in-Docker and keep sibling containers
 
 - **Changes**:
   - Remove `docker_info.use_sibling_container_in_unit_tests` from
@@ -896,7 +896,7 @@
 
 ## v0.6: Clean Repo
 
-### `PR_C1`: [ ] Remove the stale files at the repo root and ignore the scratch files
+### `PR_C1`: [x] Remove the stale files at the repo root and ignore the scratch files
 
 - **Changes**:
   - Remove the empty files `instr.md`, `instr2.md`, and `tasks.md`, and add
@@ -919,7 +919,7 @@
 - **Requirements**: [`R12`](/specs/HelpersTask1465/01-prd.md#r12-clean-repo-root)
 - **Complexity**: low
 
-### `PR_C2`: [ ] Remove the dead lint config
+### `PR_C2`: [x] Remove the dead lint config
 
 - **Changes**:
   - Remove `.isort.cfg`, since Ruff sorts the imports and the two configs disagree,
@@ -933,7 +933,7 @@
 - **Unit tests**: `pre-commit.py` passes on a sample of files
 - **Complexity**: low
 
-### `PR_C3`: [ ] Have lib_mermaid.py write the Puppeteer config
+### `PR_C3`: [x] Have lib_mermaid.py write the Puppeteer config
 
 - **Changes**:
   - Remove `puppeteerConfig.json` and have
@@ -944,7 +944,7 @@
   has none
 - **Complexity**: low
 
-### `PR_L1`: [ ] Move import_check into linters2
+### `PR_L1`: [x] Move import_check into linters2
 
 - **Changes**:
   - `git mv import_check linters2/import_check` and update the imports
@@ -956,7 +956,7 @@
   [`R13`](/specs/HelpersTask1465/01-prd.md#r13-one-linter-framework)
 - **Complexity**: low
 
-### `PR_L2`: [ ] Remove linters and keep only linters2
+### `PR_L2`: [x] Remove linters and keep only linters2
 
 - **Background**: these modules import from `linters/`:
   - `linters2/add_class_frames.py`, `linters2/normalize_import.py`,
@@ -979,7 +979,7 @@
 - **Depends on**: `PR_L1`
 - **Complexity**: medium
 
-### `PR_T1`: [ ] Fix the pytest config
+### `PR_T1`: [x] Fix the pytest config
 
 - **Changes**:
   - Remove the `PYANNOTATE` block of `conftest.py`: `pyannotate` is not installed
@@ -996,7 +996,7 @@
   [`R14`](/specs/HelpersTask1465/01-prd.md#r14-dev-tools-fail-loudly)
 - **Complexity**: low
 
-### `PR_T2`: [ ] Fix the PATH and the venv fallback of the thin environment
+### `PR_T2`: [x] Fix the PATH and the venv fallback of the thin environment
 
 - **Changes**:
   - `set_path()` adds to `PATH` only the dirs with executable files, as its TODO
@@ -1008,7 +1008,7 @@
   [`R15`](/specs/HelpersTask1465/01-prd.md#r15-dev-setup-survives-a-moved-repo)
 - **Complexity**: low
 
-### `PR_T3`: [ ] Make the git hooks robust
+### `PR_T3`: [x] Make the git hooks robust
 
 - **Changes**:
   - The hook runs the `ruff` that is on `PATH` and skips the check when `ruff` is
@@ -1033,7 +1033,7 @@
   [`R15`](/specs/HelpersTask1465/01-prd.md#r15-dev-setup-survives-a-moved-repo)
 - **Complexity**: low
 
-### `PR_T4`: [ ] Fix ctags.sh
+### `PR_T4`: [x] Fix ctags.sh
 
 - **Changes**:
   - Forward `"$@"` in the root wrapper, so that `--exclude` reaches the script
@@ -1042,7 +1042,7 @@
 - **Unit tests**: none
 - **Complexity**: low
 
-### `PR_T5`: [ ] Add the checks of the design invariants
+### `PR_T5`: [x] Add the checks of the design invariants
 
 - **Background**: no test checks `I6` or `I9`
   - Finding 17 of [`07-progress.md`](/specs/HelpersTask1465/07-progress.md) saw
