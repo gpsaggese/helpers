@@ -504,8 +504,13 @@
 
 ### Overview
 - Update the `changelog.txt` file with a description of the new version
-- Build "local" image remotely in the CK AWS ECR registry and pull once it is built
-- Run the `cmamp` regressions using a local image
+- Build the "local" image for `linux/amd64` and `linux/arm64` and push it as
+  `local-<USER>-<VERSION>` to the first registry of `container_registry_info` in
+  `repo_config.yaml` (e.g., `ghcr.io/gpsaggese/helpers:local-gp-2.5.0`)
+  - A multi-arch image can't stay in the local Docker store, so the flow pushes
+    the `local-*` tag before testing it: this push is expected and allowed
+  - Only the release step below pushes the `dev` tags that users pull
+- Run the regressions using the local image
 - Tag the image as dev image and push it to the target Docker registries
 - Tag the new `dev` image to GHCR namespace and push it to GHCR registry
 
