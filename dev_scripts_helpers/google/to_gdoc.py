@@ -85,6 +85,7 @@ import dev_scripts_helpers.google.to_gdoc as dshgotogd
 """
 
 import argparse
+import dataclasses
 import logging
 import webbrowser
 from typing import Any, Dict, List
@@ -190,9 +191,10 @@ def _parse() -> argparse.ArgumentParser:
     parser.add_argument(
         "--input_file",
         action="store",
-        required=True,
+        default="",
         help="Path to the input Markdown file (with `--tabname %s`, the prefix "
-        "of the input files)" % _ALL_TABS,
+        "of the input files). It can be omitted with --rename_tabs_file"
+        % _ALL_TABS,
     )
     parser.add_argument(
         "--url",
@@ -224,6 +226,7 @@ def _parse() -> argparse.ArgumentParser:
         action="store_true",
         help="Open the tab in the browser after writing it",
     )
+    hgodrapi.add_tab_management_args(parser)
     hgodrapi.add_google_auth_arg(parser)
     hparser.add_verbosity_arg(parser)
     return parser
@@ -237,6 +240,23 @@ def _main(parser: argparse.ArgumentParser) -> None:
     hdbg.init_logger(verbosity=args.log_level, use_exec_path=True)
     hgodrapi.parse_google_auth_arg(args)
     # Check the options.
+    hdbg.dassert(
+        args.input_file or args.rename_tabs_file,
+        "Specify --input_file, --rename_tabs_file, or both",
+    )
+    hgodrapi.check_tab_management_args(args)
+    if args.delete_other_tabs:
+        hdbg.dassert_eq(
+            args.tabname,
+            _ALL_TABS,
+            "--delete_other_tabs requires --tabname %s",
+            _ALL_TABS,
+        )
+    if not args.input_file:
+        hdbg.dassert(
+            not args.tabname and not args.use_tab_id,
+            "--tabname and --use_tab_id require --input_file",
+        )
     if args.use_tab_id:
         hdbg.dassert_eq(
             args.tabname, "", "Can't use both --use_tab_id and --tabname"
@@ -248,7 +268,10 @@ def _main(parser: argparse.ArgumentParser) -> None:
         )
     # Read the files before using Google Docs, so that a wrong file does not
     # leave a new temporary Doc behind.
-    tab_name_to_text = _read_input_files(args.input_file, args.tabname)
+    renames = hgodrapi.read_tab_rename_file(args.rename_tabs_file)
+    tab_name_to_text = {}
+    if args.input_file:
+        tab_name_to_text = _read_input_files(args.input_file, args.tabname)
     # Without a URL, create a new temporary Doc.
     is_tmp_doc = args.url == ""
     credentials = hgodrapi.get_credentials(create_files=is_tmp_doc)
@@ -258,8 +281,14 @@ def _main(parser: argparse.ArgumentParser) -> None:
         _LOG.info("Created temporary Google Doc: '%s'", url)
     doc_id = hgodoapi.extract_doc_id(url)
     tabs = hgodoapi.get_tabs(credentials, doc_id)
+    # Check the writes against the renamed tabs, before changing the document.
+    new_titles = hgodrapi.apply_tab_renames([tab.title for tab in tabs], renames)
+    tabs = [
+        dataclasses.replace(tab, title=title)
+        for tab, title in zip(tabs, new_titles)
+    ]
     # Resolve the name of a single tab.
-    if args.tabname != _ALL_TABS:
+    if args.input_file and args.tabname != _ALL_TABS:
         if args.use_tab_id:
             tab_id = hgodoapi.extract_tab_id(url)
             matches = [tab for tab in tabs if tab.tab_id == tab_id]
@@ -271,18 +300,35 @@ def _main(parser: argparse.ArgumentParser) -> None:
             tab_name = tabs[0].title if is_tmp_doc else "new_data"
         tab_name_to_text = {tab_name: tab_name_to_text[args.tabname]}
     tab_names = list(tab_name_to_text)
+    other_tab_names = []
     # The empty first tab of a new Doc becomes the first tab to write.
     if is_tmp_doc:
         hgodoapi.rename_tab(credentials, doc_id, tabs[0].tab_id, tab_names[0])
     else:
-        _check_target_tabs(tabs, tab_names, args.overwrite)
+        overwrite = args.overwrite or args.delete_other_tabs
+        _check_target_tabs(tabs, tab_names, overwrite)
+    if args.delete_other_tabs:
+        other_tab_names = [
+            tab.title for tab in tabs if tab.title not in tab_names
+        ]
+        # Fail before writing if a tab to keep would be deleted with its parent.
+        hgodoapi.get_delete_tab_ids(tabs, other_tab_names)
+    if renames:
+        hgodoapi.rename_tabs(credentials, doc_id, renames)
     # Write the tabs in order.
     tab_ids = [
         _write_tab(credentials, doc_id, tab_name, markdown)
         for tab_name, markdown in tab_name_to_text.items()
     ]
-    tab_url = hgodoapi.get_tab_url(doc_id, tab_ids[0])
-    _LOG.info("Successfully wrote %d tabs to '%s'", len(tab_ids), tab_url)
+    # Delete after writing, since a Doc can't have zero tabs. Reorder before
+    # deleting, since deleting the first tab prevents moving the other ones.
+    if args.delete_other_tabs:
+        hgodoapi.reorder_tabs(credentials, doc_id, tab_names)
+        hgodoapi.delete_tabs(credentials, doc_id, other_tab_names)
+    tab_url = url
+    if tab_ids:
+        tab_url = hgodoapi.get_tab_url(doc_id, tab_ids[0])
+        _LOG.info("Successfully wrote %d tabs to '%s'", len(tab_ids), tab_url)
     if args.open:
         _LOG.info("Opening '%s' in the browser", tab_url)
         webbrowser.open(tab_url)

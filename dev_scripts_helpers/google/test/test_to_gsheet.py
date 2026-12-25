@@ -140,14 +140,19 @@ class Test__parse(hunitest.TestCase):
 
     def test5(self) -> None:
         """
-        Test that one of `--input_file` and `--from_clipboard` is required.
+        Test that an input or `--rename_tabs_file` is required.
         """
         # Prepare inputs.
-        argv = ["--input_format", "tsv"]
+        argv = ["to_gsheet.py", "--input_format", "tsv"]
         parser = dshgotgs._parse()
-        # Run test and check output.
-        with self.assertRaises(SystemExit):
-            parser.parse_args(argv)
+        # Run test.
+        with (
+            mock.patch("sys.argv", argv),
+            self.assertRaises(AssertionError) as cm,
+        ):
+            dshgotgs._main(parser)
+        # Check outputs.
+        self.assertIn("--rename_tabs_file", str(cm.exception))
 
     def test6(self) -> None:
         """
@@ -962,6 +967,100 @@ class Test__main(hunitest.TestCase):
             dshgotgs._main(parser)
         # Check outputs.
         self.assertIn(expected, str(cm.exception))
+
+
+# #############################################################################
+# Test__main_tabs
+# #############################################################################
+
+
+class Test__main_tabs(hunitest.TestCase):
+    """
+    Test renaming and deleting tabs with `to_gsheet.py`.
+    """
+
+    def helper(self, options: List[str]) -> List[str]:
+        """
+        Run the script on a fake Google Sheet with the tabs `a` and `b`.
+
+        :param options: options to add to `--url`
+        :return: changes of the Google Sheet, in order
+        """
+        actions: List[str] = []
+
+        def _record(name: str) -> Any:
+            return mock.patch.object(
+                dshgotgs.hgodrapi,
+                name,
+                side_effect=lambda _, arg, **kwargs: actions.append(
+                    f"{name} {arg}"
+                ),
+            )
+
+        def _write(tab_name_to_df: Any, _: str, **kwargs: Any) -> None:
+            actions.append(f"write {list(tab_name_to_df)}")
+
+        url = "https://docs.google.com/spreadsheets/d/x"
+        argv = ["to_gsheet.py", "--url", url] + options
+        with (
+            mock.patch("sys.argv", argv),
+            mock.patch.object(dshgotgs.hdbg, "init_logger"),
+            mock.patch.object(dshgotgs.hgodrapi, "get_credentials"),
+            mock.patch.object(dshgotgs.hgodrapi, "print_info_about_google_url"),
+            mock.patch.object(
+                dshgotgs.hgodrapi,
+                "get_tabs_from_gsheet",
+                return_value=["a", "b"],
+            ),
+            mock.patch.object(
+                dshgotgs.hgodrapi, "to_gsheet_tabs", side_effect=_write
+            ),
+            _record("rename_tabs_in_gsheet"),
+            _record("delete_tab_from_gsheet"),
+            _record("reorder_tabs_in_gsheet"),
+        ):
+            dshgotgs._main(dshgotgs._parse())
+        return actions
+
+    def create_rename_file(self) -> str:
+        """
+        Create the file renaming the tab `a` to `new a`.
+        """
+        file_name = os.path.join(self.get_scratch_space(), "renames.csv")
+        hio.to_file(file_name, '"a","new a"\n')
+        return file_name
+
+    def test1(self) -> None:
+        """
+        Test only renaming the tabs.
+        """
+        # Run test.
+        actual = self.helper(["--rename_tabs_file", self.create_rename_file()])
+        # Check outputs.
+        self.assertEqual(actual, ["rename_tabs_in_gsheet [('a', 'new a')]"])
+
+    def test2(self) -> None:
+        """
+        Test renaming a tab, writing it, and deleting the other ones.
+        """
+        # Prepare inputs.
+        input_file = os.path.join(self.get_scratch_space(), "data.csv")
+        prefix = input_file[: -len(".csv")]
+        hio.to_file(f"{prefix}.0.new a.csv", "col\n1\n")
+        options = ["--input_file", input_file, "--tabname", "_ALL_"]
+        options += ["--rename_tabs_file", self.create_rename_file()]
+        options += ["--delete_other_tabs"]
+        # Prepare outputs.
+        expected = [
+            "rename_tabs_in_gsheet [('a', 'new a')]",
+            "write ['new a']",
+            "delete_tab_from_gsheet b",
+            "reorder_tabs_in_gsheet ['new a']",
+        ]
+        # Run test.
+        actual = self.helper(options)
+        # Check outputs.
+        self.assertEqual(actual, expected)
 
 
 # #############################################################################

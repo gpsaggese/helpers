@@ -12,7 +12,7 @@ import dataclasses
 import logging
 import re
 import time
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 # Keep try-except to avoid `ModuleNotFoundError` in CI/CD (HelpersTask #1183).
 try:
@@ -22,10 +22,14 @@ except ImportError:
     pass
 
 import helpers.hdbg as hdbg
+import helpers.hgoogle_drive_api as hgodrapi
 import helpers.hmarkdown_to_gdoc as hmatogdo
 import helpers.hprint as hprint
 
 _LOG = logging.getLogger(__name__)
+
+# ID of the tab of a new Google Doc.
+_FIRST_TAB_ID = "t.0"
 
 
 @dataclasses.dataclass
@@ -179,17 +183,181 @@ def add_tab(credentials: Any, doc_id: str, title: str) -> str:
     return tab_id
 
 
+def _get_tab_property_request(
+    tab_id: str, field: str, value: Any
+) -> Dict[str, Any]:
+    """
+    Build the request that changes one property of a tab.
+
+    :param tab_id: ID of the tab
+    :param field: name of the property, e.g., `title`
+    :param value: new value of the property
+    :return: request for the `batchUpdate` method
+    """
+    request = {
+        "updateDocumentTabProperties": {
+            "tabProperties": {"tabId": tab_id, field: value},
+            "fields": field,
+        }
+    }
+    return request
+
+
+def _has_first_tab(tabs: List[GdocTab]) -> bool:
+    """
+    Check whether a Google Doc still has its first default tab `t.0`.
+
+    Without it, the Docs API fails with HTTP 500 to change the properties of any
+    tab, e.g., to rename or move it. Adding, writing and deleting tabs work.
+
+    :param tabs: tabs of the document
+    """
+    return any(tab.tab_id == _FIRST_TAB_ID for tab in tabs)
+
+
 def rename_tab(credentials: Any, doc_id: str, tab_id: str, title: str) -> None:
     """
     Change the title of a tab.
     """
-    request = {
-        "updateDocumentTabProperties": {
-            "tabProperties": {"tabId": tab_id, "title": title},
-            "fields": "title",
-        }
-    }
+    request = _get_tab_property_request(tab_id, "title", title)
     _batch_update(credentials, doc_id, [request])
+
+
+def rename_tabs(
+    credentials: Any,
+    doc_id: str,
+    renames: List[Tuple[str, str]],
+    *,
+    dry_run: bool = False,
+) -> None:
+    """
+    Rename tabs of a Google Doc, keeping their IDs.
+
+    All the tabs are renamed with a single atomic request.
+
+    :param credentials: Google credentials object
+    :param doc_id: ID of the document
+    :param renames: `(old_name, new_name)` for each tab to rename, as in
+        `hgodrapi.get_tab_renames()`
+    :param dry_run: only report the renames
+    """
+    _LOG.debug(hprint.to_str("doc_id renames dry_run"))
+    tabs = get_tabs(credentials, doc_id)
+    title_to_tab_id = {tab.title: tab.tab_id for tab in tabs}
+    pending_renames = hgodrapi.get_tab_renames(
+        [tab.title for tab in tabs], renames
+    )
+    if pending_renames:
+        # Fail with a clear message, instead of the HTTP 500 of the API.
+        hdbg.dassert(
+            _has_first_tab(tabs),
+            "The Docs API can't rename the tabs of a Doc without its first tab "
+            "'%s': rename them in the web UI",
+            _FIRST_TAB_ID,
+        )
+    hgodrapi.log_tab_renames(pending_renames, dry_run=dry_run)
+    requests = [
+        _get_tab_property_request(title_to_tab_id[old_name], "title", new_name)
+        for old_name, new_name in pending_renames
+    ]
+    if requests and not dry_run:
+        _batch_update(credentials, doc_id, requests)
+
+
+def get_delete_tab_ids(tabs: List[GdocTab], titles: List[str]) -> List[str]:
+    """
+    Get the IDs of the tabs to delete to remove the tabs with some titles.
+
+    Deleting a tab deletes also its child tabs, so the function fails if a child
+    of a tab to delete is not in `titles`.
+
+    :param tabs: tabs of the document, as returned by `get_tabs()`
+    :param titles: titles of the tabs to delete
+    :return: IDs of the tabs to delete, without the children of these tabs
+    """
+    tab_ids = []
+    # Nesting level of the tab being deleted, while visiting its children.
+    deleted_level = -1
+    for tab in tabs:
+        if deleted_level >= 0 and tab.nesting_level > deleted_level:
+            hdbg.dassert_in(
+                tab.title,
+                titles,
+                "Can't keep the tab '%s', since its parent is deleted",
+                tab.title,
+            )
+            continue
+        deleted_level = -1
+        if tab.title in titles:
+            tab_ids.append(tab.tab_id)
+            deleted_level = tab.nesting_level
+    return tab_ids
+
+
+def delete_tabs(credentials: Any, doc_id: str, titles: List[str]) -> None:
+    """
+    Delete the tabs of a Google Doc with some titles.
+
+    All the tabs are deleted with a single atomic request.
+
+    :param credentials: Google credentials object
+    :param doc_id: ID of the document
+    :param titles: titles of the tabs to delete
+    """
+    _LOG.debug(hprint.to_str("doc_id titles"))
+    tabs = get_tabs(credentials, doc_id)
+    hdbg.dassert(
+        any(tab.title not in titles for tab in tabs),
+        "Can't delete all the tabs of a Google Doc",
+    )
+    tab_ids = get_delete_tab_ids(tabs, titles)
+    if tab_ids:
+        _LOG.warning("Deleting tabs: %s", titles)
+        if _FIRST_TAB_ID in tab_ids:
+            _LOG.warning(
+                "Deleting the first tab '%s': the API can't rename or move the "
+                "tabs of this Doc anymore",
+                _FIRST_TAB_ID,
+            )
+        requests = [{"deleteTab": {"tabId": tab_id}} for tab_id in tab_ids]
+        _batch_update(credentials, doc_id, requests)
+
+
+def reorder_tabs(credentials: Any, doc_id: str, titles: List[str]) -> None:
+    """
+    Set the order of the top-level tabs of a Google Doc.
+
+    :param credentials: Google credentials object
+    :param doc_id: ID of the document
+    :param titles: titles of the tabs, in the desired order
+        - The titles without a top-level tab are ignored
+        - The top-level tabs that are not in `titles` are placed after the others
+    """
+    _LOG.debug(hprint.to_str("doc_id titles"))
+    tabs = get_tabs(credentials, doc_id)
+    top_tabs = [tab for tab in tabs if tab.nesting_level == 0]
+    title_to_tab = {tab.title: tab for tab in top_tabs}
+    ordered_tabs = [
+        title_to_tab[title] for title in titles if title in title_to_tab
+    ]
+    # Don't change the document if the tabs are already in order.
+    if top_tabs[: len(ordered_tabs)] == ordered_tabs:
+        _LOG.debug("The tabs are already in order")
+    elif not _has_first_tab(tabs):
+        _LOG.warning(
+            "Not reordering the tabs, since the Docs API can't move the tabs of "
+            "a Doc without its first tab '%s': drag them in the web UI",
+            _FIRST_TAB_ID,
+        )
+    else:
+        _LOG.info("Reordering the tabs")
+        # The requests run in order, so each tab moves after the ones already
+        # in place.
+        requests = [
+            _get_tab_property_request(tab.tab_id, "index", idx)
+            for idx, tab in enumerate(ordered_tabs)
+        ]
+        _batch_update(credentials, doc_id, requests)
 
 
 def _get_clear_requests(tab_id: str, end_index: int) -> List[Dict[str, Any]]:

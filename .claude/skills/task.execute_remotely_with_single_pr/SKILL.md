@@ -50,6 +50,8 @@ argument-hint: "<FILE>|<ISSUE_NUM>|<ISSUE_URL> [--only_plan]"
   and merging is the user's decision
 - Keep one PR per task: several commits on that PR are fine, but never open a second
   issue/branch/PR for a dispatched task
+- Do not add a `Generated with [Claude Code]` line to a PR description, and tell
+  Claude on GitHub not to add it either
 
 # Workflow
 
@@ -97,7 +99,7 @@ argument-hint: "<FILE>|<ISSUE_NUM>|<ISSUE_URL> [--only_plan]"
   `helpers_root/.github/workflows/claude.yml` picks it up
 
   ```bash
-  > gh pr comment <PR_NUM> --body "Assigned to @claude"
+  > gh pr comment <PR_NUM> --body "Assigned to @claude. Do not add a 'Generated with Claude Code' line to the PR description"
   ```
 
 ## Monitor Each Remote Run

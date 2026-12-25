@@ -17,7 +17,7 @@ Load a CSV, TSV, or the tables of a markdown file to a Google Sheets document.
 Input:
 - --input_file reads the data from a file and --from_clipboard reads it from the
   system clipboard (with `pbpaste` on macOS, `xclip` or `xsel` on Linux). Exactly
-  one of them is required
+  one of them is required, except with only --rename_tabs_file
 - --input_format is the format of the data:
   - `csv` (default): comma-separated values
   - `tsv`: tab-separated values, e.g., the cells copied from a Google Sheet or
@@ -628,11 +628,11 @@ def _write_all_tabs(
     existing_tabs: List[str],
     *,
     is_tmp_gsheet: bool,
-    overwrite: bool,
     freeze_header: bool,
     bold_header: bool,
     cell_style: str,
     credentials: Any,
+    delete_other_tabs: bool = False,
 ) -> None:
     """
     Write each DataFrame to the tab with the same name in a Google Sheet.
@@ -644,26 +644,17 @@ def _write_all_tabs(
     :param is_tmp_gsheet: whether the Google Sheet is a new temporary one
         - Its tabs become exactly the passed tabs, in order: the script deletes
           the empty first tab, if no tab uses its name, and orders the tabs
-    :param overwrite: whether to overwrite the tabs that already exist
     :param freeze_header: whether to freeze the header row of each tab
     :param bold_header: whether to make the header row bold in each tab
     :param cell_style: style of the cells, as in `hgodrapi.to_gsheet()`
     :param credentials: Google credentials object
+    :param delete_other_tabs: whether to delete the tabs that are not passed and
+        order the other tabs
     """
-    _LOG.debug(hprint.to_str("url existing_tabs is_tmp_gsheet overwrite"))
+    _LOG.debug(
+        hprint.to_str("url existing_tabs is_tmp_gsheet delete_other_tabs")
+    )
     tab_names = list(tab_name_to_df.keys())
-    # Fail early, before writing any tab. A new temporary Google Sheet has
-    # nothing to lose, so its first tab can always be written.
-    if not (overwrite or is_tmp_gsheet):
-        existing_tabs_to_write = [
-            tab_name for tab_name in tab_names if tab_name in existing_tabs
-        ]
-        hdbg.dassert_eq(
-            existing_tabs_to_write,
-            [],
-            "Tabs already exist in the Google Sheet: use --overwrite to replace "
-            "them",
-        )
     for tab_name, df in tab_name_to_df.items():
         _LOG.info(
             "Writing %d rows and %d columns to tab '%s' in Google Sheet",
@@ -681,14 +672,16 @@ def _write_all_tabs(
         cell_style=cell_style,
         credentials=credentials,
     )
-    # Make the tabs of the new Google Sheet match the passed tabs.
-    if is_tmp_gsheet:
+    # Make the tabs of the Google Sheet match the passed tabs. A new temporary
+    # one has only the empty default tab to delete.
+    if is_tmp_gsheet or delete_other_tabs:
         with htimer.TimedScope(logging.INFO, "Cleaning up the tabs"):
-            default_tab = existing_tabs[0]
-            if default_tab not in tab_names:
-                hgodrapi.delete_tab_from_gsheet(
-                    url, default_tab, credentials=credentials
-                )
+            for other_tab in existing_tabs:
+                if other_tab not in tab_names:
+                    _LOG.warning("Deleting tab '%s'", other_tab)
+                    hgodrapi.delete_tab_from_gsheet(
+                        url, other_tab, credentials=credentials
+                    )
             hgodrapi.reorder_tabs_in_gsheet(
                 url, tab_names, credentials=credentials
             )
@@ -702,7 +695,7 @@ def _parse() -> argparse.ArgumentParser:
         description=__doc__,
         formatter_class=hparser.CustomHelpFormatter,
     )
-    input_group = parser.add_mutually_exclusive_group(required=True)
+    input_group = parser.add_mutually_exclusive_group()
     input_group.add_argument(
         "--input_file",
         action="store",
@@ -779,6 +772,7 @@ def _parse() -> argparse.ArgumentParser:
         "wrapped in multiple lines (wrap), or spilled over the empty neighbor "
         "cells (overflow)",
     )
+    hgodrapi.add_tab_management_args(parser)
     hgodrapi.add_google_auth_arg(parser)
     hparser.add_verbosity_arg(parser)
     return parser
@@ -811,11 +805,25 @@ def _main(parser: argparse.ArgumentParser) -> None:
         args.input_format,
         _ALL_TABS,
     )
+    has_input = bool(args.input_file) or args.from_clipboard
+    hdbg.dassert(
+        has_input or args.rename_tabs_file,
+        "Specify --input_file, --from_clipboard, or --rename_tabs_file",
+    )
+    hgodrapi.check_tab_management_args(args)
+    if not has_input:
+        hdbg.dassert(
+            not args.tabname and not args.use_gid and not args.delete_other_tabs,
+            "--tabname, --use_gid, and --delete_other_tabs require an input",
+        )
     # Read the input, before using the Google Sheet, so that a wrong input does
     # not leave a new temporary Google Sheet behind.
+    renames = hgodrapi.read_tab_rename_file(args.rename_tabs_file)
     tab_name_to_df: Dict[str, pd.DataFrame] = {}
     df = pd.DataFrame()
-    if write_all_tabs:
+    if not has_input:
+        pass
+    elif write_all_tabs:
         with htimer.TimedScope(logging.INFO, "Reading the CSV files"):
             tab_name_to_df = _read_all_tab_files(args.input_file)
     else:
@@ -839,6 +847,12 @@ def _main(parser: argparse.ArgumentParser) -> None:
             df = _text_to_df(text, args.input_format)
         if not write_all_tabs:
             _LOG.info("Loaded %d rows and %d columns", len(df), len(df.columns))
+    hdbg.dassert_imply(
+        args.delete_other_tabs,
+        write_all_tabs,
+        "--delete_other_tabs requires --tabname %s or many markdown tables",
+        _ALL_TABS,
+    )
     # Without a URL, create a new temporary Google Sheet.
     url = args.url
     is_tmp_gsheet = url == ""
@@ -860,23 +874,11 @@ def _main(parser: argparse.ArgumentParser) -> None:
         existing_tabs = hgodrapi.get_tabs_from_gsheet(
             url, credentials=credentials
         )
-    if write_all_tabs:
-        # Write one tab for each CSV file or markdown table.
-        with htimer.TimedScope(logging.INFO, "Writing all the tabs"):
-            _write_all_tabs(
-                tab_name_to_df,
-                url,
-                existing_tabs,
-                is_tmp_gsheet=is_tmp_gsheet,
-                overwrite=args.overwrite,
-                freeze_header=args.freeze_header,
-                bold_header=args.bold_header,
-                cell_style=args.cell_style,
-                credentials=credentials,
-            )
-        # Open the first tab, if requested.
-        tab_name = next(iter(tab_name_to_df))
-    else:
+    # Check the writes against the renamed tabs, before changing the document.
+    existing_tabs = hgodrapi.apply_tab_renames(existing_tabs, renames)
+    # Find the tab to write, when writing one tab.
+    tab_name = ""
+    if has_input and not write_all_tabs:
         # Determine tab name: if --use_gid is provided, extract from URL.
         tab_name = args.tabname
         if args.use_gid:
@@ -896,21 +898,43 @@ def _main(parser: argparse.ArgumentParser) -> None:
                 tab_name,
                 gid,
             )
+            # The tab of the gid may be renamed below.
+            tab_name = dict(renames).get(tab_name, tab_name)
         elif tab_name == "":
             if is_tmp_gsheet:
                 # Use the empty first tab of the new Google Sheet.
                 tab_name = existing_tabs[0]
             else:
                 tab_name = "new_data"
-        # Check if the tab already exists. A new temporary Google Sheet has
-        # nothing to lose, so its first tab can always be written.
-        overwrite = args.overwrite or is_tmp_gsheet
-        tab_exists = tab_name in existing_tabs
-        hdbg.dassert_imply(
-            tab_exists,
-            overwrite,
-            f"Tab '{tab_name}' already exists in the Google Sheet. Use --overwrite to replace it.",
+    # Fail before changing the Google Sheet if a tab can't be written. A new
+    # temporary one has nothing to lose.
+    if not (args.overwrite or args.delete_other_tabs or is_tmp_gsheet):
+        tab_names = list(tab_name_to_df) if write_all_tabs else [tab_name]
+        hdbg.dassert_eq(
+            [name for name in tab_names if name in existing_tabs],
+            [],
+            "Tabs already exist in the Google Sheet: use --overwrite to replace "
+            "them",
         )
+    if renames:
+        hgodrapi.rename_tabs_in_gsheet(url, renames, credentials=credentials)
+    if write_all_tabs:
+        # Write one tab for each CSV file or markdown table.
+        with htimer.TimedScope(logging.INFO, "Writing all the tabs"):
+            _write_all_tabs(
+                tab_name_to_df,
+                url,
+                existing_tabs,
+                is_tmp_gsheet=is_tmp_gsheet,
+                freeze_header=args.freeze_header,
+                bold_header=args.bold_header,
+                cell_style=args.cell_style,
+                credentials=credentials,
+                delete_other_tabs=args.delete_other_tabs,
+            )
+        # Open the first tab, if requested.
+        tab_name = next(iter(tab_name_to_df))
+    elif has_input:
         # Write data to Google Sheet.
         _write_tab(
             df,
@@ -921,12 +945,15 @@ def _main(parser: argparse.ArgumentParser) -> None:
             cell_style=args.cell_style,
             credentials=credentials,
         )
-    _LOG.info("Successfully wrote data to Google Sheet")
+    if has_input:
+        _LOG.info("Successfully wrote data to Google Sheet")
     _LOG.info("Total time: %s", htimer.stop_timer(total_timer))
     if args.open:
-        tab_url = hgodrapi.get_gsheet_tab_url(
-            url, tab_name, credentials=credentials
-        )
+        tab_url = url
+        if tab_name:
+            tab_url = hgodrapi.get_gsheet_tab_url(
+                url, tab_name, credentials=credentials
+            )
         _LOG.info("Opening '%s' in the browser", tab_url)
         webbrowser.open(tab_url)
 

@@ -1,4 +1,5 @@
 import os
+import shlex
 import unittest.mock as umock
 
 import helpers.hio as hio
@@ -112,3 +113,36 @@ class Test__merge_files(hunitest.TestCase):
             )
         # Check outputs.
         mock_system.assert_called_once_with(expected)
+
+
+# #############################################################################
+# Test_build_cmd
+# #############################################################################
+
+
+class Test_build_cmd(hunitest.TestCase):
+    """
+    Test `sync_utils.build_cmd()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test a URL and a file with characters special for the shell.
+        """
+        # Prepare inputs.
+        url = "https://docs.google.com/document/d/abc/edit?tab=t.1&x=2"
+        # Prepare outputs.
+        expected = ["to_gdoc.py", "--url", url, "--tabname", "_ALL_"]
+        expected += ["--input_file", "my doc.md", "--overwrite"]
+        expected += ["--google_auth", "oauth", "-v", "INFO"]
+        # Run test.
+        with umock.patch.object(
+            dshgosyut.hgit,
+            "find_file_in_git_tree",
+            side_effect=lambda name: name,
+        ):
+            cmd = dshgosyut.build_cmd(
+                "to_gdoc.py", url, "--input_file", "my doc.md", "oauth", "INFO"
+            )
+        # Check outputs.
+        self.assertEqual(shlex.split(cmd), expected)

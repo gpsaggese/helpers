@@ -22,47 +22,6 @@ _URL = "https://docs.google.com/document/d/abc/edit"
 
 
 # #############################################################################
-# Test__build_cmd
-# #############################################################################
-
-
-class Test__build_cmd(hunitest.TestCase):
-    """
-    Test `sync_gdoc._build_cmd()`.
-    """
-
-    def test1(self) -> None:
-        """
-        Test a URL and a file with characters special for the shell.
-        """
-        # Prepare inputs.
-        url = f"{_URL}?tab=t.1&x=2"
-        # Prepare outputs.
-        expected = [
-            "to_gdoc.py",
-            "--url",
-            url,
-            "--tabname",
-            "_ALL_",
-            "--input_file",
-            "my doc.md",
-            "--overwrite",
-            "--google_auth",
-            "oauth",
-            "-v",
-            "INFO",
-        ]
-        # Run test.
-        cmd = dshgosygd._build_cmd(
-            "to_gdoc.py", url, "--input_file", "my doc.md", "oauth", "INFO"
-        )
-        actual = shlex.split(cmd)
-        actual[0] = os.path.basename(actual[0])
-        # Check outputs.
-        self.assertEqual(actual, expected)
-
-
-# #############################################################################
 # Test__get_tab_name
 # #############################################################################
 
@@ -132,6 +91,9 @@ class Test__sync(hunitest.TestCase):
         accept: str = "",
         download_mode: str = "all_at_once",
         tab_name: str = "_ALL_",
+        renames: str = "",
+        delete_other_tabs: bool = False,
+        dry_run: bool = False,
     ) -> Tuple[List[str], Dict[str, str]]:
         """
         Sync some local files with a fake Google Doc.
@@ -144,6 +106,9 @@ class Test__sync(hunitest.TestCase):
         :param accept: value of `--accept`
         :param download_mode: value of `--download_mode`
         :param tab_name: value of `--tabname`
+        :param renames: content of the file of `--rename_tabs_file`
+        :param delete_other_tabs: value of `--delete_other_tabs`
+        :param dry_run: value of `--dry_run`
         :return: external actions that were run, in order, and the map from the
             tab name to the uploaded content
         """
@@ -186,6 +151,36 @@ class Test__sync(hunitest.TestCase):
                 hio.to_file(args[1], saved_text)
             return 0
 
+        def _rename(
+            _: None,
+            __: str,
+            tab_renames: List[Tuple[str, str]],
+            *,
+            dry_run: bool,
+        ) -> None:
+            actions.append(f"rename {tab_renames}")
+            if not dry_run:
+                new_names = dict(tab_renames)
+                remote_tabs[:] = [
+                    (new_names.get(name, name), text)
+                    for name, text in remote_tabs
+                ]
+
+        def _record(name: str) -> umock.Mock:
+            return umock.patch.object(
+                dshgosygd.hgodoapi,
+                f"{name}_tabs",
+                side_effect=lambda _, __, titles: actions.append(
+                    f"{name} {titles}"
+                ),
+            )
+
+        rename_tabs_file = ""
+        if renames:
+            rename_tabs_file = os.path.join(
+                self.get_scratch_space(), "renames.csv"
+            )
+            hio.to_file(rename_tabs_file, renames)
         time1 = datetime.datetime(2026, 1, 1, tzinfo=datetime.UTC)
         with (
             umock.patch.object(
@@ -199,10 +194,15 @@ class Test__sync(hunitest.TestCase):
             ),
             umock.patch.object(dshgosyut.os, "system", side_effect=_vimdiff),
             umock.patch.object(
-                dshgosygd.hgit,
+                dshgosyut.hgit,
                 "find_file_in_git_tree",
                 side_effect=lambda name: name,
             ),
+            umock.patch.object(
+                dshgosygd.hgodoapi, "rename_tabs", side_effect=_rename
+            ),
+            _record("delete"),
+            _record("reorder"),
         ):
             dshgosygd._sync(
                 None,
@@ -212,10 +212,12 @@ class Test__sync(hunitest.TestCase):
                 actions=dshgosyut.ACTIONS,
                 accept=accept,
                 no_confirm=False,
-                dry_run=False,
+                dry_run=dry_run,
                 google_auth="auto",
                 log_level="INFO",
                 download_mode=download_mode,
+                rename_tabs_file=rename_tabs_file,
+                delete_other_tabs=delete_other_tabs,
             )
         return actions, uploaded
 
@@ -282,6 +284,81 @@ class Test__sync(hunitest.TestCase):
             self.helper([], [("A", "a\n"), ("a", "b\n")])
         self.assertIn("same name", str(cm.exception))
 
+    def test6(self) -> None:
+        """
+        Test that the tabs and the local files are renamed before the sync.
+        """
+        # Prepare inputs.
+        local_tabs = [("Old", "a\n")]
+        remote_tabs = [("Old", "a\n")]
+        # Run test.
+        actions, _ = self.helper(local_tabs, remote_tabs, renames='"Old","New"')
+        # Check outputs.
+        self.assertEqual(actions, ["rename [('Old', 'New')]", "from_gdoc.py"])
+        self.assertEqual(self.get_local_files(), {"0.New": "a\n"})
+
+    def test7(self) -> None:
+        """
+        Test that a dry run renames nothing and matches the renamed tabs.
+        """
+        # Prepare inputs.
+        local_tabs = [("Old", "a\n")]
+        remote_tabs = [("Old", "a\n")]
+        # Run test.
+        actions, _ = self.helper(
+            local_tabs,
+            remote_tabs,
+            renames='"Old","New"',
+            delete_other_tabs=True,
+            dry_run=True,
+        )
+        # Check outputs.
+        self.assertEqual(actions, ["rename [('Old', 'New')]", "from_gdoc.py"])
+        self.assertEqual(self.get_local_files(), {"0.Old": "a\n"})
+
+    def test8(self) -> None:
+        """
+        Test that the tabs without a local file are deleted, after writing the
+        other ones, and the tabs are ordered as the local files.
+        """
+        # Prepare inputs.
+        local_tabs = [("B", "new\n"), ("A", "a\n")]
+        remote_tabs = [("A", "a\n"), ("Extra", "")]
+        # Prepare outputs.
+        expected = [
+            "from_gdoc.py",
+            "to_gdoc.py",
+            "reorder ['B', 'A']",
+            "delete ['Extra']",
+        ]
+        # Run test.
+        actions, uploaded = self.helper(
+            local_tabs, remote_tabs, answer=True, delete_other_tabs=True
+        )
+        # Check outputs.
+        self.assertEqual(actions, expected)
+        self.assertEqual(uploaded, {"B": "new\n"})
+
+    def test9(self) -> None:
+        """
+        Test that a tab is not deleted without confirmation.
+        """
+        # Prepare inputs.
+        local_tabs = [("A", "a\n")]
+        remote_tabs = [("A", "a\n"), ("Extra", "x\n")]
+        # Run test.
+        actions, _ = self.helper(local_tabs, remote_tabs, delete_other_tabs=True)
+        # Check outputs.
+        self.assertEqual(actions, ["from_gdoc.py", "reorder ['A']"])
+
+    def test10(self) -> None:
+        """
+        Test that no tab is deleted without local files.
+        """
+        with self.assertRaises(AssertionError) as cm:
+            self.helper([], [("A", "a\n")], delete_other_tabs=True)
+        self.assertIn("No tab files found", str(cm.exception))
+
 
 # #############################################################################
 # Test__main
@@ -330,3 +407,19 @@ class Test__main(hunitest.TestCase):
         Test that the whole doc can't be synced.
         """
         self.helper(["--tabname", "_WHOLE_"], "whole doc")
+
+    def test4(self) -> None:
+        """
+        Test that the renames need all the tabs.
+        """
+        self.helper(
+            ["--tabname", "A", "--rename_tabs_file", "a.csv"],
+            "require --tabname _ALL_",
+        )
+
+    def test5(self) -> None:
+        """
+        Test that the renames can't be followed by an old download.
+        """
+        options = ["--tabname", "_ALL_", "--rename_tabs_file", "a.csv"]
+        self.helper(options + ["--action", "upload"], "--action download")

@@ -180,17 +180,56 @@ class Test__fetch_master(hunitest.TestCase):
         """
         Test that a fetch failure other than non-fast-forward is reported.
         """
-        # Prepare inputs: git refuses to fetch into the current branch.
+        # Prepare inputs: the remote can't be reached.
+        master_in_other_worktree = False
+        clone_dir, feature_dir = _create_repos(
+            self, master_in_other_worktree=master_in_other_worktree
+        )
+        _git(clone_dir, "remote set-url origin /does/not/exist")
+        submodules = False
+        # Run test.
+        with hsystem.cd(feature_dir), self.assertRaises(AssertionError) as cm:
+            dsggimema._fetch_master(submodules, dry_run=False)
+        # Check outputs.
+        self.assertIn(
+            "does not appear to be a git repository", str(cm.exception)
+        )
+
+    def test5(self) -> None:
+        """
+        Test that `origin/master` is merged when `master` is checked out here.
+        """
+        # Prepare inputs: in this setup the clone has `master` checked out.
         master_in_other_worktree = True
         clone_dir, _ = _create_repos(
             self, master_in_other_worktree=master_in_other_worktree
         )
         submodules = False
         # Run test.
-        with hsystem.cd(clone_dir), self.assertRaises(AssertionError) as cm:
+        with hsystem.cd(clone_dir):
+            actual = dsggimema._fetch_master(submodules, dry_run=False)
+        # Check outputs.
+        expected = "origin/master"
+        self.assert_equal(actual, expected)
+
+    def test6(self) -> None:
+        """
+        Test that an empty commit on a checked out `master` is dropped.
+        """
+        # Prepare inputs.
+        master_in_other_worktree = True
+        clone_dir, _ = _create_repos(
+            self, master_in_other_worktree=master_in_other_worktree
+        )
+        _git(clone_dir, "commit --allow-empty -m 'Empty'")
+        submodules = False
+        # Run test.
+        with hsystem.cd(clone_dir):
             dsggimema._fetch_master(submodules, dry_run=False)
         # Check outputs.
-        self.assertIn("refusing to fetch into branch", str(cm.exception))
+        actual = _git(clone_dir, "rev-parse master")
+        expected = _git(clone_dir, "rev-parse origin/master")
+        self.assert_equal(actual, expected)
 
 
 # #############################################################################
@@ -200,7 +239,7 @@ class Test__fetch_master(hunitest.TestCase):
 
 class Test__git_merge_master(hunitest.TestCase):
     """
-    Test `_git_merge_master()` with `master` checked out in another worktree.
+    Test `_git_merge_master()` with `master` checked out.
     """
 
     def helper(self, dry_run: bool, expected_ref: str) -> None:
@@ -249,3 +288,22 @@ class Test__git_merge_master(hunitest.TestCase):
         expected_ref = "old_feature"
         # Run test.
         self.helper(dry_run, expected_ref)
+
+    def test3(self) -> None:
+        """
+        Test that nothing is committed or pushed when on `master`.
+        """
+        # Prepare inputs: the untracked file must not be committed.
+        master_in_other_worktree = True
+        clone_dir, _ = _create_repos(
+            self, master_in_other_worktree=master_in_other_worktree
+        )
+        hio.to_file(os.path.join(clone_dir, "untracked.txt"), "untracked")
+        auto_merge = True
+        # Run test.
+        with hsystem.cd(clone_dir):
+            dsggimema._git_merge_master(auto_merge=auto_merge)
+        # Check outputs.
+        actual = _git(clone_dir, "rev-parse HEAD")
+        expected = _git(clone_dir, "rev-parse origin/master")
+        self.assert_equal(actual, expected)
