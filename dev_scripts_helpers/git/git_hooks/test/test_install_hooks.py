@@ -1,5 +1,10 @@
 import logging
 import os
+import shutil
+import subprocess
+import sys
+import unittest.mock as umock
+from typing import Dict
 
 import pytest
 
@@ -9,6 +14,7 @@ import helpers.hserver as hserver
 import helpers.hsystem as hsystem
 import helpers.hunit_test as hunitest
 
+import dev_scripts_helpers.git.git_hooks.install_hooks as dsgghinho
 import dev_scripts_helpers.git.git_hooks.utils as dsgghout  # pylint: disable=no-name-in-module
 
 _LOG = logging.getLogger(__name__)
@@ -242,6 +248,41 @@ class Test_git_hooks_utils1(hunitest.TestCase):
         expected = hprint.dedent(expected)
         self.assert_equal(actual, expected)
 
+    def test_find_ruff1(self) -> None:
+        """
+        Test `_find_ruff()` picks the `ruff` next to `sys.executable`.
+        """
+        # Prepare inputs.
+        bin_dir = os.path.join(self.get_scratch_space(), "bin")
+        ruff_path = os.path.join(bin_dir, "ruff")
+        hio.to_file(ruff_path, "#!/bin/sh\n")
+        os.chmod(ruff_path, 0o755)
+        python_path = os.path.join(bin_dir, "python")
+        # Run test.
+        with umock.patch.object(sys, "executable", python_path):
+            actual = dsgghout._find_ruff()
+        # Check outputs.
+        self.assertEqual(actual, ruff_path)
+
+    def test_check_ruff_format3(self) -> None:
+        """
+        Test `check_ruff_format()` fails when no `ruff` is reachable.
+        """
+        # Prepare inputs.
+        scratch_dir = self.get_scratch_space()
+        python_path = os.path.join(scratch_dir, "no_venv", "python")
+        file_name = os.path.join(scratch_dir, "good_format.py")
+        hio.to_file(file_name, "x = 1\n")
+        abort_on_error = True
+        # Run test and check output.
+        with (
+            umock.patch.object(sys, "executable", python_path),
+            umock.patch.dict(os.environ, {"PATH": scratch_dir}),
+        ):
+            self.assertIsNone(dsgghout._find_ruff())
+            with self.assertRaises(SystemExit):
+                dsgghout.check_ruff_format(abort_on_error, [file_name])
+
     def _helper(self, txt: str, decaesarify: bool, expected: bool) -> None:
         _LOG.debug(hprint.to_str("txt decaesarify expected"))
         regex = dsgghout._get_regex(decaesarify)
@@ -251,3 +292,146 @@ class Test_git_hooks_utils1(hunitest.TestCase):
             val = m.group(1)
             _LOG.debug("  -> val=%s", val)
         self.assertEqual(bool(m), expected)
+
+
+# #############################################################################
+# Test_install_hook1
+# #############################################################################
+
+
+# A stub hook that records that `git commit` ran it.
+_STUB_HOOK = """#!/bin/sh
+touch "$(git rev-parse --show-toplevel)/hook_ran.txt"
+"""
+_HOOK_SUBPATH = "dev_scripts_helpers/git/git_hooks/pre-commit.py"
+
+
+class Test_install_hook1(hunitest.TestCase):
+    """
+    Test that the hook links are relative and survive a move of the repo.
+    """
+
+    def test1(self) -> None:
+        """
+        Test a hook installed in `.git/hooks` of a repo.
+        """
+        # Prepare inputs.
+        scratch_dir = self.get_scratch_space()
+        repo_dir = os.path.join(scratch_dir, "src", "repo")
+        self._create_repo_with_stub_hook(repo_dir)
+        hooks_dir = self._get_hooks_dir(repo_dir)
+        # Run test.
+        target_file = os.path.join(hooks_dir, "pre-commit")
+        dsgghinho._install_hook(
+            os.path.join(repo_dir, _HOOK_SUBPATH), target_file
+        )
+        # Check outputs.
+        actual = os.readlink(target_file)
+        expected = "../../" + _HOOK_SUBPATH
+        self.assertEqual(actual, expected)
+        # Move the repo and check that `git commit` still runs the hook.
+        moved_dir = os.path.join(scratch_dir, "moved", "repo")
+        self._move_and_check_commit_runs_hook(repo_dir, moved_dir, moved_dir)
+
+    def test2(self) -> None:
+        """
+        Test a hook installed in `.git/modules/helpers_root/hooks` of a repo
+        that includes `helpers_root` as a submodule.
+        """
+        # Prepare inputs.
+        scratch_dir = self.get_scratch_space()
+        helpers_dir = os.path.join(scratch_dir, "src", "helpers")
+        self._create_repo_with_stub_hook(helpers_dir)
+        outer_dir = os.path.join(scratch_dir, "src", "outer")
+        os.makedirs(outer_dir)
+        self._git(outer_dir, "init -q")
+        self._git(
+            outer_dir,
+            f"-c protocol.file.allow=always submodule add -q {helpers_dir}"
+            " helpers_root",
+        )
+        self._git(outer_dir, "commit -q -m add_submodule")
+        submodule_dir = os.path.join(outer_dir, "helpers_root")
+        hooks_dir = self._get_hooks_dir(submodule_dir)
+        # Run test.
+        target_file = os.path.join(hooks_dir, "pre-commit")
+        dsgghinho._install_hook(
+            os.path.join(submodule_dir, _HOOK_SUBPATH), target_file
+        )
+        # Check outputs.
+        self.assertTrue(
+            os.path.realpath(hooks_dir).endswith(
+                ".git/modules/helpers_root/hooks"
+            )
+        )
+        actual = os.readlink(target_file)
+        expected = "../../../../helpers_root/" + _HOOK_SUBPATH
+        self.assertEqual(actual, expected)
+        # Move the outer repo and check that a commit in the submodule still
+        # runs the hook.
+        moved_dir = os.path.join(scratch_dir, "moved", "outer")
+        self._move_and_check_commit_runs_hook(
+            outer_dir, moved_dir, os.path.join(moved_dir, "helpers_root")
+        )
+
+    def _get_env(self) -> Dict[str, str]:
+        """
+        Get an env that isolates `git` from the user's and system configs.
+        """
+        env = dict(os.environ)
+        env["HOME"] = self.get_scratch_space()
+        env["GIT_CONFIG_NOSYSTEM"] = "1"
+        env["GIT_CONFIG_GLOBAL"] = os.devnull
+        env["GIT_AUTHOR_NAME"] = "test"
+        env["GIT_AUTHOR_EMAIL"] = "test@example.com"
+        env["GIT_COMMITTER_NAME"] = "test"
+        env["GIT_COMMITTER_EMAIL"] = "test@example.com"
+        return env
+
+    def _git(self, repo_dir: str, args: str) -> str:
+        """
+        Run `git <args>` in `repo_dir` and return its stdout.
+        """
+        result = subprocess.run(
+            f"git {args}",
+            shell=True,
+            cwd=repo_dir,
+            env=self._get_env(),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return result.stdout.strip()
+
+    def _create_repo_with_stub_hook(self, repo_dir: str) -> None:
+        """
+        Create a Git repo with a committed stub `pre-commit.py`.
+        """
+        os.makedirs(repo_dir)
+        self._git(repo_dir, "init -q")
+        hook_file = os.path.join(repo_dir, _HOOK_SUBPATH)
+        hio.to_file(hook_file, _STUB_HOOK)
+        self._git(repo_dir, "add .")
+        self._git(repo_dir, "commit -q --no-verify -m add_hook")
+
+    def _get_hooks_dir(self, repo_dir: str) -> str:
+        """
+        Get the absolute path of the hooks dir of a repo.
+        """
+        hooks_dir = self._git(repo_dir, "rev-parse --git-path hooks")
+        hooks_dir = os.path.join(repo_dir, hooks_dir)
+        os.makedirs(hooks_dir, exist_ok=True)
+        return hooks_dir
+
+    def _move_and_check_commit_runs_hook(
+        self, src_dir: str, dst_dir: str, commit_dir: str
+    ) -> None:
+        """
+        Move `src_dir` to `dst_dir`, commit in `commit_dir`, and check that the
+        hook ran.
+        """
+        os.makedirs(os.path.dirname(dst_dir))
+        shutil.move(src_dir, dst_dir)
+        self._git(commit_dir, "commit -q --allow-empty -m after_move")
+        marker_file = os.path.join(commit_dir, "hook_ran.txt")
+        self.assertTrue(os.path.exists(marker_file))
