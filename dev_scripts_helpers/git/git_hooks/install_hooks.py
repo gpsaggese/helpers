@@ -37,6 +37,50 @@ _GIT_PHASE_HOOKS = ["pre-commit", "commit-msg"]
 # _GIT_PHASE_HOOKS = ["pre-commit"]
 
 
+def _get_link_target(hook_file: str, target_dir: str) -> str:
+    """
+    Get the relative path to link a hook in `target_dir` to `hook_file`.
+
+    A relative link resolves the same on the host and in the container, where
+    the repo is mounted on another path (e.g., `/app`), and survives a move of
+    the repo.
+
+    E.g., `../../dev_scripts_helpers/git/git_hooks/pre-commit.py` from
+    `.git/hooks`.
+
+    :param hook_file: path to the hook script in the repo
+    :param target_dir: dir with the Git hooks (e.g., `.git/hooks`)
+    :return: path to `hook_file` relative to `target_dir`
+    """
+    # Resolve the symlinks of both paths, so that the relative path is
+    # computed between the real dirs (e.g., `/tmp` -> `/private/tmp` on macOS).
+    link_target = os.path.relpath(
+        os.path.realpath(hook_file), start=os.path.realpath(target_dir)
+    )
+    return link_target
+
+
+def _install_hook(hook_file: str, target_file: str) -> None:
+    """
+    Link `target_file` in the Git hooks dir to `hook_file` with a relative link.
+
+    :param hook_file: path to the hook script in the repo
+    :param target_file: path of the hook in the Git hooks dir (e.g.,
+        `.git/hooks/pre-commit`)
+    """
+    hook_file = os.path.abspath(hook_file)
+    hdbg.dassert_file_exists(hook_file)
+    target_dir = os.path.dirname(os.path.abspath(target_file))
+    link_target = _get_link_target(hook_file, target_dir)
+    _LOG.info("Creating %s -> %s", target_file, link_target)
+    # Create a relative link, replacing any existing one.
+    cmd = f"ln -sf {link_target} {target_file}"
+    hsystem.system(cmd, log_level=logging.DEBUG)
+    # Make the script executable.
+    cmd = f"chmod +x {hook_file}"
+    hsystem.system(cmd, log_level=logging.DEBUG)
+
+
 def _main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__,
@@ -49,7 +93,6 @@ def _main() -> None:
         action="store",
     )
     hparser.add_verbosity_arg(parser)
-    #
     args = parser.parse_args()
     hdbg.init_logger(verbosity=args.log_level)
     # Get the dir with the Git hooks to install.
@@ -69,7 +112,6 @@ def _main() -> None:
     _ = rc
     _LOG.info("target_dir=%s", target_dir)
     hdbg.dassert_dir_exists(target_dir)
-    #
     if args.action == "install":
         _LOG.info("Installing hooks into '%s'", target_dir)
     elif args.action == "remove":
@@ -78,10 +120,16 @@ def _main() -> None:
         _LOG.info("Checking status of hooks in the repo '%s'", src_dir)
         cmd = f"ls -l {src_dir}"
         hsystem.system(cmd, suppress_output=False, log_level=logging.DEBUG)
-        #
         _LOG.info("Checking status of hooks in '%s'", target_dir)
-        cmd = f"ls -l {target_dir}"
-        hsystem.system(cmd, suppress_output=False, log_level=logging.DEBUG)
+        for hook in _GIT_PHASE_HOOKS:
+            target_file = os.path.join(target_dir, hook)
+            if os.path.islink(target_file):
+                link_target = os.readlink(target_file)
+                # A relative link is resolved from the dir of the link.
+                exists = os.path.exists(target_file)
+                print(f"{target_file} -> {link_target} (target exists={exists})")
+            else:
+                print(f"{target_file}: not a link")
         sys.exit(0)
     else:
         hdbg.dfatal(f"Invalid action='{args.action}'")
@@ -93,20 +141,11 @@ def _main() -> None:
         if args.action == "install":
             # The name of the script hook is the same as the hook phase.
             hook_file = os.path.join(src_dir, hook) + ".py"
-            hook_file = os.path.abspath(hook_file)
-            hdbg.dassert_file_exists(hook_file)
-            _LOG.info("Creating %s -> %s", hook_file, target_file)
-            # Create link.
-            cmd = f"ln -sf {hook_file} {target_file}"
-            hsystem.system(cmd, log_level=logging.DEBUG)
-            # Make the scripts executable.
-            cmd = f"chmod +x {hook_file}"
-            hsystem.system(cmd, log_level=logging.DEBUG)
-            cmd = f"chmod +x {target_file}"
-            hsystem.system(cmd, log_level=logging.DEBUG)
+            _install_hook(hook_file, target_file)
         elif args.action == "remove":
             _LOG.info("Remove hook '%s'", target_file)
-            if os.path.exists(target_file):
+            # Use `lexists()` to also remove a link whose target is missing.
+            if os.path.lexists(target_file):
                 cmd = f"unlink {target_file}"
                 hsystem.system(cmd, log_level=logging.DEBUG)
             else:
