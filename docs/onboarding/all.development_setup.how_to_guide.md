@@ -394,6 +394,9 @@
   ```
 - This script to build the environment is run rarely when the dependencies are
   changed.
+- The build needs only `python3` (3.11 or newer) on the host: it installs the
+  pinned `uv` inside the thin environment and the packages of
+  `dev_scripts_helpers/thin_client/uv.lock`
 - This environment is shared by multiple repos (e.g., all the `cmamp` and
   `tutorials`), so once you build the environment you can use it for all the
   repos and for multiple clients

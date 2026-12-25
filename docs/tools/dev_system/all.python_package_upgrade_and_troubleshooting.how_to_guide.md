@@ -93,5 +93,5 @@ i.e. on the current one and the target one.
 
 - Run the regressions from GitHub on the main PR
 - Check that the GitHub Actions is picking up new image and all regressions
-  (fast, slow, superslow) are green on `cmamp`, `orange` and `kaizenflow`
-- Merge the main PR on all the repos (`cmamp`, `orange`, `kaizenflow`)
+  (fast, slow, superslow) are green on all the repos
+- Merge the main PR on all the repos

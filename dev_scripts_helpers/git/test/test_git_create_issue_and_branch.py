@@ -337,10 +337,10 @@ class Test__resolve_gh_project(hunitest.TestCase):
         view) is parsed, using the owner of the URL and not the repo's.
         """
         # Prepare inputs.
-        gh_project = "https://github.com/orgs/causify-ai/projects/12/views/1"
+        gh_project = "https://github.com/orgs/myorg/projects/12/views/1"
         projects: list[dict[str, Any]] = []
         # Prepare outputs.
-        expected = ("causify-ai", 12)
+        expected = ("myorg", 12)
         expected_cmd = ""
         # Run test.
         self._helper(gh_project, projects, expected, expected_cmd)
@@ -621,7 +621,7 @@ class Test_git_create_issue_and_branch_py(hunitest.TestCase):
             ),
             mock.patch(
                 "helpers.lib_tasks.lib_tasks_gh._get_repo_full_name_from_cmd",
-                return_value=("github.com/causify-ai/helpers", "helpers"),
+                return_value=("github.com/gpsaggese/helpers", "helpers"),
             ),
             mock.patch(
                 "helpers.lib_tasks.lib_tasks_gh._dassert_no_duplicate_open_issue"

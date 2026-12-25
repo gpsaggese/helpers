@@ -114,8 +114,7 @@ def _get_github_url(
     # Convert SSH URL to HTTPS URL and remove .git suffix.
     if repo_url.startswith("git@github.com:"):
         repo_url = repo_url.replace("git@github.com:", "https://github.com/")
-    if repo_url.endswith(".git"):
-        repo_url = repo_url[:-4]
+    repo_url = repo_url.removesuffix(".git")
     _LOG.debug("Formatted repository URL: %s", repo_url)
     # Get branch name.
     if use_master:

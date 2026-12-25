@@ -88,7 +88,7 @@
 
 #### Mounting only `optimizer` dir inside Docker
 
-- From `devops/compose/docker-compose.yml`
+- From `devops/compose/tmp.docker-compose.yml`
   ```
   42 volumes:
   43  # Move one dir up to include the entire git repo (see AmpTask1017).
@@ -132,7 +132,7 @@
 
 #### Mounting the supermodule (e.g., lime, lemonade, amp) inside Docker
 
-- From `devops/compose/docker-compose.yml`
+- From `devops/compose/tmp.docker-compose.yml`
   ```
   42 volumes:
   43  # Move one dir up to include the entire git repo (see AmpTask1017).
@@ -142,7 +142,7 @@
   ```
 - From `devops/docker_build/dev.Dockerfile`
 - ENTRYPOINT ["optimizer/devops/docker_run/entrypoint.sh"]
-- This approach mounts 4 dirs up from devops/compose/docker-compose.yml, i.e.,
+- This approach mounts 4 dirs up from devops/compose/tmp.docker-compose.yml, i.e.,
   //lime
 - The problem with this approach is that now repo_config.py is incorrect
 - `i opt_docker_build_local_image --version 0.4.0`
@@ -268,7 +268,7 @@ TODO(gp): Implement this
       - We need to have a way to determine in which container we are running
         - Solution: we can use the env vars we use for versioning
         ```
-        > echo $AM_CONTAINER_VERSION
+        > echo $HELPERS_CONTAINER_VERSION
         amp-1.0.3-
         ```
 - Given the pros and cons, we decided to follow Solution 1 and Solution 3
@@ -300,8 +300,6 @@ TODO(gp): Implement this
 
 ## Call a Dockerized executable from a container
 
-- From
-  [https://github.com/cryptokaizen/cmamp/issues/1357](https://github.com/cryptokaizen/cmamp/issues/1357)
 - We need to call something from `amp` to `opt` Docker
 
 - **Solution 1**

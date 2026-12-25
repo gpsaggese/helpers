@@ -43,13 +43,14 @@ import re
 import tempfile
 from typing import Any, Dict, List, Tuple
 
-import dev_scripts_helpers.dockerize.lib_pandoc as dshdlipa
 import helpers.hdbg as hdbg
 import helpers.hio as hio
 import helpers.hmarkdown_coloring as hmarcolo
 import helpers.hparser as hparser
 import helpers.hselect_action as hselacti
 import helpers.hselect_input_output as hseinout
+
+import dev_scripts_helpers.dockerize.lib_pandoc as dshdlipa
 
 _LOG = logging.getLogger(__name__)
 

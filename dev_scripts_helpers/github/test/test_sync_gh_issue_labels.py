@@ -56,7 +56,7 @@ class Test_sync_gh_issue_labels1(hunitest.TestCase):
             input_args["in_dir_name"], "test_gh_issues_labels.yml"
         )
         git_root_dir = hgit.get_client_root(False)
-        backup_file_name = "tmp.labels.causify-ai.helpers.yaml"
+        backup_file_name = "tmp.labels.test-owner.test-repo.yaml"
         backup_file_path = os.path.join(git_root_dir, backup_file_name)
         # Remove backup file if it exists.
         if os.path.exists(backup_file_path):

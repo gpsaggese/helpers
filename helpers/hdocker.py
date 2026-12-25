@@ -31,12 +31,13 @@ _LOG = logging.getLogger(__name__)
 # Docker utilities
 # #############################################################################
 
-# # CSFY_DOCKER_ENGINE architecture
+# # HELPERS_DOCKER_ENGINE architecture
 # The codebase supports two container engines selectable via the
-# `CSFY_DOCKER_ENGINE` environment variable:
+# `HELPERS_DOCKER_ENGINE` environment variable:
 #
 # - "docker": Use the standard `docker` CLI (Linux default).
-# - "apple": Use the native macOS `container` CLI (macOS default).
+# - "apple": Use the native macOS `container` CLI (macOS default when the
+#   `container` CLI is installed; otherwise macOS uses "docker").
 #
 # The engines differ in some CLI semantics
 #
@@ -72,18 +73,24 @@ def get_docker_engine() -> str:
     Get the Docker engine to use ("docker" or "apple").
 
     Reads from the global override if set, otherwise from the
-    `CSFY_DOCKER_ENGINE` environment variable. If the env var is not set,
-    auto-detects based on the platform: "apple" on macOS, "docker" on Linux.
+    `HELPERS_DOCKER_ENGINE` environment variable. If the env var is not set,
+    auto-detects the engine: "apple" on macOS when the Apple `container` CLI is
+    installed, "docker" otherwise (e.g., Linux, or macOS with only Docker
+    Desktop).
 
     :return: Engine name ("docker" or "apple")
     :raises AssertionError: If the engine value is invalid
     """
     if _DOCKER_ENGINE != "":
         return _DOCKER_ENGINE
-    engine = os.environ.get("CSFY_DOCKER_ENGINE")
+    engine = os.environ.get("HELPERS_DOCKER_ENGINE")
     if engine is None:
-        # Auto-detect: use "apple" on macOS, "docker" otherwise.
-        if platform.system() == "Darwin":
+        # Auto-detect: use "apple" on macOS only when its `container` CLI is
+        # installed, "docker" otherwise.
+        if (
+            platform.system() == "Darwin"
+            and shutil.which("container") is not None
+        ):
             engine = "apple"
         else:
             engine = "docker"
@@ -383,7 +390,7 @@ def check_image_compatibility_with_current_arch(
     # Get the architecture that we are running on.
     current_arch = get_current_arch()
     # > docker image inspect \
-    #   623860924167.dkr.ecr.eu-north-1.amazonaws.com/helpers:local-saggese-1.1.0 \
+    #   ghcr.io/gpsaggese/helpers:local-saggese-1.1.0 \
     #   --format '{{.Architecture}}'
     # arm64
     # Check and pull the image if needed.
@@ -507,7 +514,7 @@ def get_docker_base_cmd(
     E.g.,
     ```
     docker run --rm --user $(id -u):$(id -g) \
-        -e CSFY_AWS_PROFILE \
+        -e AWS_PROFILE \
         ...
         -e OPENAI_API_KEY
     ```
@@ -519,7 +526,7 @@ def get_docker_base_cmd(
     """
     docker_executable = get_docker_executable(use_sudo)
     # Get the env vars to pass to the Docker container.
-    vars_to_pass = henv.get_csfy_env_vars() + henv.get_api_key_env_vars()
+    vars_to_pass = henv.get_helpers_env_vars() + henv.get_api_key_env_vars()
     vars_to_pass = sorted(vars_to_pass)
     vars_to_pass_as_str = " ".join(f"-e {v}" for v in vars_to_pass)
     # Build the command as a list.
@@ -532,7 +539,7 @@ def get_docker_base_cmd(
     ]
     # Handle coverage.
     # TODO(gp): Is this env var standard, or should it be
-    # CSFY_COVERAGE_PROCESS_START?
+    # HELPERS_COVERAGE_PROCESS_START?
     # if os.environ.get("COVERAGE_PROCESS_START"):
     #     _LOG.debug("Enabling coverage")
     #     host_cov_dir = os.path.abspath("coverage_data")
@@ -551,12 +558,12 @@ def get_docker_base_cmd(
 
 
 # Name of the extra CA cert file in the Docker build context.
-_EXTRA_CA_CERT_FILE_NAME = "csfy_extra_ca.crt"
+_EXTRA_CA_CERT_FILE_NAME = "helpers_extra_ca.crt"
 
 
 def _add_extra_ca_cert(dockerfile: str) -> str:
     """
-    Make the image trust the CA cert in `CSFY_DOCKER_EXTRA_CA_CERT`, if set.
+    Make the image trust the CA cert in `HELPERS_DOCKER_EXTRA_CA_CERT`, if set.
 
     This is needed behind a TLS-inspecting proxy, which re-signs HTTPS traffic
     with a CA that the base images don't trust (e.g., `apk add` and `curl`
@@ -568,9 +575,9 @@ def _add_extra_ca_cert(dockerfile: str) -> str:
 
     :param dockerfile: Content of the Dockerfile
     :return: Dockerfile trusting the extra CA cert, or `dockerfile` unchanged if
-        `CSFY_DOCKER_EXTRA_CA_CERT` is not set
+        `HELPERS_DOCKER_EXTRA_CA_CERT` is not set
     """
-    ca_cert_path = os.environ.get("CSFY_DOCKER_EXTRA_CA_CERT", "")
+    ca_cert_path = os.environ.get("HELPERS_DOCKER_EXTRA_CA_CERT", "")
     if ca_cert_path == "":
         return dockerfile
     hdbg.dassert_file_exists(ca_cert_path)
@@ -679,9 +686,9 @@ def build_container_image(
     #     _LOG.debug(
     #         "Coverage enabled - forcing rebuild of image: {image_name_out}"
     #     )
-    if bool(os.environ.get("CSFY_DOCKER_FORCE_REBUILD")):
+    if bool(os.environ.get("HELPERS_DOCKER_FORCE_REBUILD")):
         _LOG.warning(
-            "CSFY_DOCKER_FORCE_REBUILD forcing to rebuild container without cache"
+            "HELPERS_DOCKER_FORCE_REBUILD forcing to rebuild container without cache"
         )
         force_rebuild = True
     if force_rebuild:
@@ -719,7 +726,7 @@ def build_container_image(
         temp_dockerfile = os.path.join(build_context_dir, "Dockerfile")
         hio.to_file(temp_dockerfile, dockerfile)
         # Copy the extra CA cert into the build context, if needed.
-        ca_cert_path = os.environ.get("CSFY_DOCKER_EXTRA_CA_CERT", "")
+        ca_cert_path = os.environ.get("HELPERS_DOCKER_EXTRA_CA_CERT", "")
         if ca_cert_path != "":
             shutil.copyfile(
                 ca_cert_path,
@@ -749,8 +756,8 @@ def get_host_git_root() -> str:
     """Get the Git root path on the host machine, when inside a Docker
     container.
     """
-    hdbg.dassert_in("CSFY_HOST_GIT_ROOT_PATH", os.environ)
-    host_git_root_path = os.environ["CSFY_HOST_GIT_ROOT_PATH"]
+    hdbg.dassert_in("HELPERS_HOST_GIT_ROOT_PATH", os.environ)
+    host_git_root_path = os.environ["HELPERS_HOST_GIT_ROOT_PATH"]
     return host_git_root_path
 
 
@@ -784,7 +791,7 @@ def get_docker_mount_info(
         # style.
         if (
             use_sibling_container_for_callee
-            and not hserver.is_csfy_dind_enabled()
+            and not hserver.is_dind_enabled()
             and not hserver.is_inside_ci()
         ):
             # For sibling containers (not in DinD, not in CI), we need to get the

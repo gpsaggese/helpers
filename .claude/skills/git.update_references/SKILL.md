@@ -29,7 +29,6 @@ argument-hint: "[--only_plan]"
 - For each file `<FILE>`, search for its references in these repos:
   - `helper`: the current repo
   - `umd_classes`: located at `~/src/umd_classes1`
-  - `csfy`: located at `~/src/csfy1`
   - `orange`: located at `~/src/orange1`
   - `lemonade`: located at `~/src/lemonade1`
 

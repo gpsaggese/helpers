@@ -79,7 +79,7 @@
   be added to the file
 - Examples of fingerprints:
   ```bash
-  > ck.infra/infra/terraform/environments/preprod/ap-northeast-1/terraform.tfvars:rule3:429
+  > infra/terraform/environments/preprod/ap-northeast-1/terraform.tfvars:rule3:429
   > 93f292c3dfa2649ef91f8925b623e79546fa992e:README.md:aws-access-token:121
   ```
 - The `.gitleaksignore` file can be placed at the root directory of a repo

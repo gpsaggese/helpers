@@ -318,7 +318,7 @@ they are all called
       umock.patch.object(
           hgit,
           "get_repo_full_name_from_dirname",
-          return_value="causify-ai/helpers",
+          return_value="gpsaggese/helpers",
       ),
       umock.patch.object(
           hplayba, "recording", return_value=contextlib.nullcontext()

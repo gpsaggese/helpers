@@ -9,6 +9,7 @@ import helpers.hgit as hgit
 import helpers.hio as hio
 import helpers.hprint as hprint
 import helpers.hunit_test as hunitest
+
 import linters2.linter_utils as llinutil
 import linters2.normalize_import as lnorimpo
 
@@ -1081,7 +1082,7 @@ class TestReplaceShortImportsInFile(hunitest.TestCase):
         import helpers.hcache_simple as hcacsimp
         import helpers.hparser as prs
         import linters.amp_normalize_import as lamnoimp
-        import linters.amp_black as black
+        import linters2.action as black
         import linters.amp_utils
 
         some code...
@@ -1097,7 +1098,7 @@ class TestReplaceShortImportsInFile(hunitest.TestCase):
         import helpers.hcache_simple as hcacsimp
         import helpers.hparser as hparser
         import linters.amp_normalize_import as lamnoimp
-        import linters.amp_black as lampblac
+        import linters2.action as liaction
         import linters.amp_utils
 
         some code...

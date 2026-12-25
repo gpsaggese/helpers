@@ -150,18 +150,14 @@ def _build_run_command_line(
     # and on the custom marker, if present.
     skipped_tests = _select_tests_to_skip(test_list_name)
     timeout_in_sec = _TEST_TIMEOUTS_IN_SECS[test_list_name]
-    # Detect if we are running on a CK dev server / inside CI
-    # or a laptop outside the CK infra.
-    is_outside_ck_infra = (
-        not hserver.is_dev_csfy() and not hserver.is_inside_ci()
-    )
-    if is_outside_ck_infra:
+    # The timeouts are set for CI: outside CI (e.g., on a laptop) we increase
+    # them, since the machine can be slower and busy with other work.
+    if not hserver.is_inside_ci():
         timeout_multiplier = 10
         _LOG.warning(
-            f"Tests are running outside the CK server and CI, timeout increased {timeout_multiplier} times."
+            "Tests are running outside CI, timeout increased %s times.",
+            timeout_multiplier,
         )
-        # Since we are running outside the CK server we increase the duration
-        # of the timeout, since the thresholds are set for the CK server.
         timeout_in_sec *= timeout_multiplier
     if custom_marker != "":
         pytest_opts_tmp.append(f'-m "{custom_marker} and {skipped_tests}"')
@@ -178,10 +174,6 @@ def _build_run_command_line(
     pytest_opts_tmp.append(
         f'--reruns {num_reruns} --only-rerun "Failed: Timeout"'
     )
-    if hserver.skip_submodules_test():
-        # For some repos submodules should be skipped
-        # regardless of the passed value.
-        skip_submodules = True
     if skip_submodules:
         submodule_paths = hgit.get_submodule_paths()
         _LOG.warning(
@@ -414,25 +406,20 @@ def _get_custom_marker(
 
     :param run_only_test_list: a string of comma-separated markers to
         run, e.g. `run_only_test_list =
-        "requires_ck_infra,requires_aws"`
+        "requires_aws,requires_docker_in_docker"`
     :param skip_test_list: a string of comma-separated markers to skip
     :return: custom pytest marker
     """
-    # If we are running outside the CK server / CI, or in the CI of a repo with
-    # no AWS account, tests requiring CK infra should be automatically skipped.
-    is_outside_ck_infra = (
-        not hserver.is_dev_csfy() and not hserver.is_inside_ci()
-    ) or hserver.is_inside_ci_without_aws()
-    # Skip tests that requires CK infra.
-    if is_outside_ck_infra:
+    # Skip the tests that require AWS when there is no AWS access (e.g., on a
+    # laptop with no credentials, or in the CI of a repo with no AWS account).
+    if not hserver.has_aws_access():
         _LOG.warning(
-            "Skipping the tests that require CK "
-            "infra when running outside the CK server / CI, or in CI with no AWS."
+            "Skipping the tests that require AWS, since there is no AWS access."
         )
         if skip_test_list:
-            skip_test_list = "requires_ck_infra," + skip_test_list
+            skip_test_list = "requires_aws," + skip_test_list
         else:
-            skip_test_list = "requires_ck_infra"
+            skip_test_list = "requires_aws"
     # Convert string representations of lists to actual lists.
     if run_only_test_list:
         # This works as expected when there is a single test in the list.
@@ -445,7 +432,7 @@ def _get_custom_marker(
         skip_test_list_items = skip_test_list.split(",")
         _LOG.warning("Skipping the tests inside %s.", skip_test_list_items)
     else:
-        # The list can be empty when running inside CK infra.
+        # The list can be empty when there is AWS access.
         skip_test_list_items = []
     # Convert marker strings for `pytest -m` using `and` and `not`.
     run_only_marker_string = " and ".join(run_only_test_list_items)
@@ -487,7 +474,7 @@ def run_fast_tests(  # type: ignore
     :param stage: select a specific stage for the Docker image
     :param pytest_opts: additional options for `pytest` invocation. It can be empty
     :param run_only_test_list: select markers to run. Takes comma-separated tokens,
-           e.g. `--run_only_test_list = requires_ck_infra,requires_aws`
+           e.g. `--run_only_test_list = requires_aws,requires_docker_in_docker`
     :param skip_test_list: select markers to skip. Takes comma-separated tokens.
     :param skip_submodules: ignore all the dir inside a submodule
     :param coverage: enable coverage computation
@@ -709,40 +696,19 @@ def run_fast_slow_superslow_tests(  # type: ignore
     return rc
 
 
-@task
-def run_qa_tests(  # type: ignore
-    ctx,
-    stage="dev",
-    version="",
-):
-    """
-    Run QA tests independently.
-
-    :param version: version to tag the image and code with
-    :param stage: select a specific stage for the Docker image
-    """
-    hltltaut.report_task()
-    qa_test_fn = hltltaut.get_default_param("QA_TEST_FUNCTION")
-    # Run the call back function.
-    rc = qa_test_fn(ctx, stage, version)
-    if not rc:
-        msg = "QA tests failed"
-        _LOG.error(msg)
-        raise RuntimeError(msg)
-
-
 # #############################################################################
 # Coverage report
 # #############################################################################
 
 
-def _publish_html_coverage_report_on_s3(aws_profile: str) -> None:
+def _publish_html_coverage_report_on_s3(aws_profile: Optional[str]) -> None:
     """
     Publish HTML coverage report on S3 so that it can be accessed via browser.
 
     Target S3 dir is constructed from linux user and Git branch name, e.g.
     `s3://...-html/html_coverage/grisha_CmTask1047_fix_tests`.
     """
+    hs3.dassert_is_aws_cli_installed()
     # Build the dir name from user and branch name.
     user = hsystem.get_user_name()
     branch_name = hgit.get_branch_name()
@@ -760,45 +726,16 @@ def _publish_html_coverage_report_on_s3(aws_profile: str) -> None:
     # version. See CmTask #2400.
     use_aws_copy = True
     if use_aws_copy:
-        sudo_prefix = ""
-        if hserver.is_inside_ci():
-            # There is no AWS config in GH action, thus create default one from
-            # chosen profile. To bypass permission errors, `sudo` is used.
-            sudo_prefix = "sudo "
-            aws_set_param_cmd = "sudo aws configure set"
-            aws_set_profile_cmd = f"--profile {aws_profile}"
-            # TODO(Juraj): needed because ENV_VARS are now prefixed with
-            # `CSFY_` and not `CK_` or `AM_`. Proper fix to come in
-            # CmTask11095.
-            # profile_prefix = aws_profile.upper()
-            profile_prefix = (
-                "CSFY"
-                if aws_profile.upper() in ["AM", "CK"]
-                else aws_profile.upper()
-            )
-            # Check if AWS session token is set in environment variable.
-            if f"{profile_prefix}_AWS_SESSION_TOKEN" in os.environ:
-                aws_set_value_pairs = [
-                    f"aws_access_key_id ${profile_prefix}_AWS_ACCESS_KEY_ID",  # gitleaks:allow
-                    f"aws_secret_access_key ${profile_prefix}_AWS_SECRET_ACCESS_KEY",  # gitleaks:allow
-                    f"aws_session_token ${profile_prefix}_AWS_SESSION_TOKEN",
-                    f"region ${profile_prefix}_AWS_DEFAULT_REGION",
-                ]
-            else:
-                aws_set_value_pairs = [
-                    f"aws_access_key_id ${profile_prefix}_AWS_ACCESS_KEY_ID",  # gitleaks:allow
-                    f"aws_secret_access_key ${profile_prefix}_AWS_SECRET_ACCESS_KEY",  # gitleaks:allow
-                    f"region ${profile_prefix}_AWS_DEFAULT_REGION",
-                ]
-            aws_config_cmds = [
-                f"{aws_set_param_cmd} {aws_set_value_pair} {aws_set_profile_cmd}"
-                for aws_set_value_pair in aws_set_value_pairs
-            ]
-            aws_config_pipe_cmd = " && ".join(aws_config_cmds)
-            hsystem.system(aws_config_pipe_cmd)
+        # In CI the AWS CLI reads the standard AWS env vars, so no profile is
+        # passed.
+        profile_arg = (
+            f" --profile {aws_profile}"
+            if aws_profile and not hserver.is_inside_ci()
+            else ""
+        )
         cp_cmd = (
-            f"{sudo_prefix}aws s3 cp {local_coverage_path} {s3_html_coverage_path} "
-            f"--recursive --profile {aws_profile}"
+            f"aws s3 cp {local_coverage_path} {s3_html_coverage_path} "
+            f"--recursive{profile_arg}"
         )
         hsystem.system(cp_cmd)
     else:
@@ -817,7 +754,7 @@ def run_coverage_report(  # type: ignore
     target_dir,
     generate_html_report=False,
     publish_html_on_s3=True,
-    aws_profile="ck",
+    aws_profile="",
 ):
     """
     Compute test coverage stats.
@@ -833,7 +770,8 @@ def run_coverage_report(  # type: ignore
         uses all the dirs in the current working directory
     :param generate_html_report: whether to generate HTML coverage report or not
     :param publish_html_on_s3: whether to publish HTML coverage report or not
-    :param aws_profile: the AWS profile to use for publishing HTML report
+    :param aws_profile: the AWS profile to use for publishing HTML report, or
+        empty for the default profile
     """
     # TODO(Grisha): allow user to specify which tests to run.
     # Run fast tests for the target dir and collect coverage results.
@@ -866,12 +804,6 @@ def run_coverage_report(  # type: ignore
     if target_dir == ".":
         # Include all dirs.
         include_in_report = "*"
-        if hserver.skip_submodules_test():
-            # Exclude submodules.
-            submodule_paths = hgit.get_submodule_paths()
-            exclude_from_report = ",".join(
-                path + "/*" for path in submodule_paths
-            )
     else:
         # Include only the target dir.
         include_in_report = f"*/{target_dir}/*"
@@ -894,8 +826,14 @@ def run_coverage_report(  # type: ignore
     docker_cmd_ = f"invoke docker_cmd --use-bash --cmd '{full_report_cmd}'"
     hltltaut.run(ctx, docker_cmd_)
     if publish_html_on_s3:
-        # Publish HTML report on S3.
-        _publish_html_coverage_report_on_s3(aws_profile)
+        if hrecouti.get_repo_config().has_html_bucket():
+            # Publish HTML report on S3.
+            _publish_html_coverage_report_on_s3(aws_profile)
+        else:
+            _LOG.warning(
+                "Skipping the publishing of the HTML coverage report: "
+                "'s3_bucket_info.html_bucket_name' is not set in repo_config.yaml"
+            )
 
 
 def _get_inclusion_settings(target_dir: str) -> Tuple[str, Optional[str]]:
@@ -907,7 +845,7 @@ def _get_inclusion_settings(target_dir: str) -> Tuple[str, Optional[str]]:
     :return: glob pattern to include and a comma-separated glob pattern to omit
 
     Examples:
-    1. Cover everything (no submodules to omit):
+    1. Cover everything:
        `_get_inclusion_settings(".")` -> `("*", "")`
 
     2. Only cover code under a specific directory:
@@ -918,7 +856,7 @@ def _get_inclusion_settings(target_dir: str) -> Tuple[str, Optional[str]]:
       `_get_inclusion_settings(".")` corresponds to
       ```
       > coverage report --include=* --sort=Cover
-      > coverage html --include=* [--omit=submodule1/*,submodule2/*]
+      > coverage html --include=*
       ```
 
     - To cover a single-directory:
@@ -931,11 +869,6 @@ def _get_inclusion_settings(target_dir: str) -> Tuple[str, Optional[str]]:
     if target_dir == ".":
         include_in_report = "*"
         exclude_from_report = ""
-        if hserver.skip_submodules_test():
-            submodule_paths: List[str] = hgit.get_submodule_paths()
-            exclude_from_report = ",".join(
-                f"{path}/*" for path in submodule_paths
-            )
     else:
         include_in_report = f"*/{target_dir}/*"
         exclude_from_report = None
@@ -1385,12 +1318,13 @@ def pytest_find_unused_goldens(  # type: ignore
         cmd = f"rm {out_file_name}"
         hltltaut.run(ctx, cmd)
     # Prepare the command line.
-    amp_abs_path = hgit.get_amp_abs_path()
-    amp_path = amp_abs_path.replace(
-        os.path.commonpath([os.getcwd(), amp_abs_path]), ""
+    helpers_root = hgit.find_helpers_root()
+    helpers_path = helpers_root.replace(
+        os.path.commonpath([os.getcwd(), helpers_root]), ""
     )
     script_path = os.path.join(
-        amp_path, "dev_scripts/find_unused_golden_files.py"
+        helpers_path,
+        "dev_scripts_helpers/coding_tools/find_unused_golden_files.py",
     ).lstrip("/")
     docker_cmd_opts = [f"--dir_name {dir_name}"]
     docker_cmd_ = f"{script_path} " + hltltaut._to_single_line_cmd(

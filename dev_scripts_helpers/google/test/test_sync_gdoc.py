@@ -347,9 +347,7 @@ class Test__sync(hunitest.TestCase):
         local_tabs = [("A", "a\n")]
         remote_tabs = [("A", "a\n"), ("Extra", "x\n")]
         # Run test.
-        actions, _ = self.helper(
-            local_tabs, remote_tabs, delete_other_tabs=True
-        )
+        actions, _ = self.helper(local_tabs, remote_tabs, delete_other_tabs=True)
         # Check outputs.
         self.assertEqual(actions, ["from_gdoc.py", "reorder ['A']"])
 

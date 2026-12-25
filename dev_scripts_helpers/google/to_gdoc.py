@@ -282,9 +282,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
     doc_id = hgodoapi.extract_doc_id(url)
     tabs = hgodoapi.get_tabs(credentials, doc_id)
     # Check the writes against the renamed tabs, before changing the document.
-    new_titles = hgodrapi.apply_tab_renames(
-        [tab.title for tab in tabs], renames
-    )
+    new_titles = hgodrapi.apply_tab_renames([tab.title for tab in tabs], renames)
     tabs = [
         dataclasses.replace(tab, title=title)
         for tab, title in zip(tabs, new_titles)

@@ -247,9 +247,10 @@ class RepoConfig:
         """
         ret: List[str] = []
         ret.append(f"get_host_name='{self.get_host_name()}'")
-        ret.append(
-            f"get_html_dir_to_url_mapping='{self.get_html_dir_to_url_mapping()}'"
-        )
+        if self.has_html_bucket():
+            ret.append(
+                f"get_html_dir_to_url_mapping='{self.get_html_dir_to_url_mapping()}'"
+            )
         ret.append(f"get_invalid_words='{self.get_invalid_words()}'")
         ret.append(
             f"get_docker_base_image_name='{self.get_docker_base_image_name()}'"
@@ -270,7 +271,7 @@ class RepoConfig:
 
     def get_github_repo_account(self) -> str:
         """
-        Return the account name of the repo on GitHub, e.g., `causify-ai`,
+        Return the account name of the repo on GitHub, e.g., `myorg`,
         `gpsaggese`.
         """
         value = self._data["repo_info"]["github_repo_account"]
@@ -285,7 +286,7 @@ class RepoConfig:
 
     def get_repo_full_name(self) -> str:
         """
-        Return the full name of the repo, e.g., `causify-ai/amp`,
+        Return the full name of the repo, e.g., `myorg/amp`,
         `gpsaggese/notes`.
         """
         github_repo_account = self._data["repo_info"]["github_repo_account"]
@@ -295,7 +296,7 @@ class RepoConfig:
 
     def get_repo_full_name_with_hostname(self) -> str:
         """
-        Return the full name of the repo, e.g., `github.com/causify-ai/amp`.
+        Return the full name of the repo, e.g., `github.com/myorg/amp`.
         """
         repo_full_name = self.get_repo_full_name()
         host_name = self.get_host_name()
@@ -310,24 +311,14 @@ class RepoConfig:
 
         E.g.,
         ```
-        {"amp": "causify-ai/amp"}
-        {"helpers": "causify-ai/helpers"}
+        {"amp": "myorg/amp"}
+        {"helpers": "gpsaggese/helpers"}
         ```
         """
         repo_name = self._data["repo_info"]["repo_name"]
         github_repo_account = self._data["repo_info"]["github_repo_account"]
         repo_map = {repo_name: f"{github_repo_account}/{repo_name}"}
         return repo_map
-
-    # TODO(gp): Is this needed?
-    def get_extra_amp_repo_sym_name(self) -> str:
-        github_repo_account = self._data["repo_info"]["github_repo_account"]
-        repo_name = self._data["repo_info"]["repo_name"]
-        if repo_name in ["orange", "lemonade"]:
-            # TODO(Grisha): it should return cmamp name, not the current
-            return f"{github_repo_account}/cmamp"
-        else:
-            return f"{github_repo_account}/{repo_name}"
 
     # TODO(gp): -> get_github_host_name
     def get_host_name(self) -> str:
@@ -381,14 +372,14 @@ class RepoConfig:
         """
         Return the path to the unit test bucket.
         """
-        value = self._data["s3_bucket_info"]["unit_test_bucket_name"]
+        value = self._get_s3_bucket_info_value("unit_test_bucket_name")
         return value
 
     def get_html_bucket_path(self) -> str:
         """
         Return the path to the bucket where published HTMLs are stored.
         """
-        value = self._data["s3_bucket_info"]["html_bucket_name"]
+        value = self._get_s3_bucket_info_value("html_bucket_name")
         return value
 
     def get_html_bucket_path_v2(self) -> str:
@@ -405,7 +396,7 @@ class RepoConfig:
         """
         Return the IP of the bucket where published HTMLs are stored.
         """
-        value = self._data["s3_bucket_info"]["html_ip"]
+        value = self._get_s3_bucket_info_value("html_ip")
         return value
 
     def get_html_ip_v2(self) -> str:
@@ -431,17 +422,111 @@ class RepoConfig:
         }
         return dir_to_url
 
+    def has_html_bucket(self) -> bool:
+        """
+        Return whether the repo publishes HTMLs on an S3 bucket.
+
+        A repo with no `s3_bucket_info.html_bucket_name` in `repo_config.yaml`
+        publishes no HTML.
+        """
+        s3_bucket_info = self._data.get("s3_bucket_info") or {}
+        has_bucket = bool(s3_bucket_info.get("html_bucket_name"))
+        return has_bucket
+
     def get_shared_configs_bucket_name(self, environment: str) -> str:
         """
         Return the name of the shared configs bucket.
+
+        :return: the bucket name, or `None` if the repo has no bucket for the
+            environment
         """
-        if "shared_configs_bucket_name" not in self._data["s3_bucket_info"]:
+        s3_bucket_info = self._data.get("s3_bucket_info") or {}
+        if "shared_configs_bucket_name" not in s3_bucket_info:
             return None
-        value: Dict[str, str] = self._data["s3_bucket_info"][
-            "shared_configs_bucket_name"
-        ]
+        value: Dict[str, str] = s3_bucket_info["shared_configs_bucket_name"]
         bucket_name = value.get(environment, None)
         return bucket_name
+
+    def _get_s3_bucket_info_value(self, key: str) -> str:
+        """
+        Return a value of the `s3_bucket_info` section of `repo_config.yaml`.
+
+        The section is optional for the repo: a task that needs a bucket fails
+        here with the name of the missing key.
+
+        :param key: the key of the section (e.g., `html_bucket_name`)
+        :return: the value of the key
+        """
+        s3_bucket_info = self._data.get("s3_bucket_info") or {}
+        # We can't use `hdbg` since it creates a circular import.
+        assert s3_bucket_info.get(key), (
+            f"Can't find 's3_bucket_info.{key}' in repo_config.yaml"
+        )
+        value: str = s3_bucket_info[key]
+        return value
+
+    # aws_info, airflow_info, and the data bucket of s3_bucket_info.
+
+    def get_aws_profile(self, environment: str) -> Optional[str]:
+        """
+        Return the AWS profile of an environment.
+
+        :param environment: the environment (e.g., `test`, `preprod`, `prod`)
+        :return: the profile, or `None` for the default profile of the user
+        """
+        profile_by_environment = self._get_optional_map(
+            "aws_info", "profile_by_environment"
+        )
+        assert environment in profile_by_environment, (
+            f"Can't find 'aws_info.profile_by_environment.{environment}' in "
+            "repo_config.yaml"
+        )
+        profile: Optional[str] = profile_by_environment[environment]
+        return profile
+
+    def get_airflow_dags_dir(self, name: str) -> str:
+        """
+        Return the Airflow DAGs dir of a platform or of a test release.
+
+        :param name: the platform (`EC2`, `K8`) or `test`
+        :return: the dir of the DAGs on the Airflow host
+        """
+        dags_dir = self._get_optional_map("airflow_info", "dags_dir")
+        assert name in dags_dir, (
+            f"Can't find 'airflow_info.dags_dir.{name}' in repo_config.yaml"
+        )
+        value: str = dags_dir[name]
+        return value
+
+    def get_data_bucket_name(self, stage: str) -> str:
+        """
+        Return the name of the data bucket of a stage.
+
+        :param stage: the stage (e.g., `test`, `preprod`, `prod`)
+        :return: the bucket name, without the `s3://` prefix
+        """
+        data_bucket_name = self._get_optional_map(
+            "s3_bucket_info", "data_bucket_name"
+        )
+        assert stage in data_bucket_name, (
+            f"Can't find 's3_bucket_info.data_bucket_name.{stage}' in "
+            "repo_config.yaml"
+        )
+        value: str = data_bucket_name[stage]
+        return value
+
+    def _get_optional_map(self, section: str, key: str) -> Dict[str, Any]:
+        """
+        Return a map of an optional section of `repo_config.yaml`.
+
+        :param section: the section (e.g., `aws_info`)
+        :param key: the key of the map in the section
+        :return: the map
+        """
+        value = (self._data.get(section) or {}).get(key)
+        # We can't use `hdbg` since it creates a circular import.
+        assert value, f"Can't find '{section}.{key}' in repo_config.yaml"
+        return value
 
     def get_dir_suffix(self) -> str:
         """
@@ -525,7 +610,7 @@ class RepoConfig:
         The `repo_config.yml` is determined based on an overriding env var or
         based on the root of the Git path.
         """
-        env_var = "CSFY_REPO_CONFIG_PATH"
+        env_var = "HELPERS_REPO_CONFIG_PATH"
         file_path = _get_env_var(env_var, abort_on_missing=False)
         if file_path:
             _LOG.warning(
@@ -535,7 +620,7 @@ class RepoConfig:
             # client_root = _find_git_root()
             # We cannot use git root here because the config file doesn't always
             # reside in the root of the repo (e.g., it can be in subdir such as
-            # //cmamp/ck.infra for runnable dir).
+            # //cmamp/infra for runnable dir).
             file_path = _find_config_file("repo_config.yaml")
             file_path = os.path.abspath(file_path)
             _LOG.debug("Reading file_name='%s'", file_path)

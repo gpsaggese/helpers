@@ -504,7 +504,9 @@ def read_tab_rename_file(file_name: str) -> List[Tuple[str, str]]:
     if not file_name:
         return []
     hdbg.dassert_file_exists(file_name)
-    lines = [line for line in hio.from_file(file_name).splitlines() if line.strip()]
+    lines = [
+        line for line in hio.from_file(file_name).splitlines() if line.strip()
+    ]
     renames = []
     for row in csv.reader(lines, skipinitialspace=True):
         names = [name.strip() for name in row]

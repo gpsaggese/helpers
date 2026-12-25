@@ -417,9 +417,7 @@ def _color_run(color_hex: str) -> str:
     :param color_hex: color, e.g., `FF4136`
     :return: XML, e.g., `<a:solidFill>...</a:solidFill></a:rPr>`
     """
-    ret = (
-        f'<a:solidFill><a:srgbClr val="{color_hex}" /></a:solidFill></a:rPr>'
-    )
+    ret = f'<a:solidFill><a:srgbClr val="{color_hex}" /></a:solidFill></a:rPr>'
     return ret
 
 
@@ -445,7 +443,9 @@ def _colorize_slide_xml(xml: str) -> str:
     xml = _LABEL_MARKER_REGEX.sub(_replace_label, xml)
     hdbg.dassert_not_in('strike="sngStrike"', xml)
     # Color the plain bold, e.g., `**Forecast**`.
-    xml = xml.replace('<a:rPr b="1" />', '<a:rPr b="1">' + _color_run(_BOLD_COLOR))
+    xml = xml.replace(
+        '<a:rPr b="1" />', '<a:rPr b="1">' + _color_run(_BOLD_COLOR)
+    )
     return xml
 
 
@@ -590,9 +590,10 @@ def _rewrite_pptx(
     :param transform: function from XML text to XML text
     """
     tmp_file = pptx_file + ".tmp"
-    with zipfile.ZipFile(pptx_file) as zin, zipfile.ZipFile(
-        tmp_file, "w", zipfile.ZIP_DEFLATED
-    ) as zout:
+    with (
+        zipfile.ZipFile(pptx_file) as zin,
+        zipfile.ZipFile(tmp_file, "w", zipfile.ZIP_DEFLATED) as zout,
+    ):
         # Keep the order of the entries, since `[Content_Types].xml` must come
         # first.
         for item in zin.infolist():
@@ -777,9 +778,7 @@ def _style_slide_master(xml: str, logo_svg: Optional[str]) -> str:
     :return: XML of the styled slide master
     """
     # Find the title placeholder, whose box gives the left and right margins.
-    title_regex = (
-        r'<p:sp>(?:(?!</p:sp>).)*?<p:ph type="title"\s?/>.*?</p:sp>'
-    )
+    title_regex = r'<p:sp>(?:(?!</p:sp>).)*?<p:ph type="title"\s?/>.*?</p:sp>'
     title = re.search(title_regex, xml, re.DOTALL)
     hdbg.dassert(title, "Can't find the title placeholder")
     title_xml = title.group(0)
@@ -861,9 +860,7 @@ def _center_title_slide_title(xml: str) -> str:
     :param xml: XML of the "Title Slide" layout
     :return: XML with the title centered
     """
-    title_regex = (
-        r'<p:sp>(?:(?!</p:sp>).)*?<p:ph type="ctrTitle"\s?/>.*?</p:sp>'
-    )
+    title_regex = r'<p:sp>(?:(?!</p:sp>).)*?<p:ph type="ctrTitle"\s?/>.*?</p:sp>'
     title = re.search(title_regex, xml, re.DOTALL)
     hdbg.dassert(title, "Can't find the title placeholder")
     title_xml = title.group(0)
@@ -948,9 +945,7 @@ def _stretch_body_area(
     return xml
 
 
-def _create_reference_doc(
-    reference_file: str, logo_file: Optional[str]
-) -> None:
+def _create_reference_doc(reference_file: str, logo_file: Optional[str]) -> None:
     """
     Create a PPTX template from the pandoc default one.
 
@@ -1141,7 +1136,9 @@ def _build_deck(
 def _main(parser: argparse.ArgumentParser) -> None:
     args = parser.parse_args()
     hdbg.init_logger(verbosity=args.log_level, use_exec_path=True)
-    hdbg.dassert(args.output.endswith(".pptx"), "Invalid output: %s", args.output)
+    hdbg.dassert(
+        args.output.endswith(".pptx"), "Invalid output: %s", args.output
+    )
     hdbg.dassert(shutil.which("pandoc"), "Can't find `pandoc` on the host")
     if args.only_reference_doc:
         _create_reference_doc(args.output, args.logo)

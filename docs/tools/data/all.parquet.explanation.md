@@ -140,7 +140,6 @@ Parquet files using the pyarrow library.
 - **Insight**: The general approach is to preserve the time unit information
   after reading data back from Parquet files. Currently, resolving this issue is
   challenging because Parquet data is mixed with data from CSV files, which
-  convert the time unit to `ns` by default. Refer to CmampTask7331 for details.
-  https://github.com/cryptokaizen/cmamp/issues/7331
+  convert the time unit to `ns` by default.
 - **Solution**: Retain the casting of the time unit to `ns` in the
   `from_parquet()` function.

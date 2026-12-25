@@ -29,15 +29,16 @@ import os
 import sys
 from typing import List
 
-import helpers.hdbg as hdbg
 import helpers.hdaemon as hdaemon
+import helpers.hdbg as hdbg
 import helpers.hdocker as hdocker
 import helpers.hio as hio
 import helpers.hmarkdown as hmarkdo
 import helpers.hopen as hopen
 import helpers.hparser as hparser
-import helpers.hselect_action as hselacti
 import helpers.hprint as hprint
+import helpers.hselect_action as hselacti
+
 import dev_scripts_helpers.documentation.lib_notes_to_pdf as dshdlntpd
 
 _LOG = logging.getLogger(__name__)
@@ -86,11 +87,9 @@ def _run_all(args: argparse.Namespace) -> None:
     # E.g., curr_path='/app/helpers_root/dev_scripts_helpers/documentation'
     curr_path = os.path.abspath(os.path.dirname(sys.argv[0]))
     _LOG.debug("curr_path=%s", curr_path)
-    #
     if args.script:
         _LOG.info("Logging the actions into a script")
         dshdlntpd._append_script("#!/bin/bash -xe")
-    #
     file_name = args.input
     hdbg.dassert_path_exists(file_name)
     # Resolve `--slides_engine auto` into a concrete engine by looking at the
@@ -272,7 +271,6 @@ def _parse() -> argparse.ArgumentParser:
         action="store",
         help="Type of output to generate",
     )
-    #
     parser.add_argument(
         "--filter_by_header", action="store", help="Filter by header"
     )

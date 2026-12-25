@@ -931,9 +931,11 @@ class Test_capture_sys_calls(hunitest.TestCase):
         expected_exception = RuntimeError
         side_effect = RuntimeError("Test error")
         # Run test and check output.
-        with self.assertRaises(expected_exception):
-            with hunteuti.capture_sys_calls(side_effect=side_effect):
-                hsystem.system("echo test", suppress_output=True)
+        with (
+            self.assertRaises(expected_exception),
+            hunteuti.capture_sys_calls(side_effect=side_effect),
+        ):
+            hsystem.system("echo test", suppress_output=True)
 
     def test6(self) -> None:
         """

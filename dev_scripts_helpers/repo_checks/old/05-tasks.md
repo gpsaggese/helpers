@@ -4,7 +4,7 @@
 
 * Repo: Scripts live in `helpers_root/` (helpers). The class-project checks live in
   `class_project/` (umd_classes).
-- [x] helpers (https://github.com/causify-ai/helpers)
+- [x] helpers (https://github.com/gpsaggese/helpers)
 - [x] umd_classes (https://github.com/gpsaggese/gpsaggese.github.io)
 
 * Problem

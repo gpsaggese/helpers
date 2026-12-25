@@ -5,7 +5,7 @@
   HTML, slides, Word, and PowerPoint files, with tools to lint, convert, extract,
   and summarize documents
 - **Input**:
-  - Notes and slides in Causify markdown (`.txt`, `.md`, `.smd`, `.slides.md`)
+  - Notes and slides in the `helpers` markdown (`.txt`, `.md`, `.smd`, `.slides.md`)
   - LaTeX papers (`.tex`) and Typst files (`.typ`)
   - Documents to import: `.docx`, `.epub`, `.pdf`, and Google Drive `.gdoc` files
   - PDFs, figures, SVG files, PNG frames, and image URLs
@@ -86,7 +86,7 @@
 | `open_mp4.html`                       | HTML viewer that `convert_png_dir_to_movie.py` uses to open the video               | PDF, images, and video  |
 | `pandoc.latex`                        | `pandoc` LaTeX template of the PDF notes                                            | Notes and slides        |
 | `pandoc_touying.typ`                  | `pandoc` Typst template that renders Touying slides                                 | Notes and slides        |
-| `preprocess_notes.py`                 | Convert Causify notes into `pandoc` markdown for `notes_to_pdf.py`                  | Notes and slides        |
+| `preprocess_notes.py`                 | Convert `helpers` notes into `pandoc` markdown for `notes_to_pdf.py`                | Notes and slides        |
 | `publish_notes.py`                    | Render the notes with `notes_to_pdf.py` and copy them to a Google Drive dir         | Notes and slides        |
 | `README.md`                           | This file                                                                           | Docs                    |
 | `render_images.README.md`             | Doc of `render_images.py`                                                           | Notes and slides        |
@@ -137,7 +137,7 @@
 
 ### What It Does
 
-- Converts Causify notes into `pandoc` markdown, e.g., it removes the comments,
+- Converts `helpers` notes into `pandoc` markdown, e.g., it removes the comments,
   expands the abbreviations (e.g., `=>`), and formats the questions `* ...`
 - Adds navigation slides for `--toc_type navigation`, and writes LaTeX or Typst
   markup with `--output_format`
@@ -1388,7 +1388,7 @@
 
 ## Render Notes into Slides or a PDF
 
-- **Purpose**: Turn Causify notes into slides, a PDF, or an HTML page
+- **Purpose**: Turn `helpers` notes into slides, a PDF, or an HTML page
 
 - **Steps**:
   1. Lint the notes
@@ -1547,9 +1547,9 @@
 
 - **latex**: standard LaTeX papers, built with `run_latex.py` and linted with
   `lint_text.py`
-- **markdown**: docs with Causify markdown extensions, e.g., the `docs/` dirs of
+- **markdown**: docs with the `helpers` markdown extensions, e.g., the `docs/` dirs of
   the repos, rendered with `mkdocs` and published on GitHub
-- **notes** (`.txt`): `pandoc` markdown with Causify extensions, converted by
+- **notes** (`.txt`): `pandoc` markdown with the `helpers` extensions, converted by
   `preprocess_notes.py` into standard `pandoc` markdown
   - They render to PDF (through LaTeX), slides (through Beamer or Typst), and
     HTML
@@ -1558,7 +1558,7 @@
 - **books**: extended `pandoc` markdown, rendered with `pandoc`
 - **Typst** (`.typ`): linted with `lint_text.py` and rendered with
   `render_images.py`
-- The Causify markdown extensions keep the source readable for a person, and
+- The `helpers` markdown extensions keep the source readable for a person, and
   `lint_text.py` enforces some of them:
   - Cross-repo links, e.g.,
     `//helpers/docs/coding/all.coding_style_guidelines.reference.md`

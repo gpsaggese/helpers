@@ -286,7 +286,7 @@ class TestParquet1(hunitest.TestCase):
         # scratch dir.
         s3_path = self.get_s3_input_dir()
         local_path = self.get_scratch_space()
-        aws_profile = "ck"
+        aws_profile = None
         hs3.copy_data_from_s3_to_local_dir(s3_path, local_path, aws_profile)
         # Read sample data from the scratch dir.
         sample_data = hparque.from_parquet(local_path)
@@ -1029,11 +1029,10 @@ class TestToPartitionedDataset(hunitest.TestCase):
 # #############################################################################
 
 
-@pytest.mark.requires_ck_infra
 @pytest.mark.requires_aws
 @pytest.mark.skipif(
-    not hserver.is_CK_S3_available(),
-    reason="Run only if CK S3 is available",
+    not hserver.has_aws_access(),
+    reason="Run only with AWS access",
 )
 class TestListAndMergePqFiles(hmoto.S3Mock_TestCase):
     def generate_test_data(self) -> hs3.AwsProfile:

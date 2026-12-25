@@ -21,6 +21,7 @@
     + [Create Custom Symbolic Links](#create-custom-symbolic-links)
   * [5) Build Container and Running Tests](#5-build-container-and-running-tests)
     + [Build a Container for a Super-Repo](#build-a-container-for-a-super-repo)
+    + [Pull and Push the Image of a Super-Repo](#pull-and-push-the-image-of-a-super-repo)
     + [Check If the Regressions Are Passing](#check-if-the-regressions-are-passing)
   * [Configure Regressions Via Github Actions](#configure-regressions-via-github-actions)
     + [Set Repository Secrets/Variables](#set-repository-secretsvariables)
@@ -149,11 +150,27 @@
     docker_info:
       docker_image_name: cmamp
     ...
+    container_registry_info:
+      # Registry name -> base path; the first one is the default.
+      ghcr: ghcr.io/myorg
+    # Optional: set only the S3 buckets that the repo uses.
+    s3_bucket_info:
+      html_bucket_name: s3://myorg-html
+      html_ip: http://<IP>
+    ...
     runnable_dir_info:
       use_helpers_as_nested_module: 1
       ...
       dir_suffix: cmamp
     ```
+    - `docker_image_name` and the first registry of `container_registry_info`
+      give the image of the repo, e.g., `ghcr.io/myorg/cmamp:dev`
+    - `s3_bucket_info` is optional: `helpers` sets no bucket. The task that needs
+      a key fails with its name, e.g., `s3_bucket_info.html_bucket_name`
+      - `html_bucket_name` and `html_ip`: publishing the HTML coverage report and
+        the notebooks
+      - `unit_test_bucket_name`: the unit tests that use S3 data
+      - `shared_configs_bucket_name`: the shared configs per environment
   - `tasks.py`: the `invoke` tasks available in this container
     - This can be modified if needed
 
@@ -197,7 +214,7 @@
   > DST_SUFFIX="xyz"
   > DST_DIR="dev_scripts_${DST_SUFFIX}/thin_client"; echo $DST_DIR
   > mkdir -p $DST_DIR
-  > cp -r $SRC_DIR/{build.py,requirements.txt,setenv.sh,tmux.py} $DST_DIR
+  > cp -r $SRC_DIR/{build.py,pyproject.toml,uv.lock,setenv.sh,tmux.py} $DST_DIR
   ```
 
 - The resulting `dev_scripts_{dir_name}` should look like:
@@ -205,13 +222,19 @@
   ```bash
   > ls -1 $DST_DIR
   build.py
-  requirements.txt
+  pyproject.toml
   setenv.sh
   tmux.py
+  uv.lock
   ```
 
+- `build.py` installs the group `thin` of `pyproject.toml` from `uv.lock`, so
+  copy the three files together
+  - To add a package, add it to the group `thin` and run
+    `uv lock --project $DST_DIR`
+
 - If we don't need to create a new thin env, then you can delete the files
-  `dev_scripts_{dir_name}/thin_client/build.py` and `requirements.txt`
+  `dev_scripts_{dir_name}/thin_client/build.py`, `pyproject.toml`, and `uv.lock`
 
 ## Build and Test the Thin Environment
 
@@ -293,7 +316,6 @@
   - `.coveragerc` - Test coverage configuration
   - `.gitignore` - Git ignore patterns
   - `.gitleaksignore` - Gitleaks scan exclusions
-  - `.isort.cfg` - Import sorting configuration
   - `.pre-commit-config.yaml` - Pre-commit hooks
   - `CLAUDE.md` - Claude Code project context
   - `conftest.py` - Pytest configuration
@@ -349,6 +371,23 @@
   to add new registry with default settings
   - Make sure the registry name matches the repo name for consistency
   - By default we add new containers to Stockholm region (`eu-north-1`)
+
+### Pull and Push the Image of a Super-Repo
+
+- The `invoke` tasks of `helpers` read the `repo_config.yaml` of the super-repo,
+  so they pull and push the image of the super-repo, not the one of `helpers`
+  - `docker_info.docker_image_name` is the name of the image
+  - `container_registry_info` lists the registries; the first one is the default
+- `i docker_pull` pulls the image with no login
+  - A public image needs no credentials
+  - If the pull fails (e.g., a private image), the task logs in the registry and
+    pulls again once
+- The push and release tasks (e.g., `i docker_tag_push_dev_image`) always log in
+  the target registry first
+  - GHCR: the token of `GITHUB_TOKEN` if set, else the one of `gh auth token`
+  - The token needs the `write:packages` scope to push
+- `helpers` has no special case for the name of a super-repo: a repo gets its
+  behavior from its `repo_config.yaml`
 
 ### Check If the Regressions Are Passing
 
@@ -418,7 +457,7 @@
 - Set up the workflow that moves the pointer forward every day, after running the
   regressions
   - Copy `.github/workflows/update_helpers_submodule.yml` from an existing
-    super-repo (e.g., `//csfy`, `//umd_classes`)
+    super-repo (e.g., `//umd_classes`)
   - Copy it as is, since GitHub Actions does not resolve symbolic links in
     `.github/workflows`
   - Replace the regressions step with the ones of your repo

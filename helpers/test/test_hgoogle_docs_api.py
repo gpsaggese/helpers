@@ -208,9 +208,7 @@ class Test_get_delete_tab_ids(hunitest.TestCase):
         Test that the children of a deleted tab are not deleted again.
         """
         # Run test.
-        actual = hgodoapi.get_delete_tab_ids(
-            _get_nested_tabs(), ["b", "c", "d"]
-        )
+        actual = hgodoapi.get_delete_tab_ids(_get_nested_tabs(), ["b", "c", "d"])
         # Check outputs.
         self.assertEqual(actual, ["t.b", "t.d"])
 
@@ -330,4 +328,3 @@ class Test_tab_requests(hunitest.TestCase):
             hgodoapi.reorder_tabs(None, "doc", ["d", "b"])
         self.assertIn("rename them in the web UI", str(cm.exception))
         mock_update.assert_not_called()
-

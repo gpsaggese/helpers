@@ -22,7 +22,6 @@ python3 -m venv $VENV_DIR
 source $VENV_DIR/bin/activate
 
 # Install packages.
-# TODO(gp): Switch to poetry.
 python3 -m pip install --upgrade pip
 pip3 install -r dev_scripts/cvxpy_setup/requirements.txt
 

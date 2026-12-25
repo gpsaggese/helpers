@@ -1,6 +1,6 @@
 import os
 import unittest.mock as umock
-from typing import Optional
+from typing import Generator, Optional
 
 import pytest
 
@@ -11,13 +11,11 @@ if not hserver.is_inside_docker():
 
 
 import boto3
-
 from botocore.client import BaseClient
 from moto import mock_aws
 
 import helpers.haws as haws
 import helpers.hunit_test as hunitest
-
 
 # #############################################################################
 # Haws_test_case
@@ -27,15 +25,19 @@ import helpers.hunit_test as hunitest
 @pytest.mark.need_dev_container
 class Haws_test_case(hunitest.TestCase):
     @pytest.fixture(autouse=True, scope="class")
-    def aws_credentials(self) -> None:
+    def aws_credentials(self) -> Generator:
         """
-        Mocked AWS credentials for moto.
+        Mocked AWS credentials for moto, set only while the class runs.
         """
-        os.environ["MOCK_AWS_ACCESS_KEY_ID"] = "testing"
-        os.environ["MOCK_AWS_SECRET_ACCESS_KEY"] = "testing"
-        os.environ["MOCK_AWS_SECURITY_TOKEN"] = "testing"
-        os.environ["MOCK_AWS_SESSION_TOKEN"] = "testing"
-        os.environ["MOCK_AWS_DEFAULT_REGION"] = "us-east-1"
+        mock_env = {
+            "AWS_ACCESS_KEY_ID": "testing",
+            "AWS_SECRET_ACCESS_KEY": "testing",
+            "AWS_SECURITY_TOKEN": "testing",
+            "AWS_SESSION_TOKEN": "testing",
+            "AWS_DEFAULT_REGION": "us-east-1",
+        }
+        with umock.patch.dict(os.environ, mock_env):
+            yield
 
 
 # #############################################################################
@@ -45,8 +47,10 @@ class Haws_test_case(hunitest.TestCase):
 
 class Test_get_session(Haws_test_case):
     @pytest.fixture(autouse=True)
-    def set_up_test(self) -> None:
-        os.environ["MOCK_AWS_S3_BUCKET"] = "mock_aws_bucket"
+    def set_up_bucket(self) -> Generator:
+        bucket_env = {"HELPERS_S3_BUCKET": "mock_aws_bucket"}
+        with umock.patch.dict(os.environ, bucket_env):
+            yield
 
     @mock_aws
     @umock.patch("boto3.Session")
@@ -181,7 +185,7 @@ class Test_get_task_definition_image_url(Haws_test_case):
             ],
         )
         image_url = haws.get_task_definition_image_url(
-            task_definition_name, environment="test"
+            task_definition_name, aws_profile=None
         )
         self.assertEqual(image_url, mock_image_url)
 
@@ -223,7 +227,7 @@ class Test_update_task_definition(Haws_test_case):
             task_definition_name,
             new_image_url,
             region=region,
-            environment="test",
+            aws_profile=None,
         )
         # Check if the task definition is updated.
         task_description = mock_client.describe_task_definition(
