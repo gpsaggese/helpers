@@ -2,7 +2,7 @@ import argparse
 import json
 import logging
 import os
-from typing import Any, List
+from typing import Any, List, Tuple
 
 import pandas as pd
 import pytest
@@ -831,3 +831,94 @@ class Test_reorder_tabs_in_gsheet(hunitest.TestCase):
             url, credentials=self._credentials
         )
         self.assert_equal(str(actual), expected)
+
+
+# #############################################################################
+# Test_read_tab_rename_file
+# #############################################################################
+
+
+class Test_read_tab_rename_file(hunitest.TestCase):
+    """
+    Test `read_tab_rename_file()`.
+    """
+
+    def helper(self, text: str) -> List[Tuple[str, str]]:
+        """
+        Read a file with the given content.
+
+        :param text: content of the file
+        :return: renames in the file
+        """
+        file_name = os.path.join(self.get_scratch_space(), "renames.csv")
+        hio.to_file(file_name, text)
+        renames = hgodrapi.read_tab_rename_file(file_name)
+        return renames
+
+    def test1(self) -> None:
+        """
+        Test quoted names, with commas, spaces and empty lines.
+        """
+        # Prepare inputs.
+        text = '"old tab","new tab"\n\n"a, b", "c"\n'
+        # Prepare outputs.
+        expected = [("old tab", "new tab"), ("a, b", "c")]
+        # Run test.
+        actual = self.helper(text)
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test2(self) -> None:
+        """
+        Test that a line without two names fails.
+        """
+        with self.assertRaises(AssertionError) as cm:
+            self.helper('"old tab"\n')
+        self.assertIn("Each line must be", str(cm.exception))
+
+    def test3(self) -> None:
+        """
+        Test that swapping two tabs fails.
+        """
+        with self.assertRaises(AssertionError) as cm:
+            self.helper('"a","b"\n"b","a"\n')
+        self.assertIn("both an old and a new name", str(cm.exception))
+
+
+# #############################################################################
+# Test_get_tab_renames
+# #############################################################################
+
+
+class Test_get_tab_renames(hunitest.TestCase):
+    """
+    Test `get_tab_renames()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the renames already applied are skipped.
+        """
+        # Prepare inputs.
+        tab_names = ["a", "new b"]
+        renames = [("a", "new a"), ("b", "new b")]
+        # Run test.
+        actual = hgodrapi.get_tab_renames(tab_names, renames)
+        # Check outputs.
+        self.assertEqual(actual, [("a", "new a")])
+
+    def test2(self) -> None:
+        """
+        Test that renaming a missing tab fails.
+        """
+        with self.assertRaises(AssertionError) as cm:
+            hgodrapi.get_tab_renames(["a"], [("b", "c")])
+        self.assertIn("Can't find the tab 'b'", str(cm.exception))
+
+    def test3(self) -> None:
+        """
+        Test that a rename to the name of another tab fails.
+        """
+        with self.assertRaises(AssertionError) as cm:
+            hgodrapi.get_tab_renames(["a", "b"], [("a", "b")])
+        self.assertIn("the new name is taken", str(cm.exception))

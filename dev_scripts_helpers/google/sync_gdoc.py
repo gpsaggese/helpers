@@ -28,8 +28,9 @@ All Tabs (`--tabname _ALL_`):
 - The files and the tabs are matched by tab name, ignoring the case
   - `<ID>` only gives the order in which the new tabs are added
 - A tab only in the Google Doc gets a new local file, unless `--accept ours`
-- The tabs only in the Google Doc are never deleted
-- A renamed tab is seen as a new tab plus a tab only in the Google Doc
+- The tabs only in the Google Doc are deleted only with --delete_other_tabs
+- A renamed tab is seen as a new tab plus a tab only in the Google Doc, unless it
+  is renamed with --rename_tabs_file
 
 Phases (`--action`, which can be repeated; by default all of them run):
 - `download`: download the tabs
@@ -134,11 +135,9 @@ import dev_scripts_helpers.google.sync_gdoc as dshgosygd
 
 import argparse
 import logging
-import shlex
 from typing import Any, List
 
 import helpers.hdbg as hdbg
-import helpers.hgit as hgit
 import helpers.hgoogle_docs_api as hgodoapi
 import helpers.hgoogle_drive_api as hgodrapi
 import helpers.hparser as hparser
@@ -162,39 +161,6 @@ _DOC_TYPE = dshgosyut.DocType(
 # #############################################################################
 # Helper functions
 # #############################################################################
-
-
-def _build_cmd(
-    script_name: str,
-    url: str,
-    file_opt: str,
-    file_name: str,
-    google_auth: str,
-    log_level: str,
-) -> str:
-    """
-    Build the command line to run `from_gdoc.py` or `to_gdoc.py`.
-
-    :param script_name: name of the script
-    :param url: Google Docs URL
-    :param file_opt: option selecting the local files, e.g., `--input_file`
-    :param file_name: prefix of the local files
-    :param google_auth: value of `--google_auth`
-    :param log_level: verbosity of the called script
-    :return: command line
-    """
-    _LOG.debug(hprint.to_str("script_name url file_opt file_name"))
-    cmd = [
-        shlex.quote(hgit.find_file_in_git_tree(script_name)),
-        f"--url {shlex.quote(url)}",
-        f"--tabname {dshgosyut.ALL_TABS}",
-        f"{file_opt} {shlex.quote(file_name)}",
-        "--overwrite",
-        f"--google_auth {google_auth}",
-        f"-v {log_level}",
-    ]
-    cmd = " ".join(cmd)
-    return cmd
 
 
 def _get_tab_name(credentials: Any, url: str) -> str:
@@ -234,6 +200,8 @@ def _sync(
     google_auth: str,
     log_level: str,
     download_mode: str = "all_at_once",
+    rename_tabs_file: str = "",
+    delete_other_tabs: bool = False,
 ) -> None:
     """
     Compare the local files with the tabs and, after confirmation, update them.
@@ -250,16 +218,17 @@ def _sync(
     def _run(
         script_name: str, file_opt: str, file_name: str, extra_opts: str
     ) -> None:
-        cmd = _build_cmd(
+        cmd = dshgosyut.build_cmd(
             script_name, url, file_opt, file_name, google_auth, log_level
         )
         hsystem.system(cmd + extra_opts, suppress_output=False)
 
+    doc_id = hgodoapi.extract_doc_id(url)
     dshgosyut.sync(
         _DOC_TYPE,
         credentials,
         input_file,
-        hgodoapi.extract_doc_id(url),
+        doc_id,
         tab_name,
         lambda prefix: _run(
             "from_gdoc.py",
@@ -272,6 +241,19 @@ def _sync(
         accept=accept,
         no_confirm=no_confirm,
         dry_run=dry_run,
+        rename_tabs_file=rename_tabs_file,
+        delete_other_tabs=delete_other_tabs,
+        tab_ops=dshgosyut.TabOps(
+            rename=lambda renames: hgodoapi.rename_tabs(
+                credentials, doc_id, renames, dry_run=dry_run
+            ),
+            delete=lambda titles: hgodoapi.delete_tabs(
+                credentials, doc_id, titles
+            ),
+            reorder=lambda titles: hgodoapi.reorder_tabs(
+                credentials, doc_id, titles
+            ),
+        ),
     )
 
 
@@ -365,6 +347,8 @@ def _main(parser: argparse.ArgumentParser) -> None:
         accept=args.accept,
         no_confirm=args.no_confirm,
         dry_run=args.dry_run,
+        rename_tabs_file=args.rename_tabs_file,
+        delete_other_tabs=args.delete_other_tabs,
         google_auth=args.google_auth,
         log_level=args.log_level,
         download_mode=args.download_mode,

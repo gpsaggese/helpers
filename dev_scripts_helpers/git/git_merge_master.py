@@ -13,6 +13,11 @@ If `master` is checked out in another worktree, git refuses to fetch into it. In
 this case the script fetches and merges `origin/master`, and leaves local
 `master` unchanged.
 
+If the current branch is `master`, git also refuses to fetch into it. In this
+case the script fetches and merges `origin/master`, with the same rules above for
+local-only commits. It never commits or pushes, so that nothing goes to `master`
+directly.
+
 # Usage Example
 
 - Merge master into the current branch, aborting if the merge is not a
@@ -131,7 +136,12 @@ def _reset_master_if_local_commits_empty(*, dry_run: bool) -> None:
             len(local_commits),
             commits_str,
         )
-        hsystem.system("git branch -f master origin/master")
+        if hgit.get_branch_name() == "master":
+            # `git branch -f` refuses to move the checked out branch.
+            cmd = "git reset --keep origin/master"
+        else:
+            cmd = "git branch -f master origin/master"
+        hsystem.system(cmd)
 
 
 def _fetch_master(submodules: bool, *, dry_run: bool) -> str:
@@ -146,8 +156,8 @@ def _fetch_master(submodules: bool, *, dry_run: bool) -> str:
     `_reset_master_if_local_commits_empty()`), local master is reset to the
     remote master so that the merge can continue.
 
-    If local master is checked out in another worktree, only `origin/master` is
-    fetched, since local master can't be updated.
+    If local master is checked out, either here or in another worktree, only
+    `origin/master` is fetched, since `git fetch` can't update local master.
 
     :param submodules: also fetch master in all submodules (e.g.,
         `helpers_root`). It is off by default to avoid errors like "refusing
@@ -156,8 +166,8 @@ def _fetch_master(submodules: bool, *, dry_run: bool) -> str:
         submodule is used as a standalone repo)
     :param dry_run: if True, do not reset local master when it has empty
         local-only commits, only report it
-    :return: ref to merge, i.e., `origin/master` if local master is checked out
-        in another worktree, `master` otherwise
+    :return: ref to merge, i.e., `origin/master` if local master is checked
+        out, `master` otherwise
     """
     if hgit.is_master_checked_out_elsewhere("."):
         _LOG.warning(
@@ -165,6 +175,13 @@ def _fetch_master(submodules: bool, *, dry_run: bool) -> str:
             "'origin/master' and leaving local 'master' unchanged"
         )
         hsystem.system("git fetch origin master", suppress_output=False)
+        ref = "origin/master"
+    elif hgit.get_branch_name() == "master":
+        hsystem.system("git fetch origin master", suppress_output=False)
+        # Local-only commits are handled as when `master` is not checked out.
+        _, txt = hsystem.system_to_string("git rev-list origin/master..master")
+        if txt.strip():
+            _reset_master_if_local_commits_empty(dry_run=dry_run)
         ref = "origin/master"
     else:
         # Fetch remote master directly into local master ref (colon syntax).
@@ -364,7 +381,7 @@ def _git_merge_master(
     :param abort_if_not_clean: abort if the client is not clean
     :param skip_fetch: skip fetching master
     :param auto_merge: automatically commit and push if merge is
-        successful
+        successful. It is ignored when the current branch is `master`
     :param submodules: also fetch master in submodules (see
         `_fetch_master`)
     :param dry_run: instead of merging, run a dry-run 3-way merge and
@@ -392,6 +409,10 @@ def _git_merge_master(
     if abort_if_not_ff:
         cmd += " --ff-only"
     hsystem.system(cmd, suppress_output=False)
+    # Never commit or push on `master`, since it would bypass the PR process.
+    if hgit.get_branch_name() == "master":
+        _LOG.info("On 'master': skipping commit and push")
+        return
     # Commit and push automatically if merge succeeded and user requested it.
     if auto_merge:
         # Add any remaining untracked files, skipping `*.log` and `tmp.*`

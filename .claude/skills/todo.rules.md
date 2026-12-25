@@ -93,6 +93,10 @@
 - The marker of a task follows `.claude/skills/skill_runtime.rules.md` section
   "Mark the Status": `[ ]` not started, `[.]` in progress, `[x]` done, `[F]`
   failed
+  - `[-]`: skip, the user does not want it
+  - `[?]`: not sure, skip for now, e.g., `### [?] Use a makefile`
+  - `todo.execute_next` skips `[-]` and `[?]` without asking: they are tags that
+    the user sets
 - To execute a task of a TODO file (the first `[ ]` one, or one named by part of
   its title), use
   `.claude/skills/todo.execute_next/SKILL.md`

@@ -346,6 +346,26 @@
   another person
   - A review sub-task goes to the reviewer: see `# Task Review`
 
+## Task for Several People
+
+- A task for several people holds all the information, and has one sub-task per
+  person
+  - E.g., each member of a team must review the same tool
+- The parent task holds:
+  - What to do
+  - The links
+  - The notes
+- Each sub-task has:
+  - **Name**: `For <FIRST_NAME>`
+    - E.g., `For Jane`
+    - Use the full name if two of the people have the same first name
+    - `## Task Name of a Person` does not apply, since the person is not a contact
+  - **Assignee**: the person
+  - **Due date**: as in `## Sub-tasks`
+  - **Notes**: only a fact that applies to that person alone
+- `For` sub-tasks with the same name under different parents are not duplicates
+- A report that names a `For` sub-task gives also the name of its parent task
+
 ## Task Name of a Person
 
 - Put the company or affiliation of the person in parenthesis after the name:
@@ -695,7 +715,8 @@
     - If it is a suggestion, add ``(see `Needs Decision`)``
   - **Source**: the email or the thread of the task, if there is one
   - **Notes**: one bullet per fact, with the links to the documents
-  - **Sub-tasks**: only for two or more things to do, never for contacts
+  - **Sub-tasks**: only for two or more things to do or for several people (see
+    `## Task for Several People`), never for contacts
   - **Comment**: the `TODO:` text, only for a task where it is our turn
 - A sub-task is a bullet `<NAME> (due <YYYY-MM-DD>)`
   - The nested bullets are its notes

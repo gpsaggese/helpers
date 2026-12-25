@@ -65,9 +65,12 @@ $endif$
 #show figure.caption.where(kind: image): it => text(size: 0.7em, style: "italic", it.body)
 
 // Styled table with zebra striping, lateral lines, and configurable width.
+// - `col-widths`: size of each column, e.g., `(1fr, 2fr)`; when omitted, each
+//   column fits its content
+// - `width`: maximum share of the slide width that the table can use
 #let styled-table(headers: (), rows: (), caption: none, col-widths: none, bold-first-col: true, size: 0.8em, width: 80%) = {
   let n = headers.len()
-  let widths = if col-widths != none { col-widths } else { (1fr,) * n }
+  let widths = if col-widths != none { col-widths } else { (auto,) * n }
 
   // Zebra striping: alternate white and darker gray backgrounds on full rows
   let processed-rows = rows.enumerate().map(((idx, row)) => {

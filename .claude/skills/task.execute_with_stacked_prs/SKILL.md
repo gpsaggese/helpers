@@ -206,6 +206,7 @@ argument-hint: "<FILE> [--only_plan]"
 - Do not squash or reorder commits across tasks unless asked
 - Keep one task per branch and one PR per task. Do not fold queued tasks together
 - One GH issue covers the whole stack. Do not open an issue per branch
+- Do not add a `Generated with [Claude Code]` line to a PR description
 
 # Verification
 

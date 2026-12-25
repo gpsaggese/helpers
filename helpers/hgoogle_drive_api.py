@@ -8,6 +8,7 @@ import helpers.hgoogle_drive_api as hgodrapi
 """
 
 import argparse
+import csv
 import datetime
 import functools
 import importlib
@@ -443,6 +444,155 @@ def get_gsheet_name(
     return tab_name
 
 
+def add_tab_management_args(
+    parser: argparse.ArgumentParser,
+) -> argparse.ArgumentParser:
+    """
+    Add the options to rename and delete the tabs of a document.
+
+    :param parser: parser to add the options to
+    :return: the same parser
+    """
+    parser.add_argument(
+        "--rename_tabs_file",
+        action="store",
+        default="",
+        help='File with a line `"old tab","new tab name"` for each tab to '
+        "rename, before writing. A renamed tab keeps its links. A rename "
+        "already applied is skipped",
+    )
+    parser.add_argument(
+        "--delete_other_tabs",
+        action="store_true",
+        help="Delete the tabs that are not written and order the other tabs "
+        "as the local files. It implies overwriting the tabs with the same "
+        "name. The links to the deleted tabs stop working",
+    )
+    return parser
+
+
+def check_tab_management_args(args: argparse.Namespace) -> None:
+    """
+    Check the options of `add_tab_management_args()` of a script writing tabs.
+
+    :param args: parsed arguments, with `--url`
+    """
+    if args.rename_tabs_file or args.delete_other_tabs:
+        # A new document has no tabs to rename or delete.
+        hdbg.dassert_ne(
+            args.url,
+            "",
+            "--rename_tabs_file and --delete_other_tabs require --url",
+        )
+
+
+def read_tab_rename_file(file_name: str) -> List[Tuple[str, str]]:
+    """
+    Read the file with the tabs to rename.
+
+    The file has one rename for each line, in CSV format, e.g.,
+    ```
+    "old tab","new tab name"
+    "TODO, urgent","TODO"
+    ```
+
+    :param file_name: path to the file, or empty if there is nothing to rename
+    :return: `(old_name, new_name)` for each non-empty line
+        - A name can't be both an old and a new name, e.g., to swap two tabs
+    """
+    _LOG.debug(hprint.to_str("file_name"))
+    if not file_name:
+        return []
+    hdbg.dassert_file_exists(file_name)
+    lines = [line for line in hio.from_file(file_name).splitlines() if line.strip()]
+    renames = []
+    for row in csv.reader(lines, skipinitialspace=True):
+        names = [name.strip() for name in row]
+        hdbg.dassert(
+            len(names) == 2 and all(names),
+            'Each line must be `"old tab","new tab name"`, not: %s',
+            row,
+        )
+        renames.append((names[0], names[1]))
+    hdbg.dassert_lt(0, len(renames), "No tabs to rename in '%s'", file_name)
+    old_names = [old_name for old_name, _ in renames]
+    new_names = [new_name for _, new_name in renames]
+    hdbg.dassert_no_duplicates(old_names, "A tab is renamed twice")
+    hdbg.dassert_no_duplicates(new_names, "Two tabs get the same name")
+    hdbg.dassert_eq(
+        sorted(set(old_names) & set(new_names)),
+        [],
+        "A name can't be both an old and a new name",
+    )
+    return renames
+
+
+def get_tab_renames(
+    tab_names: List[str], renames: List[Tuple[str, str]]
+) -> List[Tuple[str, str]]:
+    """
+    Get the renames to apply to the tabs of a document.
+
+    :param tab_names: names of the tabs of the document
+    :param renames: `(old_name, new_name)` for each tab to rename
+    :return: renames that are not already applied
+        - A rename is already applied if only the new name is in the document,
+          so that the same renames can be run again
+    """
+    pending_renames = []
+    for old_name, new_name in renames:
+        num_old = tab_names.count(old_name)
+        if num_old == 0:
+            hdbg.dassert_in(
+                new_name,
+                tab_names,
+                "Can't find the tab '%s' to rename",
+                old_name,
+            )
+            _LOG.warning(
+                "The tab '%s' is already renamed to '%s'", old_name, new_name
+            )
+        else:
+            hdbg.dassert_eq(num_old, 1, "Many tabs have the name '%s'", old_name)
+            hdbg.dassert_not_in(
+                new_name,
+                tab_names,
+                "Can't rename the tab '%s', since the new name is taken",
+                old_name,
+            )
+            pending_renames.append((old_name, new_name))
+    return pending_renames
+
+
+def apply_tab_renames(
+    tab_names: List[str], renames: List[Tuple[str, str]]
+) -> List[str]:
+    """
+    Get the names of the tabs after the renames, without changing the document.
+
+    :param tab_names: names of the tabs of the document
+    :param renames: `(old_name, new_name)` for each tab to rename
+    :return: new names, in the order of `tab_names`
+    """
+    new_names = dict(get_tab_renames(tab_names, renames))
+    renamed_tab_names = [new_names.get(name, name) for name in tab_names]
+    return renamed_tab_names
+
+
+def log_tab_renames(
+    renames: List[Tuple[str, str]], *, dry_run: bool = False
+) -> None:
+    """
+    Report the renames of some tabs.
+
+    :param renames: `(old_name, new_name)` for each tab
+    :param dry_run: whether the tabs are not renamed
+    """
+    prefix = "[DRY_RUN] " if dry_run else ""
+    for old_name, new_name in renames:
+        _LOG.info("%sRenaming tab '%s' to '%s'", prefix, old_name, new_name)
+
+
 def get_tabs_from_gsheet(
     url: str,
     *,
@@ -483,6 +633,50 @@ def delete_tab_from_gsheet(
     worksheet = spreadsheet.worksheet(tab_name)
     spreadsheet.del_worksheet(worksheet)
     _LOG.debug("Deleted tab '%s'", tab_name)
+
+
+def rename_tabs_in_gsheet(
+    url: str,
+    renames: List[Tuple[str, str]],
+    *,
+    dry_run: bool = False,
+    credentials: Optional["goaucr.Credentials"] = None,
+) -> None:
+    """
+    Rename tabs (worksheets) of a Google Sheet, keeping their gids.
+
+    All the tabs are renamed with a single atomic request.
+
+    :param url: URL of the Google Sheet.
+    :param renames: `(old_name, new_name)` for each tab to rename, as in
+        `get_tab_renames()`.
+    :param dry_run: Only report the renames.
+    :param credentials: Google credentials object.
+    """
+    _LOG.debug(hprint.to_str("url renames dry_run"))
+    if credentials is None:
+        credentials = get_credentials()
+    client = gspread.authorize(credentials)  # type: ignore[possibly-unbound]
+    spreadsheet = client.open_by_url(url)
+    tab_name_to_worksheet = {
+        worksheet.title: worksheet for worksheet in spreadsheet.worksheets()
+    }
+    pending_renames = get_tab_renames(list(tab_name_to_worksheet), renames)
+    log_tab_renames(pending_renames, dry_run=dry_run)
+    requests = [
+        {
+            "updateSheetProperties": {
+                "properties": {
+                    "sheetId": tab_name_to_worksheet[old_name].id,
+                    "title": new_name,
+                },
+                "fields": "title",
+            }
+        }
+        for old_name, new_name in pending_renames
+    ]
+    if requests and not dry_run:
+        spreadsheet.batch_update({"requests": requests})
 
 
 def reorder_tabs_in_gsheet(

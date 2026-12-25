@@ -46,6 +46,7 @@ argument-hint: "<FILE> [--commits] [--only_plan]"
   this skill's job, not the user's
 - Do not commit any code change for a task: committing is the user's decision
 - Do not merge any PR: merging is the user's decision
+- Do not add a `Generated with [Claude Code]` line to a PR description
 
 # Workflow
 
