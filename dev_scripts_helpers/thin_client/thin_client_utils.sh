@@ -279,7 +279,6 @@ activate_venv() {
     #
     venv_dir="$src_dir/venv/client_venv.${venv_tag}"
     echo "venv_dir=$venv_dir"
-    dassert_dir_exists $venv_dir
     if [[ ! -d $venv_dir ]]; then
         echo -e "${WARNING}: Can't find venv_dir='$venv_dir': checking the container one"
         # The venv in the container is in a different spot. Check that.
@@ -354,8 +353,13 @@ set_path() {
     echo "DEV_SCRIPT_HELPER_DIR=$DEV_SCRIPT_HELPER_DIR"
     dassert_dir_exists $DEV_SCRIPT_HELPER_DIR
     dtrace "DEV_SCRIPT_HELPER_DIR=$DEV_SCRIPT_HELPER_DIR"
-    # Add to the PATH all the first level directory under `dev_scripts`.
-    export PATH_TMP="$(find $DEV_SCRIPT_HELPER_DIR -maxdepth 2 -type d -not -path "$(pwd)" | tr '\n' ':' | sed 's/:$//')"
+    # Add to the PATH the dirs of `dev_scripts_helpers` (depth 2) that hold an
+    # executable file, pruning the dirs of tests, caches, and old scripts.
+    export PATH_TMP="$(find $DEV_SCRIPT_HELPER_DIR -maxdepth 2 \
+        \( -name __pycache__ -o -name test -o -name outcomes -o -name old \
+        -o -name OLD \) -prune -o -type d -not -path "$(pwd)" \
+        -exec sh -c 'find "$1" -maxdepth 1 -type f -perm -u+x | grep -q .' _ {} \; \
+        -print | tr '\n' ':' | sed 's/:$//')"
     dtrace "PATH_TMP=$PATH_TMP"
     export PATH=$PATH_TMP:$PATH
     #

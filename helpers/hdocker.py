@@ -10,6 +10,7 @@ import hashlib
 import logging
 import os
 import platform
+import shutil
 import time
 from typing import List, Optional, Tuple
 
@@ -34,7 +35,8 @@ _LOG = logging.getLogger(__name__)
 # `HELPERS_DOCKER_ENGINE` environment variable:
 #
 # - "docker": Use the standard `docker` CLI (Linux default).
-# - "apple": Use the native macOS `container` CLI (macOS default).
+# - "apple": Use the native macOS `container` CLI (macOS default when the
+#   `container` CLI is installed; otherwise macOS uses "docker").
 #
 # The engines differ in some CLI semantics
 #
@@ -71,7 +73,9 @@ def get_docker_engine() -> str:
 
     Reads from the global override if set, otherwise from the
     `HELPERS_DOCKER_ENGINE` environment variable. If the env var is not set,
-    auto-detects based on the platform: "apple" on macOS, "docker" on Linux.
+    auto-detects the engine: "apple" on macOS when the Apple `container` CLI is
+    installed, "docker" otherwise (e.g., Linux, or macOS with only Docker
+    Desktop).
 
     :return: Engine name ("docker" or "apple")
     :raises AssertionError: If the engine value is invalid
@@ -80,8 +84,12 @@ def get_docker_engine() -> str:
         return _DOCKER_ENGINE
     engine = os.environ.get("HELPERS_DOCKER_ENGINE")
     if engine is None:
-        # Auto-detect: use "apple" on macOS, "docker" otherwise.
-        if platform.system() == "Darwin":
+        # Auto-detect: use "apple" on macOS only when its `container` CLI is
+        # installed, "docker" otherwise.
+        if (
+            platform.system() == "Darwin"
+            and shutil.which("container") is not None
+        ):
             engine = "apple"
         else:
             engine = "docker"
