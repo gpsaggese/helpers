@@ -24,6 +24,10 @@ _KEPT_PATHS = [
     "dev_scripts_helpers/update_devops_packages/notebooks/Master_buildmeister_dashboard.py",
     # The copyright notice.
     "LICENSE",
+    # The scratch notes of the maintainer, which name old docs, issues, and
+    # repos.
+    "docs/todos.md",
+    "dev_scripts_helpers/documentation/todos.md",
     # The old -> new tables of the migration notes and the tests that grep for
     # the old names.
     "docs/tools/dev_system/all.devops_docker.reference.md",
