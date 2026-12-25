@@ -198,15 +198,10 @@
   ```bash
   *.py:14: error: No library stub file for module 'sklearn.model_selection' [mypy]
   ```
-- You can go in `mypy.ini` and add the library (following the alphabetical
-  order) to the list
-- Note that you need to ensure that different copies of `mypy.ini` in different
-  sub projects are equal
-  ```bash
-  > vimdiff mypy.ini amp/mypy.ini
-  or
-  > cp mypy.ini amp/mypy.ini
-  ```
+- The repo has no `mypy.ini` (removed in HelpersTask1521): `pyright` is the
+  type checker, run by the `pyright` action of `linters2/lint.py`
+- When a library has no type stubs, silence the import as described in
+  "Disabling `mypy` Errors": a comment with the error, then `# type: ignore`
 
 ## Inferring Types Using Unit Tests
 

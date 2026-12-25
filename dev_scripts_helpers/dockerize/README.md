@@ -61,7 +61,7 @@
   ./dev_scripts_helpers/github/dockerized_invite_gh_contributors.py
   ./dev_scripts_helpers/github/dockerized_sync_gh_issue_labels.py
   ...
-  ./linters/dockerized_ty.py
+  ./linters2/dockerized_ty.py
   ```
 
 - Examples of dockerized shell scripts are:
