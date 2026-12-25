@@ -794,6 +794,9 @@ def _format_with_prettier(
         hio.to_file(tmp_file, txt)
         cmd_parts = [
             "prettier",
+            # Do not read `.gitignore` and `.prettierignore`: prettier silently
+            # skips an ignored file, and `.gitignore` ignores `tmp.*` files.
+            "--ignore-path=/dev/null",
             f"--print-width={width}",
             "--parser=markdown",
             "--prose-wrap=always",

@@ -4,7 +4,7 @@ Add frames with class names before classes are initialized.
 
 Import as:
 
-import linters.amp_add_class_frames as laadclfr
+import linters2.add_class_frames as ladclfra
 """
 
 import argparse
@@ -14,7 +14,8 @@ from typing import List, Tuple
 
 import helpers.hio as hio
 import helpers.hparser as hparser
-import linters.action as liaction
+
+import linters2.action as liaction
 
 _LOG = logging.getLogger(__name__)
 

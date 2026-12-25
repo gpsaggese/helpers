@@ -85,8 +85,8 @@ place:
 
 ## Repo-content mitigations
 
-- `CONTRIBUTING.md` (already staged on the `gp` branch): state plainly that
-  contributions are only accepted from invited/onboarded users, and link to
+- A contribution policy that states plainly that contributions are only accepted
+  from invited/onboarded users, and links to
   the real bounty process instead of leaving bounty amounts free-floating in
   public issues
 - `.github/ISSUE_TEMPLATE/config.yml` with `blank_issues_enabled: false`,
