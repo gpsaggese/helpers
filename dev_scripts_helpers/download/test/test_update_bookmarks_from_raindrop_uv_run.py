@@ -15,7 +15,9 @@ class Test_update_bookmarks_from_raindrop_py_uv_run(hunitest.TestCase):
         Test that the script runs successfully with `--help` via `uv run`.
         """
         # Prepare inputs.
-        exec_path = hgit.find_file_in_git_tree("update_bookmarks_from_raindrop.py")
+        exec_path = hgit.find_file_in_git_tree(
+            "update_bookmarks_from_raindrop.py"
+        )
         cmd = f"uv run {exec_path} --help"
         # Run test.
         rc, output = hsystem.system_to_string(cmd)

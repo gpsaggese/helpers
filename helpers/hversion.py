@@ -41,7 +41,7 @@ _VERSION_RE = r"\d+\.\d+\.\d+"
 # Copied from helpers.hgit to avoid circular dependencies.
 
 
-@functools.lru_cache()
+@functools.lru_cache
 def _is_inside_submodule(git_dir: str = ".") -> bool:
     """
     Return whether a dir is inside a Git submodule or a Git supermodule.
@@ -67,7 +67,7 @@ def _is_inside_submodule(git_dir: str = ".") -> bool:
     return ret
 
 
-@functools.lru_cache()
+@functools.lru_cache
 def _get_client_root(super_module: bool) -> str:
     """
     Return the full path of the root of the Git client.
