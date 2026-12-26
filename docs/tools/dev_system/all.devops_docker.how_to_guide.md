@@ -10,13 +10,13 @@
 
 - The rationale is that when we put too many dependencies in a single container, we
   start having huge containers that are difficult to deploy and are unstable in terms
-  of building even when using tools like `poetry`
+  of building even when using tools like `uv`
 - Each dir that can be "deployed" and run should have a `devops` dir to build / QA /
   release containers with all the needed dependencies
 
 ## Pre-built vs Build-on-the-fly Containers
 1. Certain containers that need to be widely available to the team and deployed go
-   through the release process and are stored in ECR (AWS and DockerHub)
+   through the release process and are stored in the registries (e.g., ECR, GHCR)
 
 2. Other containers that are lightweight and used only by one person can be built on
    the fly using `docker compose` / `docker build`
@@ -75,7 +75,6 @@
 - We use several Docker image registries
   - AWS ECR: images are used on the dev and prod servers
   - GHCR (GitHub Container Repo): images are used by the CI systems
-  - DockerHub: images are used by developers on the public facing repo
 
 - In practice we mirror the Docker images to make sure they are close to where they
   need to be used and they minimize downloading costs
@@ -157,20 +156,18 @@
 ## Overview of How to Release an Image
 - The release flow consists of the following phases
   - Make changes to the image
-    - E.g., add Python package through `poetry`, add an OS package, 
+    - E.g., add Python package to `pyproject.toml`, add an OS package, 
   - Update the changelog
   - Build a local image
     - Run specific tests (e.g., make sure that the new packages are installed)
     - Run unit tests
-    - Run QA tests
   - Tag local image as dev image
-  - Push dev image to ECR, DockerHub, GHCR
+  - Push dev image to ECR, GHCR
 
 - If there is also an associated prod image
   - Build prod image from dev image
     - Run unit tests
-    - Run QA tests
-  - Push prod image to ECR, DockerHub, GHCR
+  - Push prod image to ECR, GHCR
 
 - The release flow is implemented in the `invoke` tasks:
   - E.g., `docker_release_dev_image`, `docker_release_prod_image`, etc
@@ -180,51 +177,65 @@
   - Once the release process is more stable, we plan to run them directly
 
 ## How to Add a Python Package to Dev Image
-- To add a new Python package to a Docker image you need to update `poetry` files and
-  release a new image:
-  - Add a new package to
-    [`/devops/docker_build/pyproject.toml`](/devops/docker_build/pyproject.toml) file
-    to the `[tool.poetry.dependencies]` section
-  - E.g., to add `pytest-timeout` do: `text     [tool.poetry.dependencies]
-    ...
-    pytest-timeout = "*"
-    ...     `
-  - In general we use the latest version of a package `*` whenever possible
+- To add a new Python package to a Docker image you need to update
+  `pyproject.toml` and `uv.lock`, and release a new image:
+  - Add a new package to the `dependencies` of `[project]` in
+    [`/devops/docker_build/pyproject.toml`](/devops/docker_build/pyproject.toml)
+  - E.g., to add `pytest-timeout`:
+    ```text
+    [project]
+    dependencies = [
+        ...
+        "pytest-timeout",
+        ...
+    ]
+    ```
+  - Update the lock with the `uv` of the thin environment, which adds the new
+    package and keeps the versions of the other packages:
+    ```bash
+    > uv lock --directory devops/docker_build
+    ```
+  - The image build runs `uv sync --frozen`, so it fails if `uv.lock` does not
+    match `pyproject.toml`
+  - In general we use the latest version of a package (no version bound) whenever
+    possible
     - If the latest package has some problems with our codebase, we freeze the
       version of the problematic packages to a known-good version to get the tests
       back to green until the problem is solved. We switch back to the latest version
       once the problem is fixed
     - If you need to put a constraint on the package version, follow the
-      [official docs](https://python-poetry.org/docs/dependency-specification/), and
+      [official docs](https://packaging.python.org/en/latest/specifications/dependency-specifiers/), and
       explain in a comment why this is needed making reference to GitHub issues
 
 - To verify that package is installed correctly:
   - Build a local image
     - There are two options:
-      - Update `poetry` and upgrade all packages to the latest versions
+      - Install packages from the current `uv.lock` file without upgrading the
+        packages (default)
         ```bash
-        > i docker_build_local_image --version {version} --poetry-mode="update"
+        > i docker_build_local_image --version <VERSION>
         ```
-      - Install packages from the current `poetry.lock` file without upgrading
-        the packages
+      - Upgrade all packages to the latest versions with `uv lock --upgrade` on
+        the host, before the build
         ```bash
-        > i docker_build_local_image --version <VERSION> --poetry-mode="no_update"
+        > i docker_build_local_image --version <VERSION> --update-lock
         ```
   - Run a docker container based on the local image
     ```bash
     > i docker_bash --stage local --version <VERSION>
     ```
-  - Verify what package was installed with `pip show {package name}`, e.g.,
+  - Verify what package was installed with `uv pip show`, e.g.,
     ```bash
-    > pip show pytest-rerunfailures
+    > uv pip show --python /venv/bin/python pytest-rerunfailures
+    Using Python 3.12.3 environment at: /venv
     Name: pytest-rerunfailures
-    Version: 10.2
-    Summary: pytest plugin to re-run tests to eliminate flaky failures
-    ...
-    Location: /venv/lib/python3.8/site-packages
-    Requires: pytest, setuptools
+    Version: 16.7
+    Location: /venv/lib/python3.12/site-packages
+    Requires: packaging, pytest
     Required-by:
     ```
+    - Pass `--python /venv/bin/python`: without it `uv` looks at the system
+      Python
   - Run regressions for the local image, i.e.
     ```bash
     > i run_fast_tests --stage local --version <VERSION>
@@ -232,11 +243,11 @@
     ```
 
 - Update the changelog describing the new version
-- Send a PR with the updated `poetry` files and any other change needed to make the
-  tests pass
+- Send a PR with the updated `pyproject.toml` and `uv.lock` and any other change
+  needed to make the tests pass
 - Release the new image following the
-  [Release a Docker image](#how-to-test-a-package-in-a-docker-container) section, use
-  `--update-poetry` flag to resolve the dependencies
+  [Release a multi-architecture dev image](#release-a-multi-architecture-dev-image)
+  section
 
 ## How to Find Unused Packages
 - While installing Python packages we need to make sure that we do not install
@@ -305,8 +316,8 @@
   # Build from scratch and not incrementally.
   > i docker_build_local_image --version 1.0.0 --no-cache
 
-  # Update poetry package list.
-  > i docker_build_local_image --version 1.0.0 --poetry-mode="update"
+  # Upgrade the packages of `uv.lock` to the latest versions.
+  > i docker_build_local_image --version 1.0.0 --update-lock
 
   # See more options:
   > i docker_build_local_image -h
@@ -399,6 +410,13 @@
 - Pushing `dev` or `prod` image means sending them to our docker registries
 - Once an image is pushed, it can be used by the team members by running
   `i docker_pull`
+- `i docker_pull` pulls with no login: a public image needs no credentials
+  - If the pull fails (e.g., a private image), it runs `i docker_login` and pulls
+    again once; a second failure is an error
+- The push and release tasks always log in the target registry first
+  - GHCR: with the token of `GITHUB_TOKEN` if it is set (e.g., in GitHub
+    Actions), else with `gh auth token`
+  - The token needs the `write:packages` scope to push
 - Local git tag `${repo_name}-${version}`, e.g. `cmamp-1.0.0`, is pushed at this
   stage to the remote repository to allow others to properly control sync between
   code and container
@@ -431,11 +449,8 @@
   # Run from scratch and not incrementally:
   > i docker_release_dev_image --version 1.0.0 --no-cache
 
-  # Force an update to poetry to pick up new packages
-  > i docker_release_dev_image --version 1.0.0 --update-poetry
-
-  # Skip running the QA tests
-  > i docker_release_dev_image --version 1.0.0 --no-qa-tests
+  # Upgrade the packages of `uv.lock` to the latest versions
+  > i docker_release_dev_image --version 1.0.0 --update-lock
 
   # Skip running the tests
   > i docker_release_dev_image --version 1.0.0 --skip-tests
@@ -460,15 +475,15 @@
 - Multi-arch images are built using `docker buildx` which does not generate any local
   image by default
 - Images are pushed to the remote registry and pulled for testing and usage
-- To tag the local image as dev and push it to the target registry: e.g.,
-  `aws_ecr.ck` or `dockerhub.causify` , use
+- To tag the local image as dev and push it to a target registry of
+  `container_registry_info` in `repo_config.yaml` (e.g., `ghcr`, `ecr`; empty for
+  the first one), use
   ```bash
   > i docker_tag_push_multi_build_local_image_as_dev --version <VERSION> --target-registry <TARGET>
   ```
-- Once the image has been successfully pushed to both ECR and DockerHub
-  registries, the subsequent step involves pushing the `dev` image to GHCR
-  registry. However, this action currently requires manual execution due to
-  restricted access
+- Once the image has been successfully pushed to ECR, the subsequent step
+  involves pushing the `dev` image to GHCR registry. However, this action
+  currently requires manual execution due to restricted access
   - Access to the `<org>` packages is limited. To gain access, kindly reach
     out to the organization administrators
   - To proceed, perform a Docker login using your GitHub username and PAT
@@ -489,9 +504,13 @@
 
 ### Overview
 - Update the `changelog.txt` file with a description of the new version
-- Build "local" image remotely in the CK AWS ECR registry and pull once it is built
-- Run the `cmamp` regressions using a local image
-- Run QA tests using a local image
+- Build the "local" image for `linux/amd64` and `linux/arm64` and push it as
+  `local-<USER>-<VERSION>` to the first registry of `container_registry_info` in
+  `repo_config.yaml` (e.g., `ghcr.io/gpsaggese/helpers:local-gp-2.5.0`)
+  - A multi-arch image can't stay in the local Docker store, so the flow pushes
+    the `local-*` tag before testing it: this push is expected and allowed
+  - Only the release step below pushes the `dev` tags that users pull
+- Run the regressions using the local image
 - Tag the image as dev image and push it to the target Docker registries
 - Tag the new `dev` image to GHCR namespace and push it to GHCR registry
 
@@ -510,7 +529,6 @@ Check-list:
     - [ ] Fast tests
     - [ ] Slow tests
     - [ ] Super-slow test
-    - [ ] QA tests
 
 - Running regressions in the `orange` repository is not a part of the official image
   release flow so run them separately
@@ -535,9 +553,10 @@ Check-list:
   ```
 
   where
-  - TARGET_REGISTRIES: list of target registries to push the image to. E.g.,
-    - `aws_ecr.ck`: private CK AWS Docker registry
-    - `dockerhub.causify`: public Dockerhub registry
+  - TARGET_REGISTRIES: comma separated names of the registries of
+    `container_registry_info` in `repo_config.yaml` (empty for all of them)
+    - `ghcr`: GitHub Container Registry
+    - `ecr`: AWS ECR
   - All the other options are the same as for the `docker_release_dev_image`
     end-to-end flow
 
@@ -545,12 +564,35 @@ Check-list:
   ```
   > i docker_release_multi_build_dev_image \
       --version 1.6.1 \
-      --target-registries aws_ecr.ck,dockerhub.causify
+      --target-registries ghcr
   ```
 
+- Migration note (HelpersTask1481):
+  - The env var of the ECR base path is gone (see the old -> new table of
+    `all.devops_docker.reference.md`): the images are pulled from, and built on,
+    the first registry of `container_registry_info` in `repo_config.yaml`, so list
+    the registry of your repo first
+  - The target `aws_ecr.ck` is renamed to `ecr`; the Docker Hub target is gone
+  - The build arg `ECR_BASE_PATH` of `prod.Dockerfile` is renamed to
+    `REGISTRY_BASE_PATH`
+
+- Migration note (HelpersTask1499):
+  - `--poetry-mode update|no_update` is replaced by `--update-lock` (default
+    off) in `docker_build_local_image`, `docker_release_dev_image`, and
+    `docker_release_multi_build_dev_image`
+    - The default flips: a build installs the committed `uv.lock`; pass
+      `--update-lock` to upgrade the versions
+  - The build arg `POETRY_MODE` is gone
+  - `devops/docker_build/poetry.lock`, `poetry.toml`, and `pip_list.txt` are
+    replaced by `uv.lock`
+  - An including repo with its own `devops/docker_build/` keeps its Poetry files
+    until it moves; it breaks only if it copies the new
+    `install_python_packages.sh`
+  - `helpers-2.2.0` removes the Python packages `pydocstyle` and `SQLAlchemy`,
+    which no code of `helpers` uses: an including repo that needs one adds it to
+    the `pyproject.toml` of its own image
+
 ### Post-release Check-list
-- [ ] Make an integration with the `kaizenflow` repository in order to copy all the
-      changes from the `cmamp` repository
 - [ ] Tag the new `dev` image to GHCR namespace and push it to GHCR registry
 
 ## Build Prod Image
@@ -589,7 +631,7 @@ Check-list:
 ### QA for Prod Image
 - In dev_scripts repo test:
   ```
-  > i lint --files "linters/amp_black.py"
+  > i lint --files "linters2/lint.py"
   ```
 - In amp repo make sure:
   ```
@@ -606,7 +648,6 @@ Check-list:
    > i run_fast_tests --version 1.0.0 --stage prod
    > i run_slow_tests --version 1.0.0 --stage prod
    > i run_superslow_tests --version 1.0.0 --stage prod
-   > i run_qa_tests --version 1.0.0 --stage prod
    ```
 3. Push `prod` image to the docker registry
    ```bash
@@ -666,9 +707,9 @@ Check-list:
 
 - Make sure that the goal of the Issue is achieved
   - E.g., a new package is visible, the package version has been updated
-- Do a PR with the change including the updated `changelog.txt`, the poetry files
-  (e.g., [`/devops/docker_build/poetry.toml`](/devops/docker_build/poetry.toml),
-  [`/devops/docker_build/poetry.lock`](/devops/docker_build/poetry.lock)
+- Do a PR with the change including the updated `changelog.txt`,
+  [`/devops/docker_build/pyproject.toml`](/devops/docker_build/pyproject.toml),
+  and `devops/docker_build/uv.lock`
 - Run the release flow manually (or rely on GH Action build workflow to create the
   new image)
   ```bash

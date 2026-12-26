@@ -68,7 +68,7 @@ def get_link_to_code(obj: Any, *, use_master: bool = False) -> str:
         branch
     :return: GitHub URL pointing at the definition of `obj`, e.g.,
         ```
-        https://github.com/causify-ai/helpers/blob/master/helpers/hdbg.py#L42
+        https://github.com/gpsaggese/helpers/blob/master/helpers/hdbg.py#L42
         ```
     """
     # Import locally, since `hgit` and `hsystem` both depend (transitively,
@@ -94,7 +94,7 @@ def get_link_to_code(obj: Any, *, use_master: bool = False) -> str:
     cmd = f"cd {file_dir} && git rev-parse --show-toplevel"
     _, git_root = hsystem.system_to_one_line(cmd)
     relative_path = os.path.relpath(file_path, git_root)
-    # Get the repo full name (e.g., "github.com/causify-ai/umd_classes1").
+    # Get the repo full name (e.g., "github.com/gpsaggese/umd_classes1").
     repo_name = hgit.get_repo_full_name_from_dirname(
         git_root, include_host_name=True
     )

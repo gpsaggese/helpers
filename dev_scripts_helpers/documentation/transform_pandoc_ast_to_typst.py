@@ -43,12 +43,14 @@ import re
 import tempfile
 from typing import Any, Dict, List, Tuple
 
-import dev_scripts_helpers.dockerize.lib_pandoc as dshdlipa
 import helpers.hdbg as hdbg
 import helpers.hio as hio
+import helpers.hmarkdown_coloring as hmarcolo
 import helpers.hparser as hparser
 import helpers.hselect_action as hselacti
 import helpers.hselect_input_output as hseinout
+
+import dev_scripts_helpers.dockerize.lib_pandoc as dshdlipa
 
 _LOG = logging.getLogger(__name__)
 
@@ -605,6 +607,12 @@ class ColorTransformer:
         self.stats["math_nodes_processed"] += 1
         mode_field, latex_formula = node["c"]
         mode = mode_field["t"] if isinstance(mode_field, dict) else mode_field
+        # Expand the color shorthands, e.g., `\red{x}` -> `\textcolor{red}{x}`.
+        color_mapping = hmarcolo.get_md_colors_mapping("typst")
+        for md_color, typst_color in color_mapping.items():
+            latex_formula = latex_formula.replace(
+                rf"\{md_color}{{", rf"\textcolor{{{typst_color}}}{{"
+            )
         if "\\textcolor" not in latex_formula and "\\color" not in latex_formula:
             return node
         self.stats["formulas_transformed"] += 1

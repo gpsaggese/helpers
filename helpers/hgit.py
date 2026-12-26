@@ -91,16 +91,53 @@ def get_branch_name(dir_name: str = ".") -> str:
     return output
 
 
-def is_master_checked_out_elsewhere(dir_name: str) -> bool:
+def _is_master_being_rebased_or_bisected(dir_name: str) -> bool:
     """
-    Return whether `master` is checked out in another worktree.
+    Return whether some worktree is rebasing or bisecting `master`.
 
-    Git refuses to fetch into a branch that is checked out in a worktree, so in
-    this case local `master` can't be updated from the repo in `dir_name`.
+    In this state `HEAD` is detached, so Git does not report `master` as checked
+    out, but it still considers the branch in use.
 
     :param dir_name: directory containing the git repository
-    :return: True if the current branch is not `master` and some worktree has
-        `master` checked out
+    :return: True if a rebase or a bisect of `master` is in progress
+    """
+    cmd = f"cd {dir_name} && git rev-parse --git-common-dir"
+    _, common_dir = hsystem.system_to_one_line(cmd)
+    # The path is relative to `dir_name`, unless it is absolute.
+    common_dir = os.path.join(dir_name, common_dir)
+    # The state is stored in the git dir of each worktree, i.e., the common dir
+    # for the main worktree and `worktrees/<name>` for the other ones.
+    pattern = os.path.join(glob.escape(common_dir), "worktrees", "*")
+    git_dirs = [common_dir] + glob.glob(pattern)
+    # Map each state file to its content when `master` is involved.
+    state_files = {
+        "rebase-merge/head-name": "refs/heads/master",
+        "rebase-apply/head-name": "refs/heads/master",
+        "BISECT_START": "master",
+    }
+    file_paths = [
+        (os.path.join(git_dir, file_name), value)
+        for git_dir in git_dirs
+        for file_name, value in state_files.items()
+    ]
+    is_in_use = any(
+        os.path.exists(file_path) and hio.from_file(file_path).strip() == value
+        for file_path, value in file_paths
+    )
+    return is_in_use
+
+
+def is_master_checked_out_elsewhere(dir_name: str) -> bool:
+    """
+    Return whether `master` is in use by another worktree.
+
+    Git refuses to fetch into a branch that a worktree has checked out, is
+    rebasing, or is bisecting, so in these cases local `master` can't be updated
+    from the repo in `dir_name`.
+
+    :param dir_name: directory containing the git repository
+    :return: True if the current branch is not `master` and some worktree is
+        using `master`
     """
     _LOG.debug(hprint.to_str("dir_name"))
     # `%(worktreepath)` is empty when `master` is not checked out anywhere.
@@ -109,7 +146,10 @@ def is_master_checked_out_elsewhere(dir_name: str) -> bool:
         "git for-each-ref --format='%(worktreepath)' refs/heads/master"
     )
     _, worktree_path = hsystem.system_to_string(cmd)
-    is_elsewhere = worktree_path != "" and get_branch_name(dir_name) != "master"
+    is_in_use = worktree_path != "" or _is_master_being_rebased_or_bisected(
+        dir_name
+    )
+    is_elsewhere = is_in_use and get_branch_name(dir_name) != "master"
     _LOG.debug("return=%s", is_elsewhere)
     return is_elsewhere
 
@@ -811,40 +851,12 @@ def get_project_dirname(only_index: bool = False) -> str:
     return ret
 
 
-def is_amp() -> bool:
-    """
-    Return whether we are inside `amp` repo.
-
-    Either as super module or a sub module depending on a current working
-    directory.
-    """
-    return _is_repo("amp") or _is_repo("cmamp") or _is_repo("sorr")
-
-
 def is_in_helpers_as_supermodule() -> bool:
     """
     Return whether we are in the `helpers` repo and it's a super-module, i.e.,
     `helpers` by itself.
     """
     return is_helpers() and not is_inside_submodule(".")
-
-
-# TODO(gp): Be consistent with submodule and sub-module in the code. Same for
-#  supermodule.
-def is_in_amp_as_submodule() -> bool:
-    """
-    Return whether we are in the `amp` repo and it's a sub-module, e.g., of
-    `lm`.
-    """
-    return is_amp() and is_inside_submodule(".")
-
-
-def is_in_amp_as_supermodule() -> bool:
-    """
-    Return whether we are in the `amp` repo and it's a super-module, i.e.,
-    `amp` by itself.
-    """
-    return is_amp() and not is_inside_submodule(".")
 
 
 def is_amp_present(*, dir_name: str = ".") -> bool:
@@ -859,32 +871,6 @@ def is_amp_present(*, dir_name: str = ".") -> bool:
     """
     amp_path = os.path.join(dir_name, "amp")
     return os.path.exists(amp_path)
-
-
-# Using these functions is the last resort to skip / change the tests depending
-# on the repo. We should control the tests through what functionalities they
-# have, rather than the name of the repo.
-
-
-def is_cmamp() -> bool:
-    """
-    Return whether we are inside `cmamp` repo.
-    """
-    return _is_repo("cmamp")
-
-
-def is_lem() -> bool:
-    """
-    Return whether we are inside `lem` repo.
-    """
-    return _is_repo("lem")
-
-
-def is_lime() -> bool:
-    """
-    Return whether we are inside `lime` repo.
-    """
-    return _is_repo("lime")
 
 
 # #############################################################################
@@ -1338,44 +1324,6 @@ def get_path_from_git_root(
         ret,
     )
     return str(ret)
-
-
-# TODO(gp): Rewrite this function in a better way.
-@functools.lru_cache
-def get_amp_abs_path() -> str:
-    """
-    Return the absolute path of `amp` dir.
-    """
-    repo_sym_name = get_repo_full_name_from_client(super_module=False)
-    _LOG.debug("repo_sym_name=%s", repo_sym_name)
-    repo_sym_names = ["alphamatic/amp"]
-    import helpers.repo_config_utils as hrecouti
-
-    extra_amp_repo_sym_name = (
-        hrecouti.get_repo_config().get_extra_amp_repo_sym_name()
-    )
-    repo_sym_names.append(extra_amp_repo_sym_name)
-    _LOG.debug("repo_sym_names=%s", repo_sym_names)
-    # Compare only the repo name and ignore the GitHub account, so that forks
-    # (e.g., `gpsaggese/helpers` vs `causify-ai/helpers`) are recognized.
-    repo_names = [name.split("/")[-1] for name in repo_sym_names]
-    _LOG.debug("repo_names=%s", repo_names)
-    if repo_sym_name.split("/")[-1] in repo_names:
-        # If we are in the amp repo, then the git client root is the amp
-        # directory.
-        git_root = get_client_root(super_module=False)
-        amp_dir = git_root
-    else:
-        # If we are not in the amp repo, then look for the amp dir.
-        amp_dir = find_file_in_git_tree(
-            "amp", super_module=True, remove_tmp_base=True
-        )
-        git_root = get_client_root(super_module=True)
-        amp_dir = os.path.join(git_root, amp_dir)
-    amp_dir = os.path.abspath(amp_dir)
-    # Sanity check.
-    hdbg.dassert_dir_exists(amp_dir)
-    return amp_dir
 
 
 # TODO(gp): Is this needed?

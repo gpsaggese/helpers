@@ -241,8 +241,6 @@
 ### Link PR to GH Issue
 
 - Mention the corresponding issue in the PR description to ease the navigation
-  E.g., see an
-  [example](https://github.com/kaizen-ai/kaizenflow/pull/288#issue-1729654983)
 
 ### Fix Later
 

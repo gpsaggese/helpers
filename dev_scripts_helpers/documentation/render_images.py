@@ -57,6 +57,7 @@ import argparse
 import logging
 import os
 import re
+import shutil
 import tempfile
 from typing import List, Tuple
 
@@ -213,6 +214,70 @@ def _generate_ai_images_from_prompt(
 # #############################################################################
 
 
+def _render_image_code_on_host(
+    image_code_type: str,
+    in_code_file_path: str,
+    abs_img_dir_path: str,
+    abs_img_file_path: str,
+    output_format: str,
+    dpi: int,
+) -> None:
+    """
+    Render the image code with the tools installed on the host, without Docker.
+
+    The commands are the same that the dockerized runners execute in their
+    containers (e.g., `run_dockerized_graphviz()`).
+
+    :param image_code_type: type of the image code, e.g., "graphviz"
+    :param in_code_file_path: path to the file with the image code
+    :param abs_img_dir_path: absolute path to the dir storing the images
+    :param abs_img_file_path: absolute path to the image to create
+    :param output_format: format of the image to create (png or svg)
+    :param dpi: DPI of the image to create
+    """
+    _LOG.debug(hprint.func_signature_to_str())
+    if image_code_type == "graphviz":
+        tool = "dot"
+        cmd = [
+            "dot",
+            f"-T {output_format}",
+            f"-Gdpi={dpi}",
+            f"-o {abs_img_file_path}",
+            in_code_file_path,
+        ]
+    elif image_code_type == "plantuml":
+        # `plantuml` names the image after the code file, e.g.,
+        # 'readme.1.txt' -> 'readme.1.png', inside the `-o` dir.
+        tool = "plantuml"
+        cmd = [
+            "plantuml",
+            f"-t{output_format}",
+            f"-o {abs_img_dir_path}",
+            in_code_file_path,
+        ]
+    elif image_code_type == "svg":
+        tool = "rsvg-convert"
+        cmd = [
+            "rsvg-convert",
+            f"-d {dpi}",
+            f"-p {dpi}",
+            f"-f {output_format}",
+            f"-o {abs_img_file_path}",
+            in_code_file_path,
+        ]
+    else:
+        raise ValueError(
+            f"image_code_type='{image_code_type}' is not supported with "
+            "--use_host_tools: render it with the dockerized tools"
+        )
+    hdbg.dassert(
+        shutil.which(tool),
+        "Can't find '%s' on the host: install it to use --use_host_tools",
+        tool,
+    )
+    hsystem.system(" ".join(cmd))
+
+
 @hcacsimp.simple_cache(
     # Save cache to disk for persistence.
     write_through=True
@@ -227,6 +292,7 @@ def _render_image_code(
     *,
     force_rebuild: bool = False,
     use_sudo: bool = False,
+    use_host_tools: bool = False,
     dry_run: bool = False,
     dpi: int = 300,
     output_format: str = "",
@@ -247,6 +313,8 @@ def _render_image_code(
     :param dst_ext: extension of the rendered image, e.g., "svg", "png"
     :param force_rebuild: rebuild the Docker image before rendering
     :param use_sudo: run Docker with sudo
+    :param use_host_tools: render with the tools installed on the host instead
+        of the dockerized ones (only graphviz, plantuml, and svg)
     :param dry_run: if True, the rendering command is not executed
     :param dst_dir: absolute path to directory for storing rendered images
     :param dpi: DPI for rendered images (default: 300). Affects Mermaid,
@@ -417,6 +485,16 @@ def _render_image_code(
             # Remove the temp file.
             os.remove(in_code_file_path)
             return out_img_file_paths
+        elif use_host_tools:
+            # Render with the tools installed on the host, without Docker.
+            _render_image_code_on_host(
+                image_code_type,
+                in_code_file_path,
+                abs_img_dir_path,
+                abs_img_file_path,
+                output_format,
+                dpi,
+            )
         elif image_code_type == "plantuml":
             import dev_scripts_helpers.dockerize.lib_plantum as dshdlipl
 
@@ -818,6 +896,7 @@ def _render_images(
     *,
     force_rebuild: bool = False,
     use_sudo: bool = False,
+    use_host_tools: bool = False,
     dry_run: bool = False,
     dpi: int = 300,
     output_format: str = "png",
@@ -867,6 +946,8 @@ def _render_images(
     :param in_lines: lines of the input file
     :param out_file: path to the output file
     :param dst_ext: extension for rendered images
+    :param use_host_tools: render with the tools installed on the host, see
+        `_render_image_code()`
     :param dry_run: if True, the text of the file is updated but the images are
         not actually created
     :param dst_dir: absolute path to directory for storing rendered images
@@ -1028,6 +1109,7 @@ def _render_images(
                     dst_dir,
                     force_rebuild=force_rebuild,
                     use_sudo=use_sudo,
+                    use_host_tools=use_host_tools,
                     dry_run=dry_run,
                     dpi=dpi,
                     output_format=output_format,
@@ -1285,6 +1367,12 @@ def _parse() -> argparse.ArgumentParser:
         '`mmdc -c`, e.g., a file containing \'{"c4": {"width": 400}}\' '
         "to set the size of C4 shapes.",
     )
+    parser.add_argument(
+        "--use_host_tools",
+        action="store_true",
+        help="Render with the tools installed on the host instead of the "
+        "dockerized ones (only graphviz, plantuml, and svg)",
+    )
     hdocker.add_dockerized_script_arg(parser)
     hparser.add_verbosity_arg(parser)
     return parser
@@ -1299,6 +1387,7 @@ def _process_single_file(
     force_rebuild: bool,
     use_sudo: bool,
     dry_run: bool,
+    use_host_tools: bool = False,
     dpi: int = 300,
     output_format: str = "png",
     canvas_width: int = 0,
@@ -1313,6 +1402,8 @@ def _process_single_file(
     :param actions: list of actions to execute
     :param force_rebuild: rebuild the Docker image before rendering
     :param use_sudo: run Docker with sudo
+    :param use_host_tools: render with the tools installed on the host, see
+        `_render_image_code()`
     :param dry_run: if True, the rendering command is not executed
     :param dst_dir: absolute path to directory for storing rendered images
     :param dpi: DPI for rendered images (default: 300). Affects Mermaid,
@@ -1350,6 +1441,7 @@ def _process_single_file(
         dst_dir,
         force_rebuild=force_rebuild,
         use_sudo=use_sudo,
+        use_host_tools=use_host_tools,
         dry_run=dry_run,
         dpi=dpi,
         output_format=output_format,
@@ -1498,6 +1590,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
                 force_rebuild=args.dockerized_force_rebuild,
                 use_sudo=args.dockerized_use_sudo,
                 dry_run=args.dry_run,
+                use_host_tools=args.use_host_tools,
                 dpi=args.dpi,
                 output_format=args.output_format,
                 canvas_width=args.canvas_width,

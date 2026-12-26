@@ -15,8 +15,8 @@ It does NOT (currently not supported):
 
 - Sync fields from the template project to the destination project:
 > sync_gh_projects.py \
-    --owner "causify-ai" \
-    --src-template "[TEMPLATE] Causify Project" \
+    --owner "gpsaggese" \
+    --src-template "[TEMPLATE] Project" \
     --dst-project "Buildmeister"
 
 Options:

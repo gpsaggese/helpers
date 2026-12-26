@@ -69,7 +69,7 @@ argument-hint: "<FILE>"
 
 - Save this in `text.criticize.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<FILE>`, as in
-    `.claude/skills/skill.rules.md` `### Name the Output File`
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
   - E.g., `msml610/lectures_source/Lesson03.1-Knowledge_representation.txt`
     -> `text.criticize.Lesson03.1-Knowledge_representation.md`
 

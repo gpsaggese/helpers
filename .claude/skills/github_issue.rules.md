@@ -76,3 +76,25 @@ This document contains the rules to follow to write and organize GitHub issues
   - Tick each box with a short link to the result, e.g.,
     `- [x] Update the master plan: PR #123`
   - Create a separate issue for each large item
+
+# Creating an Issue
+
+## Search Before You Create
+
+- Search the open and the closed issues of the repo with 2 or 3 wordings of the
+  work, before you create an issue
+- Report an issue on the same work to the user, and let the user decide: do not
+  create a duplicate, and do not edit the existing issue
+
+## Add Every Issue to the Project of Its Tag
+
+- Add a new issue to the GitHub project of its tag when you create it, as in
+  `.claude/skills/github_project.rules.md` `## Match the Project and the Tag`
+- Set its `Status` to `Todo`, since a new issue is not started
+- Ask the user for the project if the tag has none: do not guess it
+
+## Keep Private Data Out of a Public Repo
+
+- Check the visibility of the repo before you write the title and the body
+- In a public repo, leave out data about a person, e.g., email, phone, grades, and
+  names of students, unless the user asks for it

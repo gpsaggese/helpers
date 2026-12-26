@@ -1,3 +1,11 @@
+# thinenv-2.0.0
+- 2026-12-03
+- Install the thin env from `pyproject.toml` and `uv.lock` (group `thin`) with the
+  `uv` pinned in `required-version`, installed inside the venv
+- Remove `requirements.txt`, `.github/gh_requirements.txt` (now the group `gh`),
+  the `--installer` option of `build.py`, `poetry`, `docker-compose` (Compose v1),
+  and the `pyyaml == 5.3.1` pin
+
 # thinenv-1.1.0
 - 2026-08-10
 - Add pytest-order

@@ -9,7 +9,7 @@ argument-hint: "<STORYBOARD>"
   for each slide and save the result to `<OUTPUT_FILE>`
   - `<OUTPUT_FILE>` is `demo.create_pictures.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<STORYBOARD>`, as in
-    `.claude/skills/skill.rules.md` `### Name the Output File`
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 
 # Workflow
 

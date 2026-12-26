@@ -105,7 +105,5 @@ argument-hint: "<FILE>"
   ```
 
 # Verification
-- [ ] Make sure that the updated slides render correctly, e.g.,
-  ```bash
-  > gen_slides.py -i <FILE> --notes_to_pdf_args="--skip_action open_pdf"
-  ```
+- [ ] The updated slides render correctly, as in
+      `.claude/skills/slides.rules.md` `## Verify Rendering`

@@ -8,16 +8,30 @@ import boto3
 import pytest
 
 import helpers.hgit as hgit
+import helpers.hio as hio
 import helpers.hserver as hserver
 import helpers.hunit_test as hunitest
 import helpers.hunit_test_utils as hunteuti
 import helpers.lib_tasks.lib_tasks_docker as hltltado
 import helpers.lib_tasks.lib_tasks_docker_release as hltltdore
 import helpers.lib_tasks.test.test_lib_tasks as httestlib
+import helpers.repo_config_utils as hrecouti
 
 moto = pytest.importorskip("moto")
 
 _LOG = logging.getLogger(__name__)
+
+# Repo config with the AWS profiles of the environments.
+_REPO_CONFIG_WITH_PROFILES = hrecouti.RepoConfig(
+    {
+        "aws_info": {
+            "profile_by_environment": {
+                "preprod": "preprod-profile",
+                "prod": "prod-profile",
+            }
+        }
+    }
+)
 
 
 def _extract_commands_from_call(calls: List[umock._Call]) -> List[str]:
@@ -112,19 +126,27 @@ def _set_up_docker_flow_test(self: _DockerFlowTestAttrs) -> None:
         "helpers.lib_tasks.lib_tasks_docker.docker_login"
     )
     self.mock_docker_login = self.docker_login_patcher.start()
-    # Mock environment variable.
-    self.env_patcher = umock.patch.dict(
-        "os.environ", {"CSFY_ECR_BASE_PATH": "test.ecr.path"}
+    # Mock the registries of `repo_config.yaml`: the first one is `ecr`.
+    self.get_container_registries_patcher = umock.patch(
+        "helpers.repo_config_utils.RepoConfig.get_container_registries",
+        return_value=["ecr", "ghcr"],
     )
+    self.get_container_registries_patcher.start()
+    self.get_container_registry_url_patcher = umock.patch(
+        "helpers.repo_config_utils.RepoConfig.get_container_registry_url",
+        side_effect=lambda registry: {
+            "ecr": "test.ecr.path",
+            "ghcr": "ghcr.io/test-owner",
+        }[registry],
+    )
+    self.get_container_registry_url_patcher.start()
     self.get_default_param_patcher = umock.patch(
         "helpers.lib_tasks.lib_tasks_utils.get_default_param",
         side_effect=lambda param: {
-            "CSFY_ECR_BASE_PATH": "test.ecr.path",
             "BASE_IMAGE": "test-image",
         }.get(param, ""),
     )
     self.mock_get_default_param = self.get_default_param_patcher.start()
-    self.env_patcher.start()
     self.get_docker_base_image_name_patcher = umock.patch(
         "helpers.repo_config_utils.RepoConfig.get_docker_base_image_name"
     )
@@ -141,7 +163,8 @@ def _set_up_docker_flow_test(self: _DockerFlowTestAttrs) -> None:
     self.patchers = {
         "version": self.version_patcher,
         "docker_login": self.docker_login_patcher,
-        "env": self.env_patcher,
+        "container_registries": self.get_container_registries_patcher,
+        "container_registry_url": self.get_container_registry_url_patcher,
         "docker_base_image_name": self.get_docker_base_image_name_patcher,
         "default_param": self.get_default_param_patcher,
     }
@@ -159,7 +182,9 @@ def _tear_down_docker_flow_test(self: _DockerFlowTestAttrs) -> None:
 
     :param self: test case instance holding the mocks to tear down
     """
-    for patcher in self.patchers.values():
+    # Stop in reverse order, so that a test class that patches again a target of
+    # the shared setup restores it last.
+    for patcher in reversed(list(self.patchers.values())):
         patcher.stop()
     self.sys_calls_stack.close()
 
@@ -189,6 +214,89 @@ def _check_docker_command_output(
         remove_lead_trail_empty_lines=True,
         dedent=True,
     )
+
+
+# #############################################################################
+# Test_get_tar_build_context_cmd
+# #############################################################################
+
+
+@pytest.mark.skipif(
+    os.uname()[0] == "Darwin",
+    reason="The tar of macOS adds the options to skip extended attributes",
+)
+class Test_get_tar_build_context_cmd(hunitest.TestCase):
+    """
+    Test the `tar` command that streams the build context.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the dev build context.
+        """
+        # Prepare inputs.
+        paths = ["devops", "helpers_root/devops"]
+        # Run test.
+        actual = hltltdore._get_tar_build_context_cmd(paths)
+        # Check outputs.
+        expected = "tar -czh devops helpers_root/devops"
+        self.assert_equal(actual, expected)
+
+    def test2(self) -> None:
+        """
+        Test the prod build context, with excludes and a root dir.
+        """
+        # Prepare inputs.
+        paths = ["."]
+        excludes = hltltdore._PROD_BUILD_CONTEXT_EXCLUDES
+        root_dir = "/app"
+        # Run test.
+        actual = hltltdore._get_tar_build_context_cmd(
+            paths, excludes=excludes, root_dir=root_dir
+        )
+        # Check outputs.
+        expected = "tar -czh -C /app --exclude=./.git --exclude=./docs ."
+        self.assert_equal(actual, expected)
+
+
+# #############################################################################
+# Test_get_dev_build_context_paths
+# #############################################################################
+
+
+class Test_get_dev_build_context_paths(hunitest.TestCase):
+    """
+    Test the paths of the build context of the dev image.
+    """
+
+    def test1(self) -> None:
+        """
+        Test a repo without `helpers_root/devops`.
+        """
+        # Prepare inputs.
+        root_dir = self.get_scratch_space()
+        hio.create_dir(os.path.join(root_dir, "devops"), incremental=True)
+        # Run test.
+        actual = hltltdore._get_dev_build_context_paths(root_dir=root_dir)
+        # Check outputs.
+        expected = ["devops"]
+        self.assertEqual(actual, expected)
+
+    def test2(self) -> None:
+        """
+        Test a repo with `helpers_root/devops`, i.e., including `helpers`.
+        """
+        # Prepare inputs.
+        root_dir = self.get_scratch_space()
+        hio.create_dir(os.path.join(root_dir, "devops"), incremental=True)
+        hio.create_dir(
+            os.path.join(root_dir, "helpers_root", "devops"), incremental=True
+        )
+        # Run test.
+        actual = hltltdore._get_dev_build_context_paths(root_dir=root_dir)
+        # Check outputs.
+        expected = ["devops", "helpers_root/devops"]
+        self.assertEqual(actual, expected)
 
 
 # #############################################################################
@@ -225,22 +333,17 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
         # Prepare inputs.
         cache = False
         base_image = self.test_base_image
-        poetry_mode = "update"
         # Prepare outputs.
         # The output is a list of strings, each representing a command.
         expected = r"""
-        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh devops | DOCKER_BUILDKIT=0 \
         time \
         docker build \
             --no-cache \
-            --build-arg AM_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test-registry.com/test-image:local-$USER_NAME-1.0.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
-        invoke docker_cmd --stage local --version 1.0.0 --cmd 'cp -f /install/poetry.lock.out /install/pip_list.txt .' --skip-pull
-        cp -f poetry.lock.out ./devops/docker_build/poetry.lock
-        cp -f pip_list.txt ./devops/docker_build/pip_list.txt
         docker image ls test-registry.com/test-image:local-$USER_NAME-1.0.0
         """
         # Run test and check outputs.
@@ -249,7 +352,6 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
             self.test_version,
             cache=cache,
             base_image=base_image,
-            poetry_mode=poetry_mode,
         )
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -268,31 +370,26 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
         # Prepare inputs.
         cache = False
         base_image = self.test_base_image
-        poetry_mode = "update"
         multi_arch = self.test_multi_arch
         # Prepare outputs.
         expected = r"""
-        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
         docker buildx create \
             --name multiarch_builder \
             --driver docker-container \
             --bootstrap \
             && \
             docker buildx use multiarch_builder
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh devops | DOCKER_BUILDKIT=0 \
             time \
             docker buildx build \
             --no-cache \
             --push \
             --platform linux/amd64,linux/arm64 \
-            --build-arg AM_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test-registry.com/test-image:local-$USER_NAME-1.0.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
         docker pull test-registry.com/test-image:local-$USER_NAME-1.0.0
-        invoke docker_cmd --stage local --version 1.0.0 --cmd 'cp -f /install/poetry.lock.out /install/pip_list.txt .' --skip-pull
-        cp -f poetry.lock.out ./devops/docker_build/poetry.lock
-        cp -f pip_list.txt ./devops/docker_build/pip_list.txt
         docker image ls test-registry.com/test-image:local-$USER_NAME-1.0.0
         """
         # Run test and check outputs.
@@ -301,8 +398,104 @@ class Test_docker_build_local_image(hunitest.TestCase, _DockerFlowTestAttrs):
             self.test_version,
             cache=cache,
             base_image=base_image,
-            poetry_mode=poetry_mode,
             multi_arch=multi_arch,
+        )
+        _check_docker_command_output(
+            self, expected, self.mock_ctx.run.call_args_list
+        )
+
+    def test3(self) -> None:
+        """
+        Test that `update_lock=True` updates `uv.lock` before the build.
+        """
+        # Prepare inputs.
+        cache = False
+        base_image = self.test_base_image
+        update_lock = True
+        # Prepare outputs.
+        expected = r"""
+        uv lock --upgrade --directory ./devops/docker_build
+        tar -czh devops | DOCKER_BUILDKIT=0 \
+        time \
+        docker build \
+            --no-cache \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=True \
+            --tag test-registry.com/test-image:local-$USER_NAME-1.0.0 \
+            --file devops/docker_build/dev.Dockerfile \
+            -
+        docker image ls test-registry.com/test-image:local-$USER_NAME-1.0.0
+        """
+        # Run test and check outputs.
+        hltltdore.docker_build_local_image(
+            self.mock_ctx,
+            self.test_version,
+            cache=cache,
+            base_image=base_image,
+            update_lock=update_lock,
+        )
+        _check_docker_command_output(
+            self, expected, self.mock_ctx.run.call_args_list
+        )
+
+    def test4(self) -> None:
+        """
+        Test that `cleanup_installation=False` passes the string `False`.
+        """
+        # Prepare inputs.
+        cache = False
+        base_image = self.test_base_image
+        cleanup_installation = False
+        # Prepare outputs.
+        expected = r"""
+        tar -czh devops | DOCKER_BUILDKIT=0 \
+        time \
+        docker build \
+            --no-cache \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=False \
+            --tag test-registry.com/test-image:local-$USER_NAME-1.0.0 \
+            --file devops/docker_build/dev.Dockerfile \
+            -
+        docker image ls test-registry.com/test-image:local-$USER_NAME-1.0.0
+        """
+        # Run test and check outputs.
+        hltltdore.docker_build_local_image(
+            self.mock_ctx,
+            self.test_version,
+            cache=cache,
+            base_image=base_image,
+            cleanup_installation=cleanup_installation,
+        )
+        _check_docker_command_output(
+            self, expected, self.mock_ctx.run.call_args_list
+        )
+
+    def test5(self) -> None:
+        """
+        Test that `install_dind=False` passes the string `False`.
+        """
+        # Prepare inputs.
+        cache = False
+        base_image = self.test_base_image
+        install_dind = False
+        # Prepare outputs.
+        expected = r"""
+        tar -czh devops | DOCKER_BUILDKIT=0 \
+        time \
+        docker build \
+            --no-cache \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=False --build-arg CLEAN_UP_INSTALLATION=True \
+            --tag test-registry.com/test-image:local-$USER_NAME-1.0.0 \
+            --file devops/docker_build/dev.Dockerfile \
+            -
+        docker image ls test-registry.com/test-image:local-$USER_NAME-1.0.0
+        """
+        # Run test and check outputs.
+        hltltdore.docker_build_local_image(
+            self.mock_ctx,
+            self.test_version,
+            cache=cache,
+            base_image=base_image,
+            install_dind=install_dind,
         )
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -332,7 +525,7 @@ class Test_docker_build_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
 
     @pytest.mark.skipif(
         hserver.is_host_mac(),
-        reason="CsfyIssue8889",
+        reason="Fails on a Mac host",
     )
     def test_single_arch_prod_image1(self) -> None:
         """
@@ -353,17 +546,16 @@ class Test_docker_build_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
             cache=False,
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.prod $GIT_ROOT/.dockerignore
-        DOCKER_BUILDKIT=0 \
+        tar -czh -C /app --exclude=./.git --exclude=./docs . | DOCKER_BUILDKIT=0 \
         time \
         docker build \
             --no-cache \
             --tag test-registry.com/test-image:prod-1.0.0 \
-            --file /app/devops/docker_build/prod.Dockerfile \
+            --file devops/docker_build/prod.Dockerfile \
             --build-arg VERSION=1.0.0 \
-            --build-arg ECR_BASE_PATH=test.ecr.path \
+            --build-arg REGISTRY_BASE_PATH=test.ecr.path \
             --build-arg IMAGE_NAME=test-image \
-            /app
+            -
         docker tag test-registry.com/test-image:prod-1.0.0 test-registry.com/test-image:prod
         docker image ls test-registry.com/test-image:prod
         """
@@ -391,20 +583,19 @@ class Test_docker_build_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
             multi_arch=self.test_multi_arch,
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.prod $GIT_ROOT/.dockerignore
         docker buildx create \
             --name multiarch_builder \
             --driver docker-container \
             --bootstrap \
             && \
             docker buildx use multiarch_builder
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh --exclude=./.git --exclude=./docs . | DOCKER_BUILDKIT=0 \
             time \
             docker buildx build \
             --no-cache \
             --push \
             --platform linux/amd64,linux/arm64 \
-            --build-arg VERSION=1.0.0 --build-arg ECR_BASE_PATH=test.ecr.path \
+            --build-arg VERSION=1.0.0 --build-arg REGISTRY_BASE_PATH=test.ecr.path \
             --tag test-registry.com/test-image:prod-1.0.0 \
             --file devops/docker_build/prod.Dockerfile \
             -
@@ -441,17 +632,16 @@ class Test_docker_build_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
             tag=test_tag,
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.prod $GIT_ROOT/.dockerignore
-        DOCKER_BUILDKIT=0 \
+        tar -czh -C /app --exclude=./.git --exclude=./docs . | DOCKER_BUILDKIT=0 \
         time \
         docker build \
             --no-cache \
             --tag test-registry.com/test-image:prod-test_tag \
-            --file /app/devops/docker_build/prod.Dockerfile \
+            --file devops/docker_build/prod.Dockerfile \
             --build-arg VERSION=1.0.0 \
-            --build-arg ECR_BASE_PATH=test.ecr.path \
+            --build-arg REGISTRY_BASE_PATH=test.ecr.path \
             --build-arg IMAGE_NAME=test-image \
-            /app
+            -
         docker image ls test-registry.com/test-image:prod-test_tag
         """
         _check_docker_command_output(
@@ -460,7 +650,7 @@ class Test_docker_build_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
 
     @pytest.mark.skipif(
         hserver.is_host_mac(),
-        reason="CsfyIssue8889",
+        reason="Fails on a Mac host",
     )
     def test_candidate_user_tag1(self) -> None:
         """
@@ -485,17 +675,16 @@ class Test_docker_build_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
             tag=test_tag,
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.prod $GIT_ROOT/.dockerignore
-        DOCKER_BUILDKIT=0 \
+        tar -czh -C /app --exclude=./.git --exclude=./docs . | DOCKER_BUILDKIT=0 \
         time \
         docker build \
             --no-cache \
             --tag test-registry.com/test-image:prod-test_user-test_tag \
-            --file /app/devops/docker_build/prod.Dockerfile \
+            --file devops/docker_build/prod.Dockerfile \
             --build-arg VERSION=1.0.0 \
-            --build-arg ECR_BASE_PATH=test.ecr.path \
+            --build-arg REGISTRY_BASE_PATH=test.ecr.path \
             --build-arg IMAGE_NAME=test-image \
-            /app
+            -
         docker image ls test-registry.com/test-image:prod-test_user-test_tag
         """
         _check_docker_command_output(
@@ -536,7 +725,7 @@ class Test_docker_tag_push_multi_arch_prod_image(
         - Production image versioning
         """
         # Call tested function.
-        target_registry = "aws_ecr.ck"
+        target_registry = "ecr"
         hltltdore.docker_tag_push_multi_arch_prod_image(
             self.mock_ctx,
             self.test_version,
@@ -549,26 +738,25 @@ class Test_docker_tag_push_multi_arch_prod_image(
             self, expected, self.mock_ctx.run.call_args_list
         )
 
-    def test_dockerhub1(self) -> None:
+    def test_ghcr1(self) -> None:
         """
-        Test pushing to DockerHub from AWS ECR.
+        Test pushing to GHCR from AWS ECR.
 
         This test checks:
         - Multi-arch image tagging
-        - DockerHub registry (differs from AWS ECR test)
-        - Version and latest tagging
+        - GHCR registry (differs from AWS ECR test)
+        - Latest tagging only for the prod stage
         - Cross-registry image copying
         """
         # Call tested function.
-        target_registry = "dockerhub.causify"
+        target_registry = "ghcr"
         hltltdore.docker_tag_push_multi_arch_prod_image(
             self.mock_ctx,
             self.test_version,
             target_registry=target_registry,
         )
         expected = r"""
-        docker buildx imagetools create -t causify/test-image:prod-1.0.0 test.ecr.path/test-image:prod-1.0.0
-        docker buildx imagetools create -t causify/test-image:prod test.ecr.path/test-image:prod-1.0.0
+        docker buildx imagetools create -t ghcr.io/test-owner/test-image:prod test.ecr.path/test-image:prod-1.0.0
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -609,7 +797,7 @@ class Test_docker_tag_push_multi_build_local_image_as_dev(
         - Default and versioned tagging
         """
         # Call tested function.
-        target_registry = "aws_ecr.ck"
+        target_registry = "ecr"
         hltltdore.docker_tag_push_multi_build_local_image_as_dev(
             self.mock_ctx,
             self.test_version,
@@ -623,26 +811,26 @@ class Test_docker_tag_push_multi_build_local_image_as_dev(
             self, expected, self.mock_ctx.run.call_args_list
         )
 
-    def test_dockerhub1(self) -> None:
+    def test_ghcr1(self) -> None:
         """
-        Test pushing to DockerHub from AWS ECR.
+        Test pushing to GHCR from AWS ECR.
 
         This test checks:
         - Multi-arch image tagging
-        - DockerHub registry (differs from AWS ECR test)
+        - GHCR registry (differs from AWS ECR test)
         - Version and latest tagging
         - Cross-registry image copying
         """
         # Call tested function.
-        target_registry = "dockerhub.causify"
+        target_registry = "ghcr"
         hltltdore.docker_tag_push_multi_build_local_image_as_dev(
             self.mock_ctx,
             self.test_version,
             target_registry=target_registry,
         )
         expected = r"""
-        docker buildx imagetools create -t causify/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
-        docker buildx imagetools create -t causify/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
+        docker buildx imagetools create -t ghcr.io/test-owner/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
+        docker buildx imagetools create -t ghcr.io/test-owner/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -692,27 +880,56 @@ class Test_docker_release_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
             fast_tests=False,
             slow_tests=False,
             superslow_tests=False,
-            qa_tests=False,
             push_to_repo=True,
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh devops | DOCKER_BUILDKIT=0 \
         time \
         docker build \
             --no-cache \
-            --build-arg AM_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
-        invoke docker_cmd --stage local --version 1.0.0 --cmd 'cp -f /install/poetry.lock.out /install/pip_list.txt .' --skip-pull
-        cp -f poetry.lock.out ./devops/docker_build/poetry.lock
-        cp -f pip_list.txt ./devops/docker_build/pip_list.txt
         docker image ls test.ecr.path/test-image:local-$USER_NAME-1.0.0
         docker tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 test.ecr.path/test-image:dev-1.0.0
         docker tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 test.ecr.path/test-image:dev
         docker push test.ecr.path/test-image:dev-1.0.0
         docker push test.ecr.path/test-image:dev
+        """
+        _check_docker_command_output(
+            self, expected, self.mock_ctx.run.call_args_list
+        )
+
+    def test_update_lock1(self) -> None:
+        """
+        Test that `update_lock=True` reaches the build of the local image.
+        """
+        # Call tested function.
+        hltltdore.docker_release_dev_image(
+            self.mock_ctx,
+            self.test_version,
+            cache=False,
+            skip_tests=True,
+            fast_tests=False,
+            slow_tests=False,
+            superslow_tests=False,
+            push_to_repo=False,
+            update_lock=True,
+        )
+        expected = r"""
+        uv lock --upgrade --directory ./devops/docker_build
+        tar -czh devops | DOCKER_BUILDKIT=0 \
+        time \
+        docker build \
+            --no-cache \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=True \
+            --tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 \
+            --file devops/docker_build/dev.Dockerfile \
+            -
+        docker image ls test.ecr.path/test-image:local-$USER_NAME-1.0.0
+        docker tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 test.ecr.path/test-image:dev-1.0.0
+        docker tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 test.ecr.path/test-image:dev
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -742,7 +959,7 @@ class Test_docker_release_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
 
     @pytest.mark.skipif(
         hserver.is_host_mac(),
-        reason="CsfyIssue8889",
+        reason="Fails on a Mac host",
     )
     def test_aws_ecr1(self) -> None:
         """
@@ -766,21 +983,19 @@ class Test_docker_release_prod_image(hunitest.TestCase, _DockerFlowTestAttrs):
             fast_tests=False,
             slow_tests=False,
             superslow_tests=False,
-            qa_tests=False,
             push_to_repo=True,
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.prod $GIT_ROOT/.dockerignore
-        DOCKER_BUILDKIT=0 \
+        tar -czh -C /app --exclude=./.git --exclude=./docs . | DOCKER_BUILDKIT=0 \
         time \
         docker build \
             --no-cache \
             --tag test.ecr.path/test-image:prod-1.0.0 \
-            --file /app/devops/docker_build/prod.Dockerfile \
+            --file devops/docker_build/prod.Dockerfile \
             --build-arg VERSION=1.0.0 \
-            --build-arg ECR_BASE_PATH=test.ecr.path \
+            --build-arg REGISTRY_BASE_PATH=test.ecr.path \
             --build-arg IMAGE_NAME=test-image \
-            /app
+            -
         docker tag test.ecr.path/test-image:prod-1.0.0 test.ecr.path/test-image:prod
         docker image ls test.ecr.path/test-image:prod
         docker push test.ecr.path/test-image:prod-1.0.0
@@ -834,31 +1049,26 @@ class Test_docker_release_multi_build_dev_image(
             fast_tests=False,
             slow_tests=False,
             superslow_tests=False,
-            qa_tests=False,
-            target_registries="aws_ecr.ck",
+            target_registries="ecr",
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
         docker buildx create \
             --name multiarch_builder \
             --driver docker-container \
             --bootstrap \
             && \
             docker buildx use multiarch_builder
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh devops | DOCKER_BUILDKIT=0 \
             time \
             docker buildx build \
             --no-cache \
             --push \
             --platform linux/amd64,linux/arm64 \
-            --build-arg AM_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
         docker pull test.ecr.path/test-image:local-$USER_NAME-1.0.0
-        invoke docker_cmd --stage local --version 1.0.0 --cmd 'cp -f /install/poetry.lock.out /install/pip_list.txt .' --skip-pull
-        cp -f poetry.lock.out ./devops/docker_build/poetry.lock
-        cp -f pip_list.txt ./devops/docker_build/pip_list.txt
         docker image ls test.ecr.path/test-image:local-$USER_NAME-1.0.0
         docker buildx imagetools create -t test.ecr.path/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
         docker buildx imagetools create -t test.ecr.path/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
@@ -873,7 +1083,7 @@ class Test_docker_release_multi_build_dev_image(
 
         This test checks:
         - Multi-arch build workflow
-        - Multiple registry targets (AWS ECR and DockerHub)
+        - Multiple registry targets (AWS ECR and GHCR)
         - Parallel image tagging
         - Image retagging for different registries
         """
@@ -886,36 +1096,31 @@ class Test_docker_release_multi_build_dev_image(
             fast_tests=False,
             slow_tests=False,
             superslow_tests=False,
-            qa_tests=False,
-            target_registries="aws_ecr.ck,dockerhub.causify",
+            target_registries="ecr,ghcr",
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.dev $GIT_ROOT/.dockerignore
         docker buildx create \
             --name multiarch_builder \
             --driver docker-container \
             --bootstrap \
             && \
             docker buildx use multiarch_builder
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh devops | DOCKER_BUILDKIT=0 \
             time \
             docker buildx build \
             --no-cache \
             --push \
             --platform linux/amd64,linux/arm64 \
-            --build-arg AM_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=1.0.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test.ecr.path/test-image:local-$USER_NAME-1.0.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
         docker pull test.ecr.path/test-image:local-$USER_NAME-1.0.0
-        invoke docker_cmd --stage local --version 1.0.0 --cmd 'cp -f /install/poetry.lock.out /install/pip_list.txt .' --skip-pull
-        cp -f poetry.lock.out ./devops/docker_build/poetry.lock
-        cp -f pip_list.txt ./devops/docker_build/pip_list.txt
         docker image ls test.ecr.path/test-image:local-$USER_NAME-1.0.0
         docker buildx imagetools create -t test.ecr.path/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
         docker buildx imagetools create -t test.ecr.path/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
-        docker buildx imagetools create -t causify/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
-        docker buildx imagetools create -t causify/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
+        docker buildx imagetools create -t ghcr.io/test-owner/test-image:dev-1.0.0 test.ecr.path/test-image:local-$USER_NAME-1.0.0
+        docker buildx imagetools create -t ghcr.io/test-owner/test-image:dev test.ecr.path/test-image:local-$USER_NAME-1.0.0
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -1089,11 +1294,11 @@ class Test_docker_release_multi_arch_prod_image(
 
     def test_multiple_registries1(self) -> None:
         """
-        Test releasing to AWS ECR and DockerHub.
+        Test releasing to AWS ECR and GHCR.
 
         This test checks:
         - Multi-arch build workflow
-        - AWS ECR and DockerHub target registries
+        - AWS ECR and GHCR target registries
         - Test skipping options
         - Image tagging and pushing
         """
@@ -1106,32 +1311,29 @@ class Test_docker_release_multi_arch_prod_image(
             fast_tests=False,
             slow_tests=False,
             superslow_tests=False,
-            qa_tests=False,
-            docker_registry=["aws_ecr.ck", "dockerhub.causify"],
+            docker_registry=["ecr", "ghcr"],
         )
         expected = r"""
-        cp -f devops/docker_build/dockerignore.prod $GIT_ROOT/.dockerignore
         docker buildx create \
             --name multiarch_builder \
             --driver docker-container \
             --bootstrap \
             && \
             docker buildx use multiarch_builder
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        tar -czh --exclude=./.git --exclude=./docs . | DOCKER_BUILDKIT=0 \
             time \
             docker buildx build \
             --no-cache \
             --push \
             --platform linux/amd64,linux/arm64 \
-            --build-arg VERSION=1.0.0 --build-arg ECR_BASE_PATH=test.ecr.path \
+            --build-arg VERSION=1.0.0 --build-arg REGISTRY_BASE_PATH=test.ecr.path \
             --tag test.ecr.path/test-image:prod-1.0.0 \
             --file devops/docker_build/prod.Dockerfile \
             -
         docker pull test.ecr.path/test-image:prod-1.0.0
         docker image ls test.ecr.path/test-image:prod-1.0.0
         docker buildx imagetools create -t test.ecr.path/test-image:prod test.ecr.path/test-image:prod-1.0.0
-        docker buildx imagetools create -t causify/test-image:prod-1.0.0 test.ecr.path/test-image:prod-1.0.0
-        docker buildx imagetools create -t causify/test-image:prod test.ecr.path/test-image:prod-1.0.0
+        docker buildx imagetools create -t ghcr.io/test-owner/test-image:prod test.ecr.path/test-image:prod-1.0.0
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -1323,6 +1525,10 @@ class Test_docker_update_prod_task_definition(
         self.tear_down_test2()
 
     @moto.mock_aws
+    @umock.patch(
+        "helpers.repo_config_utils.get_repo_config",
+        new=lambda: _REPO_CONFIG_WITH_PROFILES,
+    )
     @umock.patch("helpers.haws.update_task_definition")
     @umock.patch("helpers.haws.get_ecs_client")
     def test_promotion_to_prod(
@@ -1385,10 +1591,14 @@ class Test_docker_update_prod_task_definition(
         # Check whether `update_task_definition` was called with the expected arguments.
         expected_image_url = "test.ecr.path/test-image:prod-1.0.0"
         mock_update_task_definition.assert_called_once_with(
-            "test_task", expected_image_url, environment="prod"
+            "test_task", expected_image_url, aws_profile="prod-profile"
         )
 
     @moto.mock_aws
+    @umock.patch(
+        "helpers.repo_config_utils.get_repo_config",
+        new=lambda: _REPO_CONFIG_WITH_PROFILES,
+    )
     @umock.patch("helpers.haws.get_ecs_client")
     def test_promotion_to_prod_exception_handling(
         self, mock_get_ecs_client: umock.Mock
@@ -1452,7 +1662,7 @@ class Test_docker_update_prod_task_definition(
             self, expected, self.mock_ctx.run.call_args_list
         )
         # Check whether task definition was rolled back.
-        self.mock_aws.assert_called_with("test_task")
+        self.mock_aws.assert_called_with("test_task", aws_profile="prod-profile")
 
 
 # #############################################################################
@@ -1490,14 +1700,23 @@ class Test_docker_tag_push_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         )
         # Use side_effect to return different values based on registry.
         self.mock_get_container_registry_url.side_effect = lambda registry: {
-            "ghcr": "ghcr.io/causify-ai",
+            "ghcr": "ghcr.io/myorg",
             "ecr": "test.ecr.path",
-        }.get(registry, "ghcr.io/causify-ai")
+        }.get(registry, "ghcr.io/myorg")
+        # Mock the registries listed in the repo config.
+        self.get_container_registries_patcher = umock.patch(
+            "helpers.repo_config_utils.RepoConfig.get_container_registries"
+        )
+        self.mock_get_container_registries = (
+            self.get_container_registries_patcher.start()
+        )
+        self.mock_get_container_registries.return_value = ["ghcr"]
         # Add new patchers to cleanup list.
         self.patchers.update(
             {
                 "changelog_version": self.changelog_version_patcher,
-                "container_registry_url": self.get_container_registry_url_patcher,
+                "class_container_registry_url": self.get_container_registry_url_patcher,
+                "class_container_registries": self.get_container_registries_patcher,
             }
         )
 
@@ -1535,15 +1754,38 @@ class Test_docker_tag_push_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         )
         # Verify expected Docker commands were executed.
         expected = r"""
-        docker pull ghcr.io/causify-ai/test-image:dev-1.0.0
-        docker tag ghcr.io/causify-ai/test-image:dev-1.0.0 ghcr.io/causify-ai/test-image:dev
-        docker push ghcr.io/causify-ai/test-image:dev
-        docker tag ghcr.io/causify-ai/test-image:dev-1.0.0 ghcr.io/causify-ai/test-image:dev-1.0.0
-        docker push ghcr.io/causify-ai/test-image:dev-1.0.0
-        docker tag ghcr.io/causify-ai/test-image:dev-1.0.0 test.ecr.path/test-image:dev
+        docker pull ghcr.io/myorg/test-image:dev-1.0.0
+        docker tag ghcr.io/myorg/test-image:dev-1.0.0 ghcr.io/myorg/test-image:dev
+        docker push ghcr.io/myorg/test-image:dev
+        docker tag ghcr.io/myorg/test-image:dev-1.0.0 ghcr.io/myorg/test-image:dev-1.0.0
+        docker push ghcr.io/myorg/test-image:dev-1.0.0
+        docker tag ghcr.io/myorg/test-image:dev-1.0.0 test.ecr.path/test-image:dev
         docker push test.ecr.path/test-image:dev
-        docker tag ghcr.io/causify-ai/test-image:dev-1.0.0 test.ecr.path/test-image:dev-1.0.0
+        docker tag ghcr.io/myorg/test-image:dev-1.0.0 test.ecr.path/test-image:dev-1.0.0
         docker push test.ecr.path/test-image:dev-1.0.0
+        """
+        _check_docker_command_output(
+            self, expected, self.mock_ctx.run.call_args_list
+        )
+
+    def test_default_registries1(self) -> None:
+        """
+        Test that no `target_registries` pushes to the registries of the repo
+        config only.
+        """
+        # Call tested function.
+        hltltdore.docker_tag_push_dev_image(
+            self.mock_ctx,
+            container_dir_name=".",
+            dry_run=False,
+        )
+        # Verify expected Docker commands were executed.
+        expected = r"""
+        docker pull ghcr.io/myorg/test-image:dev-1.0.0
+        docker tag ghcr.io/myorg/test-image:dev-1.0.0 ghcr.io/myorg/test-image:dev
+        docker push ghcr.io/myorg/test-image:dev
+        docker tag ghcr.io/myorg/test-image:dev-1.0.0 ghcr.io/myorg/test-image:dev-1.0.0
+        docker push ghcr.io/myorg/test-image:dev-1.0.0
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list
@@ -1634,7 +1876,7 @@ class Test_docker_build_test_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         self.mock_get_container_registry_url = (
             self.get_container_registry_url_patcher.start()
         )
-        self.mock_get_container_registry_url.return_value = "ghcr.io/causify-ai"
+        self.mock_get_container_registry_url.return_value = "ghcr.io/myorg"
         # Mock GitHub operations.
         self.gh_get_team_member_names_patcher = umock.patch(
             "helpers.lib_tasks.lib_tasks_gh.gh_get_team_member_names"
@@ -1668,8 +1910,7 @@ class Test_docker_build_test_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         original_exists = os.path.exists
         # Define which files should exist for staging
         staged_files = {
-            "/test/root/./devops/docker_build/poetry.lock",
-            "/test/root/./devops/docker_build/pip_list.txt",
+            "/test/root/./devops/docker_build/uv.lock",
             "/test/root/./changelog.txt",
         }
 
@@ -1717,7 +1958,7 @@ class Test_docker_build_test_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
                 "bump_version": self.bump_version_patcher,
                 "get_release_team": self.get_release_team_patcher,
                 "get_issue_prefix": self.get_issue_prefix_patcher,
-                "container_registry_url": self.get_container_registry_url_patcher,
+                "class_container_registry_url": self.get_container_registry_url_patcher,
                 "gh_get_team_member_names": self.gh_get_team_member_names_patcher,
                 "gh_create_pr": self.gh_create_pr_patcher,
                 "get_client_root": self.get_client_root_patcher,
@@ -1759,27 +2000,23 @@ class Test_docker_build_test_dev_image(hunitest.TestCase, _DockerFlowTestAttrs):
         # Verify expected Docker and Git commands were executed.
         expected = r"""
         git checkout -b TestTask_Periodic_image_release_20251023
-        cp -f devops/docker_build/dockerignore.dev /app/.dockerignore
-        tar -czh . | DOCKER_BUILDKIT=0 \
+        uv lock --upgrade --directory ./devops/docker_build
+        tar -czh devops | DOCKER_BUILDKIT=0 \
         time \
         docker build \
              \
-            --build-arg AM_CONTAINER_VERSION=2.4.0 --build-arg INSTALL_DIND=True --build-arg POETRY_MODE=update --build-arg CLEAN_UP_INSTALLATION=True \
+            --build-arg HELPERS_CONTAINER_VERSION=2.4.0 --build-arg INSTALL_DIND=True --build-arg CLEAN_UP_INSTALLATION=True \
             --tag test.ecr.path/test-image:local-testuser-2.4.0 \
             --file devops/docker_build/dev.Dockerfile \
             -
-        invoke docker_cmd --stage local --version 2.4.0 --cmd 'cp -f /install/poetry.lock.out /install/pip_list.txt .' --skip-pull
-        cp -f poetry.lock.out ./devops/docker_build/poetry.lock
-        cp -f pip_list.txt ./devops/docker_build/pip_list.txt
         docker image ls test.ecr.path/test-image:local-testuser-2.4.0
         sudo chmod -R 777 .git/objects/
-        git add /test/root/./devops/docker_build/poetry.lock
-        git add /test/root/./devops/docker_build/pip_list.txt
+        git add /test/root/./devops/docker_build/uv.lock
         git add /test/root/./changelog.txt
-        git commit -m "Poetry output from the v2.4.0 build" --no-verify
+        git commit -m "uv lock from the v2.4.0 build" --no-verify
         git push origin TestTask_Periodic_image_release_20251023
-        docker tag test.ecr.path/test-image:local-testuser-2.4.0 ghcr.io/causify-ai/test-image:dev-2.4.0
-        docker push ghcr.io/causify-ai/test-image:dev-2.4.0
+        docker tag test.ecr.path/test-image:local-testuser-2.4.0 ghcr.io/myorg/test-image:dev-2.4.0
+        docker push ghcr.io/myorg/test-image:dev-2.4.0
         """
         _check_docker_command_output(
             self, expected, self.mock_ctx.run.call_args_list

@@ -79,10 +79,10 @@ that runs within a docker container located on a remote server.
 - Ability to access the remote server where the container will be located using
   SSH
 
-- Kaizen dev environment set-up on the remote machine to allow running `invoke`
+- Dev environment set-up on the remote machine to allow running `invoke`
   targets
 
-- A running Kaizen dev docker container created on the remote machine using
+- A running dev docker container created on the remote machine using
   `invoke docker_bash`
 
 ### Tips

@@ -20,7 +20,8 @@
   - The number at the start of a name is the slot of the doc and gives the reading
     order, see `.claude/skills/sw_project.rules.md` section "Name the Docs with a
     Slot Number"
-- Slot `05` (tasks) is empty: it is written when the work of a version starts
+- Slot `05` (tasks) holds the task plan of each version, written when its work
+  starts
 - Slot `06` holds the specs of the complex PRs
 - No component design doc `02.<N>-design.<component>.md` yet: the cleanup removes and
   renames code, and a PR gets one only when it needs a design
@@ -33,7 +34,19 @@
 | `02-design.architecture.md` | The dev system today and after the cleanup, with C4 diagrams        | Design     |
 | `03-decisions.md`           | Decisions, accepted and proposed, with the alternatives             | Specs      |
 | `04-plan.md`                | Roadmap by theme (`B`, `R`, `U`, `A`, `D`, `C`, `L`, `T`, `W`)      | Plans      |
+| `05-tasks.md`               | Task plans of `v0.1` (`PR_B1`-`PR_B5`, `PR_A2`) and `v0.2` (`PR_R*`) | Plans      |
+| `06-spec.PR_B1.md`          | Spec of `PR_B1`: optional AWS and Slack steps in CI                 | Specs      |
+| `06-spec.PR_A2.md`          | Spec of `PR_A2`: registry from `repo_config.yaml`, no env var       | Specs      |
+| `06-spec.PR_B4.md`          | Spec of `PR_B4`: dev image flow on `ghcr.io/gpsaggese`              | Specs      |
 | `06-spec.PR_R2.md`          | Spec and old -> new names of the env var rename of `PR_R2`          | Specs      |
+| `06-spec.PR_R3.md`          | Spec of `PR_R3`: no Causify hosts, `requires_aws` marker            | Specs      |
+| `06-spec.PR_R5.md`          | Spec of `PR_R5`: no branches on repo names, login only when needed  | Specs      |
+| `06-spec.PR_R4.md`          | Spec of `PR_R4`: remaining Causify names and the kept matches       | Specs      |
+| `06-spec.PR_U1.md`          | Spec of `PR_U1`: image built with `uv sync --frozen` from `uv.lock` | Specs      |
+| `06-spec.PR_U2.md`          | Spec of `PR_U2`: thin env and CI locked with uv groups, no Poetry   | Specs      |
+| `06-spec.PR_A1.md`          | Spec of `PR_A1`: optional `s3_bucket_info`, asserts with the key    | Specs      |
+| `06-spec.PR_A5.md`          | Spec of `PR_A5`: standard `AWS_*` env vars and `HELPERS_S3_BUCKET`  | Specs      |
+| `06-spec.PR_A3.md`          | Spec of `PR_A3`: default AWS profile, per-env values in repo_config | Specs      |
 | `07-progress.md`            | Status, findings with evidence, next steps, and history             | Plans      |
 | `08-how_we_work.md`         | Issues, branches, PRs, agents, and records for the cleanup          | Onboarding |
 | `09-onboarding.md`          | Access, setup, tests, checks, and a first PR                        | Onboarding |

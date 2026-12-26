@@ -16,6 +16,7 @@ import helpers.hdbg as hdbg
 import helpers.henv as henv
 import helpers.hgit as hgit
 import helpers.hsystem as hsystem
+import helpers.lib_tasks.lib_tasks_docker as hltltado
 import helpers.lib_tasks.lib_tasks_utils as hlitauti
 
 _LOG = logging.getLogger(__name__)
@@ -34,15 +35,14 @@ def print_setup(ctx):  # type: ignore
     """
     hlitauti.report_task()
     _ = ctx
-    var_names = "CSFY_ECR_BASE_PATH BASE_IMAGE".split()
-    for v in var_names:
-        print(f"{v}={hlitauti.get_default_param(v)}")
+    print(f"REGISTRY_BASE_PATH={hltltado.get_registry_base_path()}")
+    print(f"BASE_IMAGE={hlitauti.get_default_param('BASE_IMAGE')}")
 
 
 @task
 def print_tasks(ctx, as_code=False):  # type: ignore
     """
-    Print all the available tasks in `lib_tasks.py`.
+    Print all the available tasks in `helpers/lib_tasks/*.py`.
 
     These tasks might be exposed or not by different.
 
@@ -52,12 +52,9 @@ def print_tasks(ctx, as_code=False):  # type: ignore
     hlitauti.report_task()
     _ = ctx
     func_names = []
-    lib_tasks_file_name = os.path.join(
-        hgit.get_amp_abs_path(), "helpers/lib_tasks.py"
-    )
-    hdbg.dassert_file_exists(lib_tasks_file_name)
-    # TODO(gp): Use __file__ instead of hardwiring the file.
-    cmd = rf'\grep "^@task" -A 1 {lib_tasks_file_name} | grep def'
+    lib_tasks_dir = os.path.join(hgit.find_helpers_root(), "helpers/lib_tasks")
+    hdbg.dassert_dir_exists(lib_tasks_dir)
+    cmd = rf'\grep -h "^@task" -A 1 {lib_tasks_dir}/*.py | grep def'
     # def print_setup(ctx):  # type: ignore
     # def git_pull(ctx):  # type: ignore
     # def git_fetch_master(ctx):  # type: ignore

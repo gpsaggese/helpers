@@ -130,7 +130,7 @@ control, and specific oversight of infrastructure-related incidents.
       for Trading DAGs).
     - File a GitHub issue detailing the problem and assign it to the responsible
       party. Use
-      [Troubleshoot Airflow DagRun scheduling delay #8705](https://github.com/cryptokaizen/cmamp/issues/8705)
+      Troubleshoot Airflow DagRun scheduling delay #8705
       as an example template for how to document and file these issues.
   - If stemming from infrastructure issues (e.g., Pod failures):
     - Coordinate with Shayan for resolution and follow-up actions.
@@ -174,8 +174,8 @@ control, and specific oversight of infrastructure-related incidents.
 
 - **File and Track Issues:** Systematically file and track all
   infrastructure-related issues under the dedicated EPIC
-  [Infrastructure Alert and Failure Resolution #9721](https://github.com/cryptokaizen/cmamp/issues/9721).
-  Use issue [#9606](https://github.com/cryptokaizen/cmamp/issues/9606) as an
+  Infrastructure Alert and Failure Resolution #9721.
+  Use issue #9606 as an
   example template for documenting and filing new issues to ensure consistency
   and thoroughness.
 - **Incident Report:** Ensure comprehensive report of each incident, including
@@ -226,6 +226,6 @@ control, and specific oversight of infrastructure-related incidents.
 #### Issue Reporting
 
 - File sub-issues under the EPIC
-  [AWS Cost Optimizations #8940](https://github.com/cryptokaizen/cmamp/issues/8940)
+  AWS Cost Optimizations #8940
   and within the Infra Project on GitHub for any significant deviations that
   warrant further investigation or evaluation.

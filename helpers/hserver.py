@@ -56,6 +56,7 @@ def _system_to_string(cmd: str) -> Tuple[int, str]:
     """
     result = subprocess.run(
         cmd,
+        check=False,
         stdout=subprocess.PIPE,
         # Redirect stderr to stdout.
         stderr=subprocess.STDOUT,
@@ -77,14 +78,14 @@ def _system_to_string(cmd: str) -> Tuple[int, str]:
 # running, since inside Docker the name of the host is like `01a7e34a82a5`. Of
 # course, there is no way to know anything about the host for security reason,
 # so we pass this value from the external environment to the container, through
-# env vars (e.g., `CSFY_HOST_NAME`, `CSFY_HOST_OS_NAME`, `CSFY_HOST_OS_VERSION`).
+# env vars (e.g., `HELPERS_HOST_NAME`, `HELPERS_HOST_OS_NAME`, `HELPERS_HOST_OS_VERSION`).
 
 
 # Sometimes we want to know if:
 # - The processor is x86_64 or arm64
 # - The host is Mac or Linux
-# - We are running on a Causify machine or on an external machine
 # - We are inside CI or not
+# - We are inside a prod container or not
 # TODO(gp): Grep all the use cases in the codebase and use the right function.
 
 
@@ -92,15 +93,7 @@ def get_host_user_name() -> Optional[str]:
     """
     Return the name of the user running the host.
     """
-    return os.environ.get("CSFY_HOST_USER_NAME", None)
-
-
-def get_dev_csfy_host_names() -> Tuple[str]:
-    """
-    Return the names of the Causify dev servers.
-    """
-    host_names = ("dev1", "dev2", "dev3")
-    return list(host_names)
+    return os.environ.get("HELPERS_HOST_USER_NAME", None)
 
 
 # TODO(gp): -> is_inside_docker_container()
@@ -163,10 +156,10 @@ def _get_host_name() -> str:
     Return the name of the host (not the machine) on which we are running.
 
     If we are inside a Docker container, we use the name of the host passed
-    through the `CSFY_HOST_NAME` env var.
+    through the `HELPERS_HOST_NAME` env var.
     """
     if is_inside_docker():
-        host_name = os.environ["CSFY_HOST_NAME"]
+        host_name = os.environ["HELPERS_HOST_NAME"]
     else:
         # sysname='Linux'
         # nodename='dev1'
@@ -184,10 +177,10 @@ def _get_host_os_name() -> str:
     "Darwin").
 
     If we are inside a Docker container, we use the name of the OS passed
-    through the `CSFY_HOST_OS_NAME` env var.
+    through the `HELPERS_HOST_OS_NAME` env var.
     """
     if is_inside_docker():
-        host_os_name = os.environ["CSFY_HOST_OS_NAME"]
+        host_os_name = os.environ["HELPERS_HOST_OS_NAME"]
     else:
         # sysname='Linux'
         # nodename='dev1'
@@ -204,10 +197,10 @@ def _get_host_os_version() -> str:
     Return the version of the OS on which we are running.
 
     If we are inside a Docker container, we use the version of the OS passed
-    through the `CSFY_HOST_OS_VERSION` env var.
+    through the `HELPERS_HOST_OS_VERSION` env var.
     """
     if is_inside_docker():
-        host_os_version = os.environ["CSFY_HOST_OS_VERSION"]
+        host_os_version = os.environ["HELPERS_HOST_OS_VERSION"]
     else:
         # sysname='Linux'
         # nodename='dev1'
@@ -219,34 +212,66 @@ def _get_host_os_version() -> str:
     return host_os_version
 
 
-def is_host_csfy_server() -> bool:
-    """
-    Return whether we are running on a Causify dev server.
-    """
-    host_name = _get_host_name()
-    ret = host_name in get_dev_csfy_host_names()
-    return ret
-
-
+# Map the name of a macOS version to the major version of its Darwin kernel
+# (see `uname -r`), e.g., macOS 26 Tahoe uses Darwin 25.x.
 _MAC_OS_VERSION_MAPPING = {
-    "Catalina": "19.",
-    "Monterey": "21.",
-    "Ventura": "22.",
-    "Sequoia": "24.",
-    # macOS 26 Tahoe uses Darwin 25.x (see `uname -r`).
-    "Tahoe": "25.",
+    "Catalina": 19,
+    "Monterey": 21,
+    "Ventura": 22,
+    "Sonoma": 23,
+    "Sequoia": 24,
+    "Tahoe": 25,
 }
+# Docker Desktop runs sibling containers and no Docker-in-Docker starting from
+# macOS Monterey.
+_FIRST_MAC_DARWIN_VERSION_WITH_SIBLING_CONTAINERS = 21
+
+
+def _get_darwin_major_version(host_os_version: str) -> int:
+    """
+    Return the major version of a Darwin kernel version.
+
+    E.g., `25` for `25.2.0`.
+
+    :param host_os_version: Darwin kernel version (e.g., `25.2.0`)
+    :return: major version
+    """
+    major = host_os_version.split(".")[0]
+    if not major.isdigit():
+        raise ValueError(f"Invalid host_os_version='{host_os_version}'")
+    return int(major)
+
+
+def get_host_mac_darwin_version() -> int:
+    """
+    Return the major version of the Darwin kernel of the Mac host.
+
+    E.g., `25` for macOS 26 Tahoe.
+
+    :return: major version of the Darwin kernel
+    """
+    host_os_version = _get_host_os_version()
+    darwin_version = _get_darwin_major_version(host_os_version)
+    return darwin_version
 
 
 def get_host_mac_version() -> str:
     """
-    Get the macOS version (e.g., "Catalina", "Monterey", "Ventura", "Tahoe").
+    Get the name of the macOS version (e.g., "Catalina", "Monterey", "Tahoe").
+
+    A macOS newer than the ones in `_MAC_OS_VERSION_MAPPING` returns
+    `Darwin<major version>` (e.g., `Darwin27`), so that a new release works
+    before its name is added.
+
+    :return: name of the macOS version
     """
-    host_os_version = _get_host_os_version()
-    for version, tag in _MAC_OS_VERSION_MAPPING.items():
-        if tag in host_os_version:
+    darwin_version = get_host_mac_darwin_version()
+    for version, version_darwin in _MAC_OS_VERSION_MAPPING.items():
+        if version_darwin == darwin_version:
             return version
-    raise ValueError(f"Invalid host_os_version='{host_os_version}'")
+    if darwin_version > max(_MAC_OS_VERSION_MAPPING.values()):
+        return f"Darwin{darwin_version}"
+    raise ValueError(f"Unsupported macOS with Darwin version {darwin_version}")
 
 
 def is_host_mac_version(version: str) -> bool:
@@ -255,8 +280,8 @@ def is_host_mac_version(version: str) -> bool:
     "Catalina", "Monterey", "Ventura").
     """
     assert version in _MAC_OS_VERSION_MAPPING, f"Invalid version='{version}'"
-    host_mac_version = get_host_mac_version()
-    ret = version.lower() == host_mac_version.lower()
+    # A host that is not a Mac has no macOS version.
+    ret = is_host_mac() and version.lower() == get_host_mac_version().lower()
     return ret
 
 
@@ -281,10 +306,10 @@ def is_inside_ci() -> bool:
     """
     Return whether we are running inside the Continuous Integration flow.
     """
-    if "CSFY_CI" not in os.environ:
+    if "HELPERS_CI" not in os.environ:
         ret = False
     else:
-        ret = os.environ["CSFY_CI"] != ""
+        ret = os.environ["HELPERS_CI"] != ""
     return ret
 
 
@@ -294,39 +319,6 @@ def is_inside_unit_test() -> bool:
     """
     ret = "PYTEST_CURRENT_TEST" in os.environ
     return ret
-
-
-# TODO(gp): Remove!
-def is_dev_csfy() -> bool:
-    # sysname='Linux'
-    # nodename='dev1'
-    # release='5.15.0-1081-aws',
-    # version='#88~20.04.1-Ubuntu SMP Fri Mar 28 14:17:22 UTC 2025',
-    # machine='x86_64'
-    host_name = os.uname()[1]
-    host_names = ("dev1", "dev2", "dev3")
-    csfy_host_name = os.environ.get("CSFY_HOST_NAME", "")
-    _LOG.debug("host_name=%s csfy_host_name=%s", host_name, csfy_host_name)
-    is_dev_csfy_ = host_name in host_names or csfy_host_name in host_names
-    return is_dev_csfy_
-
-
-# TODO(gp): This is obsolete and should be removed.
-def is_dev4() -> bool:
-    """
-    Return whether it's running on dev4.
-    """
-    host_name = os.uname()[1]
-    csfy_host_name = os.environ.get("CSFY_HOST_NAME", None)
-    dev4 = "cf-spm-dev4"
-    _LOG.debug("host_name=%s csfy_host_name=%s", host_name, csfy_host_name)
-    is_dev4_ = dev4 in (host_name, csfy_host_name)
-    #
-    if not is_dev4_:
-        dev4 = "cf-spm-dev8"
-        _LOG.debug("host_name=%s csfy_host_name=%s", host_name, csfy_host_name)
-        is_dev4_ = dev4 in (host_name, csfy_host_name)
-    return is_dev4_
 
 
 def is_host_mac(*, version: Optional[str] = None) -> bool:
@@ -340,11 +332,11 @@ def is_host_mac(*, version: Optional[str] = None) -> bool:
     _LOG.debug("version=%s", version)
     host_os_name = os.uname()[0]
     _LOG.debug("os.uname()=%s", str(os.uname()))
-    csfy_host_os_name = os.environ.get("CSFY_HOST_OS_NAME", None)
+    env_host_os_name = os.environ.get("HELPERS_HOST_OS_NAME", None)
     _LOG.debug(
-        "host_os_name=%s csfy_host_os_name=%s", host_os_name, csfy_host_os_name
+        "host_os_name=%s env_host_os_name=%s", host_os_name, env_host_os_name
     )
-    is_mac_ = host_os_name == "Darwin" or csfy_host_os_name == "Darwin"
+    is_mac_ = host_os_name == "Darwin" or env_host_os_name == "Darwin"
     if version is None:
         # The user didn't request a specific version, so we return whether we
         # are running on a Mac or not.
@@ -356,62 +348,35 @@ def is_host_mac(*, version: Optional[str] = None) -> bool:
         if not is_mac_:
             _LOG.debug("is_mac_=%s", is_mac_)
             return False
-    # Check the macOS version we are running.
-    if version == "Catalina":
-        # Darwin gpmac.local 19.6.0 Darwin Kernel Version 19.6.0:
-        # root:xnu-6153.141.2~1/RELEASE_X86_64 x86_64
-        macos_tag = "19.6"
-    elif version == "Monterey":
-        # Darwin alpha.local 21.5.0 Darwin Kernel Version 21.5.0:
-        # root:xnu-8020.121.3~4/RELEASE_ARM64_T6000 arm64
-        macos_tag = "21."
-    elif version == "Ventura":
-        macos_tag = "22."
-    elif version == "Sequoia":
-        # Darwin gpmac.local 24.4.0 Darwin Kernel Version 24.4.0:
-        # root:xnu-11417.101.15~1/RELEASE_ARM64_T8112 arm64
-        macos_tag = "24."
-    elif version == "Tahoe":
-        # Darwin … 25.1.0 Darwin Kernel Version 25.1.0: … /RELEASE_ARM64_… arm64
-        macos_tag = "25."
-    else:
+    # Check the macOS version we are running, e.g., `Darwin 25.2.0` is Tahoe.
+    if version not in _MAC_OS_VERSION_MAPPING:
         raise ValueError(f"Invalid version='{version}'")
+    macos_tag = f"{_MAC_OS_VERSION_MAPPING[version]}."
     _LOG.debug("macos_tag=%s", macos_tag)
     host_os_version = os.uname()[2]
     # 'Darwin Kernel Version 19.6.0: Mon Aug 31 22:12:52 PDT 2020;
     #   root:xnu-6153.141.2~1/RELEASE_X86_64'
-    csfy_host_os_version = os.environ.get("CSFY_HOST_VERSION", "")
+    env_host_os_version = os.environ.get("HELPERS_HOST_VERSION", "")
     _LOG.debug(
-        "host_os_version=%s csfy_host_os_version=%s",
+        "host_os_version=%s env_host_os_version=%s",
         host_os_version,
-        csfy_host_os_version,
+        env_host_os_version,
     )
-    is_mac_ = macos_tag in host_os_version or macos_tag in csfy_host_os_version
+    is_mac_ = host_os_version.startswith(
+        macos_tag
+    ) or env_host_os_version.startswith(macos_tag)
     _LOG.debug("is_mac_=%s", is_mac_)
     return is_mac_
 
 
-def is_prod_csfy() -> bool:
+def is_inside_prod_container() -> bool:
     """
-    Detect whether we are running in a Causify production container.
+    Detect whether we are running in a production container.
 
-    This env var is set inside `devops/docker_build/prod.Dockerfile`.
+    The env var `HELPERS_IN_PROD_CONTAINER` is set inside
+    `devops/docker_build/prod.Dockerfile`.
     """
-    # TODO(gp): CK -> CSFY
-    return bool(os.environ.get("CK_IN_PROD_CMAMP_CONTAINER", False))
-
-
-# TODO(gp): Obsolete.
-def is_ig_prod() -> bool:
-    """
-    Detect whether we are running in an IG production container.
-
-    This env var is set inside `//lime/devops_cf/setenv.sh`
-    """
-    # CF sets up `DOCKER_BUILD` so we can use it to determine if we are inside
-    # a CF container or not.
-    # print("os.environ\n", str(os.environ))
-    return bool(os.environ.get("DOCKER_BUILD", False))
+    return bool(os.environ.get("HELPERS_IN_PROD_CONTAINER", ""))
 
 
 # TODO(Grisha): consider adding to `setup_to_str()`.
@@ -431,13 +396,12 @@ def is_inside_ecs_container() -> bool:
 
 def is_external_linux() -> bool:
     """
-    Detect whether we are running on a non-server/non-CI Linux machine.
+    Detect whether we are running on a non-CI Linux machine.
 
-    This returns true when we run on the machine of an intern, or a non-
-    CSFY contributor.
+    This returns true when we run on the machine of a contributor.
     """
-    if is_host_csfy_server() or is_inside_ci():
-        # Dev servers and CI are not external Linux systems.
+    if is_inside_ci():
+        # CI is not an external Linux system.
         ret = False
     else:
         # We need to check if the host is Linux.
@@ -448,10 +412,9 @@ def is_external_linux() -> bool:
 
 def is_external_dev() -> bool:
     """
-    Detect whether we are running on an system outside of Causify.
+    Detect whether we are running on a developer machine, i.e., not in CI.
 
-    E.g., a Linux / Mac contributor's laptop, an intern's laptop, a non-
-    CSFY machine.
+    E.g., a Linux / Mac contributor's laptop, an intern's laptop.
     """
     ret = is_host_mac() or is_external_linux()
     return ret
@@ -472,19 +435,17 @@ def _get_setup_signature() -> str:
     purposes.
     """
     cmds = []
-    # is_prod_csfy()
-    cmds.append('os.environ.get("CK_IN_PROD_CMAMP_CONTAINER", "*undef*")')
-    # is_dev4()
-    # is_dev_csfy()
-    # is_ig_prod()
-    cmds.append('os.environ.get("CSFY_HOST_NAME", "*undef*")')
+    # is_inside_prod_container()
+    cmds.append('os.environ.get("HELPERS_IN_PROD_CONTAINER", "*undef*")')
+    # is_host_gp_mac()
+    cmds.append('os.environ.get("HELPERS_HOST_NAME", "*undef*")')
     # is_inside_ci()
-    cmds.append('os.environ.get("CSFY_CI", "*undef*")')
+    cmds.append('os.environ.get("HELPERS_CI", "*undef*")')
     # is_mac()
     cmds.append("os.uname()[0]")
     cmds.append("os.uname()[2]")
     # is_external_linux()
-    cmds.append('os.environ.get("CSFY_HOST_OS_NAME", "*undef*")')
+    cmds.append('os.environ.get("HELPERS_HOST_OS_NAME", "*undef*")')
     # Build an array of strings with the results of executing the commands.
     results = []
     for cmd in cmds:
@@ -496,9 +457,6 @@ def _get_setup_signature() -> str:
 
 
 # The valid set ups are:
-# - Running on a Causify server (e.g., `dev1`, `dev2`, `dev3`)
-#   - Container
-#   - Host
 # - External Mac (GP, Paul, interns, contributors)
 #   - Container
 #   - Host
@@ -509,23 +467,6 @@ def _get_setup_signature() -> str:
 #   - Container
 # - CI
 #   - Container
-
-
-def is_inside_docker_container_on_csfy_server() -> bool:
-    """
-    Return whether we are running on a Docker container on a Causify server.
-    """
-    ret = is_inside_docker() and is_host_csfy_server()
-    return ret
-
-
-def is_outside_docker_container_on_csfy_server() -> bool:
-    """
-    Return whether we are running outside a Docker container on a Causify
-    server.
-    """
-    ret = not is_inside_docker() and is_host_csfy_server()
-    return ret
 
 
 def is_inside_docker_container_on_host_mac() -> bool:
@@ -567,31 +508,20 @@ def _get_setup_settings() -> List[Tuple[str, bool]]:
 
     E.g.,
     ```bash
-    is_inside_docker_container_on_csfy_server=True
-    is_outside_docker_container_on_csfy_server=False
     is_inside_docker_container_on_host_mac=False
     is_outside_docker_container_on_host_mac=True
     is_inside_docker_container_on_external_linux=False
-    is_outside_docker_container_on_external_linux=True
-    is_dev4=False
-    is_ig_prod=False
-    is_prod_csfy=False
+    is_outside_docker_container_on_external_linux=False
+    is_inside_prod_container=False
     is_inside_ci=False
     ```
     """
     func_names = [
-        "is_inside_docker_container_on_csfy_server",
-        "is_outside_docker_container_on_csfy_server",
-        #
         "is_inside_docker_container_on_host_mac",
         "is_outside_docker_container_on_host_mac",
-        #
         "is_inside_docker_container_on_external_linux",
         "is_outside_docker_container_on_external_linux",
-        #
-        "is_dev4",
-        "is_ig_prod",
-        "is_prod_csfy",
+        "is_inside_prod_container",
         "is_inside_ci",
     ]
     # Store function name / value pairs as tuples.
@@ -638,7 +568,7 @@ def _dassert_setup_consistency() -> None:
 
 # If the env var is not defined then we want to check. The only reason to skip
 # it's if the env var is defined and equal to False.
-check_repo = os.environ.get("CSFY_REPO_CONFIG_CHECK", "True") != "False"
+check_repo = os.environ.get("HELPERS_REPO_CONFIG_CHECK", "True") != "False"
 _is_called = False
 if check_repo:
     # The repo check is executed at import time, before the logger is initialized.
@@ -667,7 +597,7 @@ else:
 # doesn't exist on the system.
 
 
-@functools.lru_cache()
+@functools.lru_cache
 def has_docker() -> bool:
     """
     Return whether we have Docker installed.
@@ -683,16 +613,16 @@ def has_docker_sibling_containers_support() -> bool:
     if not is_inside_docker():
         return False
     # We assume that if the socket exists then we can run sibling containers.
-    if os.path.exists("/var/run/docker.sock"):
-        return True
-    return False
+    ret = os.path.exists("/var/run/docker.sock")
+    return ret
 
 
 def _is_mac_version_with_sibling_containers() -> bool:
     if not is_host_mac():
         return False
-    mac_version = get_host_mac_version()
-    return mac_version in ("Monterey", "Ventura", "Sequoia", "Tahoe")
+    darwin_version = get_host_mac_darwin_version()
+    ret = darwin_version >= _FIRST_MAC_DARWIN_VERSION_WITH_SIBLING_CONTAINERS
+    return ret
 
 
 # #############################################################################
@@ -706,7 +636,7 @@ def _is_mac_version_with_sibling_containers() -> bool:
 
 
 # TODO(gp): -> has_docker_privileged_mode
-@functools.lru_cache()
+@functools.lru_cache
 def has_dind_support() -> bool:
     """
     Return whether the current container supports privileged mode.
@@ -748,11 +678,11 @@ def has_dind_support() -> bool:
     #        _raise_invalid_host(only_warning)
     #        return False
     # else:
-    #    csfy_repo_config = os.environ.get("CSFY_REPO_CONFIG_CHECK", "True")
+    #    repo_config_check = os.environ.get("HELPERS_REPO_CONFIG_CHECK", "True")
     #    print(
     #        _WARNING
-    #        + ": Skip checking since CSFY_REPO_CONFIG_CHECK="
-    #        + f"'{csfy_repo_config}'"
+    #        + ": Skip checking since HELPERS_REPO_CONFIG_CHECK="
+    #        + f"'{repo_config_check}'"
     #    )
     return has_dind
 
@@ -765,12 +695,12 @@ def use_docker_sibling_containers() -> bool:
     Using sibling containers requires that all Docker containers are in
     the same network so that they can communicate with each other.
     """
-    if is_dev_csfy() or _is_mac_version_with_sibling_containers():
+    if _is_mac_version_with_sibling_containers():
         return True
     return has_docker_sibling_containers_support()
 
 
-@functools.lru_cache()
+@functools.lru_cache
 def docker_needs_sudo() -> bool:
     """
     Return whether Docker commands need to be run with sudo.
@@ -790,13 +720,11 @@ def docker_needs_sudo() -> bool:
     rc = os.system("docker run hello-world 2>&1 >/dev/null")
     if rc == 0:
         return False
-    #
     rc = os.system("sudo docker run hello-world 2>&1 >/dev/null")
-    if rc == 0:
-        return True
     # If Docker is not running or not accessible, return False (don't need
     # sudo).
-    return False
+    ret = rc == 0
+    return ret
 
 
 def get_docker_executable() -> str:
@@ -810,7 +738,7 @@ def get_docker_executable() -> str:
     return executable
 
 
-@functools.lru_cache()
+@functools.lru_cache
 def has_docker_privileged_mode() -> bool:
     """
     Return whether the current container supports privileged mode.
@@ -843,12 +771,12 @@ def has_docker_children_containers_support() -> bool:
     return has_docker_privileged_mode()
 
 
-def is_csfy_dind_enabled() -> bool:
+def is_dind_enabled() -> bool:
     """
-    Return whether `CSFY_ENABLE_DIND` is enabled (e.g. users opt-in to use
+    Return whether `HELPERS_ENABLE_DIND` is enabled (e.g. users opt-in to use
     Docker-in-Docker).
     """
-    val = os.environ.get("CSFY_ENABLE_DIND", "0")
+    val = os.environ.get("HELPERS_ENABLE_DIND", "0")
     return val == "1" or val.lower() in ("true", "yes")
 
 
@@ -865,25 +793,19 @@ def can_run_docker_from_docker() -> bool:
 
 def get_docker_info() -> str:
     txt_tmp: List[str] = []
-    #
     has_docker_ = has_docker()
     txt_tmp.append(f"has_docker={has_docker_}")
-    #
     cmd = r"docker version --format '{{.Server.Version}}'"
     rc, docker_version = _system_to_string(cmd)
     if rc != 0:
         docker_version = "N/A"
     txt_tmp.append(f"docker_version='{docker_version}'")
-    #
     docker_needs_sudo_ = docker_needs_sudo()
     txt_tmp.append(f"docker_needs_sudo={docker_needs_sudo_}")
-    #
     has_privileged_mode_ = has_docker_privileged_mode()
     txt_tmp.append(f"has_privileged_mode={has_privileged_mode_}")
-    #
     is_inside_docker_ = is_inside_docker()
     txt_tmp.append(f"is_inside_docker={is_inside_docker_}")
-    #
     if is_inside_docker_:
         has_docker_sibling_containers_support_ = (
             has_docker_sibling_containers_support()
@@ -907,7 +829,7 @@ def get_docker_info() -> str:
 
 def _raise_invalid_host(only_warning: bool) -> None:
     host_os_name = os.uname()[0]
-    am_host_os_name = os.environ.get("AM_HOST_OS_NAME", None)
+    am_host_os_name = os.environ.get("HELPERS_HOST_OS_NAME", None)
     msg = (
         f"Don't recognize host: host_os_name={host_os_name}, "
         f"am_host_os_name={am_host_os_name}"
@@ -923,38 +845,29 @@ def enable_privileged_mode() -> bool:
     """
     Return whether a host supports privileged mode for its containers.
     """
-    import helpers.repo_config_utils as hrecouti
-
-    repo_name = hrecouti.get_repo_config().get_name()
-    # TODO(gp): Remove this dependency from a repo.
-    if repo_name in ("//dev_tools",):
-        ret = False
-    else:
-        # Keep this in alphabetical order.
-        if is_dev_csfy():
+    # Keep this in alphabetical order.
+    if is_inside_ci() or is_external_linux():
+        ret = True
+    elif is_host_mac():
+        darwin_version = get_host_mac_darwin_version()
+        if darwin_version == _MAC_OS_VERSION_MAPPING["Catalina"]:
+            # Docker for macOS Catalina supports dind.
             ret = True
-        elif is_inside_ci():
-            ret = True
-        elif is_external_linux():
-            ret = True
-        elif is_host_mac():
-            mac_version = get_host_mac_version()
-            if mac_version == "Catalina":
-                # Docker for macOS Catalina supports dind.
-                ret = True
-            elif mac_version in ("Monterey", "Ventura", "Sequoia", "Tahoe"):
-                # Docker doesn't seem to support dind for these versions of macOS.
-                ret = False
-            else:
-                raise ValueError(f"Invalid version='{mac_version}'")
-            # Docker doesn't seem to support dind for these versions of macOS.
-            ret = False
-        elif is_prod_csfy():
+        elif darwin_version >= _FIRST_MAC_DARWIN_VERSION_WITH_SIBLING_CONTAINERS:
+            # Mac uses sibling containers by choice: an opt-in for
+            # Docker-in-Docker on Mac is deferred to #1509 (see `D53` in
+            # `specs/HelpersTask1465/03-decisions.md`).
             ret = False
         else:
-            ret = False
-            only_warning = True
-            _raise_invalid_host(only_warning)
+            raise ValueError(
+                f"Unsupported macOS with Darwin version {darwin_version}"
+            )
+    elif is_inside_prod_container():
+        ret = False
+    else:
+        ret = False
+        only_warning = True
+        _raise_invalid_host(only_warning)
     return ret
 
 
@@ -964,9 +877,7 @@ def has_docker_sudo() -> bool:
     Return whether Docker commands should be run with `sudo` or not.
     """
     # Keep this in alphabetical order.
-    if is_dev_csfy():
-        ret = True
-    elif is_external_linux():
+    if is_external_linux():
         ret = True
     elif is_inside_ci():
         ret = False
@@ -974,18 +885,13 @@ def has_docker_sudo() -> bool:
         # macOS runs Docker with sudo by default.
         # TODO(gp): This is not true.
         ret = True
-    elif is_prod_csfy():
+    elif is_inside_prod_container():
         ret = False
     else:
         ret = False
         only_warning = True
         _raise_invalid_host(only_warning)
     return ret
-    # if is_dev_csfy():
-    #     val = True
-    # else:
-    # val = is_dev4() or _is_mac_version_with_sibling_containers()
-    # return val
 
 
 # TODO(gp): -> use_docker_main_network
@@ -1004,19 +910,7 @@ def get_shared_data_dirs() -> Optional[Dict[str, str]]:
     users, on a dir `/shared_data` in Docker.
     """
     # TODO(gp): Keep this in alphabetical order.
-    if is_dev4():
-        shared_data_dirs = {
-            "/local/home/share/cache": "/cache",
-            "/local/home/share/data": "/data",
-        }
-    elif is_dev_csfy():
-        shared_data_dirs = {
-            "/data/shared": "/shared_data",
-            "/data/shared2": "/shared_data2",
-            "/data/shared_k8s": "/shared_k8s",
-            "/data/shared_test": "/shared_test",
-        }
-    elif is_external_dev() or is_inside_ci() or is_prod_csfy():
+    if is_external_dev() or is_inside_ci() or is_inside_prod_container():
         shared_data_dirs = None
     else:
         shared_data_dirs = None
@@ -1028,7 +922,6 @@ def get_shared_data_dirs() -> Optional[Dict[str, str]]:
 def use_docker_network_mode_host() -> bool:
     # TODO(gp): Not sure this is needed any more, since we typically run in
     # bridge mode.
-    ret = is_host_mac() or is_dev_csfy()
     ret = False
     if ret:
         assert use_docker_sibling_containers()
@@ -1060,15 +953,7 @@ def run_docker_as_root() -> bool:
     I.e., adding `--user $(id -u):$(id -g)` to docker compose or not.
     """
     # Keep this in alphabetical order.
-    if is_dev4() or is_ig_prod():
-        # //lime runs on a system with Docker remap which assumes we don't
-        # specify user credentials.
-        ret = True
-    elif is_dev_csfy():
-        # On dev1 / dev2 we run as users specifying the user / group id as
-        # outside.
-        ret = False
-    elif is_external_linux():
+    if is_external_linux():
         ret = False
     elif is_inside_ci():
         # When running as user in GH action we get an error:
@@ -1078,9 +963,7 @@ def run_docker_as_root() -> bool:
         # see https://github.com/alphamatic/amp/issues/1864
         # So we run as root in GH actions.
         ret = True
-    elif is_host_mac():
-        ret = False
-    elif is_prod_csfy():
+    elif is_host_mac() or is_inside_prod_container():
         ret = False
     else:
         ret = False
@@ -1089,79 +972,42 @@ def run_docker_as_root() -> bool:
     return ret
 
 
-# TODO(gp): Probably obsolete
-def get_docker_user() -> str:
-    """
-    Return the user that runs Docker, if any.
-    """
-    if is_dev4():
-        val = "spm-sasm"
-    else:
-        val = ""
-    return val
-
-
-# TODO(gp): Probably obsolete
-def get_docker_shared_group() -> str:
-    """
-    Return the group of the user running Docker, if any.
-    """
-    if is_dev4():
-        val = "sasm-fileshare"
-    else:
-        val = ""
-    return val
-
-
-# TODO(gp): -> repo_config.yaml
-def skip_submodules_test() -> bool:
-    """
-    Return whether the tests in the submodules should be skipped.
-
-    E.g. while running `i run_fast_tests`.
-    """
-    import helpers.repo_config_utils as hrecouti
-
-    repo_name = hrecouti.get_repo_config().get_name()
-    # TODO(gp): Why do we want to skip running tests?
-    # TODO(gp): Remove this dependency from a repo.
-    if repo_name in ("//dev_tools",):
-        # Skip running `amp` tests from `dev_tools`.
-        return True
-    return False
-
-
 # #############################################################################
-# S3 buckets.
+# AWS.
 # #############################################################################
 
 
-def is_AM_S3_available() -> bool:
-    # AM bucket is always available.
-    val = True
-    _LOG.debug("val=%s", val)
-    return val
+def has_aws_access() -> bool:
+    """
+    Return whether AWS credentials and a test bucket are configured.
 
+    It checks the configuration, not a live call to AWS:
+    - the env var `HELPERS_S3_BUCKET` is not empty, and
+    - credentials exist: `AWS_ACCESS_KEY_ID`, `AWS_PROFILE`,
+      `~/.aws/credentials`, or an ECS task role
 
-def is_CK_S3_available() -> bool:
-    val = True
-    if is_inside_ci():
-        import helpers.repo_config_utils as hrecouti
+    The CI of a repo with no AWS account passes an empty bucket env var, so
+    this returns False there.
 
-        repo_name = hrecouti.get_repo_config().get_name()
-        # TODO(gp): Remove this dependency from a repo.
-        if repo_name in ("//amp", "//dev_tools"):
-            # No CK bucket.
-            val = False
-        # TODO(gp): We might want to enable CK tests also on lemonade.
-        if repo_name in ("//lemonade",):
-            # No CK bucket.
-            val = False
-    elif is_dev4():
-        # CK bucket is not available on dev4.
-        val = False
-    _LOG.debug("val=%s", val)
-    return val
+    :return: whether the tests that need AWS can run
+    """
+    bucket = os.environ.get("HELPERS_S3_BUCKET", "")
+    if bucket == "":
+        # No test bucket.
+        ret = False
+    else:
+        has_access_key = os.environ.get("AWS_ACCESS_KEY_ID", "") != ""
+        has_profile = os.environ.get("AWS_PROFILE", "") != ""
+        credentials_path = os.path.expanduser("~/.aws/credentials")
+        has_credentials_file = os.path.exists(credentials_path)
+        ret = (
+            has_access_key
+            or has_profile
+            or has_credentials_file
+            or is_inside_ecs_container()
+        )
+    _LOG.debug("ret=%s", ret)
+    return ret
 
 
 # #############################################################################
@@ -1178,27 +1024,20 @@ def config_func_to_str() -> str:
     # grep "def " helpers/hserver.py | sort | awk '{ print $2 }' | perl -i -ne 'print "$1\n" if /^([^\(]+)/'
     function_names = [
         "enable_privileged_mode",
-        "get_docker_shared_group",
-        "get_docker_user",
         "get_host_user_name",
         "get_shared_data_dirs",
+        "has_aws_access",
         "has_dind_support",
         "has_docker_sudo",
-        "is_AM_S3_available",
-        "is_CK_S3_available",
-        "is_csfy_dind_enabled",
-        "is_dev4",
-        "is_dev_csfy",
+        "is_dind_enabled",
         "is_external_linux",
         "is_host_mac",
-        "is_ig_prod",
         "is_inside_ci",
         "is_inside_docker",
         "is_inside_ecs_container",
+        "is_inside_prod_container",
         "is_inside_unit_test",
-        "is_prod_csfy",
         "run_docker_as_root",
-        "skip_submodules_test",
         "use_docker_db_container_name_to_connect",
         "use_docker_network_mode_host",
         "use_docker_sibling_containers",

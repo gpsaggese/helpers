@@ -62,18 +62,16 @@ This directory has no subdirectories.
 - Installs required dependencies for thin environment setup
 - Configures Python packages and system requirements
 - Prepares development environment for thin client workflows
-- Builds the virtual environment with `pip` (default) or with `uv`
+- Creates the virtual environment with `python3 -m venv`, installs the `uv`
+  pinned in `pyproject.toml` with the `pip` of the venv, and installs the group
+  `thin` from `uv.lock` with `uv sync --frozen`
+  - The host needs only `python3`: no global `uv`
 
 ### Examples
 
-- Build thin environment with `pip`:
+- Build thin environment:
   ```bash
   > build.py
-  ```
-
-- Build thin environment with `uv` (needs `uv` installed, e.g., via `brew`):
-  ```bash
-  > build.py --installer uv
   ```
 
 ## `setenv.sh`
@@ -139,6 +137,13 @@ This directory has no subdirectories.
 - With `--reset`, empties the names of the idle windows (naming `helpers` the
   first one in a `helpers_root` dir) and runs `clear` only in the panes where an
   interactive shell waits for a command and the screen shows more than a prompt
+- With `--reset`, also names the terminal window (e.g., iTerm2) after the
+  outermost Git repo of the active pane and the first 10 chars of its branch,
+  e.g., `umd_classes1 (master)`, by setting the tmux options `set-titles` and
+  `set-titles-string` of the session
+- On macOS, renames the attached iTerm2 tabs with AppleScript too, which works
+  even if the profile disables "Applications in terminal may change the title".
+  To drop the `(tmux)` suffix, uncheck "Job Name" in the profile title settings
 - Draws the report as a table using `tabulate`, unless `--no_tabulate` is passed
 - With `--daemon`, clears the screen and refreshes the report every 5 seconds
   (see `--interval`)
@@ -170,7 +175,8 @@ This directory has no subdirectories.
   > tmux_status.py --dry_run
   ```
 
-- Reset the window names and clear the idle shells:
+- Reset the window names, clear the idle shells, and rename the terminal
+  window:
   ```bash
   > tmux_status.py --reset
   ```

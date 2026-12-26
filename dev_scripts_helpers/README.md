@@ -20,7 +20,6 @@ Development automation scripts and utilities organized by functionality. Provide
 | **dockerize/** | Scripts for Dockerizing applications               |
 | **infra/**     | Infrastructure setup and management                |
 | **aws/**       | AWS integration and cloud deployment tools         |
-| **poetry/**    | Poetry package manager configuration and utilities |
 
 ### Content & Documentation
 | Directory            | Purpose                                          |
@@ -30,6 +29,7 @@ Development automation scripts and utilities organized by functionality. Provide
 | **typst/**           | Typst document processing and template tools     |
 | **gdrive/**          | Google Drive integration for content management  |
 | **google/**          | Google services utilities (Sheets, Docs, etc.)   |
+| **asana/**           | Asana project stats (tasks filed, updated, closed per person) |
 
 ### Media & Content Generation
 | Directory                 | Purpose                                  |
@@ -49,8 +49,6 @@ Development automation scripts and utilities organized by functionality. Provide
 ### Repository Management
 | Directory                   | Purpose                                       |
 | --------------------------- | --------------------------------------------- |
-| **integrate_repos/**        | Scripts for integrating external repositories |
-| **release_sorrentum/**      | Release management for Sorrentum projects     |
 | **update_devops_packages/** | DevOps package updates and management         |
 | **cleanup_scripts/**        | Historical cleanup and migration scripts      |
 | **thin_client/**            | Thin client utilities and setup               |

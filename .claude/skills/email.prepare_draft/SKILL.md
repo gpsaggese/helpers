@@ -32,7 +32,7 @@ argument-hint: "<FILE> [draft|schedule] [<EMAILS>...]"
     - E.g., "the emails to `<ORGANIZATION>`"
 - Read `.claude/skills/email.rules.md` first
   - It defines the format of the source file
-- Read the style file of `prompts/config.md` `## Email Style`
+- Read the style file of `my_info.md` `## Email Style`
   - It defines:
     - The send times
     - The time zones

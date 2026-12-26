@@ -1138,7 +1138,6 @@ self.assert_equal(act, exp, fuzzy_match=True)
   |----------|--------------|
   | `hunteuti.execute_only_on_ci()` | Running inside CI (GitHub Actions) |
   | `hunteuti.execute_only_on_mac(version=None)` | Running on macOS (optional version check) |
-  | `hunteuti.execute_only_on_dev_csfy()` | Running on the CSFY dev machine |
   | `hunteuti.execute_only_in_target_repo(target_name)` | Running in a repo whose short name matches `target_name` |
 
 - Call the function at the top of the test method — it calls `pytest.skip()`
@@ -1533,9 +1532,8 @@ datetime_patch = umock.patch.object(imvcdeexut, "datetime", spec=imvcdeexut.date
           self.assert_equal(actual, "a,b\n1,2\n")
   ```
 
-- `S3Mock_TestCase` is decorated with `@pytest.mark.requires_aws` and
-  `@pytest.mark.requires_ck_infra`; mark your subclass accordingly or rely on
-  the inherited markers
+- `S3Mock_TestCase` is decorated with `@pytest.mark.requires_aws`; mark your
+  subclass accordingly or rely on the inherited marker
 
 ### Capturing system calls
 

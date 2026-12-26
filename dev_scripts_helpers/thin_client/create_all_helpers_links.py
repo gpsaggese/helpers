@@ -45,7 +45,6 @@ _FILES_TO_LINK = [
     # git doesn't like .gitignore to be a link.
     # ".gitignore",
     ".gitleaksignore",
-    ".isort.cfg",
     ".pre-commit-config.yaml",
     ".vscode",
     "CLAUDE.md",
@@ -182,7 +181,7 @@ def _analyze_links(
     :param files_to_link: list of files/directories to analyze
     """
     # Get paths.
-    helpers_root = _get_helpers_root_path()
+    _get_helpers_root_path()
     repo_root = _get_current_repo_root()
     # Analyze links.
     _LOG.info("Analyzing symbolic links for %d items", len(files_to_link))
@@ -190,7 +189,6 @@ def _analyze_links(
         # Remove trailing slash for directories.
         item_clean = item.rstrip("/")
         # Build full paths.
-        source_path = os.path.join(helpers_root, item_clean)
         target_path = os.path.join(repo_root, item_clean)
         # Check if target exists.
         if not os.path.exists(target_path) and not os.path.islink(target_path):

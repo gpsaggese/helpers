@@ -7,8 +7,9 @@ import helpers.lib_tasks.lib_tasks_docker_release as hltltdore
 import datetime
 import logging
 import os
+import shutil
 from operator import attrgetter
-from typing import Any, Optional
+from typing import Any, List, Optional
 
 from invoke import task
 
@@ -28,7 +29,6 @@ import helpers.lib_tasks.lib_tasks_pytest as hltltapy
 import helpers.lib_tasks.lib_tasks_utils as hltltaut
 import helpers.repo_config_utils as hrecouti
 
-_DEFAULT_TARGET_REGISTRY = "aws_ecr.ck"
 _LOG = logging.getLogger(__name__)
 _AUTO_RELEASE_LABEL = "Automated release"
 
@@ -44,34 +44,6 @@ def _to_abs_path(filename: str) -> str:
     filename = os.path.abspath(filename)
     hdbg.dassert_path_exists(filename)
     return filename
-
-
-def _prepare_docker_ignore(
-    ctx: Any,
-    docker_ignore: str,
-    *,
-    copy_to_git_root: bool = True,
-) -> None:
-    """
-    Copy the target `docker_ignore` in the proper position for `docker build`.
-
-    :param ctx: invoke context
-    :param docker_ignore: path to the `.dockerignore` file
-    :param copy_to_git_root: if True, copy the `.dockerignore` file to the
-        git root directory; otherwise, copy it to the current directory
-    """
-    # Currently there is no built-in way to control which `.dockerignore` to
-    # use (https://stackoverflow.com/questions/40904409).
-    hdbg.dassert_path_exists(docker_ignore)
-    # Since all the runnable dirs copy the entire repo content, we use
-    # the Git root dir as a docker context so we need to copy the `.dockerignore`
-    # file to the Git root dir.
-    if copy_to_git_root:
-        dest_docker_ignore = os.path.join(hgit.find_git_root(), ".dockerignore")
-    else:
-        dest_docker_ignore = ".dockerignore"
-    cmd = f"cp -f {docker_ignore} {dest_docker_ignore}"
-    hltltaut.run(ctx, cmd)
 
 
 def _get_dev_version(version: str, container_dir_name: str) -> str:
@@ -119,7 +91,7 @@ def _create_multiarch_builder(
 #   > i docker_build_local_image
 #   ```
 # - This creates a local image like `helpers:local.saggese-1.0.0`
-# - A qualification process (e.g., running all unit tests and the QA tests) is
+# - A qualification process (e.g., running all the unit tests) is
 #   performed on the local image (e.g., locally or through GitHub actions)
 # - If the qualification process is passed, the image is released as `dev` on
 #   the registries
@@ -130,6 +102,64 @@ def _create_multiarch_builder(
 DOCKER_BUILDKIT = 0
 
 
+# The build context is picked in the `tar` command piped to `docker build -`:
+# with a context from stdin, Docker applies no `.dockerignore` (see `D51` in
+# `specs/HelpersTask1465/03-decisions.md`).
+# Files that the prod image does not need: `prod.Dockerfile` runs `git init`.
+_PROD_BUILD_CONTEXT_EXCLUDES = ["./.git", "./docs"]
+
+
+def _get_dev_build_context_paths(*, root_dir: str = ".") -> List[str]:
+    """
+    Return the paths of the build context of the dev image.
+
+    `dev.Dockerfile` copies only files under `devops/`, and an including repo
+    can also copy from the `devops/` of its `helpers_root` submodule.
+
+    :param root_dir: dir where `tar` runs, i.e., the root of the repo
+    :return: paths relative to `root_dir`, e.g., `["devops"]`
+    """
+    paths = ["devops"]
+    if os.path.isdir(os.path.join(root_dir, "helpers_root", "devops")):
+        paths.append("helpers_root/devops")
+    return paths
+
+
+def _get_tar_build_context_cmd(
+    paths: List[str],
+    *,
+    excludes: Optional[List[str]] = None,
+    root_dir: Optional[str] = None,
+) -> str:
+    """
+    Return the `tar` command that streams the build context to `docker build`.
+
+    `-h` replaces the symbolic links with their files (see HelpersTask197).
+
+    The `tar` of macOS (`bsdtar`) adds the extended attributes of the files
+    (e.g., `com.apple.provenance`) to the stream, and the Docker daemon fails
+    with `lsetxattr ... operation not supported`, so they are left out.
+
+    :param paths: files and dirs of the build context, e.g., `["devops"]`
+    :param excludes: patterns to leave out, e.g., `["./.git"]`
+    :param root_dir: dir to run `tar` in (`-C`); `None` for the current dir
+    :return: `tar` command writing the compressed build context to stdout
+    """
+    hdbg.dassert_lte(1, len(paths))
+    cmd = ["tar -czh"]
+    # Check the OS that runs `tar`, not the host of the container, since GNU
+    # `tar` has no `--no-mac-metadata`.
+    if os.uname()[0] == "Darwin":
+        cmd.append("--no-xattrs --no-mac-metadata")
+    if root_dir is not None:
+        cmd.append(f"-C {root_dir}")
+    if excludes:
+        cmd.extend(f"--exclude={exclude}" for exclude in excludes)
+    cmd.extend(paths)
+    cmd_as_str = " ".join(cmd)
+    return cmd_as_str
+
+
 def _build_multi_arch_image(
     ctx: Any,
     opts: str,
@@ -137,6 +167,7 @@ def _build_multi_arch_image(
     build_args: str,
     build_image: str,
     dockerfile: str,
+    tar_cmd: str,
 ) -> None:
     """
     Build a multi-architecture Docker image in a remote Docker registry.
@@ -148,13 +179,12 @@ def _build_multi_arch_image(
     :param build_args: build arguments for the Docker build command
     :param build_image: name of the image to build
     :param dockerfile: path to the Dockerfile to use for building
+    :param tar_cmd: `tar` command writing the build context to stdout, from
+        `_get_tar_build_context_cmd()`
     """
-    # Build the multi-arch image.
-    # Compress the current directory (in order to dereference symbolic
-    # links) into a tar stream and pipes it to the `docker build` command.
-    # See HelpersTask197.
+    # Build the multi-arch image from the build context streamed by `tar`.
     cmd = rf"""
-    tar -czh . | DOCKER_BUILDKIT={DOCKER_BUILDKIT} \
+    {tar_cmd} | DOCKER_BUILDKIT={DOCKER_BUILDKIT} \
         time \
         docker buildx build \
         {opts} \
@@ -178,7 +208,7 @@ def _list_image(ctx: Any, image: str) -> None:
         - `*****.dkr.ecr.us-east-1.amazonaws.com/amp:dev-1.0.0`
         - `*****.dkr.ecr.us-east-1.amazonaws.com/amp:dev`
         - `sorrentum/cmamp:dev-1.0.0`
-        - `ghcr.io/cryptokaizen/cmamp:prod`
+        - `ghcr.io/myorg/myrepo:prod`
     """
     cmd = f"docker image ls {image}"
     hltltaut.run(ctx, cmd)
@@ -193,7 +223,6 @@ def _run_tests(
     fast_tests: Optional[bool] = True,
     slow_tests: Optional[bool] = True,
     superslow_tests: Optional[bool] = True,
-    qa_tests: Optional[bool] = True,
 ) -> None:
     """
     Run tests for a given stage and version.
@@ -205,7 +234,6 @@ def _run_tests(
     :param fast_tests: run fast tests
     :param slow_tests: run slow tests
     :param superslow_tests: run superslow tests
-    :param qa_tests: run QA tests
     """
     hdbg.dassert_in(stage, ("local", "dev", "prod"))
     if skip_tests:
@@ -217,8 +245,6 @@ def _run_tests(
         hltltapy.run_slow_tests(ctx, stage=stage, version=version)
     if superslow_tests:
         hltltapy.run_superslow_tests(ctx, stage=stage, version=version)
-    if qa_tests:
-        hltltapy.run_qa_tests(ctx, stage=stage, version=version)
 
 
 # TODO(sandeep): Consider promoting this to an invoke target and removing the callers.
@@ -240,8 +266,8 @@ def _docker_tag_and_push_multi_arch_image(
     :param version: version to tag the image with
     :param base_image: base name of the image (e.g.,
         `*****.dkr.ecr.us-east-1.amazonaws.com/amp`)
-    :param target_registry: target Docker registry to push to (e.g.,
-        `aws_ecr.ck` or `dockerhub.causify`)
+    :param target_registry: name of the registry of `repo_config.yaml` to push
+        to (e.g., `ghcr`, `ecr`); empty for the first registry
     :param container_dir_name: directory where Dockerfile is located
     :param source_stage: source stage of the image (must be one of `local` or
         `prod`)
@@ -250,7 +276,10 @@ def _docker_tag_and_push_multi_arch_image(
     """
     hdbg.dassert_in(source_stage, ("local", "prod"))
     hdbg.dassert_in(target_stage, ("dev", "prod"))
-    #
+    if not target_registry:
+        target_registry = (
+            hrecouti.get_repo_config().get_default_container_registry()
+        )
     hltltado.docker_login(ctx, target_registry)
     # Get source version string.
     if source_stage == "local":
@@ -272,22 +301,15 @@ def _docker_tag_and_push_multi_arch_image(
         source_image_versioned,
         target_registry,
     )
-    if target_registry == "aws_ecr.ck":
-        # Use AWS Docker registry.
-        target_base_image = ""
-    elif target_registry == "dockerhub.causify":
-        # Use public GitHub Docker registry.
-        target_base_image_name = (
-            hrecouti.get_repo_config().get_docker_base_image_name()
-        )
-        target_base_image = f"causify/{target_base_image_name}"
-    else:
-        raise ValueError(
-            f"Invalid target Docker image registry='{target_registry}'"
-        )
-    # Only create a versioned image for the 'dev' stage or for the
-    # `dockerhub.causify` registry.
-    if target_stage == "dev" or target_registry == "dockerhub.causify":
+    # The target image is `<registry URL>/<image name>` for every registry
+    # (e.g., `ghcr.io/gpsaggese/helpers`).
+    registry_base_path = hltltado.get_registry_base_path(
+        registry=target_registry
+    )
+    image_name = hrecouti.get_repo_config().get_docker_base_image_name()
+    target_base_image = f"{registry_base_path}/{image_name}"
+    # Only create a versioned image for the 'dev' stage.
+    if target_stage == "dev":
         # Tag and push the source image as versioned target image.
         target_versioned_image = hltltado.get_image(
             target_base_image, target_stage, source_stage_version
@@ -319,9 +341,7 @@ def docker_push_dev_image(  # type: ignore
     :param container_dir_name: directory where the Dockerfile is located
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
-    #
     dev_version = _get_dev_version(version, container_dir_name)
-    #
     hltltado.docker_login(ctx)
     # Push Docker versioned tag.
     image_versioned_dev = hltltado.get_image(base_image, "dev", dev_version)
@@ -353,13 +373,11 @@ def docker_push_prod_image(  # type: ignore
     prod_version = hltltado.resolve_version_value(
         version, container_dir_name=container_dir_name
     )
-    #
     hltltado.docker_login(ctx)
     # Push versioned tag.
     image_versioned_prod = hltltado.get_image(base_image, "prod", prod_version)
     cmd = f"docker push {image_versioned_prod}"
     hltltaut.run(ctx, cmd, pty=True)
-    #
     latest_version = None
     image_prod = hltltado.get_image(base_image, "prod", latest_version)
     cmd = f"docker push {image_prod}"
@@ -413,17 +431,40 @@ def _docker_rollback_image(
         _LOG.warning("Skipping pushing %s image to ECR, as requested", stage)
 
 
+def _update_image_lock(ctx, container_dir_name: str) -> None:
+    """
+    Update `uv.lock` of the dev image to the latest versions allowed.
+
+    The lock is written on the host with the `uv` of the thin environment, and
+    the image build installs it with `uv sync --frozen`.
+
+    :param ctx: invoke context
+    :param container_dir_name: directory where the Dockerfile is located
+    """
+    hdbg.dassert_is_not(
+        shutil.which("uv"),
+        None,
+        "uv is not installed: build the thin environment with "
+        "`dev_scripts_helpers/thin_client/build.py` and run `source setenv.sh`",
+    )
+    lock_dir = os.path.join(container_dir_name, "devops", "docker_build")
+    hdbg.dassert_dir_exists(lock_dir)
+    cmd = f"uv lock --upgrade --directory {lock_dir}"
+    hltltaut.run(ctx, cmd)
+
+
 @task
 def docker_build_local_image(  # type: ignore
     ctx,
     version,
     cache=True,
     base_image="",
-    poetry_mode="update",
+    update_lock=False,
     container_dir_name=".",
     just_do_it=False,
     multi_arch="",
     cleanup_installation=True,
+    install_dind=True,
 ):
     """
     Build a local image, i.e., a release candidate "dev" image.
@@ -435,12 +476,10 @@ def docker_build_local_image(  # type: ignore
         E.g., `*****.dkr.ecr.us-east-1.amazonaws.com/amp`.
         For base_image, we use "" as default instead None since `invoke` can
         only infer a single type.
-    :param poetry_mode:
-        - `update`: run `poetry lock` to update the packages
-        - `no_update`: it uses the current `poetry.lock` file, if it is valid
-           according to the constraints. This is useful when the goal is to
-           remove / add / update only a single package without updating
-           everything
+    :param update_lock: run `uv lock --upgrade` on the host before the build,
+        to update `devops/docker_build/uv.lock` to the latest versions allowed
+        by `pyproject.toml`; by default the build installs the committed
+        `uv.lock` as it is
     :param container_dir_name: directory where the Dockerfile is located
     :param just_do_it: execute the action ignoring the checks
     :param multi_arch:
@@ -449,13 +488,10 @@ def docker_build_local_image(  # type: ignore
           `linux/amd64,linux/arm64`
     :param cleanup_installation: force clean up Docker installation. This can
         be disabled to speed up the build process
+    :param install_dind: install the Docker engine in the image, for
+        Docker-in-Docker; disable it to build an image with no Docker engine
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
-    # For poetry_mode="update", the `poetry.lock` file is updated and saved as
-    # `/install/poetry.lock.out` to the container.
-    # For poetry_mode="no_update", the `poetry.lock` file from the repo is used,
-    # and it's passed as `/install/poetry.lock.in` to the container.
-    hdbg.dassert_in(poetry_mode, ("update", "no_update"))
     if just_do_it:
         _LOG.warning("Skipping subsequent version check")
     else:
@@ -463,25 +499,23 @@ def docker_build_local_image(  # type: ignore
             version, container_dir_name=container_dir_name
         )
     dev_version = _get_dev_version(version, container_dir_name)
-    # Prepare `.dockerignore`.
-    docker_ignore = "devops/docker_build/dockerignore.dev"
-    _prepare_docker_ignore(ctx, docker_ignore)
+    if update_lock:
+        _update_image_lock(ctx, container_dir_name)
     # Build the local image.
     stage = "local"
     image_local = hltltado.get_image(base_image, stage, dev_version)
-    #
     dockerfile = "devops/docker_build/dev.Dockerfile"
     # Keep the relative path instead of an absolute path to ensure it matches
     # files inside the tar stream and avoids file not found errors.
     # dockerfile = _to_abs_path(dockerfile)
     opts = "--no-cache" if not cache else ""
     build_args = [
-        ("AM_CONTAINER_VERSION", dev_version),
-        ("INSTALL_DIND", True),
-        ("POETRY_MODE", poetry_mode),
+        ("HELPERS_CONTAINER_VERSION", dev_version),
+        ("INSTALL_DIND", install_dind),
         ("CLEAN_UP_INSTALLATION", cleanup_installation),
     ]
     build_args = " ".join(f"--build-arg {k}={v}" for k, v in build_args)
+    tar_cmd = _get_tar_build_context_cmd(_get_dev_build_context_paths())
     # Build for both a single arch or multi-arch.
     if multi_arch:
         # Login to AWS ECR because for multi-arch we need to build the local
@@ -489,19 +523,17 @@ def docker_build_local_image(  # type: ignore
         hltltado.docker_login(ctx)
         _create_multiarch_builder(ctx)
         _build_multi_arch_image(
-            ctx, opts, multi_arch, build_args, image_local, dockerfile
+            ctx, opts, multi_arch, build_args, image_local, dockerfile, tar_cmd
         )
         # TODO(sandeep): If possible, switch to using hlitadoc._docker_pull().
         # Pull the image from registry after building.
         cmd = f"docker pull {image_local}"
         hltltaut.run(ctx, cmd)
     else:
-        # Build for a single architecture using `docker build`.
-        # Compress the current directory (in order to dereference symbolic
-        # links) into a tar stream and pipes it to the `docker build` command.
-        # See HelpersTask197.
+        # Build for a single architecture using `docker build`, from the build
+        # context streamed by `tar`.
         cmd = rf"""
-        tar -czh . | DOCKER_BUILDKIT={DOCKER_BUILDKIT} \
+        {tar_cmd} | DOCKER_BUILDKIT={DOCKER_BUILDKIT} \
             time \
             docker build \
             {opts} \
@@ -510,28 +542,6 @@ def docker_build_local_image(  # type: ignore
             --file {dockerfile} \
             -
         """
-        hltltaut.run(ctx, cmd)
-    # Retrieve the package files, if present.
-    if poetry_mode == "update":
-        # TODO(gp): Not sure it works properly for multi-arch build, since on
-        # different platforms the generated poetry.lock might be different.
-        # TODO(gp): For some reason we can't use more than one bash command in
-        # docker_cmd.
-        cmd = "cp -f /install/poetry.lock.out /install/pip_list.txt ."
-        opts = [
-            "--stage local",
-            f"--version {version}",
-            f"--cmd '{cmd}'",
-        ]
-        opts.append("--skip-pull")
-        cmd = "invoke docker_cmd " + " ".join(opts)
-        hltltaut.run(ctx, cmd)
-        # The destination dir is always in the same relative position.
-        dst_dir = "./devops/docker_build"
-        hdbg.dassert_dir_exists(dst_dir)
-        cmd = f"cp -f poetry.lock.out {dst_dir}/poetry.lock"
-        hltltaut.run(ctx, cmd)
-        cmd = f"cp -f pip_list.txt {dst_dir}/pip_list.txt"
         hltltaut.run(ctx, cmd)
     # Check image and report stats.
     _list_image(ctx, image_local)
@@ -576,9 +586,9 @@ def docker_release_dev_image(  # type: ignore
     fast_tests=True,
     slow_tests=True,
     superslow_tests=False,
-    qa_tests=True,
     push_to_repo=True,
-    poetry_mode="update",
+    update_lock=False,
+    install_dind=True,
     container_dir_name=".",
 ):
     """
@@ -591,8 +601,7 @@ def docker_release_dev_image(  # type: ignore
     1) Build local image
     2) Run the unit tests (e.g., fast, slow, superslow) on the local image
     3) Mark local as dev image
-    4) Run the QA tests on the dev image
-    5) Push dev image to the repo
+    4) Push dev image to the repo
 
     :param ctx: invoke context
     :param version: version to tag the image and code with
@@ -601,9 +610,9 @@ def docker_release_dev_image(  # type: ignore
     :param fast_tests: run fast tests, unless all tests skipped
     :param slow_tests: run slow tests, unless all tests skipped
     :param superslow_tests: run superslow tests, unless all tests skipped
-    :param qa_tests: run QA tests (e.g., end-to-end linter tests)
     :param push_to_repo: push the image to the repo_short_name
-    :param poetry_mode: same as
+    :param update_lock: same as `docker_build_local_image()`
+    :param install_dind: same as `docker_build_local_image()`
     :param container_dir_name: directory where the Dockerfile is located
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
@@ -612,7 +621,8 @@ def docker_release_dev_image(  # type: ignore
         ctx,
         version,
         cache=cache,
-        poetry_mode=poetry_mode,
+        update_lock=update_lock,
+        install_dind=install_dind,
         container_dir_name=container_dir_name,
     )
     # Run resolve after `docker_build_local_image` so that a proper check
@@ -629,24 +639,12 @@ def docker_release_dev_image(  # type: ignore
         fast_tests=fast_tests,
         slow_tests=slow_tests,
         superslow_tests=superslow_tests,
-        qa_tests=False,
     )
     # 3) Promote the "local" image to "dev".
     docker_tag_local_image_as_dev(
         ctx, dev_version, container_dir_name=container_dir_name
     )
-    # 4) Run QA tests for the (local version) of the dev image.
-    stage = "dev"
-    _run_tests(
-        ctx,
-        stage,
-        dev_version,
-        fast_tests=False,
-        slow_tests=False,
-        superslow_tests=False,
-        qa_tests=qa_tests,
-    )
-    # 5) Push the "dev" image to ECR.
+    # 4) Push the "dev" image to ECR.
     if push_to_repo:
         docker_push_dev_image(
             ctx, dev_version, container_dir_name=container_dir_name
@@ -671,7 +669,7 @@ def docker_tag_push_multi_build_local_image_as_dev(  # type: ignore
     ctx,
     version,
     local_base_image="",
-    target_registry=_DEFAULT_TARGET_REGISTRY,
+    target_registry="",
     container_dir_name=".",
 ):
     """
@@ -686,9 +684,8 @@ def docker_tag_push_multi_build_local_image_as_dev(  # type: ignore
     :param version: version to tag the image and code with
     :param local_base_image: base name of a local image,
         e.g., *****.dkr.ecr.us-east-1.amazonaws.com/amp
-    :param target_registry: target Docker image registry to push the image to
-        - "dockerhub.causify": public Causify Docker image registry
-        - "aws_ecr.ck": private AWS CK ECR
+    :param target_registry: name of the registry of `repo_config.yaml` to push
+        the image to (e.g., `ghcr`, `ecr`); empty for the first registry
     :param container_dir_name: directory where the Dockerfile is located
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
@@ -711,16 +708,16 @@ def docker_release_multi_build_dev_image(  # type: ignore
     ctx,
     version,
     cache=True,
-    poetry_mode="update",
+    update_lock=False,
+    install_dind=True,
     skip_tests=False,
     fast_tests=True,
     slow_tests=True,
     superslow_tests=False,
-    qa_tests=True,
     # TODO(Grisha): use iterable values, see
     # https://docs.pyinvoke.org/en/stable/concepts/invoking-tasks.html#iterable-flag-values
     # target_registries=...
-    target_registries=_DEFAULT_TARGET_REGISTRY,
+    target_registries="",
     container_dir_name=".",
 ):
     """
@@ -733,23 +730,26 @@ def docker_release_multi_build_dev_image(  # type: ignore
     :param slow_tests: run slow tests, unless all tests skipped
     :param superslow_tests: run superslow tests, unless all tests
         skipped
-    :param qa_tests: run QA tests (e.g., end-to-end linter tests)
-    :param poetry_mode: update package dependencies using poetry
-    :param target_registries: comma separated list of target Docker
-        image registries to push the image to. E.g.,
-        "aws_ecr.ck,dockerhub.causify". See `docker_login()` for
-        details.
+    :param update_lock: same as `docker_build_local_image()`
+    :param install_dind: same as `docker_build_local_image()`
+    :param target_registries: comma separated list of the registries of
+        `repo_config.yaml` to push the image to (e.g., "ghcr,ecr"); empty for
+        all the registries. See `docker_login()` for details.
     :param container_dir_name: directory where the Dockerfile is located
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
-    target_registries = target_registries.split(",")
+    if target_registries:
+        target_registries = target_registries.split(",")
+    else:
+        target_registries = hrecouti.get_repo_config().get_container_registries()
     # 1) Build "local" image remotely in the CK AWS ECR registry and pull once
     # it is built.
     docker_build_local_image(
         ctx,
         version,
         cache=cache,
-        poetry_mode=poetry_mode,
+        update_lock=update_lock,
+        install_dind=install_dind,
         container_dir_name=container_dir_name,
         multi_arch="linux/amd64,linux/arm64",
     )
@@ -758,7 +758,6 @@ def docker_release_multi_build_dev_image(  # type: ignore
     # is used.
     dev_version = _get_dev_version(version, container_dir_name)
     # 2) Run tests for the "local" image.
-    # 3) Run QA tests using the local version of an image.
     # Use the local image because it is not possible to tag a multi-arch
     # image as dev without releasing (pushing) it.
     # The difference between a local and a dev image is just a tag.
@@ -771,9 +770,8 @@ def docker_release_multi_build_dev_image(  # type: ignore
         fast_tests=fast_tests,
         slow_tests=slow_tests,
         superslow_tests=superslow_tests,
-        qa_tests=qa_tests,
     )
-    # 4) Tag the image as dev image and push it to the target registries.
+    # 3) Tag the image as dev image and push it to the target registries.
     for target_registry in target_registries:
         docker_tag_push_multi_build_local_image_as_dev(
             ctx,
@@ -822,9 +820,6 @@ def docker_build_prod_image(  # type: ignore
     prod_version = hltltado.resolve_version_value(
         version, container_dir_name=container_dir_name
     )
-    # Prepare `.dockerignore`.
-    docker_ignore = "devops/docker_build/dockerignore.prod"
-    _prepare_docker_ignore(ctx, docker_ignore)
     # TODO(gp): We should do a `i git_clean` to remove artifacts and check that
     #  the client is clean so that we don't release from a dirty client.
     # Build prod image.
@@ -850,7 +845,6 @@ def docker_build_prod_image(  # type: ignore
         image_versioned_prod = hltltado.get_image(
             base_image, "prod", prod_version
         )
-    #
     dockerfile = "devops/docker_build/prod.Dockerfile"
     dockerfile = _to_abs_path(dockerfile)
     #
@@ -864,18 +858,24 @@ def docker_build_prod_image(  # type: ignore
         "The build should be run from a super repo, not a submodule.",
     )
     git_root_dir = hgit.find_git_root()
+    # The build context is the Git root, streamed by `tar`, so the Dockerfile
+    # path is relative to it.
     # TODO(heanh): Expose the build context to the interface and use `git_root_dir` by default.
+    tar_cmd = _get_tar_build_context_cmd(
+        ["."], excludes=_PROD_BUILD_CONTEXT_EXCLUDES, root_dir=git_root_dir
+    )
+    dockerfile = os.path.relpath(dockerfile, git_root_dir)
     cmd = rf"""
-    DOCKER_BUILDKIT={DOCKER_BUILDKIT} \
+    {tar_cmd} | DOCKER_BUILDKIT={DOCKER_BUILDKIT} \
     time \
     docker build \
         {opts} \
         --tag {image_versioned_prod} \
         --file {dockerfile} \
         --build-arg VERSION={dev_version} \
-        --build-arg ECR_BASE_PATH={os.environ["CSFY_ECR_BASE_PATH"]} \
+        --build-arg REGISTRY_BASE_PATH={hltltado.get_registry_base_path()} \
         --build-arg IMAGE_NAME={image_name} \
-        {git_root_dir}
+        -
     """
     hltltaut.run(ctx, cmd)
     if candidate:
@@ -887,7 +887,6 @@ def docker_build_prod_image(  # type: ignore
         image_prod = hltltado.get_image(base_image, "prod", latest_version)
         cmd = f"docker tag {image_versioned_prod} {image_prod}"
         hltltaut.run(ctx, cmd)
-        #
         _list_image(ctx, image_prod)
 
 
@@ -920,9 +919,6 @@ def docker_build_multi_arch_prod_image(  # type: ignore
     prod_version = hltltado.resolve_version_value(
         version, container_dir_name=container_dir_name
     )
-    # Prepare `.dockerignore`.
-    docker_ignore = "devops/docker_build/dockerignore.prod"
-    _prepare_docker_ignore(ctx, docker_ignore)
     # TODO(gp): We should do a `i git_clean` to remove artifacts and check that
     #  the client is clean so that we don't release from a dirty client.
     # Build prod image.
@@ -938,15 +934,24 @@ def docker_build_multi_arch_prod_image(  # type: ignore
     dev_version = hltltado.to_dev_version(prod_version)
     build_args = [
         ("VERSION", dev_version),
-        ("ECR_BASE_PATH", os.environ["CSFY_ECR_BASE_PATH"]),
+        ("REGISTRY_BASE_PATH", hltltado.get_registry_base_path()),
     ]
     build_args = " ".join(f"--build-arg {k}={v}" for k, v in build_args)
     # Login to AWS ECR because for multi-arch we need to build the local
     # image remotely.
     hltltado.docker_login(ctx)
     _create_multiarch_builder(ctx)
+    tar_cmd = _get_tar_build_context_cmd(
+        ["."], excludes=_PROD_BUILD_CONTEXT_EXCLUDES
+    )
     _build_multi_arch_image(
-        ctx, opts, multi_arch, build_args, image_versioned_prod, dockerfile
+        ctx,
+        opts,
+        multi_arch,
+        build_args,
+        image_versioned_prod,
+        dockerfile,
+        tar_cmd,
     )
     # TODO(sandeep): If possible, switch to hlitadoc._docker_pull().
     # Pull the image from registry after building.
@@ -960,7 +965,7 @@ def docker_tag_push_multi_arch_prod_image(  # type: ignore
     ctx,
     version,
     base_image="",
-    target_registry=_DEFAULT_TARGET_REGISTRY,
+    target_registry="",
     container_dir_name=".",
 ):
     """
@@ -973,9 +978,8 @@ def docker_tag_push_multi_arch_prod_image(  # type: ignore
     :param ctx: invoke context
     :param version: version to tag the image and code with
     :param base_image: e.g., *****.dkr.ecr.us-east-1.amazonaws.com/amp
-    :param target_registry: target Docker image registry to push the image to
-        - "dockerhub.causify": public Causify Docker image registry
-        - "aws_ecr.ck": private AWS CK ECR
+    :param target_registry: name of the registry of `repo_config.yaml` to push
+        the image to (e.g., `ghcr`, `ecr`); empty for the first registry
     :param container_dir_name: directory where the Dockerfile is located
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
@@ -1009,7 +1013,6 @@ def docker_push_prod_candidate_image(  # type: ignore
     :param container_dir_name: directory where the Dockerfile is located
     """
     hltltaut.report_task(container_dir_name=container_dir_name)
-    #
     hltltado.docker_login(ctx)
     # Push image with tagged with a hash ID.
     image_versioned_prod = hltltado.get_image(base_image, "prod", None)
@@ -1028,7 +1031,6 @@ def docker_release_prod_image(  # type: ignore
     fast_tests=True,
     slow_tests=True,
     superslow_tests=False,
-    qa_tests=True,
     push_to_repo=True,
     container_dir_name=".",
 ):
@@ -1046,7 +1048,6 @@ def docker_release_prod_image(  # type: ignore
     :param fast_tests: run fast tests, unless all tests skipped
     :param slow_tests: run slow tests, unless all tests skipped
     :param superslow_tests: run superslow tests, unless all tests skipped
-    :param qa_tests: run QA tests (e.g., end-to-end linter tests)
     :param push_to_repo: push the image to the repo_short_name
     :param container_dir_name: directory where the Dockerfile is located
     """
@@ -1072,11 +1073,7 @@ def docker_release_prod_image(  # type: ignore
         hltltapy.run_slow_tests(ctx, stage=stage, version=prod_version)
     if superslow_tests:
         hltltapy.run_superslow_tests(ctx, stage=stage, version=prod_version)
-    # 3) Run QA tests using the local version of the prod image before pushing
-    # it to ECR.
-    if qa_tests:
-        hltltapy.run_qa_tests(ctx, stage=stage, version=prod_version)
-    # 4) Push prod image.
+    # 3) Push prod image.
     if push_to_repo:
         docker_push_prod_image(
             ctx, version=prod_version, container_dir_name=container_dir_name
@@ -1095,7 +1092,6 @@ def docker_release_multi_arch_prod_image(
     fast_tests=True,
     slow_tests=True,
     superslow_tests=False,
-    qa_tests=True,
     docker_registry=None,
     container_dir_name=".",
 ):
@@ -1108,20 +1104,20 @@ def docker_release_multi_arch_prod_image(
     :param fast_tests: run fast tests, unless all tests skipped
     :param slow_tests: run slow tests, unless all tests skipped
     :param superslow_tests: run superslow tests, unless all tests skipped
-    :param qa_tests: run QA tests (e.g., end-to-end linter tests)
-    :param docker_registry: list of Docker image registries to push the image to
+    :param docker_registry: list of the registries of `repo_config.yaml` to
+        push the image to; empty for all the registries
     :param container_dir_name: directory where the Dockerfile is located
         Example usage:
         > invoke docker_release_multi_arch_prod_image \
             --version 1.2.0
-            --docker-registry dockerhub.causify \
-            --docker-registry aws_ecr.ck
+            --docker-registry ecr \
+            --docker-registry ghcr
     """
     hltltaut.report_task()
     # The default value for iterative task parameter will be an empty list.
     # https://docs.pyinvoke.org/en/stable/concepts/invoking-tasks.html#iterable-flag-values
     if len(docker_registry) == 0:
-        docker_registry = [_DEFAULT_TARGET_REGISTRY]
+        docker_registry = hrecouti.get_repo_config().get_container_registries()
         _LOG.warning(
             "No Docker registries provided, using default: %s", docker_registry
         )
@@ -1143,7 +1139,6 @@ def docker_release_multi_arch_prod_image(
         fast_tests=fast_tests,
         slow_tests=slow_tests,
         superslow_tests=superslow_tests,
-        qa_tests=qa_tests,
     )
     # 3) Push prod image.
     for registry in docker_registry:
@@ -1246,12 +1241,10 @@ def _check_workspace_dir_sizes() -> None:
         directory_size_list = hsystem.system_to_string(
             f"du --threshold {fs_item_max_threshold} -hs $(ls -A) | sort -hr"
         )[1].split("\n")
-    # Filter out directories ignored by `dockerignore.prod` + "amp/"
-    # as submodule.
+    # Filter out the directories left out of the prod build context (see
+    # `_PROD_BUILD_CONTEXT_EXCLUDES`) + "amp/" as submodule.
     ignored_dirs = [
         "amp",
-        "ck.infra",
-        "amp/ck.infra",
         "docs",
         ".git",
         "amp/.git",
@@ -1281,7 +1274,7 @@ def docker_create_candidate_image(ctx, container_dir_name=".", user_tag=""):  # 
     :param task_definition: the name of the ECS task definition for
         which an update to container image URL is made, e.g. cmamp-test
     :param container_dir_name: the runnable dir path (e.g.
-        `./ck.infra/`)
+        `./infra/`)
     :param user_tag: the name of the user creating the image, empty
         parameter means the command was run via gh actions
     :param region: AWS Region, for Tokyo region specify 'ap-northeast-1'
@@ -1414,10 +1407,8 @@ def copy_ecs_task_definition_image_url(ctx, src_task_def, dst_task_def):  # type
         northeast-1)
     """
     # TODO(Vlad): Import locally to avoid redundant dependencies.
-    # See for detals: https://github.com/cryptokaizen/cmamp/issues/8086.
     import helpers.haws as haws
 
-    #
     _ = ctx
     src_image_url = haws.get_task_definition_image_url(
         src_task_def, region=hs3.AWS_EUROPE_REGION_1
@@ -1447,12 +1438,10 @@ def docker_update_prod_task_definition(
      currently our prod ECS task definitions match short name of repos.
     """
     # TODO(Nikola): Convert `haws` part to script so it can be called via `docker_cmd`.
-    #   https://github.com/cryptokaizen/cmamp/pull/2594/files#r948551787
     import helpers.haws as haws
 
-    #
-    # TODO(Nikola): Use env var for CK profile.
-    s3fs_ = hs3.get_s3fs(aws_profile="ck")
+    # The S3 uploads use the default AWS profile.
+    s3fs_ = hs3.get_s3fs(aws_profile=None)
     super_module = not hgit.is_inside_submodule()
     # Prepare params for listing DAGs.
     root_dir = hgit.get_client_root(super_module)
@@ -1486,8 +1475,11 @@ def docker_update_prod_task_definition(
     )
     # Check if preprod tag exist in preprod task definition as precaution.
     preprod_task_definition_name = f"{task_definition}-preprod"
+    repo_config = hrecouti.get_repo_config()
+    preprod_profile = repo_config.get_aws_profile("preprod")
+    prod_profile = repo_config.get_aws_profile("prod")
     preprod_image_url = haws.get_task_definition_image_url(
-        preprod_task_definition_name
+        preprod_task_definition_name, aws_profile=preprod_profile
     )
     preprod_tag_from_image = preprod_image_url.split(":")[-1]
     msg = (
@@ -1506,13 +1498,15 @@ def docker_update_prod_task_definition(
     cmd = f"docker rmi {preprod_image_url}"
     hltltaut.run(ctx, cmd)
     # Get original prod image for potential rollback.
-    original_prod_image_url = haws.get_task_definition_image_url(task_definition)
+    original_prod_image_url = haws.get_task_definition_image_url(
+        task_definition, aws_profile=prod_profile
+    )
     # Track successful uploads for potential rollback.
     successful_uploads = []
     try:
         # Update prod task definition to the latest prod tag.
         haws.update_task_definition(
-            task_definition, new_prod_image_url, environment="prod"
+            task_definition, new_prod_image_url, aws_profile=prod_profile
         )
         # Add prod DAGs to airflow s3 bucket after all checks are passed.
         for dag_path in dag_paths:
@@ -1525,11 +1519,11 @@ def docker_update_prod_task_definition(
             successful_uploads.append(dag_s3_path)
         # Upload new tag to ECS.
         docker_push_prod_image(ctx, prod_version)
-    except Exception as ex:
+    except Exception:
         _LOG.info("Rollback started!")
         # Rollback prod task definition image URL.
         haws.update_task_definition(
-            task_definition, original_prod_image_url, environment="prod"
+            task_definition, original_prod_image_url, aws_profile=prod_profile
         )
         _LOG.info(
             "Reverted prod task definition image url to `%s`!",
@@ -1539,7 +1533,7 @@ def docker_update_prod_task_definition(
         if successful_uploads:
             _LOG.warning("Starting S3 rollback!")
             # Prepare bucket resource.
-            s3 = haws.get_service_resource(aws_profile="ck", service_name="s3")
+            s3 = haws.get_service_resource(aws_profile=None, service_name="s3")
             bucket_name, _ = hs3.split_path(airflow_dags_s3_path)
             if hasattr(s3, "Bucket"):
                 bucket = s3.Bucket(bucket_name)
@@ -1581,7 +1575,7 @@ def docker_update_prod_task_definition(
             else "No S3 uploads."
         )
         _LOG.info("Rollback completed! %s", s3_rollback_message)
-        raise ex
+        raise
 
 
 @task
@@ -1623,27 +1617,31 @@ def docker_build_frontend_feature_image(
             raise FileNotFoundError(
                 f"App changelog file not found. Provide app version explicitly. Errors: {errors}"
             )
-    # Set ECR base path.
-    if stage in ("test", "preprod"):
-        ecr_base_path = "623860924167.dkr.ecr.eu-north-1.amazonaws.com"
-    else:
-        ecr_base_path = "726416904550.dkr.ecr.us-east-1.amazonaws.com"
+    # The image builds on the first registry of `repo_config.yaml` for every
+    # stage.
+    registry_base_path = hltltado.get_registry_base_path()
     # Set prod docker file name.
     dockerfile = "devops/docker_build/prod.Dockerfile"
     dockerfile = _to_abs_path(dockerfile)
     # Set image tag.
     image_name = hrecouti.get_repo_config().get_docker_base_image_name()
-    image_tag = f"{ecr_base_path}/{image_name}:{stage}-{app_version}"
+    image_tag = f"{registry_base_path}/{image_name}:{stage}-{app_version}"
     git_root_dir = hgit.find_git_root()
+    # Stream the Git root as the build context, as `docker_build_prod_image()`
+    # does: a dir context applies a `.dockerignore` left at the Git root.
+    tar_cmd = _get_tar_build_context_cmd(
+        ["."], excludes=_PROD_BUILD_CONTEXT_EXCLUDES, root_dir=git_root_dir
+    )
+    dockerfile = os.path.relpath(dockerfile, git_root_dir)
     # Docker build command.
     cmd = rf"""
-    docker build --no-cache \
+    {tar_cmd} | docker build --no-cache \
     --file {dockerfile} \
     --build-arg VERSION={dev_image_version} \
-    --build-arg ECR_BASE_PATH={ecr_base_path} \
+    --build-arg REGISTRY_BASE_PATH={registry_base_path} \
     --build-arg IMAGE_NAME={image_name} \
     --tag {image_tag} \
-    {git_root_dir}
+    -
     """
     hltltaut.run(ctx, cmd)
     _list_image(ctx, image_tag)
@@ -1671,7 +1669,7 @@ def docker_build_test_dev_image(  # type: ignore
     4) Build image locally with the bumped version number
     5) Run tests (fast, slow, superslow)
     6) Add changelog entry for the release
-    7) Stage poetry.lock and pip_list.txt files
+    7) Stage the `uv.lock` and `changelog.txt` files
     8) Commit changes with versioned message
     9) Push changes
     10) Create PR
@@ -1715,7 +1713,7 @@ def docker_build_test_dev_image(  # type: ignore
         ctx,
         version=version,
         cache=True,
-        poetry_mode="update",
+        update_lock=True,
         container_dir_name=container_dir_name,
     )
     # 5) Run tests.
@@ -1730,7 +1728,6 @@ def docker_build_test_dev_image(  # type: ignore
         fast_tests=True,
         slow_tests=True,
         superslow_tests=True,
-        qa_tests=False,
     )
     # 6) Add changelog entry.
     _LOG.info("Step 6: Adding changelog entry")
@@ -1761,8 +1758,7 @@ def docker_build_test_dev_image(  # type: ignore
         cmd = "sudo chmod -R 777 .git/objects/"
         hltltaut.run(ctx, cmd)
     files_to_stage = [
-        "devops/docker_build/poetry.lock",
-        "devops/docker_build/pip_list.txt",
+        "devops/docker_build/uv.lock",
         "changelog.txt",
     ]
     for file_path in files_to_stage:
@@ -1775,9 +1771,9 @@ def docker_build_test_dev_image(  # type: ignore
             _LOG.warning("File not found, skipping: %s", full_path)
     # 8) Commit changes.
     _LOG.info("Step 8: Committing changes")
-    commit_message = f"Poetry output from the v{version} build"
-    # --no-verify to skip pre-commit checks since the `poetry.lock` file is
-    # too big and the `check_file_size` is failed.
+    commit_message = f"uv lock from the v{version} build"
+    # --no-verify to skip the pre-commit checks, since the commit holds only the
+    # generated `uv.lock` and the changelog entry.
     cmd = f'git commit -m "{commit_message}" --no-verify'
     hltltaut.run(ctx, cmd)
     # 9) Push changes.
@@ -1807,7 +1803,7 @@ def docker_build_test_dev_image(  # type: ignore
     # Get local image name.
     local_stage = "local"
     image_local = hltltado.get_image("", local_stage, dev_version)
-    # Tag local image as versioned GHCR dev image (e.g., ghcr.io/causify-ai/csfy:dev-2.3.0).
+    # Tag local image as versioned GHCR dev image (e.g., ghcr.io/myorg/myrepo:dev-2.3.0).
     ghcr_image_versioned = f"{ghcr_base_image}:dev-{version}"
     cmd = f"docker tag {image_local} {ghcr_image_versioned}"
     hltltaut.run(ctx, cmd)
@@ -1824,7 +1820,7 @@ def docker_tag_push_dev_image(
     ctx,
     version="",
     base_image="",
-    target_registries="ghcr,ecr",
+    target_registries="",
     container_dir_name=".",
     dry_run=False,
 ):
@@ -1836,11 +1832,12 @@ def docker_tag_push_dev_image(
     :param version: version to tag the image and code with. If empty, reads
         from changelog
     :param base_image: base image path to pull from (e.g.,
-        ghcr.io/causify-ai/csfy). If empty, uses GHCR from repo config
+        ghcr.io/myorg/myrepo). If empty, uses GHCR from repo config
     :param target_registries: comma separated list of target Docker
-        image registries to push the image to. E.g., "ghcr,ecr".
-        See the `helpers.repo_config_utils.RepoConfig.get_container_registry_url()`
-        for supported registry names
+        image registries to push the image to (e.g., "ghcr,ecr"). If empty,
+        uses all the registries in `container_registry_info` of
+        `repo_config.yaml`, see
+        `helpers.repo_config_utils.RepoConfig.get_container_registries()`
     :param container_dir_name: directory where the Dockerfile is located
     :param dry_run: if True, only print the commands without executing
         them
@@ -1860,7 +1857,12 @@ def docker_tag_push_dev_image(
     cmd = f"docker pull {source_dev_image_versioned}"
     hltltaut.run(ctx, cmd, pty=True, dry_run=dry_run)
     # Tag and push to target registries.
-    for registry in target_registries.split(","):
+    if target_registries:
+        registries = target_registries.split(",")
+    else:
+        registries = hrecouti.get_repo_config().get_container_registries()
+    _LOG.info("Pushing to registries=%s", registries)
+    for registry in registries:
         # Strip whitespace from registry name.
         registry = registry.strip()
         # Tag and push the image to the target registry as latest dev image.

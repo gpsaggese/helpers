@@ -240,6 +240,7 @@ def _parse() -> argparse.ArgumentParser:
         default=False,
         help="Overwrite the output file if it already exists",
     )
+    hgodrapi.add_google_auth_arg(parser)
     hparser.add_verbosity_arg(parser)
     return parser
 
@@ -247,6 +248,7 @@ def _parse() -> argparse.ArgumentParser:
 def _main(parser: argparse.ArgumentParser) -> None:
     args = parser.parse_args()
     hdbg.init_logger(verbosity=args.log_level, use_exec_path=True)
+    hgodrapi.parse_google_auth_arg(args)
     save_all_tabs = args.tabname == _ALL_TABS
     # Check if output file already exists. With all the tabs, the files to
     # check are computed from the tab names.

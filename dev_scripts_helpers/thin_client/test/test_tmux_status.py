@@ -1,10 +1,19 @@
+import os
 import unittest.mock as umock
-from typing import List
+from typing import List, Optional
+from unittest.mock import Mock
+
+import pytest
 
 import helpers.hprint as hprint
+import helpers.hsystem as hsystem
 import helpers.hunit_test as hunitest
 
-import dev_scripts_helpers.thin_client.tmux_status as dsthctmst
+# Skip this test suite if the packages of the `uv` script are not installed.
+pytest.importorskip("iterm2")
+pytest.importorskip("tabulate")
+
+import dev_scripts_helpers.thin_client.tmux_status as dsthctmst  # noqa: E402
 
 # #############################################################################
 # Test_get_program_name
@@ -446,6 +455,160 @@ class Test_update_window_names(hunitest.TestCase):
         # Check outputs.
         actual = [call.args[0] for call in mock_system.call_args_list]
         self.assertEqual(actual, expected)
+
+
+# #############################################################################
+# Test_get_terminal_title
+# #############################################################################
+
+
+class Test_get_terminal_title(hunitest.TestCase):
+    def test1(self) -> None:
+        """
+        Test that a long branch name is truncated.
+        """
+        # Prepare inputs.
+        repo_dir = os.path.join(self.get_scratch_space(), "my_repo")
+        hsystem.system(f"git init -q {repo_dir}")
+        git = (
+            f"git -C {repo_dir} -c user.name=test -c user.email=test@test "
+            "-c core.hooksPath=/dev/null -c commit.gpgsign=false"
+        )
+        hsystem.system(f"{git} checkout -q -b feature_with_long_name")
+        hsystem.system(f"{git} commit -q --allow-empty -m init")
+        # Run test.
+        actual = dsthctmst._get_terminal_title(repo_dir)
+        # Check outputs.
+        self.assert_equal(actual, "my_repo (feature_wi)")
+
+    def test2(self) -> None:
+        """
+        Test a directory that doesn't exist.
+        """
+        # Run test.
+        actual = dsthctmst._get_terminal_title("/non_existing_dir")
+        # Check outputs.
+        self.assert_equal(actual, "")
+
+
+# #############################################################################
+# Test_set_terminal_titles
+# #############################################################################
+
+
+class Test_set_terminal_titles(hunitest.TestCase):
+    def test1(self) -> None:
+        """
+        Test that only the pane in focus sets the title, escaping `#` and `%`.
+        """
+        # Prepare inputs.
+        specs = [
+            ("%1", True, False),
+            ("%2", False, True),
+            ("%3", True, True),
+        ]
+        panes = [
+            dsthctmst._Pane(
+                pane_id,
+                "s",
+                "0",
+                "0",
+                "",
+                10,
+                "",
+                False,
+                "",
+                is_active=is_active,
+                is_window_active=is_window_active,
+            )
+            for pane_id, is_active, is_window_active in specs
+        ]
+        # Prepare outputs.
+        expected = [
+            "tmux set-option -t '%3' set-titles-string 'repo (a##b%%c)'",
+            "tmux set-option -t '%3' set-titles on",
+        ]
+        # Run test.
+        with (
+            umock.patch.object(
+                dsthctmst, "_get_terminal_title", return_value="repo (a#b%c)"
+            ),
+            umock.patch.object(dsthctmst.hsystem, "system") as mock_system,
+            umock.patch.object(dsthctmst, "_rename_iterm_tabs") as mock_rename,
+        ):
+            dsthctmst._set_terminal_titles(panes)
+        # Check outputs.
+        actual = [call.args[0] for call in mock_system.call_args_list]
+        self.assertEqual(actual, expected)
+        mock_rename.assert_called_once_with("%3", "repo (a#b%c)")
+
+
+# #############################################################################
+# Test_rename_iterm_tabs
+# #############################################################################
+
+
+class Test_rename_iterm_tabs(hunitest.TestCase):
+    def helper(
+        self, clients: str, *, side_effect: Optional[Exception] = None
+    ) -> Mock:
+        """
+        Rename the tabs of the clients of a pane.
+
+        :param clients: output of `tmux list-clients`
+        :param side_effect: exception raised by the iTerm2 API, if any
+        :return: mock of the function renaming the iTerm2 sessions
+        """
+        with (
+            umock.patch.object(dsthctmst.sys, "platform", "darwin"),
+            umock.patch.object(
+                dsthctmst.hsystem,
+                "system_to_string",
+                return_value=(0, clients),
+            ),
+            umock.patch.object(
+                dsthctmst,
+                "_rename_iterm_sessions_async",
+                side_effect=side_effect,
+            ) as mock_rename,
+        ):
+            dsthctmst._rename_iterm_tabs("%1", "repo (master)")
+        return mock_rename
+
+    def test1(self) -> None:
+        """
+        Test that only the iTerm2 clients are renamed.
+        """
+        # Prepare inputs.
+        clients = "/dev/ttys001<|>iTerm2 3.5\n/dev/ttys002<|>xterm 390"
+        # Run test.
+        mock_rename = self.helper(clients)
+        # Check outputs.
+        mock_rename.assert_called_once_with({"/dev/ttys001"}, "repo (master)")
+
+    def test2(self) -> None:
+        """
+        Test that nothing is renamed when no client is iTerm2.
+        """
+        # Prepare inputs.
+        clients = "/dev/ttys002<|>xterm 390"
+        # Run test.
+        mock_rename = self.helper(clients)
+        # Check outputs.
+        mock_rename.assert_not_called()
+
+    def test3(self) -> None:
+        """
+        Test that a failure of the iTerm2 API does not stop the script.
+        """
+        # Prepare inputs.
+        clients = "/dev/ttys001<|>iTerm2 3.5"
+        # Run test.
+        mock_rename = self.helper(
+            clients, side_effect=OSError("Python API disabled")
+        )
+        # Check outputs.
+        mock_rename.assert_called_once()
 
 
 # #############################################################################

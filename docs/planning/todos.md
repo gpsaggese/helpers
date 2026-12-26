@@ -1,3 +1,20 @@
+# BACKLOG
+
+### [ ] Create a skill for an architecture review
+
+/text.criticize <project>/docs/02-design.architecture.md
+
+Should be specific of architecture
+- Use the book chapter
+
+### [ ] When committing
+Add a check asking to enable committing and ask to enable / disable it
+
+> touch /Users/saggese/src/umd_classes_worktree_1018/.claude/git_authorized
+> rm /Users/saggese/src/umd_classes_worktree_1018/.claude/git_authorized
+
+# DONE
+
 ### [x] Improve all.plan_work.how_to_guide.md
 
 - Make docs/planning/all.plan_work.how_to_guide.md for humans
@@ -212,7 +229,7 @@ based on rules.md
     the `## Task` header of `.claude/rules.md`, and "What Is a Task" in the guide
   - Updated the references in helpers (skills, rules, docs, templates, `specs/`,
     `dev_scripts_helpers/repo_checks/`) and in the including `umd_classes` repo
-    (`book_AI_Software_Engineering/`, `website/`, `research/`, `policies/`)
+    (`book_AI_Software_Engineering/`, `website/`, `research/`, `research_policies/`)
     - The output file `auto_task.restack.md` is now `task.restack.md`
     - The tmp logs of `github_pr.pass_local_tests` are now `tmp.task.*.log`
     - `book_map.md`: the `task.*` rows moved to keep the skill table sorted
@@ -220,19 +237,3 @@ based on rules.md
   - Kept the old name in the recorded Claude session logs used as test inputs
     (`dev_scripts_helpers/ai/test/**/sample_cc_log.txt`) and in the notes of the
     tasks already done in this file
-
-### [ ] 
-
-### [ ]
-
-/text.criticize <project>/docs/02-design.architecture.md
-
-Should be specific of architecture
-- Use the book chapter
-
-### [ ] When committing
-Add a check asking to enable committing and ask to enable / disable it
-
-touch /Users/saggese/src/umd_classes_worktree_1018/.claude/git_authorized
-
-rm /Users/saggese/src/umd_classes_worktree_1018/.claude/git_authorized

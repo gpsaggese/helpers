@@ -1,5 +1,5 @@
 import unittest.mock as umock
-from typing import List
+from typing import Any, Callable, List
 
 import pytest
 
@@ -178,3 +178,153 @@ class Test_export_tab(hunitest.TestCase):
         expected: List[int] = []
         # Run test and check outputs.
         self.helper(status_codes, expected)
+
+
+# #############################################################################
+# Test_get_delete_tab_ids
+# #############################################################################
+
+
+def _get_nested_tabs() -> List[hgodoapi.GdocTab]:
+    """
+    Get the tabs `a`, `b` with the child `c`, and `d`.
+    """
+    tabs = [
+        hgodoapi.GdocTab("t.0", "a", 0, 2),
+        hgodoapi.GdocTab("t.b", "b", 0, 2),
+        hgodoapi.GdocTab("t.c", "c", 1, 2),
+        hgodoapi.GdocTab("t.d", "d", 0, 2),
+    ]
+    return tabs
+
+
+class Test_get_delete_tab_ids(hunitest.TestCase):
+    """
+    Test `get_delete_tab_ids()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the children of a deleted tab are not deleted again.
+        """
+        # Run test.
+        actual = hgodoapi.get_delete_tab_ids(_get_nested_tabs(), ["b", "c", "d"])
+        # Check outputs.
+        self.assertEqual(actual, ["t.b", "t.d"])
+
+    def test2(self) -> None:
+        """
+        Test that the parent of a tab to keep can't be deleted.
+        """
+        with self.assertRaises(AssertionError) as cm:
+            hgodoapi.get_delete_tab_ids(_get_nested_tabs(), ["b"])
+        self.assertIn("since its parent is deleted", str(cm.exception))
+
+
+# #############################################################################
+# Test_tab_requests
+# #############################################################################
+
+
+class Test_tab_requests(hunitest.TestCase):
+    """
+    Test the requests sent to rename, delete and reorder the tabs.
+    """
+
+    def helper(
+        self, func: Callable[..., None], *args: Any, **kwargs: Any
+    ) -> List[Any]:
+        """
+        Run a function on a fake doc with the tabs `a`, `b`, `c`, `d`.
+
+        :param func: function changing the tabs
+        :return: requests of each update of the doc
+        """
+        updates: List[Any] = []
+        with (
+            umock.patch.object(
+                hgodoapi, "get_tabs", return_value=_get_nested_tabs()
+            ),
+            umock.patch.object(
+                hgodoapi,
+                "_batch_update",
+                side_effect=lambda _, __, requests: updates.append(requests),
+            ),
+        ):
+            func(None, "doc", *args, **kwargs)
+        return updates
+
+    def test1(self) -> None:
+        """
+        Test that a tab is renamed by its ID.
+        """
+        # Prepare outputs.
+        properties = {"tabId": "t.0", "title": "new a"}
+        expected = [
+            [
+                {
+                    "updateDocumentTabProperties": {
+                        "tabProperties": properties,
+                        "fields": "title",
+                    }
+                }
+            ]
+        ]
+        # Run test.
+        actual = self.helper(hgodoapi.rename_tabs, [("a", "new a")])
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test2(self) -> None:
+        """
+        Test that a dry run does not change the doc.
+        """
+        actual = self.helper(
+            hgodoapi.rename_tabs, [("a", "new a")], dry_run=True
+        )
+        self.assertEqual(actual, [])
+
+    def test3(self) -> None:
+        """
+        Test deleting a tab.
+        """
+        actual = self.helper(hgodoapi.delete_tabs, ["d"])
+        self.assertEqual(actual, [[{"deleteTab": {"tabId": "t.d"}}]])
+
+    def test4(self) -> None:
+        """
+        Test that the top-level tabs are moved in order.
+        """
+        # Run test.
+        updates = self.helper(hgodoapi.reorder_tabs, ["d", "missing", "a"])
+        actual = [
+            request["updateDocumentTabProperties"]["tabProperties"]
+            for request in updates[0]
+        ]
+        # Check outputs.
+        expected = [{"tabId": "t.d", "index": 0}, {"tabId": "t.0", "index": 1}]
+        self.assertEqual(actual, expected)
+
+    def test5(self) -> None:
+        """
+        Test that tabs already in order are not changed.
+        """
+        actual = self.helper(hgodoapi.reorder_tabs, ["a", "b", "d"])
+        self.assertEqual(actual, [])
+
+    def test6(self) -> None:
+        """
+        Test a Doc without its first tab, whose tabs the API can't change.
+        """
+        # Prepare inputs.
+        tabs = _get_nested_tabs()[1:]
+        # Run test and check outputs.
+        with (
+            umock.patch.object(hgodoapi, "get_tabs", return_value=tabs),
+            umock.patch.object(hgodoapi, "_batch_update") as mock_update,
+        ):
+            with self.assertRaises(AssertionError) as cm:
+                hgodoapi.rename_tabs(None, "doc", [("b", "new b")])
+            hgodoapi.reorder_tabs(None, "doc", ["d", "b"])
+        self.assertIn("rename them in the web UI", str(cm.exception))
+        mock_update.assert_not_called()

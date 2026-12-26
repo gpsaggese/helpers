@@ -453,9 +453,23 @@ def format_md_links_to_latex_format(
     empty_bracket_pattern = r"\[\]\(([^\)]+)\)"
     # Pattern for image links: ![...](...).
     image_link_pattern = r"!\[.*?\]\([^\)]+\)"
+    # Pattern for raw Typst spans (e.g., inline code): `...`{=typst}.
+    raw_typst_pattern = r"`[^`]*`\{=typst\}"
     for line in lines:
         # Process the line for all URL patterns.
         processed_line = line
+        # Store raw Typst spans temporarily, since a link added inside them
+        # is emitted verbatim and breaks the Typst compilation.
+        raw_placeholders = []
+
+        def store_raw_span(match, raw_placeholders=raw_placeholders):
+            placeholder = f"__RAW_SPAN_{len(raw_placeholders)}__"
+            raw_placeholders.append(match.group(0))
+            return placeholder
+
+        processed_line = re.sub(
+            raw_typst_pattern, store_raw_span, processed_line
+        )
         # Store image links temporarily to avoid processing them.
         image_placeholders = []
 
@@ -576,6 +590,9 @@ def format_md_links_to_latex_format(
         # Restore image links.
         for i, image_link in enumerate(image_placeholders):
             temp_line = temp_line.replace(f"__IMAGE_LINK_{i}__", image_link)
+        # Restore raw Typst spans.
+        for i, raw_span in enumerate(raw_placeholders):
+            temp_line = temp_line.replace(f"__RAW_SPAN_{i}__", raw_span)
         result.append(temp_line)
     if output_format == "typst":
         # The transformations above always build the LaTeX-style
@@ -724,6 +741,11 @@ def is_mdformat_available(backend: str) -> bool:
         raise ValueError("Invalid backend='%s'" % backend)
 
 
+# `strif` 3.2.0 (2026-12-15) breaks `flowmark --auto` with "Error: Empty
+# backup_suffix", for every `flowmark` version.
+_FLOWMARK_UVX_WITH = "--with 'strif<3.2.0'"
+
+
 def is_flowmark_available(backend: str) -> bool:
     """
     Check if flowmark executable is available for the given backend.
@@ -794,6 +816,9 @@ def _format_with_prettier(
         hio.to_file(tmp_file, txt)
         cmd_parts = [
             "prettier",
+            # Do not read `.gitignore` and `.prettierignore`: prettier silently
+            # skips an ignored file, and `.gitignore` ignores `tmp.*` files.
+            "--ignore-path=/dev/null",
             f"--print-width={width}",
             "--parser=markdown",
             "--prose-wrap=always",
@@ -881,11 +906,17 @@ def _format_with_flowmark(
         opts = ["--auto", f"-w {width}", tmp_file]
         if backend == "uvx-rs":
             _LOG.debug("Using flowmark via uvx-rs for formatting")
-            cmd_parts = ["uvx", "--from flowmark", "flowmark"]
+            cmd_parts = [
+                "uvx",
+                _FLOWMARK_UVX_WITH,
+                "--from flowmark",
+                "flowmark",
+            ]
         elif backend == "uvx":
             _LOG.debug("Using flowmark via uvx for formatting")
             cmd_parts = [
                 "uvx",
+                _FLOWMARK_UVX_WITH,
                 "flowmark",
             ]
         elif backend == "global-rs":

@@ -105,7 +105,7 @@ def _add_build_env_to_repro(content: str, build_name: str) -> str:
     header = f"""
         #!/bin/bash
         # Repro script for build: {build_name}
-        export CSFY_DOCKER_ENGINE='{docker_engine}'
+        export HELPERS_DOCKER_ENGINE='{docker_engine}'
         """
     header = hprint.dedent(header)
     if use_docker_cmd:

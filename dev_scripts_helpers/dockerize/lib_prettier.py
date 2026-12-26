@@ -268,7 +268,10 @@ def prettier(
         else:
             raise ValueError(f"Invalid file type: {file_type}")
     # Build command options.
-    cmd_opts: List[str] = []
+    # Do not read `.gitignore` and `.prettierignore`: prettier silently skips
+    # an ignored file, and the input is a `tmp.*` file, which `.gitignore`
+    # ignores.
+    cmd_opts: List[str] = ["--ignore-path=/dev/null"]
     tab_width = 2
     if file_type == "tex":
         # cmd_opts.append("--plugin=prettier-plugin-latex")

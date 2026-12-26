@@ -1,15 +1,10 @@
-# syntax = docker/dockerfile:experimental
-
 FROM ubuntu:24.04 AS builder
-#FROM ubuntu:20.04 AS builder
 
 # Interface for the build arguments.
 # NOTE: The values are encoded as the strings "True" and "False".
-# TODO(gp): AM_CONTAINER_VERSION -> CK_CONTAINER_VERSION
-ARG AM_CONTAINER_VERSION
+ARG HELPERS_CONTAINER_VERSION
 ARG CLEAN_UP_INSTALLATION
 ARG INSTALL_DIND
-ARG POETRY_MODE
 
 # Name of the virtual environment to create.
 ENV APP_DIR=/app
@@ -31,9 +26,8 @@ RUN /bin/bash -c "./update_os.sh && ./install_os_packages.sh"
 # - Install Python packages.
 # Copy the minimum amount of files needed to call `install_python_packages.sh` so
 # we can cache it effectively.
-COPY devops/docker_build/poetry.lock poetry.lock.in
-COPY devops/docker_build/poetry.toml \
-     devops/docker_build/pyproject.toml \
+COPY devops/docker_build/pyproject.toml \
+     devops/docker_build/uv.lock \
      devops/docker_build/install_python_packages.sh ./
 RUN /bin/bash -c "./install_python_packages.sh"
 
@@ -41,9 +35,12 @@ RUN /bin/bash -c "./install_python_packages.sh"
 COPY devops/docker_build/install_dind.sh .
 RUN /bin/bash -c 'if [[ $INSTALL_DIND == "True" ]]; then ./install_dind.sh; fi;'
 
-# - Create users and set permissions.
-COPY devops/docker_build/create_users.sh .
-RUN /bin/bash -c "./create_users.sh"
+# - Set permissions.
+# `entrypoint.sh` creates the host user at run time, with `HOME=/home`: the
+# user writes in the dirs that the build created as root (e.g.,
+# `/home/.cache/uv`).
+RUN chmod -R 777 /home && chmod 777 /mnt
+# The group `sudo` has passwordless `sudo`.
 COPY devops/docker_build/etc_sudoers /etc/sudoers
 
 # When building for the `arm64` architecture, root permissions are not
@@ -51,15 +48,11 @@ COPY devops/docker_build/etc_sudoers /etc/sudoers
 # behavior.
 RUN chown root:root /etc/sudoers
 
-# - Mount external filesystems.
-# RUN mkdir -p /s3/alphamatic-data
-# RUN mkdir -p /fsx/research
-
 # - Create the bashrc file.
 COPY devops/docker_run/bashrc $HOME/.bashrc
 
-ENV AM_CONTAINER_VERSION=$AM_CONTAINER_VERSION
-RUN echo "AM_CONTAINER_VERSION=$AM_CONTAINER_VERSION"
+ENV HELPERS_CONTAINER_VERSION=$HELPERS_CONTAINER_VERSION
+RUN echo "HELPERS_CONTAINER_VERSION=$HELPERS_CONTAINER_VERSION"
 
 # TODO(gp): Is this needed?
 WORKDIR $APP_DIR

@@ -127,7 +127,10 @@
 - **Why**: a user configures AWS once for every tool, and no company prefix is
   needed, per [`R9`](/specs/HelpersTask1465/01-prd.md#r9-optional-aws-library)
 - **Alternatives**: rename `CSFY_AWS_*` to `HELPERS_AWS_*`
-- **Status**: proposed
+- **Status**: accepted (2026-12-03), with the profile of
+  [`D46`](#d46-use-the-default-aws-profile-and-read-the-profiles-of-an-environment-from-repo_configyaml)
+  and the bucket of
+  [`D47`](#d47-replace-helpers_aws_s3_bucket-with-helpers_s3_bucket)
 
 ### `D10` (Rename the company env vars with the HELPERS prefix)
 
@@ -239,7 +242,8 @@
   [`R4`](/specs/HelpersTask1465/01-prd.md#r4-reproducible-image-build)
 - **Alternatives**: keep "update" as the default and commit the new lock file after
   each build
-- **Status**: proposed
+- **Status**: accepted (2026-12-02): the option updates the lock on the host, per
+  [`D38`](#d38-update-the-lock-file-of-the-image-on-the-host)
 
 ### `D14` (Keep the image dependencies apart from the root pyproject)
 
@@ -247,9 +251,23 @@
   apart from the root `pyproject.toml`
 - **Why**: a change of the lint config in the root `pyproject.toml` must not
   invalidate the Docker cache of the package install
-- **Alternatives**: one `pyproject.toml` at the root for the tools and the
-  dependencies
-- **Status**: proposed
+  - Each repo, `helpers` or an including repo, keeps the packages of its image in
+    `devops/docker_build/`, and its root `pyproject.toml` holds only tool settings
+  - The thin environment has its own project too, per
+    [`D39`](#d39-lock-the-thin-environment-with-dependency-groups)
+  - Fact (2026-12-02): the root `pyproject.toml` has only `[tool.*]` sections and
+    changed in 8 commits since 2026-06-01, against 2 for the image dependencies
+- **Alternatives**:
+  - One `pyproject.toml` at the root for the tools and the dependencies: a lint
+    edit reinstalls every package, and `uv sync` at the root would install the
+    image packages on the host
+  - The root file plus a dependency file exported for the Dockerfile: a generated
+    file to keep in sync
+  - A uv workspace with the image and the thin environment as members: one lock for
+    both, which fails on the `requests` pin of `D39`
+- **Trade-off**: two `pyproject.toml` files that look alike; a comment at the top of
+  each says what it is for
+- **Status**: accepted (2026-12-02)
 
 ### `D15` (Prefer Docker-in-Docker over sibling containers)
 
@@ -266,16 +284,23 @@
 
 ### `D16` (Create the container user in the entrypoint)
 
-- **Decision**: start the container as root with `HOST_UID` and `HOST_GID`; the
+- **Decision**: start the container as root with the host user and group IDs; the
   entrypoint creates the user if missing, does the root-only setup, and switches to
   the user with `setpriv`
   - Keep a single sudoers rule: `%sudo ALL=(ALL) NOPASSWD:ALL`
+  - The env vars are `HELPERS_HOST_UID` and `HELPERS_HOST_GID`, per
+    [`D10`](#d10-rename-the-company-env-vars-with-the-helpers-prefix)
+  - A UID or GID that the image already has (e.g., `ubuntu` 1000, `dialout` 20) is
+    reused
+  - The user is created at every start, in that container only: the image has no
+    developer user
+  - Details in [`06-spec.PR_D7.md`](/specs/HelpersTask1465/06-spec.PR_D7.md)
 - **Why**: [`create_users.sh`](/devops/docker_build/create_users.sh) and
   [`etc_sudoers`](/devops/docker_build/etc_sudoers) work only for host IDs 0, 501,
   and 1000-1050, and `useradd -u 1000` fails on `ubuntu:24.04`, which already has the
   user `ubuntu`
 - **Alternatives**: keep creating the users at build time and extend the ID range
-- **Status**: proposed
+- **Status**: accepted (2026-12-04)
 
 ### `D23` (Keep both Docker-in-Docker and sibling containers)
 
@@ -283,6 +308,8 @@
   sibling containers
   - The default of each host stays as today: Docker-in-Docker on Linux, sibling
     containers on Mac
+  - An opt-in for Docker-in-Docker on Mac is deferred, per
+    [`D53`](#d53-defer-the-docker-in-docker-opt-in-on-mac)
 - **Why**: chosen by the maintainer
 - **Alternatives**: keep only Docker-in-Docker
   ([`D15`](#d15-prefer-docker-in-docker-over-sibling-containers))
@@ -320,6 +347,273 @@
 - **Trade-off**: some code calls the `aws` command, e.g., `hs3.py`, see finding 14
   of `07-progress.md`
 - **Status**: accepted (2026-11-30)
+
+### `D38` (Update the lock file of the image on the host)
+
+- **Decision**: `docker_build_local_image --update-lock` runs `uv lock --upgrade`
+  on the host, before the build; the image build always runs `uv sync --frozen`
+  - The option replaces `--poetry-mode`, and its default is off, per
+    [`D13`](#d13-build-the-image-from-the-committed-lock-file)
+- **Why**:
+  - `uv.lock` covers every platform, so the host can write it (tested on
+    2026-12-02: a lock written on macOS installs on Ubuntu 24.04 `arm64`)
+  - The build no longer copies the lock file out of the image with
+    `invoke docker_cmd`, and the multi-arch TODO of that copy goes away
+  - `uv lock` only resolves versions: the host installs no package of the image
+- **Alternatives**:
+  - Run `uv lock` inside the image build and copy `uv.lock` out, as Poetry does today
+  - Run `uv lock` in the pinned `ghcr.io/astral-sh/uv` container
+- **Trade-off**: updating the lock needs `uv` on the host; it comes from the thin
+  environment, per [`D42`](#d42-pin-uv-in-the-project-files), so nothing is
+  installed by hand; a normal build needs no `uv`
+- **Status**: accepted (2026-12-02)
+
+### `D39` (Lock the thin environment with dependency groups)
+
+- **Decision**: replace `dev_scripts_helpers/thin_client/requirements.txt` and
+  `.github/gh_requirements.txt` with `dev_scripts_helpers/thin_client/pyproject.toml`
+  and its `uv.lock`
+  - The group `thin` holds the packages of the thin environment, and the group `gh`
+    the packages of the CI jobs
+  - `build.py` runs `uv sync --frozen --only-group thin`, and the workflows run
+    `uv sync --frozen --only-group gh`
+- **Why**:
+  - One lock gives `thin` and `gh` the same version of each shared package, so the
+    "keep in sync" comment of `requirements.txt` goes away
+  - The thin environment gets the same tool and the same reproducible install as
+    the image
+- **Alternatives**:
+  - A group `thin` in `devops/docker_build/pyproject.toml`: rejected, since one lock
+    gives one version per package for all groups, and the thin environment pins
+    `requests<=2.31.0` while the image has `requests==2.34.2` (tested on
+    2026-12-02: `uv lock` fails); it would also break
+    [`D14`](#d14-keep-the-image-dependencies-apart-from-the-root-pyproject)
+  - Keep the two `requirements.txt` files
+- **Status**: accepted (2026-12-02)
+
+### `D40` (The first uv lock keeps the versions of the current image)
+
+- **Decision**: `PR_U1` writes the first `uv.lock` with the versions of
+  `pip_list.txt` as constraints, so the new image installs the same versions as the
+  current one
+  - The next release that runs `--update-lock` upgrades the versions on purpose
+- **Why**: `PR_U1` changes the tool and not the versions, so a test failure points
+  to the tool; tested on 2026-12-02: the constrained lock pins the 170 versions of
+  `pip_list.txt` with no mismatch
+- **Alternatives**: resolve to the latest versions in `PR_U1`
+- **Status**: accepted (2026-12-02)
+
+### `D41` (Drop pip_list.txt)
+
+- **Decision**: delete `devops/docker_build/pip_list.txt`; the release flow stages
+  only `uv.lock` and `changelog.txt`
+- **Why**: `uv.lock` pins every version, so a second list can only drift
+- **Alternatives**: keep it as a `uv pip freeze` snapshot of the image
+- **Status**: accepted (2026-12-02)
+
+### `D42` (Pin uv in the project files)
+
+- **Decision**: one version of `uv` everywhere, installed with no global install
+  - The group `thin` of the thin environment lists `uv==<X.Y.Z>`, so its lock pins
+    `uv`
+  - `build.py` creates the venv with `python3 -m venv`, installs that `uv` with the
+    `pip` of the venv, and runs `<venv>/bin/uv sync --frozen --only-group thin`
+  - Both `pyproject.toml` files set `[tool.uv] required-version = "==<X.Y.Z>"`, the
+    image installs that version, and CI installs it with `astral-sh/setup-uv`
+    and `version-file` pointing at the thin env `pyproject.toml` (2026-12-03)
+- **Why**:
+  - A developer still needs only `python3`, as today; `uv lock` of
+    [`D38`](#d38-update-the-lock-file-of-the-image-on-the-host) uses the `uv` of the
+    thin environment, which is on `PATH`
+  - `uv lock` on the host and `uv sync` in the image read the same lock format, per
+    [`R4`](/specs/HelpersTask1465/01-prd.md#r4-reproducible-image-build)
+  - Tested on 2026-12-02: in a new venv with no `uv` on `PATH`, `pip install
+    uv==0.11.24` then `<venv>/bin/uv sync --frozen --only-group thin` installs the
+    group, and keeps `uv` when the group lists it; `uv` refuses a project whose
+    `required-version` does not match
+- **Alternatives**:
+  - Install `uv` on the host by hand (`brew install uv`): one more prerequisite, and
+    the versions can differ
+  - Run `uv lock` in the pinned `ghcr.io/astral-sh/uv` container: covers the image
+    lock, not the thin environment
+  - Commit a `requirements.txt` from `uv export` and install with `pip`: a second
+    file to keep in sync
+- **Status**: accepted (2026-12-02)
+
+### `D43` (Drop docker-compose v1 from the thin environment)
+
+- **Decision**: the thin environment no longer installs the Python package
+  `docker-compose` (Compose v1), nor the `pyyaml == 5.3.1` pin that `build.py` adds
+  for it; `PR_D5` stays in `v0.5`
+- **Why**:
+  - The invoke tasks already run `docker compose`, the plugin
+    (`lib_tasks_docker.py:1187`), so no code of the host calls Compose v1
+  - Compose v1 needs `PyYAML<6`, which does not build on Python 3.13 (tested on
+    2026-12-02), and it is the only reason for the pin (HelpersTask377)
+  - The standalone `docker-compose` inside the image is `PR_D5`
+- **Alternatives**:
+  - Also move `PR_D5` into `v0.3`
+  - Keep Compose v1 and limit the thin environment to Python 3.12
+- **Status**: accepted (2026-12-02)
+
+### `D44` (Clean the image dependencies in their own PR)
+
+- **Decision**: `PR_U1` moves the dependencies as they are, except the duplicate
+  `pygithub` entry; the new `PR_U3` removes the unused packages and the old pins
+- **Why**: a tool change and package removals in one PR make a failure hard to
+  trace
+- **Alternatives**: fix the dependencies in `PR_U1`, or in `v0.5`
+- **Status**: accepted (2026-12-02)
+
+### `D45` (Build the thin environment before the image)
+
+- **Decision**: the `v0.3` stack is `PR_U2`, `PR_U1`, `PR_U3`
+  - `PR_U1` takes the test of the Poetry grep and the docs of the image packages
+    from `PR_U2`
+- **Why**:
+  - `PR_U2` needs nothing of `PR_U1`: no code of the host runs `poetry`
+  - The thin environment of `PR_U2` installs the pinned `uv`, which
+    `--update-lock` of `PR_U1` runs, per
+    [`D42`](#d42-pin-uv-in-the-project-files)
+  - The less complex PR goes first: `PR_U2` is medium, `PR_U1` high
+- **Alternatives**: `PR_U1` first, as planned before, with the implementer's `uv`
+  for the first image lock
+- **Status**: accepted (2026-12-02)
+
+## Cloud Services
+
+### `D46` (Use the default AWS profile and read the profiles of an environment from repo_config.yaml)
+
+- **Decision**:
+  - The AWS library (`haws`, `hs3`, `hsecrets`, `hcache_simple`) has no hardcoded
+    profile: `aws_profile: Optional[str] = None`, and `None` uses the default chain
+    of `boto3` (`AWS_PROFILE`, else the `default` profile, else the env vars or a
+    role)
+  - The tasks that need one profile per environment (the ECS and Airflow tasks)
+    read the new key `aws_info.profile_by_environment` of `repo_config.yaml`
+  - `haws.AWS_PROFILE` (`test`/`preprod` -> `ck`, `prod` -> `csfy`) goes
+- **Why**: [`R9`](/specs/HelpersTask1465/01-prd.md#r9-optional-aws-library) and
+  [`D9`](#d9-the-kept-aws-library-reads-the-standard-aws-env-vars): a user configures
+  AWS once for every tool; the library does not depend on `repo_config.yaml`
+- **Alternatives**:
+  - A key `aws_info.default_profile` that every library default reads
+  - A required `aws_profile` argument with no default
+- **Status**: accepted (2026-12-03)
+
+### `D47` (Replace HELPERS_AWS_S3_BUCKET with HELPERS_S3_BUCKET)
+
+- **Decision**: the data bucket is the documented env var `HELPERS_S3_BUCKET`
+  - `hs3.get_s3_bucket_path()` and `hserver.has_aws_access()` read it
+  - No company value: `thin_client_utils.sh` no longer sets it
+  - The name has no `AWS_`, so it is not taken for a standard AWS env var
+- **Why**: the bucket depends on the user and on the CI (a GitHub variable
+  today), so an env var fits; AWS has no standard name for it
+- **Alternatives**:
+  - A key `s3_bucket_info.data_bucket_name` of `repo_config.yaml`
+  - Keep `HELPERS_AWS_S3_BUCKET`
+- **Status**: accepted (2026-12-03)
+
+### `D48` (Read the stage buckets of hs3 from repo_config.yaml)
+
+- **Decision**:
+  - `hs3.get_s3_bucket_path_unit_test()` returns
+    `RepoConfig.get_unit_test_bucket_path()`
+  - `hs3.get_s3_bucket_from_stage()` reads the new key
+    `s3_bucket_info.data_bucket_name` (`test`, `preprod`, `prod`), with the shape of
+    `shared_configs_bucket_name`
+  - The Tokyo hack of `get_s3_bucket_from_stage()` goes
+- **Why**: [`D22`](#d22-keep-helpers-cloud-agnostic-with-optional-cloud-services)
+  keeps the cloud code and moves the company values to `repo_config.yaml`; the
+  public functions stay (`R9`, `I8`)
+- **Alternatives**:
+  - Remove both functions, per [`D6`](#d6-make-the-code-general-or-remove-it)
+  - Keep `get_s3_bucket_path_unit_test()` and remove `get_s3_bucket_from_stage()`
+- **Status**: accepted (2026-12-03)
+
+### `D49` (Order the v0.4 stack as A1, A5, A3, A6)
+
+- **Decision**: the `v0.4` stack is `PR_A1`, `PR_A5`, `PR_A3`, `PR_A6`
+- **Why**:
+  - `PR_A5` sets the credential model (standard env vars) that `PR_A3` builds on;
+    both change `hs3`, `haws`, `hsecrets`, and the coverage upload
+  - `PR_A6` is the only PR that changes the image, so the stack has one image
+    release at its end
+- **Alternatives**:
+  - `PR_A1`, `PR_A3`, `PR_A5`, `PR_A6`, as planned before
+  - Merge `PR_A3` and `PR_A5` into one PR
+- **Status**: accepted (2026-12-03)
+
+### `D50` (Pass the AWS env vars to the container only when they are set)
+
+- **Decision**: the compose file of `helpers` lists the AWS env vars and
+  `HELPERS_S3_BUCKET` by name only, so the container gets a var only when the host
+  sets it
+  - `set_up_docker_aws()`, which unsets the empty AWS vars, goes
+- **Why**: an including repo that uses no AWS stores nothing for AWS, and its
+  container has no AWS env var (`I4`, `I5`); a repo that uses AWS sets the vars on
+  the host or in CI, with no change in `helpers`
+- **Alternatives**:
+  - `NAME=$NAME`, as today: every container gets the vars, empty when unset
+  - Pass the AWS vars only when `repo_config.yaml` has an `aws_info` section:
+    no AWS name in the compose file, but a user with only `AWS_PROFILE` gets
+    nothing
+- **Status**: accepted (2026-12-03)
+
+## Dev Image
+
+### `D51` (Pick the files of the build context in the tar command)
+
+- **Decision**: the image tasks pick the build context in the `tar` command that
+  they pipe to `docker build -`, and the `dockerignore.*` files go
+  - Dev image: `tar -czh devops`, plus `helpers_root/devops` when that dir exists
+  - Prod image: `tar -czh --exclude=./.git --exclude=./docs .`
+  - Delete `dockerignore.dev`, `dockerignore.prod`, and `_prepare_docker_ignore()`
+- **Why**, tested on 2026-12-04 with Docker 29.7.2:
+  - With a tar from stdin, BuildKit applies no `.dockerignore` and no
+    `<Dockerfile>.dockerignore`; with a dir context, it applies both
+  - So today the dev build sends the whole repo (~80 MB compressed, with `.git`)
+    instead of `devops/` (~215 KB), the prod image has `.git` and `docs/`, and the
+    copied `.dockerignore` stays untracked at the repo root
+  - `tar -h` replaces the symlinks with their files (HelpersTask197), which a dir
+    context does not do
+- **Alternatives**:
+  - A dir context with `dev.Dockerfile.dockerignore`: loses the symlink
+    dereferencing
+  - Keep the current build: rejected, the ignore files do nothing
+- **Trade-off**: an including repo can no longer add its own ignore rules; today
+  they do nothing either
+- **Status**: accepted (2026-12-04)
+
+### `D52` (Keep the dockerized-tool tests Mac-only)
+
+- **Decision**: the 27 `skipif(not hserver.is_host_mac())` of the dockerized-tool
+  tests stay; `PR_D8` drops the test "Docker-in-Docker on Linux"
+- **Why**: chosen by the maintainer; the tools may fail on Linux for reasons
+  unrelated to Docker-in-Docker (image architecture, pulls in CI, the timeout of
+  the fast tests)
+- **Alternatives**:
+  - Remove the skips in `PR_D8`
+  - Remove the skips in a new PR at the end of `v0.5`
+- **Trade-off**: with [`D53`](#d53-defer-the-docker-in-docker-opt-in-on-mac), no
+  test runs the tools with Docker-in-Docker
+- **Status**: accepted (2026-12-04)
+
+### `D53` (Defer the Docker-in-Docker opt-in on Mac)
+
+- **Decision**: `v0.5` adds no opt-in for Docker-in-Docker on Mac: Mac keeps
+  sibling containers, and Linux and CI keep Docker-in-Docker
+  - The opt-in, the facts, and the options for the host switch are in
+    [#1509](https://github.com/gpsaggese/helpers/issues/1509)
+- **Why**: chosen by the maintainer, to keep `PR_D8` small
+- **Facts**:
+  - The code in the container already follows `HELPERS_ENABLE_DIND`:
+    `hdocker.get_docker_mount_info()` uses `/app` when
+    `hserver.is_dind_enabled()`
+  - What is missing is a switch on the host: `enable_privileged_mode()` returns
+    `False` on every Mac
+- **Alternatives**: a host env var, a `repo_config.yaml` key, or an invoke flag
+- **Status**: accepted (2026-12-04); revises the opt-in of
+  [`D23`](#d23-keep-both-docker-in-docker-and-sibling-containers)
 
 ## Layout and Docs
 
@@ -396,6 +690,62 @@
 - **Alternatives**: keep them, or move them under `dev_scripts_helpers/`
 - **Status**: accepted (2026-11-30)
 
+### `D54` (Sort the root files added after #1465)
+
+- **Decision**: in `PR_C1`
+  - Delete `audit.ci_tests.md`, a one-off report of local vs CI test runs
+  - Move `pytest_skip_conditions.md` to
+    `docs/tools/testing_profiling/all.pytest_skip_conditions.reference.md`
+  - Move `open_issues.md` (the "Deploy Linter2" epic) to `linters2/`, next to the
+    code it describes
+- **Why**: chosen by the maintainer
+- **Alternatives**: keep `open_issues.md` at the root, or delete all three files
+- **Status**: accepted (2026-12-04)
+
+### `D55` (Keep the E731 ignore)
+
+- **Decision**: `PR_C2` keeps the `E731` ignore of `pyproject.toml`, which now has a
+  comment
+- **Why**: chosen by the maintainer; removing it needs 87 edits (`ruff check
+  --select E731`, 2026-12-04), so `PR_C2` stays a config-only PR
+- **Alternatives**: remove the ignore and turn the lambdas into functions
+- **Status**: accepted (2026-12-04)
+
+### `D56` (Keep in_unit_test_mode)
+
+- **Decision**: `PR_T1` keeps `hunit_test.in_unit_test_mode()`
+- **Why**: chosen by the maintainer; nothing in `helpers` calls it, but
+  `helpers/test/docs/all.write_unit_tests.how_to_guide.md` tells users to call it,
+  so including repos may use it (`I8`)
+- **Alternatives**: remove it and its doc, with a migration note
+- **Status**: accepted (2026-12-04)
+
+### `D57` (Link the git hooks with relative symlinks)
+
+- **Decision**: `install_hooks.py` links each hook with a path relative to the hooks
+  dir, computed with `os.path.relpath()`
+- **Why**:
+  - Chosen by the maintainer
+  - The link survives a moved repo, and it is the same on the host and in the
+    container, so a test run in the container no longer relinks the host hooks to
+    `/app/...`
+  - It works for a submodule, whose hooks dir is `.git/modules/<name>/hooks`
+- **Alternatives**: `core.hooksPath`, which needs hook files named without `.py`
+  and replaces the other hooks of the including repo
+- **Status**: accepted (2026-12-04); answers the open question of the `T` theme
+
+### `D58` (Make --dbg fail without -s)
+
+- **Decision**: `pytest --dbg` without `-s` stops with a usage error that says to
+  add `-s`; the `sys.argv` patch of `conftest.py` goes
+- **Why**:
+  - The patch runs after pytest parsed the command line, so it has no effect
+  - Tested on 2026-12-04 with pytest 9.2: neither stopping the global capture in
+    `pytest_configure` nor `capturemanager.global_and_fixture_disabled()` around
+    `pytest_runtest_protocol` shows the output of a test
+- **Alternatives**: keep `--dbg` silent, with only a log file
+- **Status**: proposed (2026-12-04), a default of the `v0.6` specs
+
 ## Downstream
 
 ### `D28` (Leave the downstream follow-up PRs for later)
@@ -427,7 +777,9 @@
 - **Why**: the including repo chooses the provider (`I2`), and the settings of
   `helpers` apply to `helpers` only (`I5`)
 - **Alternatives**: make GHCR, or keep ECR, as the default in the code
-- **Status**: proposed
+- **Status**: accepted (2026-12-02): `repo_config.yaml` of `helpers` lists only
+  `ghcr: ghcr.io/gpsaggese`, per
+  [`D32`](#d32-move-pr_a2-to-v01-and-list-only-ghcr)
 
 ### `D31` (Replace the branches on repo names with settings)
 
@@ -436,4 +788,118 @@
   - If a repo needs the behavior, it sets a documented key of `repo_config.yaml`
 - **Why**: `I1` and `I3`, and the Causify grep does not match these names
 - **Alternatives**: keep the branches until the including repos are ported
-- **Status**: proposed
+- **Status**: accepted (2026-12-02): `PR_R5` removes the branches with no
+  new key, per [`D36`](#d36-remove-the-branches-on-repo-names-with-no-new-key)
+
+### `D32` (Move PR_A2 to v0.1 and list only GHCR)
+
+- **Decision**:
+  - `PR_A2` moves from `v0.4` to `v0.1`, after `PR_B4`
+  - `container_registry_info` of the `repo_config.yaml` of `helpers` lists only
+    `ghcr: ghcr.io/gpsaggese`: no ECR, no Causify value
+  - The code reads the registry from `repo_config.yaml`, so `PR_A2` takes the
+    registry part of `PR_R1`, and the env var `CSFY_ECR_BASE_PATH` goes away
+- **Why**: the user wants to build and push the dev image, and start the tests in
+  `v0.1`, before the rename of `v0.2`
+- **Alternatives**: keep `PR_A2` in `v0.4`, and set `CSFY_ECR_BASE_PATH` to
+  `ghcr.io/gpsaggese` in the thin environment until then
+- **Status**: accepted (2026-12-02)
+
+### `D33` (Rename the env vars in one PR with one commit per area)
+
+- **Decision**: `PR_R2` stays one PR, with one commit per area:
+  - Python code, tests, and golden outcomes
+  - Shell, `devops/`, and the compose and env files
+  - GitHub workflows
+  - Docs, comments, and notebooks
+- **Why**: [`D21`](#d21-rename-every-csfy-am-and-ck-name-in-one-pr) asks for one
+  step; a split by layer leaves a state where the code reads `HELPERS_*` while the
+  container sets `CSFY_*`; the commits keep the review small
+- **Alternatives**:
+  - Two stacked PRs, code then docs
+  - Three stacked PRs by layer
+- **Status**: accepted (2026-12-02)
+
+### `D34` (Replace the CK test markers with requires_aws)
+
+- **Decision**:
+  - Rename the marker `requires_ck_infra` to `requires_aws`, for the tests that need
+    AWS credentials or an S3 bucket
+  - Remove `requires_ck_aws`, which no test uses
+  - Replace `is_CK_S3_available()` and `is_AM_S3_available()` with one check of AWS
+    access, which needs no repo name
+  - The tests that run only inside `amp` are deleted by `PR_R5`
+- **Why**: the marker says what a test needs, not which company runs it
+  ([`D6`](#d6-make-the-code-general-or-remove-it))
+- **Alternatives**:
+  - Remove the markers and use a `skipif` in each test
+  - A generic `requires_infra` marker that the including repo defines
+- **Status**: accepted (2026-12-02)
+
+### `D35` (Remove the Causify host setups and keep the GP Mac checks)
+
+- **Decision**:
+  - Remove the Causify servers from `hserver.py`: `is_dev_csfy()`, `is_dev4()`,
+    `is_ig_prod()`, `is_host_csfy_server()`, `get_dev_csfy_host_names()`, and the
+    "Causify server" setups
+  - The setups become: Mac, Linux, CI, and prod container
+  - Make `is_prod_csfy()` general as `is_inside_prod_container()`
+  - Keep `is_host_gp_mac()` and the tests that use it, since GP owns the repo
+- **Why**: [`D6`](#d6-make-the-code-general-or-remove-it); the servers are gone
+- **Alternatives**: read the server host names from a `repo_config.yaml` key
+- **Status**: accepted (2026-12-02)
+
+### `D36` (Remove the branches on repo names with no new key)
+
+- **Decision**: `PR_R5` removes every branch on `amp`, `cmamp`, `sorr`, `lem`,
+  `lime`, `dev_tools`, `orange`, `lemonade`, `helpers`, and `tutorials`
+  - No new key of `repo_config.yaml`
+  - The `//helpers` and `//tutorials` login skip goes: `invoke docker_pull` pulls
+    with no login and logs in only when the pull fails, so a public image needs no
+    credentials; the push tasks always log in
+  - The `//dev_tools` branches are deleted: the repo no longer exists
+  - The S3 check goes to `PR_R3`
+    ([`D34`](#d34-replace-the-ck-test-markers-with-requires_aws)), and the Airflow
+    DAG dir to `PR_A3`
+  - The rename of `hgit.get_amp_abs_path()` goes to `PR_R4`
+- **Why**: [`D31`](#d31-replace-the-branches-on-repo-names-with-settings); an
+  including repo gets the behavior from its settings, not from its name
+- **Alternatives**:
+  - A key for every branch
+  - A key `docker_info.skip_docker_login` for a public image (rejected 2026-12-02:
+    the login should depend on what the task does, not on a setting)
+  - Never log in on pull
+- **Status**: accepted (2026-12-02)
+
+### `D37` (Keep the listed Causify matches)
+
+- **Decision**: after `PR_R4`, the Causify grep
+  `git grep -i -E "causify|csfy|cryptokaizen|kaizen|623860924167|ck\.infra"`
+  matches only these paths and lines, which
+  `helpers/test/test_no_company_names.py` lists:
+  - The history of the cleanup: `specs/`, `docs/reorg_plan.txt`, the commit
+    history, and `changelog.txt` (no match today)
+  - `docs_mkdocs/`, until `PR_W3`
+  - `papers/`, `docs/blogging/`, `.claude/skills/blog.rules.md`, per
+    [`D26`](#d26-keep-the-remaining-papers-and-the-blogs-as-they-are)
+  - The S3 buckets and the AWS profiles (`ck`, `csfy`), until `PR_A1` and
+    `PR_A3`:
+    - The files `helpers/hs3.py`, `helpers/haws.py`, `helpers/hcache_simple.py`,
+      `helpers/test/test_hs3.py`, and the buildmeister dashboard notebook
+      `dev_scripts_helpers/update_devops_packages/notebooks/Master_buildmeister_dashboard.*`
+    - The bucket names `cryptokaizen-data`, `cryptokaizen-unit-test`, and
+      `cryptokaizen-html` in any file, e.g., `s3_bucket_info` of
+      `repo_config.yaml`, `thin_client_utils.sh`, and the docs
+  - `LICENSE`: the copyright notice
+  - The old -> new tables of the migration notes, and the tests that grep for the
+    old names: `docs/tools/dev_system/all.devops_docker.reference.md`,
+    `helpers/test/test_no_company_env_vars.py`,
+    `helpers/test/test_no_company_names.py`
+- **Why**: the grep is a check only if what stays is listed; the spec named the
+  first groups, and `PR_R4` keeps the others since changing them would rewrite
+  history
+- **Alternatives**:
+  - Keep the outputs of past runs, the Google Drive accounts and local clients of
+    the repo owner, and the content and data that quote the name: rejected
+    (user decision 2026-12-02), they are removed or replaced with neutral names
+- **Status**: accepted (2026-12-02): the user reviewed the list

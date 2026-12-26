@@ -275,10 +275,10 @@ def _create_consolidated_repro(
         BUILD_TAG=pytest_multi_build
 
         # Build: docker
-        export CSFY_DOCKER_ENGINE='docker'; pytest_log ... 2>&1 | tee tmp.$BUILD_TAG.docker.txt
+        export HELPERS_DOCKER_ENGINE='docker'; pytest_log ... 2>&1 | tee tmp.$BUILD_TAG.docker.txt
 
         # Build: apple
-        export CSFY_DOCKER_ENGINE='apple'; pytest_log ... 2>&1 | tee tmp.$BUILD_TAG.apple.txt
+        export HELPERS_DOCKER_ENGINE='apple'; pytest_log ... 2>&1 | tee tmp.$BUILD_TAG.apple.txt
         ```
     """
     _LOG.debug(hprint.to_str("build_names"))

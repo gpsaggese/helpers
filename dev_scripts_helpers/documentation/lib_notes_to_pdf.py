@@ -177,12 +177,16 @@ def preprocess_notes(
 # #############################################################################
 
 
-def render_images(file_name: str, prefix: str) -> str:
+def render_images(
+    file_name: str, prefix: str, *, use_host_tools: bool = False
+) -> str:
     """
     Render images in the file.
 
     :param file_name: The input file to be processed
     :param prefix: The prefix used for the output file (e.g., `tmp.pandoc`)
+    :param use_host_tools: Render with the tools installed on the host instead
+        of the dockerized ones
     :return: The path to the processed file
     """
     # helpers_root/./dev_scripts_helpers/documentation/render_images.py
@@ -190,6 +194,8 @@ def render_images(file_name: str, prefix: str) -> str:
     file1 = file_name
     file2 = f"{prefix}.render_image.txt"
     cmd = f"{exec_file} --input {file1} --output {file2} --action render"
+    if use_host_tools:
+        cmd += " --use_host_tools"
     _ = _system(cmd)
     # Remove the commented code introduced by `render_image.py`.
     txt = hio.from_file(file2)
@@ -780,7 +786,7 @@ def _extract_latex_math_defs() -> str:
     for line in hio.from_file(latex_file).split("\n"):
         # Only `\newcommand` / `\def` math macros are kept. Other macros
         # (e.g., `\usepackage`, `\definecolor`, `\setlist`) are dropped.
-        if not (line.startswith("\\newcommand") or line.startswith("\\def")):
+        if not line.startswith(("\\newcommand", "\\def")):
             continue
         # Drop the `\textcolor`-based helpers; they are handled by a dedicated
         # post-conversion regex instead.

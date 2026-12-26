@@ -69,9 +69,8 @@ students: the project tables, the project assignments, and their GitHub issues
     `## Prefix Issue Titles With a Project Tag`
   - `<COURSE>` is `MSML610` or `DATA605`
 - Build `<NAME>` from the project
-  - **Research idea**: the idea file name without the prefix (`draft.`,
-    `in_progress.`) and without `.md`
-    - E.g., `draft.Build_an_LLM_Arena.md` gives
+  - **Research idea**: the idea file name without `.md`
+    - E.g., `Build_an_LLM_Arena.md` gives
       `MSML610_Fall2026_Build_an_LLM_Arena`
   - **Tutorial**: the tool name
     - E.g., `Luigi_Project_Description.md` gives `DATA605_Fall2026_Luigi`

@@ -25,5 +25,5 @@ helpers/docs.md:8:1 [MEDIUM] Link to API docs is outdated (2023 version, current
 # File Name
 
 - A skill saves the file as `<TOPIC>.<ACTION>.<INPUT_REF>.cfile`, as in
-  `.claude/skills/skill.rules.md` `### Name the Output File`
+  `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 - Outside a skill, save the file in `cfile`, unless specified

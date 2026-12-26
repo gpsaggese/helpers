@@ -309,9 +309,9 @@
   corner of the project view and select "Workflows"
 
 - In our
-  [base template](https://github.com/cryptokaizen/cmamp/projects?query=is%3Aopen+is%3Atemplate)
+  base template
   we currently use
-  [these](https://github.com/orgs/cryptokaizen/projects/18/workflows) automated
+  these automated
   workflows
 
 ### Github Actions automations

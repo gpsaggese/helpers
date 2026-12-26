@@ -135,7 +135,7 @@ verification before production release.
 
 This is the critical human gate between automated build and automated release.
 After Phase 1 completes, the assigned team members review the PR, validate the
-changes (changelog, version, poetry.lock), optionally test the image from GHCR,
+changes (changelog, version, uv.lock), optionally test the image from GHCR,
 and merge to master. The PR is automatically created as "Ready for review" with
 reviewers assigned. Quality gates: all status checks pass, properly formatted
 changelog, no merge conflicts, valid sequential version number.

@@ -20,9 +20,22 @@ and Drive-URL-to-local-path conversion.
 | `from_gsheet.py`               | Download a Google Sheets tab and save it as a CSV file                          | Google Sheets      |
 | `gdrive_backup.py`             | List, back up, export, or import a Google Drive directory via `rclone`          | Backup & Sync      |
 | `sync_gdoc.py`                 | Compare Markdown files with the tabs of a Google Doc and update the tabs        | Google Docs        |
+| `sync_gsheet.py`               | Compare CSV files with the tabs of a Google Sheet and update the tabs           | Google Sheets      |
 | `to_gdoc.py`                   | Upload Markdown files to the tabs of a Google Doc                               | Google Docs        |
-| `to_gsheet.py`                 | Upload a CSV file to a tab in a Google Sheets document                          | Google Sheets      |
+| `to_gsheet.py`                 | Upload a CSV, TSV, or the tables of a markdown file to tabs of a Google Sheet   | Google Sheets      |
 | `to_local_dir.py`              | Convert a Google Drive URL to its local CloudStorage filesystem path            | Path Conversion    |
+
+# Log In to Google
+
+- The tools that use the Google API log in with `--google_auth`
+  - `service_account`: key of a service account in
+    `~/.config/gspread_pandas/google_secret.json`
+  - `oauth`: your Google account, in the browser the first time, using the
+    OAuth client ID in `~/.config/gspread_pandas/google_oauth_client.json`
+  - `auto` (default): `service_account` if its key exists, otherwise `oauth` if
+    its client ID file exists
+- See `docs/tools/notebooks/all.gsheet_into_pandas.how_to_guide.md` to create
+  the files
 
 # Description of Executables
 
@@ -31,6 +44,24 @@ and Drive-URL-to-local-path conversion.
 ### What It Does
 
 - Uploads CSV file data to specified Google Sheets document tab
+- Keeps markers like `N/A`, `NA`, and `null` as text; only empty cells stay empty
+- Reads TSV or the tables of a markdown file with `--input_format tsv` or
+  `--input_format markdown` (default: `csv`)
+  - Extracts all the tables of a markdown document and ignores the rest of the
+    text and the tables inside fenced code blocks; `\|` is a `|` inside a cell
+  - A markdown file with many tables gives one tab for each table, in the same
+    Google Sheet, named after the closest heading before the table (or
+    `table_<N>`); a repeated name gets the suffix ` (<K>)`
+    - `--tabname` and `--use_gid` cannot be used; existing tabs and the new
+      temporary Google Sheet follow the rules of `--tabname _ALL_`
+  - A markdown file with one table gives one tab, chosen as for CSV
+  - The separator row (`|---|---|`) is optional only for an input with just one
+    table: without it, the first row is the header
+- Reads the data from the system clipboard with `--from_clipboard`, instead of
+  `--input_file`, e.g., the cells copied from a Google Sheet (`tsv`) or a table
+  copied from a markdown file (`markdown`)
+  - `--tabname _ALL_` needs CSV files: it cannot be used with `--from_clipboard`
+    or another `--input_format`
 - Freezes and bolds the header row and formats row height for readability
   - `--no_freeze_header` and `--no_bold_header` skip them; they do not remove a
     freeze or a bold already in the tab
@@ -56,6 +87,23 @@ and Drive-URL-to-local-path conversion.
   needed) and open it in the browser:
   ```bash
   > to_gsheet.py --input_file data.csv --open
+  ```
+
+- Upload a markdown table copied to the clipboard to a new temporary Google
+  Sheet:
+  ```bash
+  > to_gsheet.py --from_clipboard --input_format markdown --open
+  ```
+
+- Upload all the tables of a markdown file to a new temporary Google Sheet, one
+  tab for each table:
+  ```bash
+  > to_gsheet.py --input_file notes.md --input_format markdown --open
+  ```
+
+- Upload a TSV file to a new temporary Google Sheet:
+  ```bash
+  > to_gsheet.py --input_file data.tsv --input_format tsv --open
   ```
 
 - Upload CSV to new tab:
@@ -333,32 +381,35 @@ and Drive-URL-to-local-path conversion.
 
 ### What It Does
 
-- Downloads a tab with `from_gdoc.py` to `tmp.sync_gdoc.<name>.md`, in the dir of
-  the local file
-- Shows a local file that doesn't exist as empty, so no download is needed first
-- Prints the last modification time of the local file and of the Google Doc (the
-  time of the whole document)
-- If the files differ, decides the content of the local file:
-  - `--accept ours` keeps the local file
-  - `--accept theirs` overwrites the local file with the tab, without asking
-  - Without `--accept`, runs `vimdiff` to choose what to copy in the local file
-- After confirmation, replaces the tab with the local file using `to_gdoc.py`
-  - Never uploads an empty or missing local file
-- `--no_confirm` uploads without asking. It requires `--accept`, so `vimdiff`
-  is never run
-- Does not write the tab if the Google Doc changed after the download
-- With `--tabname _ALL_`, syncs all the tabs with the single file
-  `--input_file`
-  - Each level 1 heading of the file is a tab with that name, ignoring the case
-  - Each tab of the Google Doc must start with a level 1 heading equal to its
-    name and have no other one
-  - Joins the downloaded tabs in `tmp.sync_gdoc.<name>.md`, and decides the
-    content of the file as for a single tab
-  - After confirmation of each one, uploads the different and the new tabs
-  - Never deletes a tab
-  - Downloads the tabs in the dir `tmp.sync_gdoc.<name>/`
+- Works as `sync_gsheet.py`, with one Markdown file for each tab
+- Runs three phases, selected with `--action` (can be repeated; default: all)
+  - `download`: downloads all the tabs
+  - `compare`: decides the content of the local files
+  - `upload`: uploads the local files to the tabs
+- `compare` and `upload` without `download` use the tabs of the last download
+- Downloads all the tabs with `from_gdoc.py` to `tmp.sync_gdoc.<name>/`, in the
+  dir of the local files
   - Passes `--download_mode` to `from_gdoc.py`
-  - Requires the Google Docs API to be enabled
+- With `--tabname <name>` or `--use_tab_id`, syncs one tab with the Markdown file
+  `--input_file`
+- With `--tabname _ALL_`, `--input_file` is the prefix of the files
+  `<input_file without .md>.<ID>.<tab_name>.md`, matched to the tabs by name
+- Prints the status of each tab and the last modification times (Google stores
+  only the time of the whole document)
+- For each tab that is different, decides the content of the local file:
+  - `--accept ours` keeps the local file
+  - `--accept theirs` overwrites the local file with the tab and never writes the
+    Google Doc
+  - Without `--accept`, runs `vimdiff` with the downloaded tab read-only
+- After confirmation, replaces the tab with the local file using `to_gdoc.py`
+  - Only if the local file is different from the tab, since this removes the
+    images and the comment anchors of the tab
+  - Never uploads an empty or missing local file
+  - Deletes a tab only with `--delete_other_tabs`
+- `--no_confirm` uploads without asking. With `compare` it requires `--accept`
+- `--dry_run` only reports the differences
+- Does not write if the Google Doc changed after the download
+- Requires the Google Docs API to be enabled
 
 ### Examples
 
@@ -378,25 +429,6 @@ and Drive-URL-to-local-path conversion.
       --tabname _ALL_
   ```
 
-- Overwrite the local file with the tabs of the Google Doc and upload them:
-  ```bash
-  > sync_gdoc.py \
-      --input_file document.md \
-      --url "https://docs.google.com/document/d/ABC123/edit" \
-      --tabname _ALL_ \
-      --accept theirs
-  ```
-
-- Upload the local file without any question:
-  ```bash
-  > sync_gdoc.py \
-      --input_file document.md \
-      --url "https://docs.google.com/document/d/ABC123/edit" \
-      --tabname _ALL_ \
-      --accept ours \
-      --no_confirm
-  ```
-
 - Only report the differences with the tab in the URL:
   ```bash
   > sync_gdoc.py \
@@ -404,6 +436,132 @@ and Drive-URL-to-local-path conversion.
       --url "https://docs.google.com/document/d/ABC123/edit?tab=t.abc123" \
       --use_tab_id \
       --dry_run
+  ```
+
+- Merge the changes without uploading them:
+  ```bash
+  > sync_gdoc.py \
+      --input_file document.md \
+      --url "https://docs.google.com/document/d/ABC123/edit" \
+      --tabname _ALL_ \
+      --action download \
+      --action compare
+  ```
+
+## `sync_gsheet.py`
+
+### What It Does
+
+- Runs three phases, selected with `--action` (can be repeated; default: all)
+  - `download`: downloads all the tabs
+  - `compare`: decides the content of the local files
+  - `upload`: uploads the local files to the tabs
+- `compare` and `upload` without `download` use the tabs of the last download
+- Downloads all the tabs with `from_gsheet.py` to `tmp.sync_gsheet.<name>/`, in
+  the dir of the local files
+- With `--tabname <name>` or `--use_gid`, syncs one tab with the CSV file
+  `--input_file`
+- With `--tabname _ALL_`, `--input_file` is the prefix of the files
+  `<input_file without .csv>.<ID>.<tab_name>.csv`, matched to the tabs by name
+- Prints the status of each tab and the last modification times
+- For each tab that is different, decides the content of the local file:
+  - `--accept ours` keeps the local file
+  - `--accept theirs` overwrites the local file with the tab and never writes the
+    Google Sheet
+  - Without `--accept`, runs `vimdiff` with the downloaded tab read-only
+- After confirmation, replaces the tab with the local file using `to_gsheet.py`
+  - Only if the local file is different from the tab, since this removes the
+    formulas of the tab
+  - Never uploads an empty or missing local file
+  - Deletes a tab only with `--delete_other_tabs`
+- `--no_confirm` uploads without asking. With `compare` it requires `--accept`
+- `--dry_run` only reports the differences
+- Does not write if the Google Sheet changed after the download
+
+### Examples
+
+- Sync a file with a tab:
+  ```bash
+  > sync_gsheet.py \
+      --input_file data.csv \
+      --url "https://docs.google.com/spreadsheets/d/ABC123/edit" \
+      --tabname "My Tab"
+  ```
+
+- Sync all the tabs:
+  ```bash
+  > sync_gsheet.py \
+      --input_file data.csv \
+      --url "https://docs.google.com/spreadsheets/d/ABC123/edit" \
+      --tabname _ALL_
+  ```
+
+- Only report the differences:
+  ```bash
+  > sync_gsheet.py \
+      --input_file data.csv \
+      --url "https://docs.google.com/spreadsheets/d/ABC123/edit" \
+      --tabname _ALL_ \
+      --dry_run
+  ```
+
+- Merge the changes without uploading them:
+  ```bash
+  > sync_gsheet.py \
+      --input_file data.csv \
+      --url "https://docs.google.com/spreadsheets/d/ABC123/edit" \
+      --tabname _ALL_ \
+      --action download \
+      --action compare
+  ```
+
+## Rename and Delete Tabs
+
+- The options of `to_gdoc.py`, `to_gsheet.py`, `sync_gdoc.py` and
+  `sync_gsheet.py`, which need `--url`
+- `--rename_tabs_file <file>`: rename tabs, keeping their links
+  - The file has a line `"old tab","new tab name"` for each tab
+  - The tabs are renamed before anything is written
+  - A rename already applied is skipped, so the command can be run again
+- `--delete_other_tabs`: delete the tabs that are not written and order the other
+  ones as the local files
+  - The tabs with the same name of a file are overwritten and keep their links
+  - The links to the deleted tabs stop working, and so do the formulas of a
+    Google Sheet using them
+  - The deleted content is only in the version history of the document
+- With `to_gdoc.py` and `to_gsheet.py`
+  - Without an input, only rename the tabs
+  - `--delete_other_tabs` needs many tabs to write, e.g., `--tabname _ALL_`, and
+    does not ask for confirmation
+- With `sync_gdoc.py` and `sync_gsheet.py`
+  - Both options need `--tabname _ALL_`
+  - The local files with the old names are renamed too
+  - With `--action`, `--rename_tabs_file` needs the `download` phase if
+    `compare` or `upload` run
+  - `--delete_other_tabs` asks before deleting each tab, unless `--no_confirm`
+- Google Docs limitation: the API can't rename or move the tabs of a Doc whose
+  first default tab `t.0` was deleted (HTTP 500)
+  - The scripts fail before renaming and skip the reordering
+  - Rename and move these tabs in the web UI
+  - Deleting that tab with `--delete_other_tabs` causes this for the Doc
+
+### Examples
+
+- Only rename tabs:
+  ```bash
+  > to_gdoc.py \
+      --url "https://docs.google.com/document/d/ABC123/edit" \
+      --rename_tabs_file renames.csv
+  ```
+
+- Make the tabs of a Doc match the local files, renaming some of them:
+  ```bash
+  > sync_gdoc.py \
+      --input_file document.md \
+      --url "https://docs.google.com/document/d/ABC123/edit" \
+      --tabname _ALL_ \
+      --rename_tabs_file renames.csv \
+      --delete_other_tabs
   ```
 
 ## `create_google_drive_map.py`
@@ -458,10 +616,9 @@ and Drive-URL-to-local-path conversion.
 ### What It Does
 
 - Converts a Google Drive URL (Doc, Sheet, file, or folder) to its local
-  CloudStorage path under one of three configured accounts (`causify`,
-  `gmail`, `umd`)
+  CloudStorage path under one of two configured accounts (`gmail`, `umd`)
 - Auto-detects the account by searching each account's local folder tree when
-  `--account` is not given
+  `--account` is not given, and falls back to `gmail`
 - Also accepts a bare `--file_name` to search for instead of a URL
 
 ### Examples
@@ -482,7 +639,7 @@ and Drive-URL-to-local-path conversion.
   ```bash
   > to_local_dir.py \
       --url "https://docs.google.com/document/d/1DK-ZWp4EhY-EpdfH66SOsdZcWkM1VE9o/edit" \
-      --account causify
+      --account umd
   ```
 
 - Look up a local path by file name instead of URL:

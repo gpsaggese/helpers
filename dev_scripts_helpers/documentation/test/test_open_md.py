@@ -26,8 +26,8 @@ class Test_convert_ssh_to_https(hunitest.TestCase):
         Test converting SSH URL to HTTPS.
         """
         # Prepare inputs.
-        ssh_url = "git@github.com:causify-ai/helpers.git"
-        expected = "https://github.com/causify-ai/helpers"
+        ssh_url = "git@github.com:gpsaggese/helpers.git"
+        expected = "https://github.com/gpsaggese/helpers"
         # Run test.
         actual = dshdopmd._convert_ssh_to_https(ssh_url)
         # Check outputs.
@@ -38,8 +38,8 @@ class Test_convert_ssh_to_https(hunitest.TestCase):
         Test converting SSH URL without .git suffix.
         """
         # Prepare inputs.
-        ssh_url = "git@github.com:causify-ai/helpers"
-        expected = "https://github.com/causify-ai/helpers"
+        ssh_url = "git@github.com:gpsaggese/helpers"
+        expected = "https://github.com/gpsaggese/helpers"
         # Run test.
         actual = dshdopmd._convert_ssh_to_https(ssh_url)
         # Check outputs.
@@ -50,8 +50,8 @@ class Test_convert_ssh_to_https(hunitest.TestCase):
         Test that HTTPS URLs are passed through.
         """
         # Prepare inputs.
-        https_url = "https://github.com/causify-ai/helpers.git"
-        expected = "https://github.com/causify-ai/helpers"
+        https_url = "https://github.com/gpsaggese/helpers.git"
+        expected = "https://github.com/gpsaggese/helpers"
         # Run test.
         actual = dshdopmd._convert_ssh_to_https(https_url)
         # Check outputs.
@@ -62,8 +62,8 @@ class Test_convert_ssh_to_https(hunitest.TestCase):
         Test HTTPS URL without .git suffix.
         """
         # Prepare inputs.
-        https_url = "https://github.com/causify-ai/helpers"
-        expected = "https://github.com/causify-ai/helpers"
+        https_url = "https://github.com/gpsaggese/helpers"
+        expected = "https://github.com/gpsaggese/helpers"
         # Run test.
         actual = dshdopmd._convert_ssh_to_https(https_url)
         # Check outputs.
@@ -252,12 +252,12 @@ class Test_get_stem(hunitest.TestCase):
 
     def test1(self) -> None:
         """
-        Test only the last extension is dropped from the basename.
+        Test the dirs are joined by `.` and only the last extension is dropped.
         """
         # Prepare inputs.
         input_file = "docs/design.architecture.md"
         # Prepare outputs.
-        expected = "design.architecture"
+        expected = "docs.design.architecture"
         # Run test.
         actual = dshdopmd._get_stem(input_file)
         # Check outputs.
@@ -273,6 +273,44 @@ class Test_get_stem(hunitest.TestCase):
         expected = "readme"
         # Run test.
         actual = dshdopmd._get_stem(input_file)
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test3(self) -> None:
+        """
+        Test an absolute path under the current dir is made relative.
+        """
+        # Prepare inputs.
+        scratch_dir = self.get_scratch_space()
+        input_file = os.path.join(scratch_dir, "research", "ideas", "README.md")
+        # Prepare outputs.
+        expected = "research.ideas.README"
+        # Run test.
+        cwd = os.getcwd()
+        os.chdir(scratch_dir)
+        try:
+            actual = dshdopmd._get_stem(input_file)
+        finally:
+            os.chdir(cwd)
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test4(self) -> None:
+        """
+        Test a file outside the current dir uses its absolute path.
+        """
+        # Prepare inputs.
+        scratch_dir = self.get_scratch_space()
+        input_file = "/tmp_open_md/dir/a.md"
+        # Prepare outputs.
+        expected = "tmp_open_md.dir.a"
+        # Run test.
+        cwd = os.getcwd()
+        os.chdir(scratch_dir)
+        try:
+            actual = dshdopmd._get_stem(input_file)
+        finally:
+            os.chdir(cwd)
         # Check outputs.
         self.assertEqual(actual, expected)
 
@@ -353,13 +391,13 @@ class Test_open_on_github(hunitest.TestCase):
             hio.to_file(file_path, "# Doc")
             # Prepare outputs.
             expected_url = (
-                "https://github.com/causify-ai/helpers/blob/main/docs/readme.md"
+                "https://github.com/gpsaggese/helpers/blob/main/docs/readme.md"
             )
             # Run test.
             with (
                 mock.patch(
                     "helpers.hsystem.system_to_one_line",
-                    return_value=(0, "git@github.com:causify-ai/helpers.git"),
+                    return_value=(0, "git@github.com:gpsaggese/helpers.git"),
                 ),
                 mock.patch("helpers.hgit.get_branch_name", return_value="main"),
                 mock.patch.object(dshdopmd, "_open_file") as mock_open_file,
@@ -543,17 +581,19 @@ class Test_render_with_pandoc(hunitest.TestCase):
 
     def test4(self) -> None:
         """
-        Test the output file is named after the input basename, dropping only
-        the last extension.
+        Test the output file is named after the input path, dropping only the
+        last extension.
         """
         # Prepare inputs.
         scratch_dir = self.get_scratch_space()
         input_dir = os.path.join(scratch_dir, "docs")
         input_file = os.path.join(input_dir, "design.architecture.md")
         hio.to_file(input_file, "# Title")
-        output_file = os.path.join(scratch_dir, "tmp.design.architecture.html")
+        output_file = os.path.join(
+            scratch_dir, "tmp.docs.design.architecture.html"
+        )
         backend = "global"
-        expected = "tmp.design.architecture.html"
+        expected = "tmp.docs.design.architecture.html"
         cwd = os.getcwd()
         os.chdir(scratch_dir)
         try:
@@ -901,25 +941,39 @@ class Test_get_files_to_render(hunitest.TestCase):
 
     def test4(self) -> None:
         """
-        Test files with the same basename are rejected, since their outputs
-        would overwrite each other.
+        Test files with the same basename in different dirs are accepted, since
+        their outputs are named after the path.
         """
         # Prepare inputs.
         files = self._create_files(["dir1/a.md", "dir2/a.md"])
         files_str = " ".join(files)
         args = dshdopmd._parse().parse_args(["--files", files_str])
-        # Run test and check output.
-        with self.assertRaises(AssertionError) as cm:
-            dshdopmd._get_files_to_render(args)
-        self.assertIn("distinct basenames", str(cm.exception))
+        # Run test.
+        actual = dshdopmd._get_files_to_render(args)
+        # Check outputs.
+        self.assertEqual(actual, files)
 
     def test5(self) -> None:
         """
-        Test files with the same basename are accepted in `github` mode, since
-        no output file is written.
+        Test files mapping to the same output name are rejected, since their
+        outputs would overwrite each other.
         """
         # Prepare inputs.
-        files = self._create_files(["dir1/a.md", "dir2/a.md"])
+        files = self._create_files(["a.b/c.md", "a/b.c.md"])
+        files_str = " ".join(files)
+        args = dshdopmd._parse().parse_args(["--files", files_str])
+        # Run test and check output.
+        with self.assertRaises(AssertionError) as cm:
+            dshdopmd._get_files_to_render(args)
+        self.assertIn("distinct output names", str(cm.exception))
+
+    def test6(self) -> None:
+        """
+        Test files mapping to the same output name are accepted in `github`
+        mode, since no output file is written.
+        """
+        # Prepare inputs.
+        files = self._create_files(["a.b/c.md", "a/b.c.md"])
         files_str = " ".join(files)
         args = dshdopmd._parse().parse_args(
             ["--files", files_str, "--mode", "github"]
@@ -929,7 +983,7 @@ class Test_get_files_to_render(hunitest.TestCase):
         # Check outputs.
         self.assertEqual(actual, files)
 
-    def test6(self) -> None:
+    def test7(self) -> None:
         """
         Test that nothing selected is rejected instead of defaulting to the
         files modified in the branch.
@@ -1573,22 +1627,28 @@ class Test_encode_links(hunitest.TestCase):
 
     def test4(self) -> None:
         """
-        Test images, other URLs, relative links, and fenced code are not changed.
+        Test images, URLs, anchors, placeholders, and code are not changed.
         """
         text = """
-        ![fig](/docs/fig.png)
-        [web](https://example.com/a) [proto](//example.com/a) [rel](prd.md)
+        ![fig](/docs/fig.png) ![rel](figs/fig.png)
+        [web](https://example.com/a) [proto](//example.com/a)
+        [mail](mailto:a@b.com) [file](file:///docs/prd.md)
+        [sec](#goal) [link](<URL>)
+        Write `[text](URL)` or ``[`a.md`](a.md)``.
         ```bash
-        > open [prd](/docs/prd.md)
+        > open [prd](/docs/prd.md) [rel](prd.md)
         ```
         [prd](/docs/prd.md)
         """
         text = hprint.dedent(text)
         expected = """
-        ![fig](/docs/fig.png)
-        [web](https://example.com/a) [proto](//example.com/a) [rel](prd.md)
+        ![fig](/docs/fig.png) ![rel](figs/fig.png)
+        [web](https://example.com/a) [proto](//example.com/a)
+        [mail](mailto:a@b.com) [file](file:///docs/prd.md)
+        [sec](#goal) [link](<URL>)
+        Write `[text](URL)` or ``[`a.md`](a.md)``.
         ```bash
-        > open [prd](/docs/prd.md)
+        > open [prd](/docs/prd.md) [rel](prd.md)
         ```
         [prd](file://$ROOT/docs/prd.md)
         """
@@ -1682,6 +1742,86 @@ class Test_encode_links(hunitest.TestCase):
         self.assertEqual(
             hio.from_file(input_file), "# Title\n[web](https://example.com)"
         )
+
+    def test6(self) -> None:
+        """
+        Test relative links are resolved from the dir of the input file, and
+        not from the dir of the rendered page.
+        """
+        text = (
+            "[`README.md`](README.md#goal) "
+            "[how](../class_scripts/how_to.md) [figs](./figs/)"
+        )
+        expected = (
+            "[`README.md`](file://$ROOT/docs/README.md#goal) "
+            "[how](file://$ROOT/class_scripts/how_to.md) "
+            "[figs](file://$ROOT/docs/figs/)"
+        )
+        self.helper(text, "local", expected)
+
+    def test7(self) -> None:
+        """
+        Test `branch` encodes relative links as GitHub URLs.
+        """
+        text = "[prd](prd.md#goal) [figs](figs) [root](..)"
+        expected = (
+            "[prd](https://github.com/org/repo/blob/my_branch/docs/prd.md#goal) "
+            "[figs](https://github.com/org/repo/tree/my_branch/docs/figs) "
+            "[root](https://github.com/org/repo/tree/my_branch/)"
+        )
+        self.helper(text, "branch", expected)
+
+    def test8a(self) -> None:
+        """
+        Test `local` does not encode twice a percent-encoded path.
+        """
+        text = "[a](My%20File.md) [b](/docs/My%20File.md)"
+        expected = (
+            "[a](file://$ROOT/docs/My%20File.md) "
+            "[b](file://$ROOT/docs/My%20File.md)"
+        )
+        self.helper(text, "local", expected)
+
+    def test8b(self) -> None:
+        """
+        Test `master` keeps a path with spaces percent-encoded.
+        """
+        text = "[a](My%20File.md)"
+        expected = (
+            "[a](https://github.com/org/repo/blob/master/docs/My%20File.md)"
+        )
+        self.helper(text, "master", expected)
+
+    def test9(self) -> None:
+        """
+        Test the links of a file opened through a symlink into a submodule are
+        resolved from the real location of the file.
+        """
+        # Prepare inputs.
+        repo_root = os.path.join(self.get_scratch_space(), "repo")
+        sub_root = os.path.join(repo_root, "sub")
+        os.makedirs(os.path.join(repo_root, ".git"))
+        os.makedirs(os.path.join(sub_root, ".claude", "skills"))
+        hio.to_file(
+            os.path.join(sub_root, ".git"), "gitdir: ../.git/modules/sub"
+        )
+        os.symlink(
+            os.path.join("sub", ".claude"), os.path.join(repo_root, ".claude")
+        )
+        text = "[rel](../../a.py) [root](/a.py)"
+        input_file = os.path.join(repo_root, ".claude", "skills", "r.md")
+        hio.to_file(input_file, text)
+        processed_file = os.path.join(repo_root, "tmp.r.md")
+        hio.to_file(processed_file, text)
+        link_type = "local"
+        # Prepare outputs.
+        url = "file://" + os.path.join(sub_root, "a.py")
+        expected = f"[rel]({url}) [root]({url})"
+        # Run test.
+        dshdopmd._encode_links(processed_file, input_file, link_type)
+        # Check outputs.
+        actual = hio.from_file(processed_file)
+        self.assert_equal(actual, expected)
 
 
 # #############################################################################

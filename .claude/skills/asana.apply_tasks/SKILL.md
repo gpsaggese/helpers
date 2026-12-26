@@ -6,8 +6,8 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 
 # Goal
 
-- Apply a plan of Asana changes, e.g., `asana.create_tasks.<INPUT_REF>.md`, one task
-  at a time
+- Apply a plan of Asana changes, one task at a time
+  - E.g., `asana.update_from_email.<INPUT_REF>.md` or `asana.lint.<INPUT_REF>.md`
 - For each task:
   - Print the changes
   - Ask the user to confirm
@@ -18,17 +18,15 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only a
-  Plan with `--only_plan`"
-- Write the plan to `asana.apply_tasks.<INPUT_REF>.md`, then stop without executing
-  the skill
-  - Include the preview of every task, as in `## Preview the Task`
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
+- Include the preview of every task, as in `## Preview the Task`
 
 # No Confirm (`--no_confirm`)
 
 - With `--no_confirm`:
   - Apply all the tasks
-  - Follow `.claude/skills/plan.rules.md` section
+  - Follow `.claude/skills/skill_runtime.rules.md` section
     "Skip Confirmations with `--no_confirm`"
   - The flag is the approval of the plan as written, for
     `.claude/skills/asana.rules.md`
@@ -48,19 +46,21 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
   - A comment needs the link of a task that does not exist
 - Apply the other writes of the same task
 - If a due date is in the past:
-  - Use today
-  - Note the change
+  - Write it as in the plan, and do not use today: see
+    `.claude/skills/asana.rules.md` `## Late Tasks`
+  - Note that the task is late
 - If the task is completed:
   - Apply the writes
   - Note that it is completed
 
 # Execution Notes
 
-- In every run, follow `.claude/skills/plan.rules.md` section "Keep the Plan
-  Updated"
+- In every run, follow `.claude/skills/skill_runtime.rules.md` section "Keep the
+  Plan Updated"
 - Right after each task, add these notes under each of its items in `<PLAN_FILE>`:
   ```markdown
-  - [x] [<TASK_NAME>](<TASK_URL>)
+  - [x] <TASK_NAME>
+    - <TASK_URL>
     - **Executed**: <YYYY-MM-DD>, <WRITES>, <SUBTASK_LINKS>
     - **Decision**: <NON_OBVIOUS_CHOICE>, since <REASON>
     - **Not executed**: <WRITE>, since <REASON>
@@ -105,23 +105,30 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
   - Print the open points of `Needs Decision`
   - If a task depends on an open point, ask the user to resolve it before the
     confirmation of that task
+- An item with `**Depends on**: #<N>` needs the items that it lists
+  - Apply it only after they are applied
+  - If one is deleted, skipped, or failed, do not apply the item, and add the note
+    `Not executed`
 
 ## Verify the Access
 
 - Load the Asana tools with `ToolSearch` if their schemas are not available
 - For each project of the plan, take `<PROJECT_GID>` from its `Asana board` link
 - Call `get_project` with the sections, before any other call on the project
-  - Read the section GIDs and the option GIDs of the `Status` field
+  - Read the section GIDs and the option GIDs of the `LeadStatus` and `Status`
+    fields
   - If the call fails, report the error and skip the project
 
 ## List the Tasks
 
 - Group the items by Asana task:
   - A new task includes its sub-tasks and comments
-  - An existing task includes all the items that link to it, from every section
+  - An existing task includes all the items whose URL is the one of the task, from
+    every section
 - Order the tasks:
   - New tasks first, in plan order, since later comments can link to them
   - Then existing tasks, in order of first appearance
+  - A task comes after the tasks that its items depend on
 - Print one numbered line per task: `<N>. CREATE|UPDATE <TASK_NAME>`
 
 ## Process Each Task
@@ -144,10 +151,10 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 - For a task that tracks an email contact, search for new emails, as in
   `.claude/skills/asana.rules.md` `## Search for a Contact`
   - Show a new email that changes the plan
-- If a due date is in the past, show it and propose today
+- If a due date is in the past, show it, and keep it: the task is late
 - Find the GIDs of:
   - The section
-  - The `Status` option
+  - The `LeadStatus` or `Status` option
   - The assignee
 - If a name matches no user, or two or more users, ask the user
 
@@ -161,7 +168,7 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
   [<N>/<TOTAL>] CREATE: <TASK_NAME>
     Project: <PROJECT_NAME>
     Section: <SECTION>
-    Status: <STATUS>
+    <LeadStatus or Status>: <OPTION>
     Due: <YYYY-MM-DD>
     Assignee: <NAME>
     Notes:
@@ -192,9 +199,8 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 
 ### Ask for Confirmation
 
-- Do not use `AskUserQuestion`, for this or any other question of the skill
-- In every question with options, print one numbered option per line
-  - Accept the number or the name of an option as the reply
+- For this and any other question of the skill, follow
+  `.claude/skills/asana.rules.md` `# Questions to the User`
 - Print the preview of the current task as a normal message, in a `text` block
   - Put in the block only what needs to be done from the plan
   - Do not repeat or summarize the block outside it
@@ -222,13 +228,15 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 ### Apply the Changes
 
 - Mark the items of the task `[.]` in `<PLAN_FILE>`
-- Write only what the preview shows, in this order:
-  - Create the task with `create_tasks`
-  - Create its sub-tasks with `create_tasks` and `parent`, in plan order
-  - Add the email comments, oldest first
-  - Set the fields of the task and of its parent task with `update_tasks`
-  - Add the other comments, with the `TODO:` comment last
+- Write only what the preview shows, in the order of
+  `.claude/skills/asana.rules.md` `## Apply Order`
+  - Create a task and its sub-tasks with `create_tasks` and `parent`
+  - Set the fields with `update_tasks`
+  - `update_tasks` replaces the notes: for a `notes add` line, read the current
+    notes with `get_task`, and write them with the new lines at the end
 - Add the comments one at a time, to keep the order
+- Copy an email from the `message` ID and the mailbox of its `**Email**` line, with
+  `get_message` and `acting_email=<MAILBOX>`
 - A sub-task takes the assignee of its parent, unless the plan names another person
 - Asana plain text does not render markdown links: write `[<TEXT>](<URL>)` as
   `<TEXT>: <URL>`
@@ -244,7 +252,7 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
   ```
 - In `<PLAN_FILE>`:
   - Mark each item and add its notes, as in `# Execution Notes`
-  - Turn the name of a new task into a link to the task
+  - Add the URL of a new task as the first nested bullet of its item
 - Move to the next task
 
 ## Handle Errors
@@ -264,6 +272,8 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
   - The tasks that were skipped or not applied, with the reason
   - The actions to do by hand
   - The open points of `Needs Decision`
+- If the user asks for the ack email of a created task, follow
+  `.claude/skills/asana.rules.md` `## Ack Email to the Team`
 
 # Constraints
 
@@ -298,10 +308,6 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 
 # Verification
 
-- [ ] `--only_plan` (check only this item): the plan is in
-      `asana.apply_tasks.<INPUT_REF>.md` in the current dir, has the line
-      `Generated by .claude/skills/asana.apply_tasks/SKILL.md`, and nothing was
-      executed
 - [ ] Each task had its own preview before its first Asana write, and its own
       approval unless `--no_confirm` is set or the user replied `apply all remaining`
 - [ ] After `apply all remaining`: no question was asked, and every remaining item

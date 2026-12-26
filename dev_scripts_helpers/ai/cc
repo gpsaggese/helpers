@@ -100,7 +100,7 @@ if [ "$VERBOSE" = true ]; then
 fi
 
 # Rename tmux pane to CC if inside tmux, and restore on exit.
-OLD_PANE_TITLE=$(tmux_rename_on_entry "*CC*" || true)
+#OLD_PANE_TITLE=$(tmux_rename_on_entry "*CC*" || true)
 
 # Configure environment based on model choice.
 # Empty MODEL = use Anthropic directly (clear OpenRouter env vars).
@@ -121,6 +121,16 @@ else
     export ANTHROPIC_DEFAULT_SONNET_MODEL=anthropic/claude-sonnet-4.6
 fi
 export CC_MODEL=$MODEL
+
+# Report the session state to `agent-status` (read by `agent-switcher`), if
+# installed.
+# Fall back to the `cargo install` location, since the repo `setenv` can drop
+# `~/.cargo/bin` from `PATH`.
+AGENT_STATUS_BIN=$(command -v agent-status || echo "$HOME/.cargo/bin/agent-status")
+AGENT_STATUS_ARGS=()
+if [ -x "$AGENT_STATUS_BIN" ]; then
+    AGENT_STATUS_ARGS=(--settings "$("$AGENT_STATUS_BIN" agent-extension --agent claude-code)")
+fi
 
 with_timeout() {
     local secs=$1
@@ -155,6 +165,7 @@ elif [ -n "$PROMPT" ]; then
         --output-format=stream-json \
         --include-partial-messages \
         -p "$PROMPT" \
+        "${AGENT_STATUS_ARGS[@]}" \
         "${CLAUDE_ARGS[@]}" 2>&1 | tee "$LOG_FILE"
     # Print cost from the last stream-json event (session summary).
     if [ -f "$LOG_FILE" ] && [ -s "$LOG_FILE" ]; then
@@ -162,8 +173,10 @@ elif [ -n "$PROMPT" ]; then
     fi
 else
     # Interactive mode.
-    claude --dangerously-skip-permissions "${CLAUDE_ARGS[@]}"
+    claude --dangerously-skip-permissions \
+        "${AGENT_STATUS_ARGS[@]}" \
+        "${CLAUDE_ARGS[@]}"
 fi
 
 # Restore the TMUX.
-tmux_restore_on_exit "$OLD_PANE_TITLE"
+#tmux_restore_on_exit "$OLD_PANE_TITLE"

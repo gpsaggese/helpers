@@ -259,22 +259,6 @@ print_env_signature() {
 # #############################################################################
 
 
-print_pip_package_ver() {
-    # """
-    # Print the version of key Python and Docker tools (invoke, poetry,
-    # docker-compose, docker).
-    # """
-    INVOKE_VER=$(invoke --version)
-    echo "# invoke=${INVOKE_VER}"
-    POETRY_VER=$(poetry --version)
-    echo "# poetry=${POETRY_VER}"
-    DOCKER_COMPOSE_VER=$(docker-compose --version)
-    echo "# docker-compose=${DOCKER_COMPOSE_VER}"
-    DOCKER_VER=$(docker --version)
-    echo "# docker=${DOCKER_VER}"
-}
-
-
 activate_venv() {
     # """
     # Activate the Python virtual environment for the client.
@@ -295,7 +279,6 @@ activate_venv() {
     #
     venv_dir="$src_dir/venv/client_venv.${venv_tag}"
     echo "venv_dir=$venv_dir"
-    dassert_dir_exists $venv_dir
     if [[ ! -d $venv_dir ]]; then
         echo -e "${WARNING}: Can't find venv_dir='$venv_dir': checking the container one"
         # The venv in the container is in a different spot. Check that.
@@ -314,24 +297,24 @@ activate_venv() {
 }
 
 
-set_csfy_env_vars() {
+set_helpers_env_vars() {
     # """
     # Set environment variables identifying the current host (name, OS, user,
     # OS version).
     # """
-    echo "# set_csfy_env_vars()"
+    echo "# set_helpers_env_vars()"
     #
-    export CSFY_HOST_NAME=$(hostname)
-    echo "CSFY_HOST_NAME=$CSFY_HOST_NAME"
+    export HELPERS_HOST_NAME=$(hostname)
+    echo "HELPERS_HOST_NAME=$HELPERS_HOST_NAME"
     #
-    export CSFY_HOST_OS_NAME=$(uname)
-    echo "CSFY_HOST_OS_NAME=$CSFY_HOST_OS_NAME"
+    export HELPERS_HOST_OS_NAME=$(uname)
+    echo "HELPERS_HOST_OS_NAME=$HELPERS_HOST_OS_NAME"
     #
-    export CSFY_HOST_USER_NAME=$(whoami)
-    echo "CSFY_HOST_USER_NAME=$CSFY_HOST_USER_NAME"
+    export HELPERS_HOST_USER_NAME=$(whoami)
+    echo "HELPERS_HOST_USER_NAME=$HELPERS_HOST_USER_NAME"
     #
-    export CSFY_HOST_OS_VERSION=$(uname -r)
-    echo "CSFY_HOST_OS_VERSION=$CSFY_HOST_OS_VERSION"
+    export HELPERS_HOST_OS_VERSION=$(uname -r)
+    echo "HELPERS_HOST_OS_VERSION=$HELPERS_HOST_OS_VERSION"
 }
 
 
@@ -354,9 +337,9 @@ set_path() {
     if [[ -n "$GIT_ROOT_DIR" ]]; then
         # `GIT_ROOT_DIR` is available outside the container.
         GIT_ROOT=$GIT_ROOT_DIR
-    elif [[ -n "$CSFY_GIT_ROOT_PATH" ]]; then
-        # `CSFY_GIT_ROOT_PATH` is available inside the container.
-        GIT_ROOT=$CSFY_GIT_ROOT_PATH
+    elif [[ -n "$HELPERS_GIT_ROOT_PATH" ]]; then
+        # `HELPERS_GIT_ROOT_PATH` is available inside the container.
+        GIT_ROOT=$HELPERS_GIT_ROOT_PATH
     fi
     export PATH=$(pwd):$PATH
     dtrace "GIT_ROOT=$GIT_ROOT"
@@ -370,8 +353,13 @@ set_path() {
     echo "DEV_SCRIPT_HELPER_DIR=$DEV_SCRIPT_HELPER_DIR"
     dassert_dir_exists $DEV_SCRIPT_HELPER_DIR
     dtrace "DEV_SCRIPT_HELPER_DIR=$DEV_SCRIPT_HELPER_DIR"
-    # Add to the PATH all the first level directory under `dev_scripts`.
-    export PATH_TMP="$(find $DEV_SCRIPT_HELPER_DIR -maxdepth 2 -type d -not -path "$(pwd)" | tr '\n' ':' | sed 's/:$//')"
+    # Add to the PATH the dirs of `dev_scripts_helpers` (depth 2) that hold an
+    # executable file, pruning the dirs of tests, caches, and old scripts.
+    export PATH_TMP="$(find $DEV_SCRIPT_HELPER_DIR -maxdepth 2 \
+        \( -name __pycache__ -o -name test -o -name outcomes -o -name old \
+        -o -name OLD \) -prune -o -type d -not -path "$(pwd)" \
+        -exec sh -c 'find "$1" -maxdepth 1 -type f -perm -u+x | grep -q .' _ {} \; \
+        -print | tr '\n' ':' | sed 's/:$//')"
     dtrace "PATH_TMP=$PATH_TMP"
     export PATH=$PATH_TMP:$PATH
     #
@@ -435,59 +423,17 @@ set_pythonpath() {
 }
 
 
-is_dev_csfy() {
-    # """
-    # Check if the current host is one of the development servers.
-    #
-    # Matches against known host names (dev1, dev2, dev3) both from `uname -n`
-    # and the `CSFY_HOST_NAME` environment variable.
-    #
-    # :return: 0 (true) if on a dev server, 1 (false) otherwise
-    # """
-    # Check if we are running on the dev servers.
-    # Get the host name.
-    host_name=$(uname -n)
-    host_names=("dev1" "dev2" "dev3")
-    # Get the host name from the environment variable.
-    csfy_host_name="${CSFY_HOST_NAME:-}"
-    echo "host_name=$host_name csfy_host_name=$csfy_host_name"
-    if [[ " ${host_names[@]} " =~ " $host_name " ]] || [[ " ${host_names[@]} " =~ " $csfy_host_name " ]]; then
-        # Returns true, running the setup from dev servers.
-        return 0
-    else
-        # Running the setup from local machine.
-        return 1
-    fi
-}
-
-
 configure_specific_project() {
     # """
-    # Configure environment variables specific to the project (AWS, ECR, etc.).
+    # Configure environment variables specific to the project.
     #
-    # Sets AWS profile, ECR base path (private vs public depending on host),
-    # S3 bucket, dev server IPs, and Alembic config path.
+    # The project sets no company value: the AWS env vars and profiles come
+    # from the user's environment and `~/.aws`.
     # """
     echo "# configure_specific_project()"
-    # AWS profiles which are propagated to Docker.
-    export CSFY_AWS_PROFILE="ck"
-
-    # These variables are propagated to Docker.
-    if is_dev_csfy; then
-        # Private ECR registry base path.
-        export CSFY_ECR_BASE_PATH="623860924167.dkr.ecr.eu-north-1.amazonaws.com"
-    else
-        # Public dockerhub registry base path.
-        export CSFY_ECR_BASE_PATH="causify"
-    fi
-
-    export CSFY_AWS_S3_BUCKET="cryptokaizen-data"
-
-    export DEV1="172.30.2.136"
-    export DEV2="172.30.2.128"
 
     # Print some specific env vars.
-    printenv | egrep "AM_|CK_|AWS_|CSFY_" | sort
+    printenv | egrep "HELPERS_|AWS_" | sort
 
     # Set up custom path to the alembic.ini file.
     # See https://alembic.sqlalchemy.org/en/latest/tutorial.html#editing-the-ini-file
@@ -517,24 +463,27 @@ set_up_docker_in_docker() {
     # """
     # Configure and start Docker inside a Docker container (dind).
     #
-    # Creates the /etc/docker directory, writes the VFS storage-driver config,
-    # starts the Docker Engine, waits for docker.sock, and sets permissions.
+    # Creates the /etc/docker directory, writes the engine config, starts the
+    # Docker Engine, waits until it answers, and sets the socket permissions.
+    #
+    # :return: 1 if the engine does not start
     # """
     echo "# set_up_docker_in_docker()"
     if [[ ! -d /etc/docker ]]; then
         sudo mkdir /etc/docker
     fi;
-    # This is needed to run the database in dind mode (see CmTask309).
-    # TODO(gp): For some reason appending to file directly `>>` doesn't work.
-    sudo echo '{ "storage-driver": "vfs" }' | sudo tee -a /etc/docker/daemon.json
+    # Overwrite the config, so that a second start does not append a second JSON
+    # object. The engine uses its default storage driver (`overlay2`) on the
+    # volume that the compose file mounts on `/var/lib/docker`.
+    echo '{}' | sudo tee /etc/docker/daemon.json
     # Start Docker Engine.
     # TODO(Vlad): Fix ulimit error: https://github.com/docker/cli/issues/4807.
     # Need to remove after the issue is fixed.
     sudo sed -i 's/ulimit -Hn/# ulimit -Hn/g' /etc/init.d/docker
     sudo /etc/init.d/docker start
-    sudo /etc/init.d/docker status
-    # Wait for Docker Engine to be started, otherwise `docker.sock` file is
-    # not created so fast. This is needed to change `docker.sock` permissions.
+    # Wait for Docker Engine to answer: `docker.sock` is not created right
+    # away, and the engine can fail after creating it (e.g., without
+    # `--privileged`).
     DOCKER_SOCK_FILE=/var/run/docker.sock
     COUNTER=0
     # Set sleep interval.
@@ -542,25 +491,28 @@ set_up_docker_in_docker() {
     # Which is 10 seconds, i.e. `100 = 10 seconds (limit) / 0.1 seconds (sleep)`.
     COUNTER_LIMIT=100
     while true; do
-        if [ -e "$DOCKER_SOCK_FILE" ]; then
-            # Change permissions for Docker socket. See more on S/O:
-            # `https://stackoverflow.com/questions/48957195`.
-            # We do it after the Docker engine is started because `docker.sock` is
-            # created only after the engine start.
-            # TODO(Grisha): give permissions to the `docker` group only and not to
-            # everyone, i.e. `666`.
-            sudo chmod 666 $DOCKER_SOCK_FILE
-            echo "Permissions for "$DOCKER_SOCK_FILE" have been changed."
+        if [[ -e "$DOCKER_SOCK_FILE" ]] && sudo docker info > /dev/null 2>&1; then
             break
         elif [[ "$COUNTER" -gt "$COUNTER_LIMIT" ]]; then
-            echo "Timeout limit is reached, exit script."
-            exit 1
+            echo "ERROR: The Docker engine did not start in 10 s"
+            sudo /etc/init.d/docker status || true
+            if [[ -f /var/log/docker.log ]]; then
+                sudo tail -n 20 /var/log/docker.log
+            fi;
+            # This file is sourced, so `exit` would end the caller's shell.
+            return 1
         else
-            COUNTER=$((counter+1))
+            COUNTER=$((COUNTER+1))
             sleep $SLEEP_SEC
-            echo "Waiting for $DOCKER_SOCK_FILE to be created."
         fi
     done
+    echo "Docker engine started with storage driver: $(sudo docker info --format '{{.Driver}}')"
+    # Change permissions for Docker socket. See more on S/O:
+    # `https://stackoverflow.com/questions/48957195`.
+    # TODO(Grisha): give permissions to the `docker` group only and not to
+    # everyone, i.e. `666`.
+    sudo chmod 666 $DOCKER_SOCK_FILE
+    echo "Permissions for "$DOCKER_SOCK_FILE" have been changed."
 }
 
 
@@ -587,32 +539,6 @@ set_up_docker_git() {
     fi;
     git config --global --add safe.directory /src
     git rev-parse --show-toplevel
-}
-
-
-set_up_docker_aws() {
-    # """
-    # Configure AWS CLI profile inside the Docker container.
-    #
-    # Unsets empty AWS credential variables and configures the 'am' profile.
-    # """
-    echo "# set_up_docker_aws()"
-    if [[ $AM_AWS_ACCESS_KEY_ID == "" ]]; then
-        unset AM_AWS_ACCESS_KEY_ID
-    else
-        echo "AM_AWS_ACCESS_KEY_ID='$AM_AWS_ACCESS_KEY_ID'"
-    fi;
-    if [[ $AM_AWS_SECRET_ACCESS_KEY == "" ]]; then
-        unset AM_AWS_SECRET_ACCESS_KEY
-    else
-        echo "AM_AWS_SECRET_ACCESS_KEY='***'"
-    fi;
-    if [[ $AM_AWS_DEFAULT_REGION == "" ]]; then
-        unset AM_AWS_DEFAULT_REGION
-    else
-        echo "AM_AWS_DEFAULT_REGION='$AM_AWS_DEFAULT_REGION'"
-    fi;
-    aws configure --profile am list || true
 }
 
 
@@ -674,11 +600,11 @@ function parse_yaml {
     #   Given YAML file with content:
     #   repo_info:
     #       repo_name: cmamp
-    #       github_repo_account: causify-ai
+    #       github_repo_account: myorg
     #
     #   Calling: parse_yaml config.yaml "REPO_CONFIG_"
     #   Outputs: REPO_CONFIG_repo_info_repo_name="cmamp"
-    #            REPO_CONFIG_repo_info_github_repo_account="causify-ai"
+    #            REPO_CONFIG_repo_info_github_repo_account="myorg"
     #
     # See https://stackoverflow.com/questions/5014632/how-can-i-parse-a-yaml-file-from-a-linux-shell-script
     # """

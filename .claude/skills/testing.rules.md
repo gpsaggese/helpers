@@ -1081,12 +1081,12 @@
   # Skip this test suite if graphviz is not installed (skip for tutorials).
   pytest.importorskip("graphviz")
 
-  import import_check.detect_import_cycles as icdeimcy
+  import linters2.import_check.detect_import_cycles as licdimcy
   ```
 - **Bad** (import the module unconditionally, failing with `ImportError` when the
   dependency is missing)
   ```python
-  import import_check.detect_import_cycles as icdeimcy
+  import linters2.import_check.detect_import_cycles as licdimcy
   ```
 
 ## Also Add an End-to-end Test That Runs `uv run` Scripts Via Subprocess

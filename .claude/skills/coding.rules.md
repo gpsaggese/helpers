@@ -211,6 +211,26 @@
   - E.g., if there is a public or private function used only in one place in a file,
     move that function close to where it is used
 
+## Reorganize Code Without Changing Behavior
+
+- Apply this section to a task that only reorganizes code, e.g., reorders
+  functions or test classes
+- Preserve behavior exactly
+  - Do not modify functionality, logic, signatures, control flow, side effects, or
+    semantics
+  - The resulting code must behave identically to the original
+- Move code only: the refactor must be structural only
+  - Allowed changes:
+    - Reordering functions
+    - Adding section headers
+    - Renaming internal/private functions consistently
+  - Disallowed changes:
+    - Rewriting logic
+    - Simplifying implementations
+    - Changing APIs
+    - Changing imports unnecessarily
+    - Modifying formatting beyond what is required for reorganization
+
 ## Make Code Cohesive
 
 - Refactor the code to improve locality, readability, and maintainability without

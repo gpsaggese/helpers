@@ -41,11 +41,8 @@ This document contains all the rules that must be followed when writing a blog
 
 ## References to GitHub Files
 
-- When referring to files in the repo, use a verbatim with a link to the GitHub repo
-  - E.g.,
-  ```
-  [`helpers/hcache_simple.py`](https://github.com/causify-ai/helpers/blob/master/helpers/hcache_simple.py)
-  ```
+- Write a reference to a file in the repo per `.claude/skills/markdown.rules.md`
+  section _"Links in Text Published Outside the Repo"_
 
 # Visuals
 
