@@ -91,5 +91,5 @@
 
 ## Example
 
-- Example PR that follows the process well: none yet; add the first merged PR of
-  `v0.1`
+- Example PR that follows the process well:
+  [#1482](https://github.com/gpsaggese/helpers/pull/1482)
