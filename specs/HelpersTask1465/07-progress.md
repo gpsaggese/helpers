@@ -7,19 +7,24 @@
 
 ## Status
 
-| Milestone                   | Target date | Status      | PR |
-| :-------------------------- | :---------- | :---------- | :- |
-| `v0.1` Build green          | Not set     | Not started |    |
-| `v0.2` No Causify names     | 2026-12-03  | Done        | #1491-#1495 |
-| `v0.3` One package manager  | Not set     | Not started |    |
-| `v0.4` Optional cloud       | Not set     | Not started |    |
-| `v0.5` Lean dev image       | Not set     | Not started |    |
-| `v0.6` Clean repo           | Not set     | Not started |    |
-| `v0.7` Docs site            | Not set     | Not started |    |
+| Milestone                   | Target date | Status      | PR                     |
+| :-------------------------- | :---------- | :---------- | :--------------------- |
+| `v0.1` Build green          | Not set     | Done        | #1482-#1488, via #1480 |
+| `v0.2` No Causify names     | 2026-12-03  | Done        | #1491-#1495            |
+| `v0.3` One package manager  | Not set     | Done        | #1500-#1502            |
+| `v0.4` Optional cloud       | Not set     | Done        | #1505-#1508            |
+| `v0.5` Lean dev image       | Not set     | Done        | #1512-#1519            |
+| `v0.6` Clean repo           | Not set     | Done        | #1522-#1531            |
+| `v0.7` Docs site            | Not set     | Not started |                        |
+
+- `v0.1` reached `master` with #1480 (2026-12-17), and `v0.2`-`v0.6` with #1489
+  (2026-12-25)
 
 ## Built
 
 - The plan docs of the project: see [`README.md`](/specs/HelpersTask1465/README.md)
+- `v0.1` (issue #1481): CI runs with no AWS account, and the invoke tasks read the
+  registry from `repo_config.yaml`, which lists `ghcr.io/gpsaggese`
 - `v0.2` (issue #1490): the env vars are `HELPERS_*`, and the Causify code and
   names are gone except the paths of `D37`
   - The dev image `helpers-2.0.0` is on `ghcr.io/gpsaggese/helpers:dev` and
@@ -32,6 +37,21 @@
     - The two grep tests failed on the first changelog entry, which quoted the old
       names; fixed in the entry
   - Follow-up: issue #1496 removes the `orange` and `lemonade` repo names
+- `v0.3` (issue #1499): `uv` builds the dev image and the thin environment from
+  committed `uv.lock` files, and nothing installs Poetry
+  - `helpers-2.2.0` (`arm64`, #1502): fast 4272 passed, 2 failed; slow 51 passed,
+    1 failed; the 3 failures also happen on `2.0.0`
+- `v0.4` (issue #1504): the S3 buckets and the AWS profiles are optional and read
+  from `repo_config.yaml`, the AWS code reads the standard `AWS_*` env vars, and
+  the image has no AWS CLI
+- `v0.5` (issue #1511): `pyright` and `pre-commit` are in the image, the
+  entrypoint creates the container user, and Docker-in-Docker fails loudly
+  - Local build of `helpers-2.4.0` (#1519): fast 4298 passed, 2 failed; slow 51
+    passed, 1 failed; all 3 are known failures
+  - Not checked in #1518: a Linux host
+- `v0.6` (issue #1521): a clean repo root, only `linters2/`, strict pytest
+  markers, relative git hook links, and tests of `I6` and `I9`
+- `helpers-2.5.0` (#1552): `2.4.0` plus the package `tabulate`
 
 ## Findings
 
@@ -261,15 +281,39 @@
       `entrypoint.sh`, and the download of `install_dind.sh` (`PR_D5`)
     - `build.py` pins `pyyaml == 5.3.1` only for Compose v1 (HelpersTask377)
 
+25. CI on `master` after the cleanup (tested on 2026-12-26 with `gh`)
+    - Fast tests: 4595 passed, 213 skipped, 169 deselected
+      ([run](https://github.com/gpsaggese/helpers/actions/runs/51892450988))
+    - Slow tests: 45 passed, 22 skipped
+      ([run](https://github.com/gpsaggese/helpers/actions/runs/51893653358))
+    - Superslow tests: 3 failed with `RuntimeError` in `test_dockerized_typst.py`,
+      11 passed, 75 skipped
+      ([run](https://github.com/gpsaggese/helpers/actions/runs/51892132175))
+    - Coverage: the runs of 2026-12-24 and 2026-12-25 failed, both before #1489;
+      no run since
+
+26. Non-placeholder cloud values are left outside `specs/` (tested on 2026-12-26 with
+    `git grep` on `d1256771`)
+    - `665840871993.dkr.ecr` (28 matches) and `s3://cryptokaizen-*` (7 matches) in
+      12 files: docs, one notebook, test outcomes, and
+      `test_repo_config_utils.py`
+    - So the third verification command of
+      [`04-plan.md`](/specs/HelpersTask1465/04-plan.md) is not empty
+
 ## Next
 
-1. Review this PR: the PRD, the design, the decisions marked `proposed`, and the
-   plan
-2. Update the body of #1465 to point to the docs, per
-   [`D2`](/specs/HelpersTask1465/03-decisions.md#d2-the-plan-file-is-the-source-of-truth)
-3. File the issues of `v0.1` and add them to the
-   [Cleanup project](https://github.com/users/gpsaggese/projects/17)
-4. Start `PR_B1`
+1. `PR_W1`, `PR_W2`, and `PR_W3` of `v0.7` Docs site
+2. Not in the plan yet: remove the values of finding 26, and fix the superslow
+   failures of finding 25
+3. Follow-up issues: #1445 (PR #1446), #1447, #1472, #1496, #1497, #1509, #1533
+4. Accept or reject the `proposed` decisions
+   [`D5`](/specs/HelpersTask1465/03-decisions.md#d5-update-taskspy-in-the-pr-that-changes-a-task),
+   [`D18`](/specs/HelpersTask1465/03-decisions.md#d18-publish-the-docs-as-a-static-site-on-github-pages),
+   [`D19`](/specs/HelpersTask1465/03-decisions.md#d19-disable-the-mkdocs-workflow-until-the-new-site-exists),
+   [`D29`](/specs/HelpersTask1465/03-decisions.md#d29-check-the-plan-against-the-design-invariants),
+   and
+   [`D58`](/specs/HelpersTask1465/03-decisions.md#d58-make---dbg-fail-without--s)
+   - The code of `D19` and `D58` is already merged
 
 ## History
 
@@ -303,3 +347,20 @@
 |            | accepted `D9`, `D46`-`D49`: default AWS profile, `HELPERS_S3_BUCKET`,       |
 |            | stage buckets in `repo_config.yaml`, stack `A1`, `A5`, `A3`, `A6`           |
 |            | Accepted `D50`: the container gets the AWS env vars only when set           |
+| 2026-12-03 | Merged the `v0.3` stack #1500-#1502 and the `v0.4` stack                    |
+|            | #1505-#1508 into their specs branches                                       |
+| 2026-12-04 | Wrote the task plan and the specs of `v0.5`; accepted `D16`,                |
+|            | `D51`-`D57`, `D58` proposed; deferred the Mac DinD opt-in to #1509          |
+| 2026-12-05 | Merged the `v0.5` stack #1512-#1519; wrote the specs of `v0.6`              |
+|            | (#1520); opened #1522-#1531                                                 |
+| 2026-12-08 | Merged the `v0.4` specs #1503 into the `v0.3` specs branch                  |
+| 2026-12-17 | Merged #1480 into `master`: `v0.1` is done, with #1482-#1488                |
+|            | and the macOS fix #1487                                                     |
+| 2026-12-25 | Squash-merged #1522-#1527 with `git` and closed them, since                 |
+|            | GitHub merges a stacked PR only with every PR below it                      |
+|            | Merged #1528-#1531, #1498, then #1489 into `master`: `v0.2`-`v0.6`          |
+|            | are done                                                                    |
+|            | Fixed the `uv` docs and 5 superslow tests of `test_lint_text.py`            |
+|            | (#1551); changelog of `helpers-2.5.0` (#1552)                               |
+| 2026-12-26 | Synced the docs of this dir, the body of #1465, and the Cleanup             |
+|            | project; added `PR_B5` of #1488 to `04-plan.md`                             |
