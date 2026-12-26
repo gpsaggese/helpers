@@ -376,10 +376,10 @@ if "_S3_PREFIX" not in globals():
     _LOG.trace("Creating _S3_PREFIX")
     _S3_PREFIX: str = "cache"
 
-# Create global variable for AWS profile.
+# Create global variable for AWS profile; `None` is the default profile.
 if "_AWS_PROFILE" not in globals():
     _LOG.trace("Creating _AWS_PROFILE")
-    _AWS_PROFILE: str = "ck"
+    _AWS_PROFILE: Optional[str] = None
 
 # Create global variable to track S3 auto-pull attempts.
 if "_S3_AUTO_PULL_ATTEMPTED" not in globals():
@@ -440,7 +440,7 @@ def set_aws_profile(profile: str) -> None:
     """
     Set the AWS profile for S3 access.
 
-    :param profile: AWS profile name (e.g., "ck", "csfy")
+    :param profile: AWS profile name (e.g., "dev"), or `None` for the default
     """
     global _AWS_PROFILE
     hdbg.dassert_isinstance(profile, str)
@@ -1851,7 +1851,7 @@ def simple_cache(
     cache_prefix: str = "",
     s3_bucket: str = "",
     s3_prefix: str = "",
-    aws_profile: str = "ck",
+    aws_profile: Optional[str] = None,
     auto_sync_s3: bool = False,
 ) -> Callable[..., Any]:
     """

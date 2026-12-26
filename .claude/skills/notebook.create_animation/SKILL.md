@@ -1,6 +1,7 @@
 ---
 description: Create an animation from an ipywidget interact function using a description
 model: haiku
+argument-hint: "<FUNCTION>"
 ---
 
 # Goal

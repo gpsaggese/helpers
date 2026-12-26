@@ -1,6 +1,7 @@
 ---
 description: Format markdown cells corresponding to interactive cells in a Jupyter notebook
 model: haiku
+argument-hint: "<NOTEBOOK>"
 ---
 
 # Goal
@@ -21,9 +22,8 @@ model: haiku
     `print_obj_info()` code cell
 
 ## Sync with Jupytext
-- At the end, sync the paired `.py` file with Jupytext, following
-  `# Code Architecture and Responsibility` -> `## Utilities vs. Notebook
-  Responsibilities` in `.claude/skills/notebook.rules.md`
+- At the end, sync the paired `.py` file, following
+  `.claude/skills/notebook.rules.md` `## Sync the Paired Python File`
 
 # Conventions
 - Follow the rules in `.claude/skills/notebook.rules.md`, especially:

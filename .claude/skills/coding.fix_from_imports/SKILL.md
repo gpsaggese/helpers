@@ -1,7 +1,10 @@
 ---
 description: Replace `from X import Y` imports with `import X` and update usages in a file
 model: haiku
+argument-hint: "<FILE>"
 ---
+
+- I will pass you a file `<FILE>`
 
 - Replace any Python statement like `from X import Y` with the form `import X`
   and then replace the uses of `Y` with `X.Y`

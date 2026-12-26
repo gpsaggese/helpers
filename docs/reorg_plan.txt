@@ -10,7 +10,6 @@ docs/tools/codebase/all.imports_and_packages.how_to_guide.md
 docs/tools/docker/all.develop_in_helpers.how_to_guide.md
 docs/tools/docker/all.dind_and_sibling_containers.how_to_guide.md
 docs/tools/docker/all.docker.tutorial.md
-docs/tools/docker/all.dockerhub.how_to_guide.md
 docs/tools/docker/all.dockerized_flow.explanation.md
 - Update
 
@@ -81,7 +80,6 @@ docs/tools/codebase/all.codebase_clean_up.how_to_guide.md
 docs/tools/testing_profiling/all.codecov.how_to_guide.md
 docs/tools/all.evaluating_external_tools.how_to_guide.md
 docs/tools/codebase/all.import_check.reference.md
-docs/tools/git/all.integrate_repos.how_to_guide.md
 docs/tools/invoke/all.invoke_bash_print_tree.how_to_guide.md
 docs/tools/invoke/all.invoke_git_branch_copy.how_to_guide.md
 docs/tools/invoke/all.invoke_workflows.how_to_guide.md
@@ -114,7 +112,6 @@ docs/tools/git/all.git_hooks.reference.md
 docs/tools/git/all.git.how_to_guide.md
 docs/tools/git/all.gitleaks.how_to_guide.md
 docs/tools/git/all.gitleaks.reference.md
-docs/tools/git/all.integrate_helpers.how_to_guide.md
 docs/tools/git/all.invite_gh_contributors.explanation.md
 docs/tools/git/all.invite_gh_contributors.how_to_guide.md
 
@@ -195,12 +192,7 @@ Paths use current file names (two files were renamed, see 0.2).
   -> docs/onboarding/intern.running_on_virtual_machine.how_to_guide.md
 
 ### 0.3 Left on purpose (the doc must match the code)
-- [ ] `dockerhub.causify` registry id in
-  docs/tools/dev_system/all.devops_docker.how_to_guide.md (3 places). It is an
-  accepted value in helpers/lib_tasks/lib_tasks_docker_release.py (+ tests)
-  - Action: rename the id in code and tests (e.g., `dockerhub.public`), then
-    update the doc
-- [ ] `CSFY_*` env vars (CSFY_AWS_PROFILE, CSFY_ECR_BASE_PATH, ...) in
+- [ ] `HELPERS_*` env vars (HELPERS_AWS_PROFILE, ...) in
   docs/onboarding/all.development.how_to_guide.md, publish_mkdocs,
   transition_to_cmamp2. They are read by tasks.py and devops/docker_run/*
   - Action: rename in code, then update the docs
@@ -233,12 +225,9 @@ Paths use current file names (two files were renamed, see 0.2).
   `BEGIN OPENSSH PRIVATE KEY`, marked `gitleaks:allow`) and
   docs/tools/ide/all.visual_studio_code.how_to_guide.md (same pattern). Confirm
   these are truncated placeholders, otherwise remove and rotate
-- [ ] P1 docs/tools/docker/all.dockerhub.how_to_guide.md: shows
-  `docker login --password XYZ`. Use `--password-stdin`
 - [ ] P1 hard-coded personal paths and ids: `/Users/saggese`, `/data/saggese`,
   `/data/sameepp`, `/app/DATA605/google_secret.json` (ai_review,
-  integrate_helpers, devops_docker.reference, invite_gh_contributors, logs in
-  many files)
+  devops_docker.reference, invite_gh_contributors, logs in many files)
 
 ## 1. Improvements: clarify, generalize, make homogeneous
 
@@ -396,7 +385,7 @@ Paths use current file names (two files were renamed, see 0.2).
   use as the model; replace "Be GP's right hand" by "sponsor"
 - [ ] docs/planning/all.plan_work.how_to_guide.md: good. Inline a mini example
   (the current one lives in another repo); link to
-  .claude/skills/auto_task.rules.md
+  .claude/skills/task.rules.md
 
 ### 1.7 docs/blogging, docs/build_system
 - [ ] all.publish_blogs.how_to_guide.md: the post template is broken (frontmatter
@@ -425,7 +414,7 @@ Paths use current file names (two files were renamed, see 0.2).
   `review_architecture` do not exist (only review_llm, review_correctness,
   review_refactoring); wrong template name `all.how_to_guide_template_doc.md`;
   overlaps dev_scripts_helpers/llms/README.md
-- [ ] all.auto_task.how_to_guide.md: add TOC; says the hook is
+- [ ] all.task.how_to_guide.md: add TOC; says the hook is
   ~/.claude/hooks/check_git_auth.sh but the repo ships .claude/hooks/ and
   .claude/settings.json wires only check_file_rules.sh. Explain installation; link
   .github/workflows/claude.yml for remote mode
@@ -485,7 +474,7 @@ Paths use current file names (two files were renamed, see 0.2).
 - [ ] git/all.manual_flow: best file. Rename (e.g.,
   all.git_github_automation.reference.md); split the task / skill table
   (reference) from the workflows (how-to); no TOC, several H1s, typo `cluade>`;
-  the skill writes `github_PR_plan.md`; tasks git_branch_subset_copy and
+  the skill writes `github_pr.split_branch.<INPUT_REF>.md`; tasks git_branch_subset_copy and
   git_patch_create are missing. Merge policy conflicts with git.how_to_guide
   (squash `gh pr merge -s --admin` vs `--no-ff` and "do not merge yourself").
   Pick one
@@ -498,9 +487,6 @@ Paths use current file names (two files were renamed, see 0.2).
   `pre-commit.py --check <name>`, pre-commit-dry-run.py; never explain how
   git_hooks/ relates to .pre-commit-config.yaml (ruff, ssort, docformatter,
   jupytext)
-- [ ] integrate_repos: examples use amp1/cmamp1/kaizenflow1/lem/lime/orange/dev1;
-  clean_up_text_files.sh moved to dev_scripts_helpers/coding_tools/; steps
-  duplicated
 - [ ] helpers/all.hllm.explanation: stale (`_CompletionCache` is gone,
   `get_completion` has no cache_file, "Proposal for integrating hcache_simple" is
   implemented; hllm_cost, hllm_cli, hllm_decorator undocumented)
@@ -535,7 +521,7 @@ Paths use current file names (two files were renamed, see 0.2).
   is now in dev_scripts_helpers/coding_tools/), edgar/ and amp/ examples
 - [ ] thin_environment/*: the file list in thin_environment.reference is wrong
   (real: sync_super_repo.sh, test_helpers.sh, test_super_repo.sh,
-  create_all_helpers_links.py, tmux_reset.py, README.md); package lists do not
+  create_all_helpers_links.py, tmux_status.py, README.md); package lists do not
   match the real requirements files; links pinned to old-org blobs; stale
   dev_scripts/client_setup/ paths
 
@@ -544,7 +530,7 @@ Paths use current file names (two files were renamed, see 0.2).
 ### 2.1 DELETE
 - [ ] docs/onboarding/all.reading_list.reference.md (5 generic links)
 - [ ] docs/onboarding/all.literature_review.reference.md (2015-19 trading papers;
-  the format is in .claude/skills/paper.rules.md and
+  the format is in .claude/skills/paper_rating.rules.md and
   .claude/templates/paper_rating.template.md)
 - [ ] docs/onboarding/all.organize_email.how_to_guide.md (personal Gmail setup)
 - [ ] docs/onboarding/all.track_time_with_hubstaff.how_to_guide.md (GUI
@@ -572,11 +558,8 @@ Paths use current file names (two files were renamed, see 0.2).
   (migration done)
 - [ ] docs/tools/dev_system/all.docker_optimizer_container.how_to_guide.md
   (company-specific, unfinished)
-- [ ] docs/tools/docker/all.dockerhub.how_to_guide.md (company-specific, account
-  details)
 - [ ] docs/tools/git/all.bfg_repo_cleaner.how_to_guide.md (one command; fold into
   the gitleaks leak-removal section)
-- [ ] docs/tools/git/all.integrate_helpers.how_to_guide.md (29-line stub)
 - [ ] docs/tools/helpers/all.qgrid.how_to_guide.md (qgrid is archived)
 - [ ] docs/tools/ide/all.pycharm.how_to_guide.md (keep 10 lines on the Docker
   interpreter + Copilot; the rest is company dev-server / VNC / EC2)
@@ -635,7 +618,7 @@ Paths use current file names (two files were renamed, see 0.2).
   docs.rules.md; keep a 40-line human summary
 - [ ] blogging/all.write_blog -> .claude/skills/blog.rules.md
 - [ ] planning/all.plan_work: move the PR description template to
-  .claude/templates/pr_description.template.md (for github.find_name_for_pr)
+  .claude/templates/pr_description.template.md (for github_pr.write_title_and_description)
 - [ ] tools/codebase/all.imports_and_packages -> coding.rules.md section "Imports
   and Packages" (keep the helpers layer hierarchy)
 - [ ] tools/dev_system/all.create_a_runnable_dir + all.create_a_super_repo_with_helpers
@@ -645,7 +628,7 @@ Paths use current file names (two files were renamed, see 0.2).
 - [ ] tools/dev_system/all.dealing_with_missing_dependencies -> pytest.rules.md
   or coding.rules.md
 - [ ] tools/git/all.git.how_to_guide -> new .claude/skills/git.rules.md (only
-  git.* / github.* skills exist today) + SHRINK
+  git.* / github_pr.* skills exist today) + SHRINK
 - [ ] tools/linter/all.amp_fix_md_links.explanation -> markdown.rules.md (no
   link or figure conventions there yet)
 - [ ] tools/notebooks/all.jupyter_notebook -> notebook.rules.md (missing:
@@ -655,8 +638,8 @@ Paths use current file names (two files were renamed, see 0.2).
 
 ### 2.4 SHRINK
 - [ ] coding/all.submit_code_for_review: the checklist is enforced by
-  github.get_pr_ready_to_merge and github.find_name_for_pr. Keep a 30-line PR
-  etiquette page + "edit AI output"
+  github_pr.get_ready_to_merge and github_pr.write_title_and_description. Keep
+  a 30-line PR etiquette page + "edit AI output"
 - [ ] coding/all.code_design: merge into architecture.rules.md and docs.add_content
 - [ ] documentation_meta/all.gdocs: 15 lines or delete (gws.use skill, pandoc)
 - [ ] onboarding/all.development_setup: PuTTY, tmux.conf, bashrc are dotfile
@@ -669,10 +652,10 @@ Paths use current file names (two files were renamed, see 0.2).
   email from `gh`; "improve your English" -> text.humanize), all.scrum (keep the
   lightweight sprint), all.organize_your_work, all.contributor_feedback (metrics
   like "writes beautiful code" change with AI), all.buildmeister (manual issue
-  filing is covered by github.get_pr_to_pass_ci_tests + pytest.fix_ci_tests),
+  filing is covered by github_pr.pass_ci_tests + pytest.fix_ci_tests),
   all.datapull_DAGmeister, all.inframeister (alert triage becomes agent-first),
   all.asana_utils, all.rollout (to a checklist), all.use_github (branch / PR
-  naming is in auto_task.rules.md and github.find_name_for_pr)
+  naming is in task.rules.md and github_pr.write_title_and_description)
 - [ ] blogging/all.ghost_platform: delete the Jekyll / Hugo notes and the
   10-screenshot GUI walkthrough
 - [ ] build_system/all.pytest_allure.how_to_guide: buckets and IP
@@ -680,8 +663,6 @@ Paths use current file names (two files were renamed, see 0.2).
 - [ ] tools/codebase/all.codebase_clean_up: keep only the replace_text.py flow
   (git.* skills and coding.rename cover the rest); delete the 47 one-off scripts
   in dev_scripts_helpers/cleanup_scripts/
-- [ ] tools/git/all.integrate_repos (multi-fork process; candidate skill
-  git.integrate_repos)
 - [ ] tools/helpers/all.hcache_simple (design + flow only)
 - [ ] tools/ide/all.visual_studio_code (keep Remote-SSH, attach to container,
   launch.json; delete VNC)
@@ -714,7 +695,7 @@ Paths use current file names (two files were renamed, see 0.2).
 - [ ] planning/all.plan_work
 
 ### 2.6 KEEP as is / UPDATE only
-- KEEP: tools/ai/all.auto_task, tools/dev_system/all.devops_docker_auto_release.
+- KEEP: tools/ai/all.task, tools/dev_system/all.devops_docker_auto_release.
   explanation, tools/helpers/all.hplayback, tools/helpers/all.asyncio,
   tools/codebase/all.import_check.reference, build_system/all.pytest_allure.
   explanation, work_organization/all.project_lead, work_organization/
@@ -758,6 +739,13 @@ Paths use current file names (two files were renamed, see 0.2).
   merge policy (also listed in 2.3)
 
 # DONE
+
+- [x] docs/tools/docker/all.dockerhub.how_to_guide.md and the Docker Hub
+  registry support (company account) removed (HelpersTask1490)
+- [x] docs/tools/git/all.integrate_repos.how_to_guide.md,
+  docs/tools/git/all.integrate_helpers.how_to_guide.md, the `integrate_*` invoke
+  tasks, and dev_scripts_helpers/integrate_repos/ removed: the integrated repos
+  are gone (HelpersTask1490)
 
 - [x] docs/onboarding/all.common_abbreviations.reference.md
   docs/general_background/all.glossary.reference.md

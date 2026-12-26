@@ -9,6 +9,7 @@ import inspect
 import logging
 import os
 import re
+import shutil
 import string
 import subprocess
 import sys
@@ -94,7 +95,7 @@ def get_function_name(count: int = 0) -> str:
 def _system_to_string(
     cmd: str, abort_on_error: bool = True, verbose: bool = False
 ) -> Tuple[int, str]:
-    assert isinstance(cmd, str), f"Type of '{str(cmd)}' is {type(cmd)}"
+    assert isinstance(cmd, str), f"Type of '{cmd!s}' is {type(cmd)}"
     if verbose:
         print(f"> {cmd}")
     stdout = subprocess.PIPE
@@ -132,7 +133,7 @@ def _system(cmd: str, abort_on_error: bool = True, verbose: bool = False) -> int
     :param verbose: if True, print the command before execution
     :return: return code of the command
     """
-    assert isinstance(cmd, str), f"Type of '{str(cmd)}' is {type(cmd)}"
+    assert isinstance(cmd, str), f"Type of '{cmd!s}' is {type(cmd)}"
     if verbose:
         print(f"> {cmd}")
     rc = subprocess.call(cmd, shell=True, executable="/bin/bash")
@@ -369,7 +370,9 @@ def _check_merge_conflict_markers_files(file_list: List[str]) -> bool:
     # Scan all the files.
     violations = []
     for file_name in file_list:
-        if any(file_name.endswith(ext) for ext in "jpg png zip pkl gz".split()):
+        if any(
+            file_name.endswith(ext) for ext in ["jpg", "png", "zip", "pkl", "gz"]
+        ):
             _LOG.warning("Skipping '%s'", file_name)
             continue
         if not os.path.exists(file_name):
@@ -389,7 +392,6 @@ def _check_merge_conflict_markers_files(file_list: List[str]) -> bool:
         violations.extend(
             _check_merge_conflict_markers_in_text(file_name, lines)
         )
-    #
     error = False
     if violations:
         file_content = "\n".join(map(str, violations))
@@ -423,7 +425,6 @@ def check_merge_conflict_markers(
     if file_list is None:
         file_list = _get_files()
     _LOG.info("Files:\n%s", "\n".join(file_list))
-    #
     error = _check_merge_conflict_markers_files(file_list)
     # Handle error.
     _handle_error(func_name, error, abort_on_error)
@@ -516,6 +517,23 @@ def check_tmp_log_files(
 # #############################################################################
 
 
+def _find_ruff() -> Optional[str]:
+    """
+    Find the `ruff` executable that the hook should run.
+
+    Look first next to `sys.executable`, i.e., in the thin venv that runs the
+    hook, which pins the `ruff` version, then on `PATH`.
+
+    :return: path to `ruff`, or None if it is not found
+    """
+    ruff_path: Optional[str] = os.path.join(
+        os.path.dirname(sys.executable), "ruff"
+    )
+    if not os.access(ruff_path, os.X_OK):
+        ruff_path = shutil.which("ruff")
+    return ruff_path
+
+
 def check_ruff_format(
     abort_on_error: bool = True, file_list: Optional[List[str]] = None
 ) -> None:
@@ -530,9 +548,13 @@ def check_ruff_format(
         - Default: the staged/modified files from `_get_files()`
     """
     func_name = _report()
-    if not hsystem.check_exec("ruff"):
-        _LOG.warning("'ruff' is not available: skipping check")
-        _handle_error(func_name, False, abort_on_error)
+    ruff_path = _find_ruff()
+    if ruff_path is None:
+        _LOG.error(
+            "'ruff' is not available: run `source "
+            "dev_scripts_helpers/thin_client/setenv.sh` to use the thin venv"
+        )
+        _handle_error(func_name, True, abort_on_error)
         return
     if file_list is None:
         file_list = _get_files()
@@ -549,11 +571,11 @@ def check_ruff_format(
     files_str = " ".join(file_list)
     # Run `ruff`, which can rewrite the files in place.
     error = False
-    cmd = f"ruff check --fix {files_str}"
+    cmd = f"{ruff_path} check --fix {files_str}"
     rc = _system(cmd, abort_on_error=False, verbose=True)
     if rc != 0:
         error = True
-    cmd = f"ruff format {files_str}"
+    cmd = f"{ruff_path} format {files_str}"
     rc = _system(cmd, abort_on_error=False, verbose=True)
     if rc != 0:
         error = True
@@ -602,7 +624,6 @@ def check_author(abort_on_error: bool = True) -> None:
     _system(cmd, verbose=verbose)
     cmd = f"{_GIT_BINARY_PATH} config --show-origin {var}"
     _system(cmd, verbose=verbose)
-    #
     var = "user.email"
     cmd = f"{_GIT_BINARY_PATH} config {var}"
     rc, user_email = _system_to_string(cmd, verbose=verbose)
@@ -644,12 +665,31 @@ def _sizeof_fmt(num: float) -> str:
 # The maximum file-size in KB for a file (not notebook) to be committed.
 _MAX_FILE_SIZE_IN_KB = 512
 
+# The generated files that can be larger than `_MAX_FILE_SIZE_IN_KB`, e.g., the
+# `uv.lock` of the dev image.
+_SIZE_EXEMPT_FILE_NAMES = ("uv.lock",)
+
+
+def _is_exempt_from_size_check(file_name: str) -> bool:
+    """
+    Return whether a file can be larger than `_MAX_FILE_SIZE_IN_KB`.
+
+    :param file_name: path to the file
+    :return: True for notebooks and generated lock files
+    """
+    is_exempt = file_name.endswith(".ipynb") or (
+        os.path.basename(file_name) in _SIZE_EXEMPT_FILE_NAMES
+    )
+    return is_exempt
+
 
 def check_file_size(
     abort_on_error: bool = True, file_list: Optional[List[str]] = None
 ) -> None:
     """
-    Ensure that (not notebook) files are not larger than a certain size.
+    Ensure that files are not larger than a certain size.
+
+    Notebooks and generated lock files (e.g., `uv.lock`) are exempt.
 
     The goal is to avoid to check in a 100MB file.
     """
@@ -669,15 +709,17 @@ def check_file_size(
         size = stat.st_size
         size_as_str = _sizeof_fmt(stat.st_size)
         _LOG.debug("%s: %s", file_name, size_as_str)
-        if not file_name.endswith(".ipynb"):
-            if size > _MAX_FILE_SIZE_IN_KB * 1024:
-                # File is to big, abort the commit.
-                msg = (
-                    f"Filename '{file_name}' is too big to be committed"
-                    + f": {size_as_str} > {_MAX_FILE_SIZE_IN_KB} KB"
-                )
-                _LOG.error(msg)
-                error = True
+        if (
+            not _is_exempt_from_size_check(file_name)
+            and size > _MAX_FILE_SIZE_IN_KB * 1024
+        ):
+            # File is to big, abort the commit.
+            msg = (
+                f"Filename '{file_name}' is too big to be committed"
+                + f": {size_as_str} > {_MAX_FILE_SIZE_IN_KB} KB"
+            )
+            _LOG.error(msg)
+            error = True
     # Handle error.
     _handle_error(func_name, error, abort_on_error)
 
@@ -766,7 +808,9 @@ def _check_words_files(file_list: List[str]) -> bool:
     # Scan all the files.
     violations = []
     for file_name in file_list:
-        if any(file_name.endswith(ext) for ext in "jpg png zip pkl gz".split()):
+        if any(
+            file_name.endswith(ext) for ext in ["jpg", "png", "zip", "pkl", "gz"]
+        ):
             _LOG.warning("Skipping '%s'", file_name)
             continue
         if not os.path.exists(file_name):
@@ -779,7 +823,6 @@ def _check_words_files(file_list: List[str]) -> bool:
         with open(file_name) as f:
             lines = f.readlines()
         violations.extend(_check_words_in_text(file_name, lines))
-    #
     error = False
     if violations:
         file_content = "\n".join(map(str, violations))
@@ -804,7 +847,6 @@ def check_words(
     if file_list is None:
         file_list = _get_files()
     _LOG.info("Files:\n%s", "\n".join(file_list))
-    #
     error = _check_words_files(file_list)
     # Handle error.
     _handle_error(func_name, error, abort_on_error)
@@ -851,7 +893,6 @@ def check_python_compile(
     # Keep only the python files.
     file_list = [f for f in file_list if f.endswith(".py")]
     _LOG.info("Python files:\n%s", "\n".join(file_list))
-    #
     error = _check_python_compile(file_list)
     # Handle error.
     _handle_error(func_name, error, abort_on_error)
@@ -862,9 +903,16 @@ def check_python_compile(
 # #############################################################################
 
 
+# Same version as `GITLEAKS_VERSION` in `.github/workflows/gitleaks.yml`.
+_GITLEAKS_IMAGE = "zricethezav/gitleaks:v8.30.1"
+
+
 def check_gitleaks(abort_on_error: bool = True) -> None:
     """
     Check that the code does not contain any leaked secrets.
+
+    Run the native `gitleaks` binary if it is in the PATH, otherwise run
+    `gitleaks` in a container.
     """
     func_name = _report()
     # Get absolute paths for worktree handling.
@@ -876,7 +924,6 @@ def check_gitleaks(abort_on_error: bool = True) -> None:
     common_path = common_path.strip()
     # Check if we're in a worktree.
     in_worktree = repo_path != common_path
-    docker_cmd = hdocker.get_docker_command()
     # Find gitleaks config relative to dev_scripts_helpers (handles subrepo case).
     dev_scripts_helpers_dir = hsystem.find_file_in_repo(
         "dev_scripts_helpers", root_dir=None
@@ -884,7 +931,20 @@ def check_gitleaks(abort_on_error: bool = True) -> None:
     config_path = os.path.join(
         dev_scripts_helpers_dir, "git", "gitleaks", "gitleaks-rules.toml"
     )
-    if in_worktree:
+    if shutil.which("gitleaks") is not None:
+        # Use the native binary since it is ~10x faster than starting a
+        # container. It works in worktrees without extra mounts.
+        cmd_parts = [
+            "gitleaks",
+            f"-c {config_path}",
+            f"git {repo_path}",
+            "--pre-commit",
+            "--staged",
+            "--verbose",
+        ]
+        cmd = " ".join(cmd_parts)
+    elif in_worktree:
+        docker_cmd = hdocker.get_docker_command()
         # Worktree-compatible command with common directory mounting.
         cmd = f"""
         {docker_cmd} run --rm \
@@ -894,17 +954,18 @@ def check_gitleaks(abort_on_error: bool = True) -> None:
           -e GIT_CONFIG_COUNT=1 \
           -e GIT_CONFIG_KEY_0=safe.directory \
           -e GIT_CONFIG_VALUE_0='*' \
-          zricethezav/gitleaks:latest \
+          {_GITLEAKS_IMAGE} \
           -c {config_path} \
           git {repo_path} --pre-commit --staged --verbose
         """
     else:
         # Standard (non-worktree) command.
+        docker_cmd = hdocker.get_docker_command()
         cmd = rf"""
         {docker_cmd} run --rm \
           -v {repo_path}:{repo_path} \
           -w {repo_path} \
-          zricethezav/gitleaks:latest \
+          {_GITLEAKS_IMAGE} \
           -c {config_path} \
           git {repo_path} --pre-commit --staged --verbose
         """

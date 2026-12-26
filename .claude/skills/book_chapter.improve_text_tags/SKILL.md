@@ -1,6 +1,7 @@
 ---
 description: Add and improve text tags using bold and italic
 model: haiku
+argument-hint: "<FILE>..."
 ---
 
 # Goal

@@ -144,16 +144,13 @@ def _get_moved_files(hash_: str, dir_name: str) -> Dict[str, str]:
 def _git_diff_with_branch(
     hash_: str,
     tag: str,
-    #
     dir_name: str,
     subdir: str,
-    #
     diff_type: str,
     file_types: str,
     skip_file_types: str,
     files_filter: str,
     from_file_filter: str,
-    #
     only_print_files: bool,
     dry_run: bool,
 ) -> None:
@@ -367,17 +364,14 @@ def _git_diff_with_branch(
 def _git_diff_with_branch_wrapper(
     hash_: str,
     tag: str,
-    #
     dir_name: str,
     subdir: str,
     include_submodules: bool,
-    #
     diff_type: str,
     file_types: str,
     skip_file_types: str,
     files_filter: str,
     from_file_filter: str,
-    #
     only_print_files: bool,
     dry_run: bool,
 ) -> None:
@@ -385,10 +379,10 @@ def _git_diff_with_branch_wrapper(
     Wrapper for `_git_diff_with_branch()` that handles submodules.
 
     Delegates to `_git_diff_with_branch()`. If include_submodules is True,
-    also runs the diff for the amp submodule if present.
+    also runs the diff for every submodule of the repo.
 
     Parameters are the same as `_git_diff_with_branch` with the addition of:
-    :param include_submodules: if True, also diff the amp submodule
+    :param include_submodules: if True, also diff every submodule
     """
     hdbg.dassert_eq(dir_name, ".")
     # Diff files in the main repository.
@@ -405,10 +399,10 @@ def _git_diff_with_branch_wrapper(
         only_print_files,
         dry_run,
     )
-    # Also diff the amp submodule if it exists and was requested.
+    # Also diff every submodule, if requested.
     if include_submodules:
-        if hgit.is_amp_present():
-            with hsystem.cd("amp"):
+        for submodule_path in hgit.get_submodule_paths():
+            with hsystem.cd(submodule_path):
                 _git_diff_with_branch(
                     hash_,
                     tag,
@@ -519,17 +513,14 @@ def _git_branch_diff(
     _git_diff_with_branch_wrapper(
         hash_value,
         tag,
-        #
         dir_name,
         subdir,
         include_submodules,
-        #
         diff_type,
         file_types,
         skip_file_types,
         files,
         from_file,
-        #
         only_print_files,
         dry_run,
     )

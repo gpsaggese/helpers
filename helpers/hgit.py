@@ -12,8 +12,9 @@ import logging
 import os
 import random
 import re
+import shlex
 import string
-from typing import cast, List, Optional, Tuple, Union
+from typing import List, Optional, Tuple, Union, cast
 
 import helpers.hdbg as hdbg
 import helpers.hio as hio
@@ -90,6 +91,69 @@ def get_branch_name(dir_name: str = ".") -> str:
     return output
 
 
+def _is_master_being_rebased_or_bisected(dir_name: str) -> bool:
+    """
+    Return whether some worktree is rebasing or bisecting `master`.
+
+    In this state `HEAD` is detached, so Git does not report `master` as checked
+    out, but it still considers the branch in use.
+
+    :param dir_name: directory containing the git repository
+    :return: True if a rebase or a bisect of `master` is in progress
+    """
+    cmd = f"cd {dir_name} && git rev-parse --git-common-dir"
+    _, common_dir = hsystem.system_to_one_line(cmd)
+    # The path is relative to `dir_name`, unless it is absolute.
+    common_dir = os.path.join(dir_name, common_dir)
+    # The state is stored in the git dir of each worktree, i.e., the common dir
+    # for the main worktree and `worktrees/<name>` for the other ones.
+    pattern = os.path.join(glob.escape(common_dir), "worktrees", "*")
+    git_dirs = [common_dir] + glob.glob(pattern)
+    # Map each state file to its content when `master` is involved.
+    state_files = {
+        "rebase-merge/head-name": "refs/heads/master",
+        "rebase-apply/head-name": "refs/heads/master",
+        "BISECT_START": "master",
+    }
+    file_paths = [
+        (os.path.join(git_dir, file_name), value)
+        for git_dir in git_dirs
+        for file_name, value in state_files.items()
+    ]
+    is_in_use = any(
+        os.path.exists(file_path) and hio.from_file(file_path).strip() == value
+        for file_path, value in file_paths
+    )
+    return is_in_use
+
+
+def is_master_checked_out_elsewhere(dir_name: str) -> bool:
+    """
+    Return whether `master` is in use by another worktree.
+
+    Git refuses to fetch into a branch that a worktree has checked out, is
+    rebasing, or is bisecting, so in these cases local `master` can't be updated
+    from the repo in `dir_name`.
+
+    :param dir_name: directory containing the git repository
+    :return: True if the current branch is not `master` and some worktree is
+        using `master`
+    """
+    _LOG.debug(hprint.to_str("dir_name"))
+    # `%(worktreepath)` is empty when `master` is not checked out anywhere.
+    cmd = (
+        f"cd {dir_name} && "
+        "git for-each-ref --format='%(worktreepath)' refs/heads/master"
+    )
+    _, worktree_path = hsystem.system_to_string(cmd)
+    is_in_use = worktree_path != "" or _is_master_being_rebased_or_bisected(
+        dir_name
+    )
+    is_elsewhere = is_in_use and get_branch_name(dir_name) != "master"
+    _LOG.debug("return=%s", is_elsewhere)
+    return is_elsewhere
+
+
 def _get_max_branch_num(branch_names: List[str], curr_branch_name: str) -> int:
     """
     Return the highest N among the branches named `<curr_branch_name>_N`.
@@ -161,22 +225,72 @@ def _get_branch_next_name_via_github_api(
     return new_branch_name
 
 
-@functools.lru_cache()
-def _get_gh_pr_list(dir_name: str = ".") -> str:
+def _does_branch_exist_git(
+    branch_name: str, *, dir_name: str = ".", remote: bool = False
+) -> bool:
     """
-    Get a cached list of all pull requests from GitHub (merged and open).
+    Check if a branch exists in the local git repo or in its remote.
 
-    Results are cached via functools.lru_cache (keyed on `dir_name`) to avoid
-    repeated GitHub API calls.
+    A remote check runs `git fetch --prune` once to refresh the
+    remote-tracking refs, while a local check needs no network call.
 
-    :param dir_name: directory containing the git repository to query (e.g.,
-        a submodule has its own, disjoint GitHub repo and PR list)
-    :return: raw output from `gh pr list` command
+    :param branch_name: the name of the branch to check
+    :param dir_name: directory containing the git repository
+    :param remote: check `origin/<branch_name>` instead of the local branch
+    :return: True if the branch exists
     """
-    cmd = f"cd {dir_name} && gh pr list -s all --limit 1000"
-    rc, txt = hsystem.system_to_string(cmd)
-    _ = rc
-    return txt
+    git_branch_name = branch_name
+    if remote:
+        # Refresh the remote-tracking refs so deleted branches are pruned.
+        # From https://stackoverflow.com/questions/35941566
+        cmd = f"cd {dir_name} && git fetch --prune"
+        hsystem.system(cmd, abort_on_error=False)
+        git_branch_name = f"origin/{git_branch_name}"
+    # From https://stackoverflow.com/questions/5167957
+    # > git rev-parse --verify LimeTask197_Get_familiar_with_CF2
+    # f03bfa0b4577c2524afd6a1f24d06013f8aa9f1a
+    # > git rev-parse --verify I_dont_exist
+    # fatal: Needed a single revision
+    cmd = f"cd {dir_name} && git rev-parse --verify {git_branch_name}"
+    rc = hsystem.system(cmd, abort_on_error=False)
+    exists = rc == 0
+    _LOG.debug("branch_name='%s' on git: exists=%s", branch_name, exists)
+    return exists
+
+
+def _does_branch_exist_github(branch_name: str, *, dir_name: str = ".") -> bool:
+    """
+    Check if a PR (open, closed, or merged) exists for the given head branch.
+
+    Ask GitHub only for the PRs with that head branch, instead of listing all
+    the PRs of the repo.
+
+    :param branch_name: the name of the branch to check
+    :param dir_name: directory containing the git repository (e.g., a submodule
+        has its own, disjoint GitHub repo and PR list)
+    :return: True if at least one PR has `branch_name` as head branch
+    """
+    # The `--jq` filter prints one PR number per line, so the output is empty
+    # when there is no PR, e.g.,
+    # ```
+    # > gh pr list --head AmpTask2163_Foo --state all --json number --limit 1 \
+    #     --jq '.[].number'
+    # 347
+    # ```
+    cmd = [
+        f"cd {dir_name} &&",
+        "gh pr list",
+        f"--head {shlex.quote(branch_name)}",
+        "--state all",
+        "--json number",
+        "--limit 1",
+        "--jq '.[].number'",
+    ]
+    cmd = " ".join(cmd)
+    _, txt = hsystem.system_to_string(cmd, suppress_output=True)
+    exists = txt.strip() != ""
+    _LOG.debug("branch_name='%s' on github: exists=%s", branch_name, exists)
+    return exists
 
 
 def does_branch_exist(
@@ -191,70 +305,28 @@ def does_branch_exist(
     Supports checking in local git repository or on GitHub via the `gh` CLI.
 
     :param branch_name: the name of the branch to check
-    :param mode: where to check ("all" checks all, "git_local", "git_remote", "github")
+    :param mode: where to check:
+        - "git_local": local branches only (no network call)
+        - "git_remote": `origin/<branch_name>` after one `git fetch --prune`
+        - "github": PRs (open, closed, merged) with that head branch
+        - "all": the three checks above, in this order, stopping at the first
+          hit
     :param dir_name: directory containing the git repository
     :return: True if the branch exists in the specified location
     """
     _LOG.debug(hprint.to_str("branch_name mode dir_name"))
-    # Handle the "all" case by recursion on all the possible modes.
-    if mode == "all":
-        exists = False
-        for mode_tmp in ("git_local", "git_remote", "github"):
-            exists_tmp = does_branch_exist(
-                branch_name, mode_tmp, dir_name=dir_name
-            )
-            exists = exists or exists_tmp
-        return exists
-    #
-    hdbg.dassert_in(mode, ("git_local", "git_remote", "github"))
+    hdbg.dassert_in(mode, ("all", "git_local", "git_remote", "github"))
+    # Check the cheapest location first and stop at the first hit, so that the
+    # expensive network calls run only when needed.
     exists = False
-    if mode in ("git_local", "git_remote"):
-        # From https://stackoverflow.com/questions/35941566
-        cmd = f"cd {dir_name} && git fetch --prune"
-        hsystem.system(cmd, abort_on_error=False)
-        # From https://stackoverflow.com/questions/5167957
-        # > git rev-parse --verify LimeTask197_Get_familiar_with_CF2
-        # f03bfa0b4577c2524afd6a1f24d06013f8aa9f1a
-        # > git rev-parse --verify I_dont_exist
-        # fatal: Needed a single revision
-        git_branch_name = branch_name
-        if mode == "git_remote":
-            git_branch_name = f"origin/{git_branch_name}"
-        cmd = f"cd {dir_name} && git rev-parse --verify {git_branch_name}"
-        rc = hsystem.system(cmd, abort_on_error=False)
-        exists = rc == 0
-        _LOG.debug("branch_name='%s' on git: exists=%s", branch_name, exists)
-    # Check on GitHub.
-    if mode == "github":
-        txt = _get_gh_pr_list(dir_name)
-        # ```
-        # > gh pr list -s all --limit 10000 | grep AmpTask2163
-        # 347     AmpTask2163_Implement_tiled_backtesting_1  AmpTask2163 ... MERGED
-        # ```
-        # The text is separated by tabs.
-        #
-        # If there are no issues on the GitHub repo, just return.
-        # ```
-        # > gh pr list -s all --limit 1000
-        # no pull requests match your search in causify-ai/sports_analytics
-        # ```
-        if txt == "":
-            return False
-        for line in txt.split("\n"):
-            # number, GH branch name, Git branch name, status.
-            fields = line.split("\t")
-            # fields=['179',
-            #   'CmTask2914: Add end-to-end unit test for prod reconcile',
-            #   'CmTask2914_Add_end_to_end_unit_test_around_the_prod_reconciliation',
-            #   'DRAFT', '2022-09-27 19:56:50 +0000 UTC']
-            hdbg.dassert_lte(4, len(fields), "fields=%s", fields)
-            number, gh_branch_name, git_branch_name = fields[:3]
-            _ = number, gh_branch_name
-            if branch_name == git_branch_name:
-                exists = True
-                _LOG.debug(
-                    "branch_name='%s' on github: exists=%s", branch_name, exists
-                )
+    if mode in ("all", "git_local"):
+        exists = _does_branch_exist_git(branch_name, dir_name=dir_name)
+    if not exists and mode in ("all", "git_remote"):
+        exists = _does_branch_exist_git(
+            branch_name, dir_name=dir_name, remote=True
+        )
+    if not exists and mode in ("all", "github"):
+        exists = _does_branch_exist_github(branch_name, dir_name=dir_name)
     return exists
 
 
@@ -378,7 +450,7 @@ def get_branch_hash(dir_name: str = ".") -> str:
 # #############################################################################
 
 
-@functools.lru_cache()
+@functools.lru_cache
 def is_inside_submodule(git_dir: str = ".") -> bool:
     """
     Return whether a dir is inside a Git submodule or a Git supermodule.
@@ -411,7 +483,7 @@ def is_inside_submodule(git_dir: str = ".") -> bool:
 # #############################################################################
 
 
-@functools.lru_cache()
+@functools.lru_cache
 def get_client_root(super_module: bool) -> str:
     """
     Return the full path of the root of the Git client.
@@ -477,10 +549,32 @@ def find_git_root(path: str = ".") -> str:
                 if line.startswith("gitdir:"):
                     git_dir_path = line.split(":", 1)[1].strip()
                     _LOG.debug("git_dir_path=%s", git_dir_path)
-                    # For worktrees, the current path is the root of the worktree.
-                    # The worktree's `.git` file points to the shared git directory
-                    # (e.g., main_repo/.git/worktrees/worktree_name).
-                    if ".git/worktrees/" in git_dir_path:
+                    is_worktree_dir = ".git/worktrees/" in git_dir_path
+                    # A submodule of a worktree has its git dir inside the
+                    # worktree git dir (e.g.,
+                    # `main_repo/.git/worktrees/worktree_name/modules/helpers_root`).
+                    is_submodule_of_worktree = (
+                        is_worktree_dir and "/modules/" in git_dir_path
+                    )
+                    # A worktree of a submodule has its git dir in the
+                    # `worktrees` dir of the git dir of the submodule (e.g.,
+                    # `main_repo/.git/modules/helpers_root/worktrees/name`).
+                    is_worktree_of_submodule = (
+                        not is_worktree_dir
+                        and os.path.basename(os.path.dirname(git_dir_path))
+                        == "worktrees"
+                    )
+                    if is_submodule_of_worktree:
+                        # The submodule is not the root: keep going up to find
+                        # the worktree that contains it. Using the path to the
+                        # git dir would return the main repo instead of the
+                        # worktree.
+                        pass
+                    elif is_worktree_dir or is_worktree_of_submodule:
+                        # For worktrees, the current path is the root of the
+                        # worktree. The worktree's `.git` file points to the
+                        # shared git directory (e.g.,
+                        # main_repo/.git/worktrees/worktree_name).
                         git_root_dir = path
                     else:
                         # For other linked setups (submodules, custom .git directory),
@@ -551,8 +645,8 @@ def is_git_worktree(path: str = ".") -> bool:
         # Check if git directory path contains worktrees indicator.
         git_dir = git_dir.strip()
         return ".git/worktrees/" in git_dir
-    except Exception:
-        # On any error, assume not in a worktree.
+    except (RuntimeError, OSError):
+        # On any system error, assume not in a worktree.
         return False
 
 
@@ -757,40 +851,12 @@ def get_project_dirname(only_index: bool = False) -> str:
     return ret
 
 
-def is_amp() -> bool:
-    """
-    Return whether we are inside `amp` repo.
-
-    Either as super module or a sub module depending on a current working
-    directory.
-    """
-    return _is_repo("amp") or _is_repo("cmamp") or _is_repo("sorr")
-
-
 def is_in_helpers_as_supermodule() -> bool:
     """
     Return whether we are in the `helpers` repo and it's a super-module, i.e.,
     `helpers` by itself.
     """
     return is_helpers() and not is_inside_submodule(".")
-
-
-# TODO(gp): Be consistent with submodule and sub-module in the code. Same for
-#  supermodule.
-def is_in_amp_as_submodule() -> bool:
-    """
-    Return whether we are in the `amp` repo and it's a sub-module, e.g., of
-    `lm`.
-    """
-    return is_amp() and is_inside_submodule(".")
-
-
-def is_in_amp_as_supermodule() -> bool:
-    """
-    Return whether we are in the `amp` repo and it's a super-module, i.e.,
-    `amp` by itself.
-    """
-    return is_amp() and not is_inside_submodule(".")
 
 
 def is_amp_present(*, dir_name: str = ".") -> bool:
@@ -805,32 +871,6 @@ def is_amp_present(*, dir_name: str = ".") -> bool:
     """
     amp_path = os.path.join(dir_name, "amp")
     return os.path.exists(amp_path)
-
-
-# Using these functions is the last resort to skip / change the tests depending
-# on the repo. We should control the tests through what functionalities they
-# have, rather than the name of the repo.
-
-
-def is_cmamp() -> bool:
-    """
-    Return whether we are inside `cmamp` repo.
-    """
-    return _is_repo("cmamp")
-
-
-def is_lem() -> bool:
-    """
-    Return whether we are inside `lem` repo.
-    """
-    return _is_repo("lem")
-
-
-def is_lime() -> bool:
-    """
-    Return whether we are inside `lime` repo.
-    """
-    return _is_repo("lime")
 
 
 # #############################################################################
@@ -860,7 +900,7 @@ def _get_submodule_hash(dir_name: str) -> str:
     return git_hash
 
 
-@functools.lru_cache()
+@functools.lru_cache
 def get_path_from_supermodule() -> Tuple[str, str]:
     """
     Return the path to the Git repo including the Git submodule for a submodule.
@@ -896,7 +936,7 @@ def get_path_from_supermodule() -> Tuple[str, str]:
     return superproject_path, submodule_path
 
 
-@functools.lru_cache()
+@functools.lru_cache
 def get_submodule_paths() -> List[str]:
     """
     Return the path of the submodules in this repo.
@@ -1034,8 +1074,7 @@ def _parse_github_repo_name(repo_name: str) -> Tuple[str, str]:
     assert m is not None
     # origin  git@github.com:.../ORG_....git (fetch)
     suffix_to_remove = ".git"
-    if repo_name.endswith(suffix_to_remove):
-        repo_name = repo_name[: -len(suffix_to_remove)]
+    repo_name = repo_name.removesuffix(suffix_to_remove)
     return host_name, repo_name
 
 
@@ -1217,7 +1256,7 @@ def is_cwd_git_repo() -> bool:
 
 
 # TODO(gp): Use find_file
-@functools.lru_cache()
+@functools.lru_cache
 def find_file_in_git_tree(
     file_name: str, super_module: bool = True, remove_tmp_base: bool = False
 ) -> str:
@@ -1265,7 +1304,6 @@ def get_path_from_git_root(
     # Get the root of the Git client.
     if git_root is None:
         git_root = get_client_root(super_module)
-    #
     git_root = os.path.normpath(git_root)
     _LOG.debug("git_root=%s", git_root)
     file_name = os.path.normpath(file_name)
@@ -1286,45 +1324,6 @@ def get_path_from_git_root(
         ret,
     )
     return str(ret)
-
-
-# TODO(gp): Rewrite this function in a better way.
-@functools.lru_cache()
-def get_amp_abs_path() -> str:
-    """
-    Return the absolute path of `amp` dir.
-    """
-    repo_sym_name = get_repo_full_name_from_client(super_module=False)
-    _LOG.debug("repo_sym_name=%s", repo_sym_name)
-    #
-    repo_sym_names = ["alphamatic/amp"]
-    import helpers.repo_config_utils as hrecouti
-
-    extra_amp_repo_sym_name = (
-        hrecouti.get_repo_config().get_extra_amp_repo_sym_name()
-    )
-    repo_sym_names.append(extra_amp_repo_sym_name)
-    _LOG.debug("repo_sym_names=%s", repo_sym_names)
-    # Compare only the repo name and ignore the GitHub account, so that forks
-    # (e.g., `gpsaggese/helpers` vs `causify-ai/helpers`) are recognized.
-    repo_names = [name.split("/")[-1] for name in repo_sym_names]
-    _LOG.debug("repo_names=%s", repo_names)
-    if repo_sym_name.split("/")[-1] in repo_names:
-        # If we are in the amp repo, then the git client root is the amp
-        # directory.
-        git_root = get_client_root(super_module=False)
-        amp_dir = git_root
-    else:
-        # If we are not in the amp repo, then look for the amp dir.
-        amp_dir = find_file_in_git_tree(
-            "amp", super_module=True, remove_tmp_base=True
-        )
-        git_root = get_client_root(super_module=True)
-        amp_dir = os.path.join(git_root, amp_dir)
-    amp_dir = os.path.abspath(amp_dir)
-    # Sanity check.
-    hdbg.dassert_dir_exists(amp_dir)
-    return amp_dir
 
 
 # TODO(gp): Is this needed?
@@ -1586,14 +1585,12 @@ def get_modified_and_untracked_files(
         status_code = line[:2] if len(line) >= 2 else ""
         file_name = line[3:].strip() if len(line) > 3 else ""
         # Filter by mode.
-        if mode == "untracked":
-            # Untracked files have status "??"
-            if status_code != "??":
-                continue
-        elif mode == "modified":
-            # Modified files have any status other than "??"
-            if status_code == "??":
-                continue
+        # Untracked files have status "??".
+        if mode == "untracked" and status_code != "??":
+            continue
+        # Modified files have any status other than "??".
+        if mode == "modified" and status_code == "??":
+            continue
         # Skip submodule paths.
         is_in_submodule = any(
             file_name.startswith(subpath + "/") or file_name == subpath
@@ -1814,7 +1811,7 @@ def get_files_to_process(
 
 
 # TODO(gp): -> get_user_name()
-@functools.lru_cache()
+@functools.lru_cache
 def get_git_name() -> str:
     """
     Return the configured git user name from git config.

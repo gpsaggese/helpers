@@ -72,7 +72,7 @@
 
 #### Install in a Docker container
 
-- From `devops/docker_build/install_cprofile.sh`
+- Install the packages inside the container
   ```bash
   > sudo apt-get install -y python3-dev
   > sudo apt install -y libgraphviz-dev
@@ -209,8 +209,7 @@
 ## Profiling in a Jupyter notebook
 
 - You can find all of the examples below in action in the
-  `amp/core/notebooks/time_memory_profiling_example.ipynb` [<span
-  class="underline">link</span>](https://github.com/kaizen-ai/kaizenflow/blob/master/core/notebooks/time_memory_profiling_example.ipynb).
+  `amp/core/notebooks/time_memory_profiling_example.ipynb`
 
 ### Time profilers
 

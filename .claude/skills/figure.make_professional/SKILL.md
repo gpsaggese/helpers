@@ -1,6 +1,7 @@
 ---
 description: Polish a TikZ, SVG, Graphviz, or Mermaid figure into a professional one
 model: sonnet
+argument-hint: "<FILE>"
 ---
 
 # Goal

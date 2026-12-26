@@ -3,13 +3,14 @@ import os
 
 import pytest
 
-import dev_scripts_helpers.documentation.render_images as dshdreim
 import helpers.hgit as hgit
 import helpers.hio as hio
 import helpers.hprint as hprint
 import helpers.hserver as hserver
 import helpers.hsystem as hsystem
 import helpers.hunit_test as hunitest
+
+import dev_scripts_helpers.documentation.render_images as dshdreim
 
 _LOG = logging.getLogger(__name__)
 
@@ -388,7 +389,10 @@ class Test_remove_image_code1(hunitest.TestCase):
 
 
 @pytest.mark.superslow
-@pytest.mark.skipif(not hserver.is_host_mac(), reason="See CsfyTask8868")
+@pytest.mark.skipif(
+    not hserver.is_host_mac(),
+    reason="Run only on a Mac: Docker issues of the dockerized tools elsewhere",
+)
 class Test_render_image_code1(hunitest.TestCase):
     """
     Test `_render_image_code()`.

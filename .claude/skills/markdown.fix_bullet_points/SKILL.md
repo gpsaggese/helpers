@@ -1,6 +1,7 @@
 ---
 description: Convert a markdown file to bullet points and label all fenced code blocks
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal

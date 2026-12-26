@@ -1,6 +1,7 @@
 ---
-description: Fix slide formatting: semantic tags, bold, LaTeX, punctuation, unicode, emoji
+description: "Fix slide formatting: semantic tags, bold, LaTeX, punctuation, unicode, emoji"
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal
@@ -53,7 +54,5 @@ model: haiku
   comment
 
 # Verification
-- [ ] Make sure that the updated slides render correctly, e.g.,
-  ```bash
-  > gen_slides.py -i <FILE> --notes_to_pdf_args="--skip_action open_pdf"
-  ```
+- [ ] The updated slides render correctly, as in
+      `.claude/skills/slides.rules.md` `## Verify Rendering`

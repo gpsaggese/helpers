@@ -1,11 +1,18 @@
 ---
 description: Update references in other Git repos to files moved, renamed, or deleted here
 model: haiku
+argument-hint: "[--only_plan]"
 ---
 
 # Goal
 - Find files moved, renamed, updated, or deleted in the current repo and
   update all references to them in the other Git repos
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
+- Write the plan to `git.update_references.md`, then stop without executing the skill
 
 # Workflow
 
@@ -22,7 +29,6 @@ model: haiku
 - For each file `<FILE>`, search for its references in these repos:
   - `helper`: the current repo
   - `umd_classes`: located at `~/src/umd_classes1`
-  - `csfy`: located at `~/src/csfy1`
   - `orange`: located at `~/src/orange1`
   - `lemonade`: located at `~/src/lemonade1`
 
@@ -56,8 +62,8 @@ model: haiku
   - Repos
   - Files
 
-- Create a vim quickfile cfile for the locations using the conventions in
-  `.claude/skills/cfile.rules.md`
+- Create a vim quickfix cfile `git.update_references.cfile` in the current dir
+  for the locations, using the conventions in `.claude/skills/cfile.rules.md`
 
 - Pause and ask the user to continue
 
@@ -65,6 +71,7 @@ model: haiku
 - Update the references in all the repos
 
 # Verification
+- [ ] The output file is `git.update_references.cfile` in the current dir
 - [ ] Confirm every reference to each moved, renamed, or deleted file was
       updated in every repo
 - [ ] Re-run the search and confirm no stale reference remains

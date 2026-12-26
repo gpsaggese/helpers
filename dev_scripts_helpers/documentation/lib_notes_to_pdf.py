@@ -32,6 +32,7 @@ import helpers.hmarkdown as hmarkdo
 import helpers.hprint as hprint
 import helpers.hselect_action as hselacti
 import helpers.hsystem as hsystem
+
 import dev_scripts_helpers.dockerize.lib_latex as dshdlila
 import dev_scripts_helpers.dockerize.lib_pandoc as dshdlipa
 import dev_scripts_helpers.dockerize.lib_typst as dshdlity
@@ -134,7 +135,6 @@ def resolve_slides_engine(file_name: str, slides_engine: str) -> str:
     # Process file .
     metadata, _ = dshdprno.extract_slide_metadata(lines)
     resolved_engine = metadata.get("slides_engine", "beamer")
-    #
     hdbg.dassert_in(
         resolved_engine,
         ["beamer", "typst"],
@@ -177,12 +177,16 @@ def preprocess_notes(
 # #############################################################################
 
 
-def render_images(file_name: str, prefix: str) -> str:
+def render_images(
+    file_name: str, prefix: str, *, use_host_tools: bool = False
+) -> str:
     """
     Render images in the file.
 
     :param file_name: The input file to be processed
     :param prefix: The prefix used for the output file (e.g., `tmp.pandoc`)
+    :param use_host_tools: Render with the tools installed on the host instead
+        of the dockerized ones
     :return: The path to the processed file
     """
     # helpers_root/./dev_scripts_helpers/documentation/render_images.py
@@ -190,6 +194,8 @@ def render_images(file_name: str, prefix: str) -> str:
     file1 = file_name
     file2 = f"{prefix}.render_image.txt"
     cmd = f"{exec_file} --input {file1} --output {file2} --action render"
+    if use_host_tools:
+        cmd += " --use_host_tools"
     _ = _system(cmd)
     # Remove the commented code introduced by `render_image.py`.
     txt = hio.from_file(file2)
@@ -204,7 +210,6 @@ def render_images(file_name: str, prefix: str) -> str:
     file3 = f"{prefix}.render_image2.txt"
     hio.to_file(file3, out)
     _LOG.info("Remove commented code and saved file='%s'", file3)
-    #
     file_out = file3
     return file_out
 
@@ -439,7 +444,6 @@ def run_pandoc_to_pdf(
     # cmd = f"cp -f {latex_file} ."
     cmd = f"cp -f {latex_file} {out_dir}"
     _ = _system(cmd)
-    #
     cmd = ""
     # There is a horrible bug in pdflatex that if the input file is not the last
     # one the output directory is not recognized.
@@ -572,7 +576,6 @@ def _build_pandoc_latex_cmd(
     """
     cmd = []
     cmd.append(f"pandoc {file_name}")
-    #
     cmd.append("-t beamer")
     cmd.append("--slide-level 4")
     cmd.append("-V theme:SimplePlus")
@@ -613,7 +616,6 @@ def _build_pandoc_latex_cmd(
         ext = ".pdf"
     file_out = file_name.replace(".txt", ext)
     cmd.append(f"-o {file_out}")
-    #
     cmd = " ".join(cmd)
     _LOG.debug("%s", "before: " + hprint.to_str("cmd"))
     if not use_host_tools:
@@ -751,7 +753,6 @@ def run_pandoc_to_latex_slides(
                     cmd = f"vim {file_out} +{line_num}"
                     print(hprint.frame(cmd))
         raise RuntimeError("Pandoc failed")
-    #
     _LOG.debug("file_out=%s", file_out)
     hdbg.dassert_path_exists(file_out)
     return file_out
@@ -785,7 +786,7 @@ def _extract_latex_math_defs() -> str:
     for line in hio.from_file(latex_file).split("\n"):
         # Only `\newcommand` / `\def` math macros are kept. Other macros
         # (e.g., `\usepackage`, `\definecolor`, `\setlist`) are dropped.
-        if not (line.startswith("\\newcommand") or line.startswith("\\def")):
+        if not line.startswith(("\\newcommand", "\\def")):
             continue
         # Drop the `\textcolor`-based helpers; they are handled by a dedicated
         # post-conversion regex instead.

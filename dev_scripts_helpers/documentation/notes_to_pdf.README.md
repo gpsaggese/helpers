@@ -37,6 +37,18 @@
   - Conversion to commentary
   - Create questions and summaries
 
+## Example of Notes
+
+- [`gallery.smd`](/dev_scripts_helpers/documentation/gallery.smd) is an example
+  of notes: a gallery of how `styled-table` renders tables in Typst slides
+- Render it from the root of the repo with:
+  ```bash
+  > notes_to_pdf.py \
+      -i dev_scripts_helpers/documentation/gallery.smd \
+      -o gallery.pdf \
+      --type slides
+  ```
+
 # Pipeline Scripts
 
 - Before invoking Pandoc, `notes_to_pdf.py` orchestrates two sibling scripts

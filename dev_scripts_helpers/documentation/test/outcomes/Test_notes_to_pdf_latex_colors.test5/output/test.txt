@@ -9,9 +9,9 @@ $GIT_ROOT/dev_scripts_helpers/documentation/preprocess_notes.py --input $GIT_ROO
 # render_images
 $GIT_ROOT/dev_scripts_helpers/documentation/render_images.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test5/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test5/tmp.scratch/tmp.notes_to_pdf.render_image.txt --action render
 # run_pandoc
-$DOCKER_EXECUTABLE run --rm --user $(id -u):$(id -g) -e ... --workdir $GIT_ROOT --mount type=bind,source=$GIT_ROOT,target=$GIT_ROOT pandoc/core:3.7 $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test5/tmp.scratch/tmp.notes_to_pdf.render_image2.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test5/tmp.scratch/tmp.notes_to_pdf.render_image2.txt.ast.json -t json --fail-if-warnings
+$DOCKER_EXECUTABLE run --rm --user $(id -u):$(id -g) -e ... --workdir $GIT_ROOT --mount type=bind,source=$GIT_ROOT,target=$GIT_ROOT pandoc/core:3.14 $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test5/tmp.scratch/tmp.notes_to_pdf.render_image2.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test5/tmp.scratch/tmp.notes_to_pdf.render_image2.txt.ast.json -t json --fail-if-warnings
 cp -f $GIT_ROOT/dev_scripts_helpers/documentation/latex_abbrevs.sty $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test5/tmp.scratch
-$DOCKER_EXECUTABLE run --rm --user $(id -u):$(id -g) -e ... --workdir $GIT_ROOT --mount type=bind,source=$GIT_ROOT,target=$GIT_ROOT pandoc/core:3.7 $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test5/tmp.scratch/tmp.notes_to_pdf.render_image2.txt.ast.json --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test5/tmp.scratch/tmp.notes_to_pdf.render_image2.tex --resource-path $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test5/tmp.scratch -f json -t beamer --fail-if-warnings --number-sections --highlight-style=tango -s --slide-level 4 -V theme:SimplePlus --include-in-header=latex_abbrevs.sty
+$DOCKER_EXECUTABLE run --rm --user $(id -u):$(id -g) -e ... --workdir $GIT_ROOT --mount type=bind,source=$GIT_ROOT,target=$GIT_ROOT pandoc/core:3.14 $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test5/tmp.scratch/tmp.notes_to_pdf.render_image2.txt.ast.json --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test5/tmp.scratch/tmp.notes_to_pdf.render_image2.tex --resource-path $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test5/tmp.scratch -f json -t beamer --fail-if-warnings --number-sections --highlight-style=tango -s --slide-level 4 -V theme:SimplePlus --include-in-header=latex_abbrevs.sty
 # compress_pdf
 ## skipping this action
 \cp -af $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test5/tmp.scratch/tmp.notes_to_pdf.render_image2.tex $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test5/tmp.scratch/output.tex
@@ -501,11 +501,15 @@ output_txt
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
 \hypersetup{
   hidelinks,
   pdfcreator={LaTeX via pandoc}}
 
-\author{}
+\author{\texorpdfstring{}{}}
 \date{}
 
 \begin{document}
@@ -524,21 +528,15 @@ Formulas}\label{display-math-with-colored-formulas}
 \begin{frame}{Display Math with Colored Formulas}
 A basic colored formula:
 
-\[
-\textcolor{red}{x} + y = z
-\]
+\[\textcolor{red}{x} + y = z\]
 
 Multiple colors:
 
-\[
-\textcolor{red}{a} + \textcolor{blue}{b} = \textcolor{green}{c}
-\]
+\[\textcolor{red}{a} + \textcolor{blue}{b} = \textcolor{green}{c}\]
 
 Nested structure:
 
-\[
-f(x) = \textcolor{red}{\sin(x)} + \textcolor{blue}{\cos(x)}
-\]
+\[f(x) = \textcolor{red}{\sin(x)} + \textcolor{blue}{\cos(x)}\]
 \end{frame}
 
 \subsection{Inline Math with Colors}\label{inline-math-with-colors}
@@ -554,18 +552,14 @@ the end.
 \begin{frame}{Complex Color Expressions}
 Matrix with colors:
 
-\[
-\begin{pmatrix}
+\[\begin{pmatrix}
 \textcolor{red}{1} & 0 \\
 0 & \textcolor{blue}{1}
-\end{pmatrix}
-\]
+\end{pmatrix}\]
 
 Integral with colored bounds:
 
-\[
-\int_{\textcolor{red}{a}}^{\textcolor{blue}{b}} f(x) \, dx
-\]
+\[\int_{\textcolor{red}{a}}^{\textcolor{blue}{b}} f(x) \, dx\]
 \end{frame}
 
 \end{document}

@@ -9,9 +9,9 @@ $GIT_ROOT/dev_scripts_helpers/documentation/preprocess_notes.py --input $GIT_ROO
 # render_images
 $GIT_ROOT/dev_scripts_helpers/documentation/render_images.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test6/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test6/tmp.scratch/tmp.notes_to_pdf.render_image.txt --action render
 # run_pandoc
-$DOCKER_EXECUTABLE run --rm --user $(id -u):$(id -g) -e ... --workdir $GIT_ROOT --mount type=bind,source=$GIT_ROOT,target=$GIT_ROOT pandoc/core:3.7 $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test6/tmp.scratch/tmp.notes_to_pdf.render_image2.txt.with_defs.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test6/tmp.scratch/tmp.notes_to_pdf.render_image2.txt.with_defs.txt.ast.json -t json --fail-if-warnings
+$DOCKER_EXECUTABLE run --rm --user $(id -u):$(id -g) -e ... --workdir $GIT_ROOT --mount type=bind,source=$GIT_ROOT,target=$GIT_ROOT pandoc/core:3.14 $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test6/tmp.scratch/tmp.notes_to_pdf.render_image2.txt.with_defs.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test6/tmp.scratch/tmp.notes_to_pdf.render_image2.txt.with_defs.txt.ast.json -t json --fail-if-warnings
 $GIT_ROOT/dev_scripts_helpers/documentation/transform_pandoc_ast_to_typst.py -i $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test6/tmp.scratch/tmp.notes_to_pdf.render_image2.txt.with_defs.txt.ast.json -o $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test6/tmp.scratch/tmp.notes_to_pdf.render_image2.txt.divved.ast.json
-$DOCKER_EXECUTABLE run --rm --user $(id -u):$(id -g) -e ... --workdir $GIT_ROOT --mount type=bind,source=$GIT_ROOT,target=$GIT_ROOT pandoc/core:3.7 $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test6/tmp.scratch/tmp.notes_to_pdf.render_image2.txt.divved.ast.json --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test6/tmp.scratch/tmp.notes_to_pdf.render_image2.typ --template $GIT_ROOT/dev_scripts_helpers/documentation/pandoc_touying.typ --resource-path $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test6/tmp.scratch -f json -t typst --fail-if-warnings --number-sections -s
+$DOCKER_EXECUTABLE run --rm --user $(id -u):$(id -g) -e ... --workdir $GIT_ROOT --mount type=bind,source=$GIT_ROOT,target=$GIT_ROOT pandoc/core:3.14 $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test6/tmp.scratch/tmp.notes_to_pdf.render_image2.txt.divved.ast.json --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test6/tmp.scratch/tmp.notes_to_pdf.render_image2.typ --template $GIT_ROOT/dev_scripts_helpers/documentation/pandoc_touying.typ --resource-path $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test6/tmp.scratch -f json -t typst --fail-if-warnings --number-sections -s
 # compress_pdf
 ## skipping this action
 \cp -af $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test6/tmp.scratch/tmp.notes_to_pdf.render_image2.typ $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_latex_colors.test6/tmp.scratch/output.typ
@@ -165,7 +165,7 @@ $ #text(fill: red)[$a$] + #text(fill: blue)[$b$] = #text(fill: green)[$c$] $
 
 Nested structure:
 
-$ f \( x \) = #text(fill: red)[$sin \( x \)$] + #text(fill: blue)[$cos \( x \)$] $
+$ f\(x\)= #text(fill: red)[$sin\(x\)$] + #text(fill: blue)[$cos\(x\)$] $
 
 == Inline Math with Colors
 <inline-math-with-colors>
@@ -181,5 +181,5 @@ $ mat(delim: "(", #text(fill: red)[$1$], 0; 0, #text(fill: blue)[$1$]) $
 
 Integral with colored bounds:
 
-$ integral_(#text(fill: red)[$a$])^(#text(fill: blue)[$b$]) f \( x \) thin d x $
+$ integral_(#text(fill: red)[$a$])^(#text(fill: blue)[$b$]) f\(x\)thin d x $
 

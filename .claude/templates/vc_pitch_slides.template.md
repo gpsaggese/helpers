@@ -1,5 +1,5 @@
-The skill `.claude/skills/vc_pitch.write_slides/SKILL.md` holds the deck flow
-and the pitfalls of each slide
+The skill `.claude/skills/vc_pitch.write_slides/SKILL.md` holds the deck flow,
+and `.claude/skills/vc_pitch.rules.md` holds the pitfalls of each slide
 
 # 1. Elevator Pitch
 

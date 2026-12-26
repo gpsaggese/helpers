@@ -4,12 +4,13 @@ from unittest import mock
 
 import pytest
 
-import dev_scripts_helpers.documentation.transform_text as dshdotrte
 import helpers.hio as hio
 import helpers.hlatex as hlatex
 import helpers.hprint as hprint
 import helpers.hserver as hserver
 import helpers.hunit_test as hunitest
+
+import dev_scripts_helpers.documentation.transform_text as dshdotrte
 
 _LOG = logging.getLogger(__name__)
 
@@ -239,7 +240,10 @@ class Test_transform_text_py(hunitest.TestCase):
 
 
 @pytest.mark.superslow
-@pytest.mark.skipif(not hserver.is_host_mac(), reason="See CsfyTask8868")
+@pytest.mark.skipif(
+    not hserver.is_host_mac(),
+    reason="Run only on a Mac: Docker issues of the dockerized tools elsewhere",
+)
 class Test_markdown_list_to_latex(hunitest.TestCase):
     """
     Test `hlatex.markdown_list_to_latex()` function.

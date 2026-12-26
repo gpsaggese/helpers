@@ -1,6 +1,7 @@
 ---
 description: Add a rule to the set of architecture rules
 model: haiku
+argument-hint: "<RULE>"
 ---
 
 # Goal

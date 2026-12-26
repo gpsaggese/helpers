@@ -1,8 +1,7 @@
 #!/usr/bin/env python
 
 """
-Merge two or more pyproject.toml files in a single one. This can be used to
-merge multiple poetry files.
+Merge two or more TOML files (e.g., `pyproject.toml`) in a single one.
 
 # Usage Example
 
@@ -13,7 +12,7 @@ merge multiple poetry files.
 
 Import as:
 
-import dev_scripts_helpers.toml_merge as dsctomer
+import dev_scripts_helpers.coding_tools.toml_merge as dsctomer
 """
 
 import argparse

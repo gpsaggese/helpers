@@ -1,6 +1,7 @@
 ---
 description: Add content to the docs without redundancy and report skipped parts
 model: sonnet
+argument-hint: "<CONTENT> [<TARGET>] [--only_plan]"
 ---
 
 # Goal
@@ -12,6 +13,11 @@ model: sonnet
 - Add the new information in `<CONTENT>` to the right files in `<DOCS_DIR>`
 - Never duplicate what the docs already say
 - Report every chunk that was redundant, did not fit, or conflicts with the docs
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 
 # Conventions
 

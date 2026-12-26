@@ -1,6 +1,7 @@
 ---
 description: Update slides to match changes in the source slides they cite
 model: sonnet
+argument-hint: "<TARGET> [<SCOPE>] [<BASE>] [--only_plan]"
 ---
 
 # Goal
@@ -10,6 +11,11 @@ model: sonnet
 
 - Optionally, the user passes a scope (a slide title or a line range in
   `<TARGET>`). Then process only the slides in that scope
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 
 # Workflow
 - Read the conventions in `.claude/skills/slides.rules.md`, especially
@@ -121,7 +127,7 @@ model: sonnet
 
 # Conventions
 - Follow the slide conventions in `.claude/skills/slides.rules.md`
-- The related skill `.claude/skills/book.update_from_source/SKILL.md` does the same
+- The related skill `.claude/skills/book_chapter.update_from_source/SKILL.md` does the same
   synchronization for a book chapter (`.typ`, `.tex`, `.md`) instead of `.smd`
   slides
 

@@ -1,6 +1,7 @@
 ---
 description: Simplify markdown text with ASD-STE100 and plain language, keep format
 model: sonnet
+argument-hint: "<FILE>"
 ---
 
 # Goal

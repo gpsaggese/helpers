@@ -211,6 +211,26 @@
   - E.g., if there is a public or private function used only in one place in a file,
     move that function close to where it is used
 
+## Reorganize Code Without Changing Behavior
+
+- Apply this section to a task that only reorganizes code, e.g., reorders
+  functions or test classes
+- Preserve behavior exactly
+  - Do not modify functionality, logic, signatures, control flow, side effects, or
+    semantics
+  - The resulting code must behave identically to the original
+- Move code only: the refactor must be structural only
+  - Allowed changes:
+    - Reordering functions
+    - Adding section headers
+    - Renaming internal/private functions consistently
+  - Disallowed changes:
+    - Rewriting logic
+    - Simplifying implementations
+    - Changing APIs
+    - Changing imports unnecessarily
+    - Modifying formatting beyond what is required for reorganization
+
 ## Make Code Cohesive
 
 - Refactor the code to improve locality, readability, and maintainability without
@@ -1469,3 +1489,37 @@ it with an underscore to mark it as private
   `cc_lint.README.md`'s argument table and examples unchanged
 - **Good**: Add a new `--dry_run` CLI option to `cc_lint.py`, add it to the README's
   argument table, and add a usage example demonstrating it
+
+# Verification
+
+## Run Commit Gates After Writing Code
+
+- After creating or editing code, run the commit gates before declaring the task
+  done:
+
+  ```bash
+  > pre-commit.py
+  > helpers_root/dev_scripts_helpers/git/git_hooks/pre-commit.py
+  ```
+
+- To iterate quickly on one gate, run only that phase:
+
+  ```bash
+  > pre-commit.py --check ruff_format
+  ```
+
+- The gates are the same checks that `git commit` runs:
+  - `master`, `merged_branch`, `merge_conflict_markers`, `author`
+  - `file_size`, `tmp_log_files`
+  - `ruff_format` (`ruff check --fix` and `ruff format`)
+  - `python_compile`, `gitleaks`
+- Fix every reported error at the root cause
+  - Do not silence a lint error with `# noqa` unless the user approves
+  - Do not use `git commit --no-verify`
+- Re-run the hook after each fix until it passes
+- The hook writes temporary files (e.g., `tmp.precommit_output.txt`, `*.py.log`)
+  - Do not add them to the repo
+- **Bad**: Write a new function and report the task as done without running the
+  hook, then hit `B023` or `SIM118` at commit time
+- **Good**: Write a new function, run `pre-commit.py`, fix the reported lint
+  errors, and report the task as done once the hook passes

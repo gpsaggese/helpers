@@ -15,56 +15,71 @@
 
 File location:
 
-- [requirements.txt](https://github.com/cryptokaizen/cmamp/blob/master/dev_scripts/client_setup/requirements.txt)
+- The group `thin` of
+  [`/dev_scripts_helpers/thin_client/pyproject.toml`](/dev_scripts_helpers/thin_client/pyproject.toml),
+  pinned by its `uv.lock`
+
+### How to Add a Package
+
+- Add the package to the group `thin` (or `gh`, for the GH Actions) of
+  [`/dev_scripts_helpers/thin_client/pyproject.toml`](/dev_scripts_helpers/thin_client/pyproject.toml),
+  with a comment that says what needs it
+- Update the lock, which adds the package and keeps the versions of the other
+  packages:
+  ```bash
+  > uv lock --directory dev_scripts_helpers/thin_client
+  ```
+- Rebuild the thin environment, which runs `uv sync --frozen`:
+  ```bash
+  > dev_scripts_helpers/thin_client/build.py
+  ```
+- Send a PR with the updated `pyproject.toml` and `uv.lock`
 
 ### Packages
 
 - `boto3`
   - Interacts with the AWS services:
-  - [`boto3` import in the `haws`](https://github.com/cryptokaizen/cmamp/blob/master/helpers/haws.py#L10)
-  - [`haws` usage in the `lib_tasks_docker_release.py`](https://github.com/cryptokaizen/cmamp/blob/master/helpers/lib_tasks_docker_release.py#L862)
+  - `boto3` import in the `haws`
+  - `haws` usage in the `lib_tasks_docker_release.py`
 
 - `invoke`
   - Need for running the invoke targets:
-  - [\_run_tests](https://github.com/cryptokaizen/cmamp/blob/master/helpers/lib_tasks_pytest.py#L299)
+  - \_run_tests
 
-- `poetry`
-  - Manage dependencies in the dev image:
-  - [docker_build_local_image](https://github.com/cryptokaizen/cmamp/blob/master/helpers/lib_tasks_docker_release.py#L119)
+- `uv`
+  - The pinned version of `required-version` in `pyproject.toml`
+  - Runs `uv sync` in `build.py`, and `uv lock` to update `uv.lock`
 
-- `pytest`
-  - To run `Docker image QA tests`:
-  - [\_run_qa_tests](https://github.com/cryptokaizen/cmamp/blob/master/helpers/lib_tasks_docker_release.py#L119)
+- `tabulate`
+  - Prints the tables of `tmux_status.py`
 
 - `tqdm`
   - Widely used for showing the progress of the process for example:
-  - [\_fix_invalid_owner](https://github.com/cryptokaizen/cmamp/blob/master/helpers/lib_tasks_perms.py#L243)
+  - \_fix_invalid_owner
 
 - `s3fs`
   - Needed for some invoke targets, for example:
-  - [docker_update_prod_task_definition](https://github.com/cryptokaizen/cmamp/blob/CmampTask6520_gDoc_for_required_packages_in_github_workflow_and_thin_env/helpers/lib_tasks_docker_release.py#L866)
+  - docker_update_prod_task_definition
 
 - `requests`
-  - Dependency for the `docker`, for now pinned to the version `2.31.0` since
-    the versions >=`2.32.1` is causing the issue with the `docker-compose`:
+  - Dependency for the `docker`, for now pinned to `<=2.31.0`, see
     https://github.com/psf/requests/issues/6707
-  - See the https://github.com/cryptokaizen/cmamp/issues/8340 for details
 
 ### Candidate Packages to remove
 
-- `docker` and `docker-compose` should be moved to OS installation
-  https://github.com/cryptokaizen/cmamp/issues/6498
+- `docker` should be moved to OS installation
 
 ## GH Actions
 
 File location:
 
-- [gh_requirements.txt](https://github.com/cryptokaizen/cmamp/blob/master/.github/gh_requirements.txt)
+- The group `gh` of
+  [`/dev_scripts_helpers/thin_client/pyproject.toml`](/dev_scripts_helpers/thin_client/pyproject.toml),
+  pinned by the same `uv.lock`
 
 ### Packages
 
 - `invoke`
-- `poetry`
 - `pytest`
 - `tqdm`
 - `s3fs`
@@ -75,5 +90,4 @@ For above packages, see descriptions in the
 
 ### Candidate Packages to remove
 
-- `docker` and `docker-compose` see in the
-  [Thin environment](#candidate-packages-to-remove) section
+- `docker` see in the [Thin environment](#candidate-packages-to-remove) section

@@ -8,7 +8,8 @@ import helpers.hunit_test as hunitest
 
 _LOG = logging.getLogger(__name__)
 
-_AWS_PROFILE = "ck"
+# `None` is the default AWS profile of the user.
+_AWS_PROFILE = None
 
 
 # #############################################################################
@@ -36,7 +37,6 @@ class Test_CheckSummary(hunitest.TestCase):
         # Check.
         is_ok = obj.is_ok()
         self.assertTrue(is_ok)
-        #
         actual = obj.report_outcome(notebook_output=False, assert_on_error=False)
         self.check_string(actual)
         # No assertion expected.
@@ -57,10 +57,8 @@ class Test_CheckSummary(hunitest.TestCase):
         # Check.
         is_ok = obj.is_ok()
         self.assertFalse(is_ok)
-        #
         actual = obj.report_outcome(notebook_output=False, assert_on_error=False)
         self.check_string(actual)
-        #
         with self.assertRaises(ValueError) as e:
             actual = obj.report_outcome()
         actual_exception = str(e.exception)

@@ -1,15 +1,23 @@
 ---
 description: Sync tutorial and class-project Docker files to match project_template
 model: haiku
+argument-hint: "[full|last_commit] [--only_plan]"
 ---
 
 # Overview
 - `<SRC_DIR>` = `class_project/project_template`
+- The user can pass the mode: `full` (Mode A, default) or `last_commit`
+  (Mode B)
 
 This skill supports two modes:
 - **Full sync**: Make all Docker files across projects match project_template
 - **Last-commit sync**: Propagate only the changes from the most recent commit
   in project_template
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 
 # Mode A: Full sync
 - Find each target directory `<DST_DIR>`: every directory under `class_project/`

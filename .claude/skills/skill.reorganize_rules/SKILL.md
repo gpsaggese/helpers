@@ -1,11 +1,18 @@
 ---
 description: Reorganize the rules in a skill rules file
 model: haiku
+argument-hint: "<RULE_FILE> [--only_plan]"
 ---
 
 # Goal
 - Given a rule file `<RULE_FILE>` in the format `<TOPIC>.rules.md` passed by
   the user, propose and apply a better organization of its sections
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
+- Put the proposed organization in the plan
 
 # Workflow
 

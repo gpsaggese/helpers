@@ -38,7 +38,7 @@
 
 ## Notification System
 
-- `Kaizen GitHub actions app` notifies the team about breaks via Slack channel
+- The GitHub actions app notifies the team about breaks via Slack channel
   `#build-notifications`
 - A notification contains:
   - Failing tests type: fast/slow/super-slow
@@ -53,7 +53,7 @@ Example:
 
 ## Buildmeister Instructions
 
-- You receive a break notification from `Kaizen GitHub actions app`
+- You receive a break notification from the GitHub actions app
 - Have a look at the message
   - Do it right away, this is always your highest priority task
 - Notify the team
@@ -75,8 +75,6 @@ Example:
   - Otherwise, file a bug to track the issue
 
 - File an Issue on GH to report the failing tests and the errors
-  - Example:
-    [https://github.com/cryptokaizen/cmamp/issues/4386](https://github.com/cryptokaizen/cmamp/issues/4386)
   - Issue title template `Build fail - {repo} {test type} ({run number})`
     - Example: `Build fail - Cmamp fast_tests (1442077107)`
   - Paste the URL of the failing run
@@ -201,7 +199,7 @@ Example:
   - lemonade/master: GREEN
 
   Point each break to a git Issue:
-  - https://github.com/cryptokaizen/cmamp/issues/4386
+  - <issue URL>
 
   Dashboard screenshot attached.
 
@@ -244,7 +242,7 @@ status of each GitHub Actions workflow:
 
 - **Workflow Data and Display**:
   - For each workflow, the dashboard shows:
-    - `repo_name`: repository name (e.g., `cryptokaizen/cmamp`)
+    - `repo_name`: repository name (e.g., `gpsaggese/helpers`)
     - `workflow_name`: name of the workflow (e.g., `"Allure fast tests"`)
     - `conclusion`: overall status (`"success"` or `"failure"`)
     - `url`: link to the specific workflow run
@@ -267,14 +265,12 @@ status of each GitHub Actions workflow:
   - [Allure How to Guide](/docs/build_system/all.pytest_allure.how_to_guide.md.figs)
 
 - For now, the Buildmeister can get the link to the Allure reports by navigating
-  GitHub Actions page
-  [https://github.com/cryptokaizen/cmamp/actions](https://github.com/cryptokaizen/cmamp/actions)
+  GitHub Actions page of the repo
   - Select a particular workflow (Allure fast tests, Allure slow tests, Allure
     superslow tests) based on the test types
   - Click on the particular run for which to get the report. Latest is on the
     top
-  - Access the report URL by clicking `Report URL` in the run link. For e.g.:
-    [https://github.com/cryptokaizen/cmamp/actions/runs/7210433549/job/19643566697](https://github.com/cryptokaizen/cmamp/actions/runs/7210433549/job/19643566697)
+  - Access the report URL by clicking `Report URL` in the run link
   - The report URL looks like:
     [http://172.30.2.44/allure_reports/cmamp/fast/report.20231212_013147](http://172.30.2.44/allure_reports/cmamp/fast/report.20231212_013147)
 

@@ -1,6 +1,7 @@
 ---
 description: Write a practical tutorial for engineers covering one tool or concept
 model: opus
+argument-hint: "<TOOL>|<TECHNIQUE>|<CONCEPT>"
 ---
 
 # Goal

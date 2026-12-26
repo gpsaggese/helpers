@@ -1,6 +1,6 @@
 import abc
-import logging
 import json
+import logging
 import os
 from typing import Optional
 
@@ -1398,6 +1398,19 @@ class Test_format_md_links_to_latex_format(hunitest.TestCase):
         # Run test.
         self.helper(input_text, expected_text)
 
+    def test_raw_typst_span1(self) -> None:
+        """
+        Test that a URL inside a raw Typst span is left untouched.
+        """
+        # Prepare inputs.
+        input_text = r"""
+        E.g., `#text(fill: blue)[#raw("http://example.com")]`{=typst}
+        """
+        # Prepare outputs.
+        expected_text = input_text
+        # Run test.
+        self.helper(input_text, expected_text)
+
 
 # #############################################################################
 # Test_add_prettier_ignore_to_div_blocks
@@ -1887,17 +1900,14 @@ class Test_format_md_comparison_and_performance(hunitest.TestCase):
         for tool in tools:
             if hmarform.is_prettier_available(tool):
                 test_cases.append(("prettier", tool))
-        #
         tools = ["library", "uvx", "global"]
         for tool in tools:
             if hmarform.is_mdformat_available(tool):
                 test_cases.append(("mdformat", tool))
-        #
         tools = ["library", "uvx", "uvx-rs", "global", "global-rs"]
         for tool in tools:
             if hmarform.is_flowmark_available(tool):
                 test_cases.append(("flowmark", tool))
-        #
         _LOG.info("test_cases=%s", str(test_cases))
         workload_multipliers = [1, 1e2, 1e3, 1e4]
         workload_multipliers = map(int, workload_multipliers)
@@ -1920,7 +1930,9 @@ class Test_format_md_comparison_and_performance(hunitest.TestCase):
                     timer_.stop()
                     elapsed_time = str(timer_)
                     success = True
-                except Exception as e:
+                # The benchmark records any failure of a tool instead of
+                # stopping.
+                except Exception as e:  # noqa: BLE001
                     success = False
                     error_msg = str(e)
                     elapsed_time = None

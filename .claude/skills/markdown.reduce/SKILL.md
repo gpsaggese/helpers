@@ -1,10 +1,12 @@
 ---
 description: Reduce a markdown file's text while keeping structure and clarity
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal
 
+- `<FILE>` is the markdown file passed by the user, with the text to reduce
 - Summarize the given text in fewer words while keeping the main ideas, important
   details, and original intent
 - Make the writing clear, concise, and easy to read

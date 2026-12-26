@@ -74,3 +74,10 @@ tensorboard/
 
 # Personal git-commit/push authorization flag (see .claude/hooks/check_git_auth.sh)
 .claude/git_authorized
+
+# Scratch files of the dev tools at the repo root
+/instr*.md
+tmp.*
+!**/outcomes/**/tmp.*
+tags
+run_tags.sh

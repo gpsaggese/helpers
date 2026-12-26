@@ -1,6 +1,7 @@
 ---
 description: Find and remove the functions that are too thin
 model: haiku
+argument-hint: "<FILE>..."
 ---
 
 - Given one or more files `<FILES>`

@@ -1,6 +1,7 @@
 ---
 description: Enrich slides with references to academic papers and books
 model: sonnet
+argument-hint: "<FILE>.smd"
 ---
 
 # Goal

@@ -1,6 +1,7 @@
 ---
 description: Review slide structure and content, then propose and apply improvements
 model: opus
+argument-hint: "<FILE> [--only_plan]"
 ---
 
 # Goal
@@ -9,9 +10,24 @@ model: opus
 - This skill composes `/slides.reorganize` (structure) and `/slides.criticize`
   (content)
 
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
+- Stop before "Ask User and Implement"
+
 # Workflow
 
 - Read the conventions in `.claude/skills/slides.rules.md`
+
+## Name the Output Files
+- Name the files of both flows after this skill, not after the two flows
+  - `slides.review.<INPUT_REF>.md`: structural proposal and content findings
+  - `slides.review.<INPUT_REF>.before.txt` and
+    `slides.review.<INPUT_REF>.after.txt`: table of content before and after the
+    reorganization
+  - `<INPUT_REF>` comes from `<FILE>`, as in
+    `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 
 ## Propose Structural Improvements
 - Run the flow from `.claude/skills/slides.reorganize/SKILL.md` through its
@@ -37,7 +53,6 @@ model: opus
   together, in place
 
 # Verification
-- [ ] Make sure the updated slides render correctly, e.g.,
-  ```bash
-  > gen_slides.py -i <FILE> --notes_to_pdf_args="--skip_action open_pdf"
-  ```
+- [ ] The output file is `slides.review.<INPUT_REF>.md` in the current dir
+- [ ] The updated slides render correctly, as in
+      `.claude/skills/slides.rules.md` `## Verify Rendering`

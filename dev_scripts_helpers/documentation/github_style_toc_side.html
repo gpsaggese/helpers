@@ -1,0 +1,34 @@
+<style>
+  /* Table of contents as a fixed sidebar on the left. */
+  #TOC {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 16px;
+    border-right: 1px solid #d1d9e0;
+    font-size: 0.8em;
+    line-height: 1.4;
+    background-color: #f6f8fa;
+    color: #1f2328;
+  }
+  body {
+    margin: 0 0 0 300px;
+    max-width: none;
+    padding: 32px 50px 64px;
+  }
+  /* On narrow screens fall back to the TOC on top of the page. */
+  @media (max-width: 900px) {
+    #TOC {
+      position: static;
+      width: auto;
+      border-right: none;
+    }
+    body {
+      margin-left: 0;
+    }
+  }
+</style>

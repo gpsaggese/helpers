@@ -1,6 +1,7 @@
 ---
 description: Format a directory to follow the "Learn X in 60 Minutes" tutorial conventions
 model: haiku
+argument-hint: "<TARGET> [--only_plan]"
 ---
 
 # Goal
@@ -8,6 +9,11 @@ model: haiku
 - I will pass a directory `<TARGET>` that contains, or will contain, a
   "Learn XYZ in 60 Minutes" tutorial for the topic / package `<TOPIC>`
   - `<TOPIC>` is the topic or package name, e.g., `Autogen`, `TensorFlow`
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 
 # Workflow
 

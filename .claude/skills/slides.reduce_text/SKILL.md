@@ -1,9 +1,11 @@
 ---
 description: Reduce the text in a slide leaving the structure unchanged
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal
+- The user passes a file `<FILE>` with the slides
 - Reduce the text in the slides without changing their content or structure
 
 # Workflow
@@ -103,7 +105,5 @@ model: haiku
   ```
 
 # Verification
-- [ ] Make sure that the updated slides render correctly, e.g.,
-  ```bash
-  > gen_slides.py -i <FILE> --notes_to_pdf_args="--skip_action open_pdf"
-  ```
+- [ ] The updated slides render correctly, as in
+      `.claude/skills/slides.rules.md` `## Verify Rendering`

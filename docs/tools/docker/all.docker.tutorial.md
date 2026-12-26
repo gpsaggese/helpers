@@ -35,16 +35,16 @@
 - A Docker registry stores Docker images. In other words, Docker registry for
   docker images is like GitHub for code.
 
-## Poetry
+## uv
 
-- Poetry is a tool for managing Python packages and dependencies and allows to:
+- `uv` is a tool for managing Python packages and dependencies and allows to:
   - List packages you want to install with some constraints
     - E.g., `pandas` must be above 1.0 in `devops/docker_build/pyproject.toml`
   - Given a list of packages you need to install to get the desired environment,
-    `poetry` "optimizes" the package versions and generate
-    `devops/docker_build/poetry.lock`, which contains the list of versions of
-    the packages to install
-  - If there is a new version of a package re-running `poetry` might give you an
+    `uv lock` resolves the package versions and generates
+    `devops/docker_build/uv.lock`, which contains the list of versions of the
+    packages to install
+  - If there is a new version of a package, `uv lock --upgrade` gives you an
     updated list of packages to install
 
 ## Build a Docker image
@@ -103,23 +103,23 @@
 
 #### Install Python packages
 
-- We prefer to install Python packages with `poetry`
-- Make sure that there is instruction to install `pip3` and `poetry`. You can
-  either put it in a `Dockerfile` or in a separate file like
+- We prefer to install Python packages with `uv`
+- Make sure that there is instruction to install `pip3` and a pinned `uv`. You
+  can either put it in a `Dockerfile` or in a separate file like
   `install_packages.sh`.
   ```
   RUN apt-get install python3-pip
-  RUN pip3 install poetry
+  RUN pip3 install uv==<VERSION>
   ```
-- Copy poetry-related files to the Docker filesystem so that files can be
+- Copy the `uv` project files to the Docker filesystem so that files can be
   accessed by Docker
   ```
-  COPY devops/docker_build/poetry.toml
-  COPY devops/docker_build/poetry.lock
+  COPY devops/docker_build/pyproject.toml .
+  COPY devops/docker_build/uv.lock .
   ```
-- Install Python packages
+- Install Python packages from the lock, without resolving the versions again
   ```
-  RUN poetry install
+  RUN uv sync --frozen --no-install-project
   ```
 
 ### Build an image from a Dockerfile

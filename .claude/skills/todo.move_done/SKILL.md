@@ -1,30 +1,34 @@
 ---
-description: Move completed tasks from ai_task_queue.md into DONE.md, organized by the topics in ai_task_queue.md's ALL TOPICS section
+description: Move completed tasks under the DONE stage of their todos.md, keeping their topic
+model: haiku
+argument-hint: "(no arguments)"
 ---
 
 # Goal
 
-- Find every top-level completed task (`### [x] <Title>`) in `ai_task_queue.md`
-- Move each into `DONE.md`, under the same `## <Topic>` headers as the
-  `# ALL TOPICS` section of `ai_task_queue.md`
+- Find every completed task (`### [x] <Title>`) outside `# DONE` in each
+  `<dir>/todos.md` found in the repo (`find . -name todos.md`)
+- Move each to the `# DONE` section of the same file, under `## <Topic> (DONE)` if
+  it has a topic
 - Leave in-progress (`[ ]`, `[.]`) tasks and nested checklist items untouched
+- No task leaves its `todos.md`: there is no archive file
 
 # References
 
 - `.claude/skills/todo.rules.md`: defines the H1 stage / H2 topic / H3 task
-  organization, and that `DONE.md` reuses the `# ALL TOPICS` H2 headers
+  organization and section "DONE Section"
 
 # Workflow
 
 ## Load the Conventions
 
 - Read `.claude/skills/todo.rules.md`
-- Read `# ALL TOPICS` in `ai_task_queue.md` and extract the ordered `## <Topic>`
-  headers (ignore `// <group>` comment lines: they are visual grouping, not topics)
+- Find every `<dir>/todos.md` in the repo
 
 ## Find Completed Tasks
 
-- Find every H3 header matching exactly `### [x] <Title>` in `ai_task_queue.md`
+- Find every H3 header matching exactly `### [x] <Title>` outside the `# DONE`
+  section of each file
   - Do NOT move `### [ ]`, `### [.]`, or other markers
   - Do NOT move nested items like `- [x] ...`: they are subtask progress in a task
     that is not done
@@ -33,34 +37,32 @@ description: Move completed tasks from ai_task_queue.md into DONE.md, organized 
 
 ## Determine the Target Topic
 
-- Use the nearest enclosing H2 header in the source file if it matches an ALL TOPICS
-  entry (case-insensitive)
-- Otherwise infer the topic from the task's content against the ALL TOPICS list
-- If no entry is a plausible match, do not guess: list the task and ask the user
-  which topic to use, or whether to add a new topic to `# ALL TOPICS`
+- Use the enclosing H2 header of the same stage, without its `(<Stage>)` suffix
+- A task with no H2 has no topic: do not infer one
 
 ## Move the Tasks
 
-- For each completed task, in source-file order:
-  - Remove the block from its source file, closing the blank line gap so spacing
-    stays normal
-  - Append the block, unchanged, under the matching `## <Topic>` header in `DONE.md`
-    - If `DONE.md` lacks that header, create it, keeping headers in `# ALL TOPICS`
-      order
-    - Keep tasks of the same topic together under one header
+- For each completed task, in file order:
+  - Cut the block, closing the blank line gap so spacing stays normal
+  - With a topic, append the block, unchanged, under `## <Topic> (DONE)` in the
+    `# DONE` section
+  - With no topic, insert the block directly under `# DONE`, before its first H2
+  - If `# DONE` is missing, add it at the end of the file
+  - If the H2 of the topic is missing, add it at the end of the `# DONE` section
+  - Remove the H2 headers left with no task
 
 ## Report
 
-- List each moved task as `<Title> (<source file>) -> ## <Topic>`
-- List separately any task that could not be confidently mapped to a topic, and why
+- List each moved task as `<Title> (<file>) -> # DONE / <Topic>`
+  - Leave out `/ <Topic>` for a task with no topic
 
 # Verification
 
-- [ ] Every `### [x] ...` task from `ai_task_queue.md` is now in `DONE.md`, and gone
-      from its source file
+- [ ] No `### [x] ...` task remains outside the `# DONE` section
+- [ ] Each moved task is in the `# DONE` section of the file that it started in:
+      under `## <Topic> (DONE)` if it had a topic, before the first H2 if not
 - [ ] No `[ ]`, `[.]`, or nested `- [x]` item was moved or altered
-- [ ] Each moved task sits under a `## <Topic>` header that appears in
-      `# ALL TOPICS`
 - [ ] Task content (title, body) is unchanged
-- [ ] Source files keep valid markdown structure (no orphaned headers, no broken
+- [ ] No `DONE.md` file was created or changed
+- [ ] Each file keeps valid markdown structure (no orphaned headers, no broken
       spacing)

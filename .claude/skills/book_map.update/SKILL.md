@@ -1,6 +1,7 @@
 ---
 description: Renumber a book map, reorder its Detailed TOC to follow the Short TOC, and rename the matching lecture and tutorial files
 model: opus
+argument-hint: "<BOOK_MAP> [--only_plan]"
 ---
 
 # Goal
@@ -13,6 +14,12 @@ model: opus
   - Rename the numbered files in `<BOOK>/lectures_source/` and
     `<BOOK>/tutorials/`, and fix the references to them
 - Write a plan, wait for the user to approve it, then apply it
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
+- Run the skill through "Write the Plan", and stop before "Wait for Approval"
 
 # Inputs
 
@@ -35,6 +42,7 @@ model: opus
 - Match chapters across Short TOC, Detailed TOC, and Roadmap by title
   - Treat titles that differ only in case, `and`, or a trailing `s` as equal
 - Number the chapters `01`, `02`, ... in Short TOC order, with no gaps
+  - Start at `00` when the first chapter is a prologue numbered `00`
   - Number the entries marked `?` too
 - Keep the map `old number -> new number`
 
@@ -55,7 +63,9 @@ model: opus
 
 ## Write the Plan
 
-- Create `plan-book_map.update.md` next to `<BOOK_MAP>`
+- Create `book_map.update.<INPUT_REF>.md` in the current dir
+  - `<INPUT_REF>` is the dir name of `<BOOK_MAP>`, since every book map has the
+    same file name
 - Write a checkbox list with a global index per item, so the user can approve by
   index
 - Make each item state the exact change, the line number, and the reason
@@ -66,7 +76,9 @@ model: opus
     `## File References`, `## Findings Not Fixed`, `## Questions`
 
 Propose these changes:
-- **Short TOC**: nested bullets (part, then `<NN>, <Title>`, then topics)
+- **Short TOC**: nested bullets (part, then `<NN>: <Title>`), with no topics
+  - Before removing a topic that is not in `### Topics`, list it under
+    `## Questions`
 - **Parts**: make `# Part` headings and Roadmap part rows use the Short TOC names
   and order, keeping the numeral style of the file
 - **Titles**: use the Short TOC title in the three places
@@ -75,15 +87,19 @@ Propose these changes:
   - Move a chapter as one block, from its `## <NN>:` heading to the next `##`
 - **New chapter** (in Short TOC, not in Detailed TOC): create the section from
   the Chapter Template
-  - Fill `### Goals` with 3 bullets and `### Topics` from the Short TOC
+  - Fill `### Topics` from the topics of the Short TOC, if any, and `### Goals`
+    with 3 bullets
+  - With no topics to start from, write a `// TODO(gp): Fill the goals and topics`
+    line instead
   - Write `### Slides` as `- N/A: no dedicated deck yet`
-  - Write `### Lesson Materials` with only `_Not covered_` and a
+  - Write `### Lesson Materials` with only a
     `// TODO(gp): Fill the lesson materials` line
   - Do not invent coverage percentages
 - **Chapter without a Short TOC entry**: never propose to delete it
   - Ask: add it to the Short TOC, merge it into a chapter, or remove it
 - **Roadmap**: reorder and renumber the rows, keep the cell values, and use the
   new file names in the cells
+  - Add the missing columns of the rules
 - **Cross references**: replace old chapter numbers in prose (`chapter 02`)
 - **Lecture files and tutorials**: one item per chapter and directory, listing
   each `old path -> new path`
@@ -100,9 +116,8 @@ Propose these changes:
 Report only these, since they need content judgment:
 - Missing chapter subsection
 - `### Goals` without 3 bullets, or a bullet of 100 characters or more
-- `### Topics` over 25 lines or 200 words
-- `### Lesson Materials` pointing to `<BOOK>/lectures_source/*.smd`
-- Short TOC topics that differ from `### Topics`
+- `### Topics` over 25 lines or 200 words, not counting `Why AI` blocks
+- `### Lesson Materials` listing the chapter's own deck, or a source below 10%
 - Wrong coverage percentages
 - For a content review, point to `.claude/skills/book.criticize_toc/SKILL.md`
 
@@ -169,6 +184,7 @@ Report only these, since they need content judgment:
 
 # Verification
 
+- [ ] The output file is `book_map.update.<INPUT_REF>.md` in the current dir
 - [ ] Confirm chapter numbers are consecutive, zero-padded, with no `?` left
 - [ ] Confirm `## <NN>:` headings, Roadmap rows, and part names follow the Short
       TOC order

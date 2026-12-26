@@ -1,6 +1,7 @@
 ---
 description: Make the code more readable and debuggable
 model: haiku
+argument-hint: "<FILE>..."
 ---
 
 # Goal
@@ -10,11 +11,11 @@ more readable and debuggable for humans.
 # Workflow
 
 ## Add Comments
-- Improve code readability by adding concise comments.
+- Improve code readability by adding concise comments
 - Follow the section `# Comments` from the file `.claude/skills/coding.rules.md`
 
 ## Add Debug Logging for Function Entry, Execution, and Results
-- Track function execution by adding `_LOG.debug` statements.
+- Track function execution by adding `_LOG.debug` statements
 - Follow the section `# Logging` from the file `.claude/skills/coding.rules.md`
 
 # Conventions

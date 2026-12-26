@@ -1,6 +1,7 @@
 ---
 description: Write code_tour.md, a leveled checklist to understand the code, docs, and tests of a dir
 model: sonnet
+argument-hint: "[<DIR>]"
 ---
 
 # Goal
@@ -45,7 +46,7 @@ model: sonnet
   > git rev-parse --show-toplevel
   ```
 - Write the output as `code_tour.md` in the dir. The name is fixed: it does not
-  follow `## Generated File Naming` of `.claude/skills/skill.rules.md`
+  follow `## Generated File Naming` of `.claude/skills/skill_runtime.rules.md`
   - If the file exists, read it, then overwrite it. Keep the ticked items that
     are still in the new checklist
 - Take the dir `README.md`
@@ -203,7 +204,9 @@ model: sonnet
   - A line that holds only one path may pass 85 characters
 - Start each action with a verb: `Read all of`, `Skim all of`, `Run`, `List`,
   `Check`
-- Name each file in backticks, with its path from the repo root
+- Link each file per
+  `.claude/skills/markdown.rules.md` section _"Links to Files and Dirs"_
+  - A line that holds one link can pass 85 characters
 - For each doc with a diagram, add a render step to every item that reads or
   skims it, so the reader sees the diagram, not its source
   - Keep `Read all of` or `Skim all of` first, and add the line

@@ -1,6 +1,7 @@
 ---
 description: Find the research idea or blog file related to given links and add a TODO
 model: haiku
+argument-hint: "<LINK>..."
 ---
 
 # Goal

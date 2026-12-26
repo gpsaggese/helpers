@@ -1,10 +1,17 @@
 ---
 description: Split test classes into separate files based on the functions they test
 model: haiku
+argument-hint: "<TEST_FILE> [--only_plan]"
 ---
 
 # Goal
 - The user passes a file with unit tests `<TEST_FILE>`
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
+- Stop before "Get User Confirmation"
 
 # Workflow
 

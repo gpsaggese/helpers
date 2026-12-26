@@ -1,6 +1,7 @@
 ---
 description: Fix Python imports of large packages needed only for few functions in a module
 model: haiku
+argument-hint: "<FILE>... <PACKAGE>..."
 ---
 
 - I pass you one or more files `<FILES>` and one or more packages `<PACKAGES>` that

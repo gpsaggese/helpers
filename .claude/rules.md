@@ -40,22 +40,32 @@ Based on the files that you need to operate, read and follow the corresponding r
 ## Agent Skills
 
 - For skills you MUST follow instructions in `.claude/skills/skill.rules.md`
+- For a running skill (output files, plans, `--only_plan`, `--no_confirm`),
+  follow the sections of `.claude/skills/skill_runtime.rules.md` that the skill
+  points to
 
 ## AI Instructions
 
 - For writing an AI task instruction file you MUST follow the patterns in the
   template `.claude/templates/ai.instruction_template.md`
 
-## Auto Task
+## Workflows
 
-- For writing or reviewing an `auto_task` plan (GitHub issue problem / solution) you
+- For a doc that says how to chain skills to reach a goal, the reference of its
+  skills and files, or the explanation of its design, you MUST follow:
+  - The rules `.claude/skills/workflow.rules.md`
+  - The template `.claude/templates/workflow.template.md`
+
+## Task
+
+- For writing or reviewing a `task` plan (GitHub issue problem / solution) you
   MUST follow:
-  - The rules `.claude/skills/auto_task.rules.md`
-  - The template `.claude/templates/auto_task.template.md`
-- For writing the implementation spec of one complex PR in an `auto_task` plan you
+  - The rules `.claude/skills/task.rules.md`
+  - The template `.claude/templates/task.template.md`
+- For writing the spec sections of one complex PR inside a `task` plan you
   MUST follow the template `.claude/templates/specs.template.md`
 - For executing a sequence of ready tasks as a stack of branches and PRs you MUST
-  follow `.claude/skills/auto_task.execute_with_stacked_prs/SKILL.md`
+  follow `.claude/skills/task.execute_with_stacked_prs/SKILL.md`
 
 ## Asana
 
@@ -63,20 +73,37 @@ Based on the files that you need to operate, read and follow the corresponding r
   - The rules `.claude/skills/asana.rules.md`
   - For the plan: the template `.claude/templates/asana_plan.template.md`
 
+## Email
+
+- For an email file, a draft, or a reply you MUST follow:
+  - The rules `.claude/skills/email.rules.md`
+  - For an email file: the template `.claude/templates/email.template.md`
+
 ## TODO Files
 
-- For a TODO / task queue file organized by execution stage (e.g.,
-  `ai_task_queue.md`) you MUST follow `.claude/skills/todo.rules.md`
+- For a TODO file organized by execution stage (`<dir>/todos.md`) you MUST follow
+  `.claude/skills/todo.rules.md`
+
+## Git
+
+- For summarizing changes as a commit message you MUST follow
+  `.claude/skills/git.rules.md`
 
 ## GitHub
 
 - For GitHub issues, projects, branches, and PRs you MUST follow the rules
   `.claude/skills/github.rules.md`
+- For branches and PRs you MUST also follow the rules
+  `.claude/skills/github_pr.rules.md`
+- For GitHub issue titles and fields you MUST also follow the rules
+  `.claude/skills/github_issue.rules.md`
+- For GitHub projects and pipelines you MUST also follow the rules
+  `.claude/skills/github_project.rules.md`
 
 ## GitHub PR Plan
 
 - For splitting a branch into a sequence of PRs you MUST follow the template
-  `.claude/templates/github_PR_plan.template.md`
+  `.claude/templates/github_pr_split_plan.template.md`
 
 ## Project Docs
 
@@ -85,22 +112,23 @@ Based on the files that you need to operate, read and follow the corresponding r
   - `docs/02*-design.*.md`
   - `docs/03-decisions.md`
   - `docs/04-plan.md`
+  - `docs/05-tasks.v<X.Y>.md`
   - `docs/07-progress.md`
   - `docs/08-how_we_work.md`
+  - `docs/09-onboarding.md`
+  - `docs/10-glossary.md`
   - `docs/README.md`
   you MUST follow:
-  - The rules `.claude/skills/project.rules.md`
-  - For a PRD: the template `.claude/templates/project_prd.template.md`
-  - For a design doc: the template `.claude/templates/project_design.template.md`
-  - For the plan: the template `.claude/templates/project_plan.template.md`
-  - For the progress log: the template `.claude/templates/project_progress.template.md`
-  - For the decisions log: the template `.claude/templates/project_decisions.template.md`
-  - For the meta-doc: the template `.claude/templates/project_how_we_work.template.md`
+  - The rules `.claude/skills/sw_project.rules.md`
+  - The template with the same name in `docs/planning/template/`
+    - E.g., `docs/planning/template/04-plan.md` for `docs/04-plan.md`
+    - For a component design doc: `docs/planning/template/02.1-design.component.md`
+    - For the task file of a version: `docs/planning/template/05-tasks.v0.1.md`
 
 ## GitHub PR Description
 
 - For writing the description of a PR you MUST follow the template
-  `.claude/templates/github_PR_description.template.md`
+  `.claude/templates/github_pr_description.template.md`
 
 ## Cfile
 
@@ -209,7 +237,7 @@ Based on the files that you need to operate, read and follow the corresponding r
 ## Paper Rating
 
 - For rating an academic paper from 1 to 5 you MUST follow:
-  - The rules `.claude/skills/paper.rules.md`
+  - The rules `.claude/skills/paper_rating.rules.md`
   - The template `.claude/templates/paper_rating.template.md`
 
 # Books and Lectures
@@ -232,6 +260,12 @@ Based on the files that you need to operate, read and follow the corresponding r
 - For creating slides (i.e., files with a `txt` extension) you MUST follow
   instructions in `.claude/skills/slides.rules.md` and the template
   `.claude/templates/slides.template.md`
+
+## VC Pitch
+
+- For writing a VC pitch deck you MUST follow:
+  - The rules `.claude/skills/vc_pitch.rules.md`
+  - The template `.claude/templates/vc_pitch_slides.template.md`
 
 ## Latex
 

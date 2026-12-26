@@ -53,6 +53,9 @@
 - Show the other uses of the package in its `Alternatives` and `Lessons`
   - **Bad**: `HMMlearn` listed in the clusters Causal Discovery and Time Series
   - **Good**: `HMMlearn` in Time Series only
+- Use 3 to 10 clusters
+  - Name each cluster with a short noun phrase
+  - Write the function of the cluster in one line
 
 # Package Fields
 
@@ -121,7 +124,7 @@
 ## Category
 
 - Use a label already used in
-  `class_project/project_descriptions/all_projects.md`
+  `tutorials/all_projects.md`
   - E.g., `Causal AI & Reasoning`, `Visualization`
 - Copy the label verbatim, including `&`, so that it matches the column of
   `all_projects.md`
@@ -147,6 +150,15 @@
   - Check that each name matches the `###` header of a section
 - For a package outside the file, write `<NAME>: <URL>`
 - Do not list the package itself
+
+# Formatting
+
+## Layout
+
+- Wrap the prose at 85 characters, and keep the URLs on one line
+- Do not run `lint_text.py` on the file
+  - It capitalizes the package names in the headers and in the `Alternatives`
+    bullets, e.g., `z3-solver` becomes `Z3-solver`
 
 # Examples
 
@@ -178,3 +190,17 @@
   - **Alternatives**:
     - pomegranate
   ```
+
+# Checks
+
+- [ ] The file is named `<DIR>/related_python_packages.md`
+- [ ] The file has one `#` header
+- [ ] Every package has all the fields, in the order of the rules
+- [ ] Every package appears in exactly one cluster
+- [ ] The packages are ordered by stars inside each cluster
+- [ ] The clusters are ordered by the stars of their top package
+- [ ] The table `Functionality Clusters` lists exactly the packages of the sections
+- [ ] Every name in `Alternatives` matches a `###` header, or has a URL
+- [ ] Every `Status` is one of `active`, `maintenance`, `archived`, `not used`,
+      `N/A`
+- [ ] Every `Category` is a label of `all_projects.md`, or a justified new label

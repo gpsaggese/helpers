@@ -1,12 +1,19 @@
 ---
 description: Increase unit test coverage toward 100 percent for a function or file
 model: haiku
+argument-hint: "<FUNCTION>|<FILE>... [--only_plan]"
 ---
 
 # Goal
 - Given the passed function, file, or files `<FILES>`, raise unit test coverage in
   the test files `<TEST_FILES>` toward 100 percent, using a plan-then-implement
   approach
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
+- Stop before "Implement After Approval"
 
 # Workflow
 

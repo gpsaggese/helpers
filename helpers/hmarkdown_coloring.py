@@ -6,7 +6,6 @@ Import as:
 import helpers.hmarkdown_coloring as hmarcolo
 """
 
-import functools
 import logging
 import re
 from typing import Dict, List, Match, Optional
@@ -127,7 +126,9 @@ def get_md_colors() -> List[str]:
     return list(_MD_COLORS)
 
 
-def process_color_commands(in_line: str, output_format: str) -> str:
+def process_color_commands(
+    in_line: str, output_format: str, *, skip_inline_math: bool = False
+) -> str:
     r"""
     Transform color commands like `\red{xyz}` into valid syntax.
 
@@ -148,6 +149,8 @@ def process_color_commands(in_line: str, output_format: str) -> str:
 
     :param in_line: input line to process
     :param output_format: "latex" (default) or "typst"
+    :param skip_inline_math: for Typst, leave the color commands inside
+        `$...$` untouched, since raw Typst is not valid inside LaTeX math
     :return: line with color commands transformed
     """
     hdbg.dassert_in(output_format, ("latex", "typst"))
@@ -159,7 +162,13 @@ def process_color_commands(in_line: str, output_format: str) -> str:
             rf"""
             \\{md_color}    # Match the color command (e.g., \red, \blue, etc.).
             \{{          # Match the opening curly brace.
-            ([^}}]*)     # Capture everything inside the curly braces.
+            (            # Capture everything inside the curly braces,
+              (?:        # including up to two levels of nested braces
+                [^{{}}]    # (e.g., `$\tilde{{y}}$`).
+                |
+                \{{(?:[^{{}}]|\{{[^{{}}]*\}})*\}}
+              )*
+            )
             \}}          # Match the closing curly brace.
             """,
             re.VERBOSE,
@@ -170,6 +179,15 @@ def process_color_commands(in_line: str, output_format: str) -> str:
             Replace a color command with output-format-specific color directive.
             """
             content = match.group(1)
+            # An odd number of `$` before the command means inline math.
+            num_dollars = len(
+                re.findall(r"(?<!\\)\$", match.string[: match.start()])
+            )
+            is_inline_math = num_dollars % 2 == 1
+            if output_format == "typst" and skip_inline_math and is_inline_math:
+                # Leave the command for
+                # `transform_pandoc_ast_to_typst.py` to convert.
+                return match.group(0)
             if output_format == "latex":
                 # Math expressions (containing operators, brackets, etc.) render
                 # directly; plain text needs \text{} wrapper for proper LaTeX rendering.
@@ -178,6 +196,11 @@ def process_color_commands(in_line: str, output_format: str) -> str:
                     ret = rf"\textcolor{{{output_color}}}{{{content}}}"
                 else:
                     ret = rf"\textcolor{{{output_color}}}{{\text{{{content}}}}}"
+            elif output_format == "typst" and "$" in content:
+                # Keep the math outside of the raw Typst spans, so that Pandoc
+                # translates it from LaTeX to Typst math.
+                typst_code = f'#text(fill: {output_color}, weight: "bold")['
+                ret = f"`{typst_code}`{{=typst}}{content}`]`{{=typst}}"
             elif output_format == "typst":
                 # Escape tildes (~) since they have special meaning in typst.
                 escaped_content = content.replace("~", r"\~")
@@ -190,7 +213,7 @@ def process_color_commands(in_line: str, output_format: str) -> str:
         # Replace the color command with the output-format-specific color command.
         in_line = re.sub(
             pattern,
-            functools.partial(_replacement, output_color=output_color),
+            lambda m, color=output_color: _replacement(m, color),
             in_line,
         )
     return in_line
@@ -261,7 +284,13 @@ _COLOR_MARKER_REGEX = re.compile(
 # match unchanged.
 _PLAIN_BOLD_REGEX = re.compile(
     r"""
-    (?P<code>`[^`\n]*`)              # An inline code span, left untouched.
+    (?P<code>                        # Text to leave untouched:
+      \*\*(?=[`\\])                    # a bold span starting with a code span
+      (?:`[^`\n]*`|(?!\*\*)[^`\n])+      # or a color command,
+      \*\*
+      |
+      `[^`\n]*`                      # or an inline code span.
+    )
     |                                # OR
     \*\*                             # Match the opening `**`.
     (?!\\|`)                         # Negative lookahead: skip marker-produced
@@ -320,6 +349,8 @@ def _wrap_typst_text(text: str, fill: str, weight: str) -> str:
     def _wrap(chunk: str) -> str:
         # Escape tildes (~) since they have special meaning in typst.
         escaped_chunk = chunk.replace("~", r"\~")
+        # A lone `*` (e.g., in `A*`) opens an unclosed bold span in Typst.
+        escaped_chunk = re.sub(r"(?<!\\)\*", r"\*", escaped_chunk)
         typst_code = f'#text(fill: {fill}, weight: "{weight}")[{escaped_chunk}]'
         return "`" + typst_code + "`{=typst}"
 

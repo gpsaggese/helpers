@@ -4,7 +4,7 @@ Add frames with class names before classes are initialized.
 
 Import as:
 
-import linters.amp_add_class_frames as laadclfr
+import linters2.add_class_frames as ladclfra
 """
 
 import argparse
@@ -14,7 +14,8 @@ from typing import List, Tuple
 
 import helpers.hio as hio
 import helpers.hparser as hparser
-import linters.action as liaction
+
+import linters2.action as liaction
 
 _LOG = logging.getLogger(__name__)
 
@@ -34,13 +35,13 @@ def _check_above_initialization(
       and comments from the class initialization. E.g.,
         - 1 line should be skipped here:
             ```
-            @pytest.mark.requires_ck_infra
+            @pytest.mark.requires_aws
             class MyClass():
             ```
         - 2 lines should be skipped here:
             ```
             # TODO(*): Refactor.
-            @pytest.mark.requires_ck_infra
+            @pytest.mark.requires_aws
             class MyClass():
             ```
         - 0 lines should be skipped here:

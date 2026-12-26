@@ -1,6 +1,7 @@
 ---
 description: Reorganize the Python functions in a file
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Reorganize Python Functions Within a File
@@ -28,25 +29,8 @@ model: haiku
 
 # Constraints
 
-## Preserve Behavior Exactly
-
-- Do not modify functionality, logic, signatures, control flow, side effects, or
-  semantics
-- The resulting code must behave identically to the original
-
-## Move Code Only
-
-- The refactor must be structural only
-- Allowed changes:
-  - Reordering functions
-  - Adding section headers
-  - Renaming internal/private functions consistently
-- Disallowed changes:
-  - Rewriting logic
-  - Simplifying implementations
-  - Changing APIs
-  - Changing imports unnecessarily
-  - Modifying formatting beyond what is required for reorganization
+- Follow `.claude/skills/coding.rules.md` `## Reorganize Code Without Changing
+  Behavior`
 
 # Verification
 - [ ] Confirm every function from the original file is still present

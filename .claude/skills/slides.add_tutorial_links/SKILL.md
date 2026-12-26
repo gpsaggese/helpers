@@ -1,6 +1,7 @@
 ---
 description: Link lecture slides to matching sections of a rendered tutorial notebook
 model: sonnet
+argument-hint: "<SMD_FILE> <TUTORIAL_URL>"
 ---
 
 # Goal
@@ -38,7 +39,5 @@ model: sonnet
 # Verification
 - [ ] Check that each added anchor points to an actual heading in
   `<TUTORIAL_URL>`, not a guessed slug
-- [ ] Make sure that the updated slides render correctly, e.g.,
-  ```bash
-  > gen_slides.py -i <FILE> --notes_to_pdf_args="--skip_action open_pdf"
-  ```
+- [ ] The updated slides render correctly, as in
+      `.claude/skills/slides.rules.md` `## Verify Rendering`

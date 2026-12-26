@@ -6,9 +6,9 @@ import helpers.hdocker as hdocker
 import helpers.hserver as hserver
 import helpers.hsystem as hsystem
 import helpers.hunit_test as hunitest
+
 import dev_scripts_helpers.dockerize.dockerized_utils as dshddou
 import dev_scripts_helpers.dockerize.lib_graphviz as dshdligr
-
 
 # #############################################################################
 # Test_build_graphviz_container1
@@ -16,7 +16,10 @@ import dev_scripts_helpers.dockerize.lib_graphviz as dshdligr
 
 
 @pytest.mark.superslow
-@pytest.mark.skipif(not hserver.is_host_mac(), reason="See CsfyTask8868")
+@pytest.mark.skipif(
+    not hserver.is_host_mac(),
+    reason="Run only on a Mac: Docker issues of the dockerized tools elsewhere",
+)
 class Test_build_graphviz_container1(hunitest.TestCase):
     """
     Test building the `graphviz` container.
@@ -60,7 +63,10 @@ class Test_build_graphviz_container1(hunitest.TestCase):
 
 
 @pytest.mark.superslow
-@pytest.mark.skipif(not hserver.is_host_mac(), reason="See CsfyTask8868")
+@pytest.mark.skipif(
+    not hserver.is_host_mac(),
+    reason="Run only on a Mac: Docker issues of the dockerized tools elsewhere",
+)
 class Test_run_dockerized_graphviz1(hunitest.TestCase):
     def test1(self) -> None:
         """

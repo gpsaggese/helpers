@@ -1,10 +1,12 @@
 ---
 description: Add a summary paragraph to a markdown file
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal
 
+- `<FILE>` is the markdown file passed by the user
 - Add a summary paragraph to the markdown file under a `# Summary` header
 - Write a short paragraph describing the content of the document
 

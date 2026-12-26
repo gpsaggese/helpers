@@ -192,14 +192,14 @@ def run_cmd_line(
 
 
 def _get_files() -> Tuple[str, str]:
-    amp_path = hgit.get_amp_abs_path()
+    helpers_root = hgit.find_helpers_root()
     #
     exec_file = hgit.find_file_in_git_tree("run_notebook.py")
     hdbg.dassert_file_exists(exec_file)
     # This notebook fails/succeeds depending on the return code stored inside
     # each config.
     notebook_file = os.path.join(
-        amp_path, "dev_scripts_helpers/notebooks/test/simple_notebook.ipynb"
+        helpers_root, "dev_scripts_helpers/notebooks/test/simple_notebook.ipynb"
     )
     hdbg.dassert_file_exists(notebook_file)
     return exec_file, notebook_file
@@ -403,10 +403,10 @@ class TestRunNotebook3(hunitest.TestCase):
         :return: return code as int and log file path
         """
         # Get notebook path.
-        amp_dir = hgit.get_amp_abs_path()
+        helpers_root = hgit.find_helpers_root()
         input_dir = self.get_input_dir(use_only_test_class=True)
         notebook_name = "simple_notebook.ipynb"
-        notebook_path = os.path.join(amp_dir, input_dir, notebook_name)
+        notebook_path = os.path.join(helpers_root, input_dir, notebook_name)
         # Build scratch dir and a path to the log file.
         dst_dir = self.get_scratch_space()
         log_file_path = os.path.join(dst_dir, "result_0", "run_notebook.0.log")

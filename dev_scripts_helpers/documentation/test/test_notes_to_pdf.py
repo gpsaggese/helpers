@@ -1756,8 +1756,8 @@ class Test_notes_to_pdf_pandoc_ast(hunitest.TestCase):
         # render_images
         $GIT_ROOT/dev_scripts_helpers/documentation/render_images.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_pandoc_ast.test1/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_pandoc_ast.test1/tmp.scratch/tmp.notes_to_pdf.render_image.txt --action render
         # run_pandoc
-        $DOCKER_EXECUTABLE run --rm --user $(id -u):$(id -g) -e ... --workdir $GIT_ROOT --mount type=bind,source=$GIT_ROOT,target=$GIT_ROOT pandoc/core:3.7 $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_pandoc_ast.test1/tmp.scratch/tmp.notes_to_pdf.render_image2.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_pandoc_ast.test1/tmp.scratch/tmp.notes_to_pdf.render_image2.txt.ast.json -t json --fail-if-warnings
-        $DOCKER_EXECUTABLE run --rm --user $(id -u):$(id -g) -e ... --workdir $GIT_ROOT --mount type=bind,source=$GIT_ROOT,target=$GIT_ROOT pandoc/core:3.7 $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_pandoc_ast.test1/tmp.scratch/tmp.notes_to_pdf.render_image2.txt.ast.json --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_pandoc_ast.test1/tmp.scratch/tmp.notes_to_pdf.tex --template $GIT_ROOT/dev_scripts_helpers/documentation/pandoc.latex -f json -t latex --fail-if-warnings -V geometry:margin=1in --number-sections --highlight-style=tango -s
+        $DOCKER_EXECUTABLE run --rm --user $(id -u):$(id -g) -e ... --workdir $GIT_ROOT --mount type=bind,source=$GIT_ROOT,target=$GIT_ROOT pandoc/core:3.14 $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_pandoc_ast.test1/tmp.scratch/tmp.notes_to_pdf.render_image2.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_pandoc_ast.test1/tmp.scratch/tmp.notes_to_pdf.render_image2.txt.ast.json -t json --fail-if-warnings
+        $DOCKER_EXECUTABLE run --rm --user $(id -u):$(id -g) -e ... --workdir $GIT_ROOT --mount type=bind,source=$GIT_ROOT,target=$GIT_ROOT pandoc/core:3.14 $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_pandoc_ast.test1/tmp.scratch/tmp.notes_to_pdf.render_image2.txt.ast.json --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_pandoc_ast.test1/tmp.scratch/tmp.notes_to_pdf.tex --template $GIT_ROOT/dev_scripts_helpers/documentation/pandoc.latex -f json -t latex --fail-if-warnings -V geometry:margin=1in --number-sections --highlight-style=tango -s
         # latex
         cp -f $GIT_ROOT/dev_scripts_helpers/documentation/latex_abbrevs.sty $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_pandoc_ast.test1/tmp.scratch
         $DOCKER_EXECUTABLE run --rm --user $(id -u):$(id -g) -e ... --workdir $GIT_ROOT --mount type=bind,source=$GIT_ROOT,target=$GIT_ROOT tmp.latex.$ARCH.$CONTAINER_ID pdflatex -output-directory $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_pandoc_ast.test1/tmp.scratch --interaction=nonstopmode --halt-on-error --shell-escape $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_pandoc_ast.test1/tmp.scratch/tmp.notes_to_pdf.tex
@@ -2566,25 +2566,20 @@ class Test_notes_to_pdf_color_abbrevs_in_math(hunitest.TestCase):
         r"""
         Test `--slides_engine typst`.
 
-        The pipeline fails. For Typst output,
-        `hmarkdo.process_color_commands()` (the pre-pandoc, line-based
-        `\red{}`/`\teal{}`/`\blue{}`/`\violet{}` -> Typst substitution)
-        explicitly skips lines with math delimiters, and the AST-based Typst
-        color transform in `transform_pandoc_ast_to_typst.py` only recognizes
-        literal `\textcolor{...}{...}`, not the abbreviation macros. Neither
-        mechanism expands the abbreviation macros inside `$$...$$` / `$...$`,
-        so pandoc's math parser sees an unknown control sequence and, with
-        `--fail-if-warnings` (the default), the pipeline aborts.
+        The color abbreviation macros inside `$$...$$` / `$...$` are left
+        untouched by `hmarkdo.process_color_commands()` and converted by the
+        AST-based transform in `transform_pandoc_ast_to_typst.py`.
         """
         # Prepare inputs.
         slides_engine = "typst"
         # Run test.
         rc, output = self.helper(slides_engine)
-        # Check outputs: the pipeline aborts because pandoc cannot convert
-        # the raw `\red{...}` control sequence inside math to Typst.
-        self.assertEqual(rc, 1, msg=f"Expected failure but got:\n{output}")
-        expected = r"unexpected control sequence \red"
-        self.assertIn(expected, output)
+        # Check outputs.
+        self.assertEqual(rc, 0, msg=f"notes_to_pdf.py failed:\n{output}")
+        out_file = os.path.join(self.get_scratch_space(), "output.typ")
+        out_txt = hio.from_file(out_file)
+        for color in ["red", "teal", "blue", 'rgb("#8B00FF")']:
+            self.assertIn(f"#text(fill: {color})[$", out_txt)
 
 
 # #############################################################################

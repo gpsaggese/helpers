@@ -1,6 +1,7 @@
 ---
 description: Format the markdown cells of a notebook like slides
 model: haiku
+argument-hint: "<NOTEBOOK>"
 ---
 
 # Goal
@@ -21,9 +22,8 @@ model: haiku
   `.claude/skills/notebook.rules.md`
 
 ## Sync Notebook
-- Finally, sync the paired `.py` file with Jupytext, per `# Code Architecture and
-  Responsibility` -> `## Utilities vs. Notebook Responsibilities` in
-  `.claude/skills/notebook.rules.md`
+- At the end, sync the paired `.py` file, following
+  `.claude/skills/notebook.rules.md` `## Sync the Paired Python File`
 
 # Conventions
 - Always follow `.claude/skills/notebook.rules.md`

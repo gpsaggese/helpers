@@ -54,6 +54,7 @@
 ## Mermaid Graph
 
 - When to use: Mind maps, hierarchical taxonomies, classification structures
+  - For workflows of skills, follow `.claude/skills/workflow.rules.md`
 - Start every Mermaid diagram with this `%%{init: ...}%%` directive to apply the
   project theme:
   ```
@@ -187,6 +188,27 @@
     since the fence itself carries no comments
   - **SVG**: the required `<title>`/`<desc>` (see "Accessibility" in
     `.claude/skills/svg.rules.md`) doubles as the id/caption, no extra footer needed
+
+## Render, Compare, and Refine
+
+- Apply this section to a skill that generates a figure file from an image or a
+  description
+- Render the figure to `output.png` with the command of the skill, and open it
+  ```bash
+  > open output.png
+  ```
+- If the PNG differs from the input in significant ways:
+  - Identify the layout discrepancies
+  - Update `<OUTPUT_FILE>` to match the input better
+  - Render again and verify
+- Build a side-by-side comparison, and open it
+  ```bash
+  > montage <ORIGINAL_IMAGE> output.png -tile 2x1 -geometry 500x+10+10 \
+      -background white comparison.png
+  > open comparison.png
+  ```
+- Remove `comparison.png` after the user has seen it. It is a temp file, not a
+  deliverable
 
 ## Best Practices
 

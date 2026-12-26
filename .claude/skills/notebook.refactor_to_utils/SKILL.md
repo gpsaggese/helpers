@@ -1,6 +1,7 @@
 ---
 description: Move or add notebook code to a *_utils.py library file
 model: haiku
+argument-hint: "<FILE> [<DESCRIPTION>] [--only_plan]"
 ---
 
 # Goal
@@ -8,6 +9,14 @@ model: haiku
 
 - I will pass you a Python file paired with a Jupyter notebook using jupytext
   in `py:percent` format
+
+- I can also pass a description `<DESCRIPTION>` of new code to add
+  - With `<DESCRIPTION>` follow Scenario 2, otherwise follow Scenario 1
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 
 # Constraints
 - Follow `.claude/skills/coding.rules.md` for all code
@@ -98,12 +107,8 @@ model: haiku
 - Avoid duplication across utils functions. Extract common patterns into helpers
 
 ## Sync with Jupytext
-- After all modifications, sync both files, following `# Code Architecture and
-  Responsibility` -> `## Utilities vs. Notebook Responsibilities` in
-  `.claude/skills/notebook.rules.md`:
-  ```bash
-  > uvx jupytext --sync <path/to/notebook.py>
-  ```
+- After all modifications, sync both files, following
+  `.claude/skills/notebook.rules.md` `## Sync the Paired Python File`
 
 # Conventions
 - Always follow `.claude/skills/notebook.rules.md`

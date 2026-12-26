@@ -20,20 +20,31 @@
   ---
   description: Brief action-oriented description of what the skill does
   model: haiku
+  argument-hint: "[<FILE>] [--dry_run]"
   ---
   ```
-- **Required fields**: Both `description` and `model` are required:
-  - **Bad**: missing `model`
+- **Required fields**: every skill must have `description`, `model`, and
+  `argument-hint`:
+  - There are no exceptions: a skill that takes no input has the hint
+    `"(no arguments)"`
+  - Add the hint when you create a skill, and update it when the inputs change
+  - List the skills without a hint with the command below, which must print
+    nothing
+    ```bash
+    > grep -L '^argument-hint:' .claude/skills/*/SKILL.md
+    ```
+  - **Bad**: missing `model` and `argument-hint`
     ```yaml
     ---
     description: Check the references in all the skill files
     ---
     ```
-  - **Good**: both fields present
+  - **Good**: all fields present
     ```yaml
     ---
     description: Check the references in all the skill files
     model: haiku
+    argument-hint: "[<FILE>...]"
     ---
     ```
 - **Guidelines for description**:
@@ -42,14 +53,35 @@
   - Be specific about what transformation or task the skill performs
   - Example:
     `description: Format Python code according to project coding conventions and style rules`
+- **Guidelines for argument-hint**:
+  - Write the interface of the skill on one line, which Claude Code shows in
+    autocomplete
+  - Quote the value, since YAML reads a leading `[` as a list
+  - Use this notation
+    - `<NAME>`: a value that the user replaces
+    - `[...]`: an optional argument; without brackets the argument is required
+    - `A|B`: a choice between `A` and `B`
+    - `<NAME>...`: one or more values
+    - `--<FLAG>`: an option
+  - Write `"(no arguments)"` for a skill that takes none
+  - Keep the hint and the skill text consistent: the text says what each argument
+    and option of the hint does, and the hint lists all of them
+  - **Bad** (not quoted, so YAML reads a list)
+    ```yaml
+    argument-hint: [<DIR>|<PR_NAME>|<URL>|<PR_NUM>]
+    ```
+  - **Good**
+    ```yaml
+    argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
+    ```
 
 ## Naming Conventions
 
 - Directory naming: `<TOPIC>.<ACTION>`
   - E.g.,
-    - `coding.format`: Format code for the coding topic
-    - `testing.format`: Format tests for the testing topic
-    - `notebook.format`: Format interactive cells in notebooks
+    - `coding.fix_docstring`: Fix docstrings for the coding topic
+    - `testing.reorder`: Reorder tests for the testing topic
+    - `notebook.format_interactive_cells`: Format interactive cells in notebooks
     - `demo.create_script`: Create a demo script
 - Topics should be singular and lowercase
 
@@ -57,90 +89,34 @@
 
 - Skills are organized in directories: `.claude/skills/<TOPIC>.<ACTION>/SKILL.md`
   - **Good**
-    - `.claude/skills/coding.format/SKILL.md`
-    - `.claude/skills/testing.format/SKILL.md`
-    - `.claude/skills/notebook.format/SKILL.md`
+    - `.claude/skills/coding.fix_docstring/SKILL.md`
+    - `.claude/skills/testing.reorder/SKILL.md`
+    - `.claude/skills/notebook.format_interactive_cells/SKILL.md`
 - Each skill directory may contain:
   - `SKILL.md`: Main skill instruction file
   - Supporting directories or files (e.g., templates, examples)
 
-## Generated File Naming
+## Add an Output File to a Skill
 
-- A skill's workflow often creates a file that refers back to the skill itself (e.g.,
-  a plan, an output, a report); name it
+- A skill that produces a result for the user follows
+  `.claude/skills/skill_runtime.rules.md` section `## Generated File Naming`
+- Every skill that writes an output file states its name in the `SKILL.md` and
+  checks it in `# Verification`
   ```
-  <TYPE>-<TOPIC>.<ACTION>.<EXT>
+  - [ ] The output file is `<TOPIC>.<ACTION>.<INPUT_REF>.<EXT>` in the current dir
   ```
-  - `<TYPE>` says what the file is: `plan`, `output`, `report`, `spec`, etc
-  - `<TOPIC>.<ACTION>` is the skill's own name, copied unchanged from its directory
-    name
-  - `<EXT>` is the file extension (`md`, `txt`, etc.)
-- Separate `<TYPE>` from `<TOPIC>.<ACTION>` with `-`, never `.` or `_`
-  - `.` already separates `<TOPIC>` from `<ACTION>`, and `_` already appears inside
-    multi-word actions (e.g., `get_pr_to_pass_ci_tests`), so reusing either character
-    as the outer separator makes the file name ambiguous to parse
-  - `-` never appears inside a topic or action name, so it stays unambiguous
-  - **Bad** (`_` collides with the underscores inside `get_pr_to_pass_ci_tests`)
-    ```
-    plan_github.get_pr_to_pass_ci_tests.md
-    ```
-  - **Bad** (`.` collides with the dot between topic and action)
-    ```
-    plan.github.get_pr_to_pass_ci_tests.md
-    ```
-  - **Good**
-    ```
-    plan-github.get_pr_to_pass_ci_tests.md
-    ```
-- This naming makes the file's purpose (`<TYPE>`) and its owning skill
-  (`<TOPIC>.<ACTION>`) both recoverable by inspection, e.g.,
-  `plan-slides.reorganize.md` is unambiguously the plan produced by
-  `.claude/skills/slides.reorganize/SKILL.md`
 
-## Generated File Provenance
+## Add Provenance to a Skill
 
-- Every file that a skill creates must say which skill generated it, with a link back
-  to the skill file
-  - A reader of the file finds the instructions that made it
-  - A later run finds the skill to repeat
-- Apply this to a file that the skill creates, not to a file that the skill edits in
-  place
-  - If a skill creates the file when it does not exist and edits it otherwise, add
-    the line on creation and keep it on edit
-- Write the link as `Generated by`, followed by the path of the skill file in
-  backticks
+- A skill that creates a file follows `.claude/skills/skill_runtime.rules.md`
+  section `## Generated File Provenance`
+- In the skill, point to that section with one bullet that says which file, and
+  whether the line is a bullet or a comment, e.g.,
   ```
-  Generated by `.claude/skills/<TOPIC>.<ACTION>/SKILL.md`
+  - Add the `Generated by` bullet to the plan file per
+    `.claude/skills/skill_runtime.rules.md` `## Generated File Provenance`
   ```
-- Choose the form of the line from the type of the file
-  - Markdown that a person reads (plan, report, README, spec): the first bullet,
-    right after the title
-    ```markdown
-    - Generated by `.claude/skills/review.create_code_tour/SKILL.md`
-    ```
-  - Markdown that is published, rendered elsewhere, or parsed by a tool (blog post,
-    PR description, task list `tasks.md`, summary): an HTML comment at the top of the
-    file, after the front matter if there is one
-    ```markdown
-    <!-- Generated by `.claude/skills/github.find_name_for_pr/SKILL.md` -->
-    ```
-  - Slides in `.md`: a `//` comment right after the metadata-comment block
-    - A comment that is not `// <key>=<value>` ends the block, so do not put the line
-      inside the block
-  - Python, shell, YAML: a `#` comment at the top of the file, after the shebang
-  - Graphviz, Typst: a `//` comment at the top of the file
-    ```
-    // Generated by `.claude/skills/graphviz.convert_image/SKILL.md`
-    ```
-  - LaTeX, TikZ: a `%` comment at the top of the file
-  - SVG, HTML: an XML comment `<!-- ... -->` at the top of the file
-  - Plain text without markdown: a first line `Generated by <SKILL_FILE>`, without
-    backticks
-- Do not add the line when another tool reads the file verbatim and the file cannot
-  hold a comment
-  - E.g., a commit message, a PR title, a cfile, a JSON file, a CSV or TSV file
-  - E.g., a prompt file that a script splits on its `# <NAME>` headers, since the
-    line would become a prompt or an error (`demo_images.md`)
+  - Do not repeat the line or add a `# Verification` item for it in the skill
 - Put the line in the template of the generated file, when there is one
   - A template used by one skill hard-codes the path of that skill
   - A template shared by several skills uses the variable `<SKILL_FILE>`, and each
@@ -158,10 +134,6 @@
     - Generated by `.claude/skills/review.create_code_tour/SKILL.md`
     - Tick the items in order
     ```
-- Add a check to the `# Verification` section of the skill
-  ```
-  - [ ] The generated file has the line `Generated by <SKILL_FILE>`
-  ```
 
 ## Skill Rule File
 
@@ -237,6 +209,59 @@
   - [ ] Ensure examples follow the Good/Bad format
   ```
 
+## Add the `--only_plan` Option
+
+- Add `--only_plan` to a skill whose plan the user must review before it starts,
+  since a wrong step costs much to undo, e.g., a skill that:
+  - Waits for the user to approve a proposal
+  - Rewrites Git history, or moves, renames, or deletes files
+  - Changes a remote service (e.g., GitHub, Asana) or another repo
+  - Changes the behavior or structure of code, or runs a loop of fixes
+  - Creates or rewrites several files, or builds a long document in several
+    phases (e.g., a pitch deck, a paper draft)
+- Do not add it to a skill that only reads and reports, whose result is already a
+  plan or proposal, or that makes a small edit that `git diff` shows
+- Add `[--only_plan]` to `argument-hint`, and this section after `# Goal`
+  ```markdown
+  # Plan Only (`--only_plan`)
+
+  - With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+    "Create Only a Plan with `--only_plan`"
+  ```
+- Add a bullet to the section only for what differs from
+  `.claude/skills/skill_runtime.rules.md` section "Create Only a Plan with
+  `--only_plan`", e.g.,
+  - A plan file that is not `<TOPIC>.<ACTION>.<INPUT_REF>.md`
+  - The step before or after which the run stops
+- Add a `# Verification` item that starts with `--only_plan` only for a condition
+  that the section of `skill_runtime.rules.md` does not check
+
+## Skip Confirmations with `--no_confirm`
+
+- Add `--no_confirm` to a skill that waits for the user to confirm its actions, e.g.,
+  each task, each step, or a plan before it is applied
+- Add `[--no_confirm]` to `argument-hint`, a check in `# Verification`, and this
+  section after `# Goal` (after `# Plan Only`, if present)
+  ```markdown
+  # No Confirm (`--no_confirm`)
+
+  - With `--no_confirm`, follow `.claude/skills/skill_runtime.rules.md` section
+    "Skip Confirmations with `--no_confirm`"
+  ```
+- The check is
+  ```
+  - [ ] `--no_confirm`: no question was asked, and each skipped action has a reason
+  ```
+
+## Execute a Plan
+
+- A skill that accepts a plan, or that writes a plan and then executes it, follows
+  `.claude/skills/skill_runtime.rules.md` section "Keep the Plan Updated"
+- Reference that section in the skill, and add a check in `# Verification`
+  ```
+  - [ ] Each processed item of the plan has its status and its notes
+  ```
+
 # Writing Conventions
 
 ## Writing Rules
@@ -294,11 +319,11 @@
 - Enclose files into backticks:
   - **Bad**
     ```
-    A file looks like .claude/skills/markdown.format/SKILL.md
+    A file looks like .claude/skills/markdown.simplify/SKILL.md
     ```
   - **Good**
     ```
-    A file looks like `.claude/skills/markdown.format/SKILL.md`
+    A file looks like `.claude/skills/markdown.simplify/SKILL.md`
     ```
 
 ## Variable Notation
@@ -366,7 +391,7 @@
 
 - When a skill depends on understanding from another skill, reference it:
   ```
-  - Follow the coding style conventions described in `.claude/skills/coding.format/SKILL.md`
+  - Follow the coding style conventions described in `.claude/skills/coding.fix_comments/SKILL.md`
   ```
 
 ## File Validation
@@ -393,6 +418,38 @@
     ```bash
     > grep -q '^# Comments$' .claude/skills/coding.rules.md
     ```
+
+## Update Related Documents
+
+- When you add, modify, rename, or remove a skill, update in the same change the
+  documents that describe it
+  - A stale document gives the reader a skill, an option, or a behavior that is
+    not true
+- Check first the workflow guides, e.g., `docs/**/*.how_to_guide.md`
+  - E.g., the diagrams, the tables of skills, the usage lines, the options, and the
+    resources
+- Check also the other files that name the skill or its topic, e.g.,
+  - Skills and rule files
+  - Templates
+  - `README.md` files
+- Search for the topic and not only for the skill, since no document names a new
+  skill yet
+  ```bash
+  > grep -rn '<TOPIC>\.' .claude docs
+  ```
+- Check also the claims about the other skills, e.g., "`<SKILL>` is the only skill
+  that writes"
+- Report the documents that you updated, or that none needs a change
+- **Bad** (the change adds only the `SKILL.md`, and the workflow guide of the topic
+  does not list the skill)
+  ```text
+  A  .claude/skills/asana.add/SKILL.md
+  ```
+- **Good** (the skill and its workflow guide change together)
+  ```text
+  A  .claude/skills/asana.add/SKILL.md
+  M  docs/work_organization/all.asana_ai_workflows.how_to_guide.md
+  ```
 
 # Guidelines and Decisions
 

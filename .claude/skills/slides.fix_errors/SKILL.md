@@ -1,6 +1,7 @@
 ---
 description: Fix errors in slides without changing their structure
 model: haiku
+argument-hint: "<FILE>|<TEXT>"
 ---
 
 # Goal
@@ -36,7 +37,5 @@ model: haiku
 - Fix a conceptual mistake only if you are sure of the correction
 
 # Verification
-- [ ] Make sure that the updated slides render correctly, e.g.,
-  ```bash
-  > gen_slides.py -i <FILE> --notes_to_pdf_args="--skip_action open_pdf"
-  ```
+- [ ] The updated slides render correctly, as in
+      `.claude/skills/slides.rules.md` `## Verify Rendering`

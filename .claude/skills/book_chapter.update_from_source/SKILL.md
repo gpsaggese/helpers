@@ -1,11 +1,17 @@
 ---
 description: Update a book's content to match changes in its source file
 model: opus
+argument-hint: "<TARGET> <SOURCE> [--only_plan]"
 ---
 
 # Goal
 - Given a book content file `<TARGET>` (markdown or tex) and its source file
   `<SOURCE>`, find the changes in `<SOURCE>` and incorporate them into `<TARGET>`
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 
 # Workflow
 

@@ -1,12 +1,18 @@
 ---
 description: Identify private or public functions in a file and rename with underscore
 model: haiku
+argument-hint: "<FILE> [--only_plan]"
 ---
 
 # Goal
 For each function `<FUNC>` in the passed Python file `<FILE>`, decide if it is
 private or public by checking whether Python files or Jupyter notebooks outside
 `<FILE>` call it.
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 
 # Conventions
 - Follow `## Mark Private Functions` in `.claude/skills/coding.rules.md`

@@ -1,6 +1,7 @@
 ---
 description: Remove all the dead code in a Jupyter notebook and in the paired utility file
 model: haiku
+argument-hint: "<NOTEBOOK>"
 ---
 
 # Goal
@@ -22,9 +23,8 @@ model: haiku
 - Remove their unit tests, if any
 
 ## Sync with Jupytext
-- At the end, sync the paired `.py` file with Jupytext, following
-  `# Code Architecture and Responsibility` -> `## Utilities vs. Notebook
-  Responsibilities` in `.claude/skills/notebook.rules.md`
+- At the end, sync the paired `.py` file, following
+  `.claude/skills/notebook.rules.md` `## Sync the Paired Python File`
 
 # Verification
 - [ ] Confirm no remaining code references the removed functions

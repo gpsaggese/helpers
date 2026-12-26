@@ -1,6 +1,7 @@
 ---
 description: Merge the content of a markdown file into a Jupyter notebook
 model: haiku
+argument-hint: "<MD_FILE> <NOTEBOOK_FILE>"
 ---
 
 You are a technical writer

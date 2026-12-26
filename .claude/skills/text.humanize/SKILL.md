@@ -1,10 +1,12 @@
 ---
 description: Remove AI-style writing patterns from text to sound more natural and human
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal
 
+- The user passes a file `<FILE>` with the text to clean up
 - Change text with recognizable AI mannerisms (hedging, dramatic pivots, cliched
   transitions). Clean up AI-written content that is factually correct but flat
 

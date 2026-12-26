@@ -1,6 +1,7 @@
 ---
 description: Humanize the text of a blog post
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal

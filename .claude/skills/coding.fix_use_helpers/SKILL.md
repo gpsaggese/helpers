@@ -1,6 +1,7 @@
 ---
 description: Identify and replace Python code with code in the `helpers` package
 model: haiku
+argument-hint: "<FILE>..."
 ---
 
 # Goal

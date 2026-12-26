@@ -44,7 +44,6 @@
   - Git: `git_*`
   - GitHub (relying on `gh` integration): `gh_*`
   - Running tests: `run_*`
-  - Branch integration: `integrate_*`
   - Releasing tools and Docker images: `docker_*`
   - Lint: `lint_*`
 
@@ -190,14 +189,6 @@ The invoke tasks are organized into the following categories:
     - Branch analysis (files changed, diffs, merge status)
     - Merging and pulling changes
     - Creating patches and backups
-    - Repository integration
-
-- Integration Workflows
-  - Tools for integrating code between different repository directories:
-    - Creating integration branches
-    - Finding and comparing modified files
-    - Syncing directories with rsync
-    - Managing cross-repo integrations
 
   - Linting and Code Quality
     - Code quality and linting tools:
@@ -222,7 +213,6 @@ The invoke tasks are organized into the following categories:
       - Slow tests (integration tests)
       - Superslow tests (end-to-end tests)
       - Test coverage reporting
-      - QA tests
 
 ## Common Workflows
 
@@ -272,9 +262,10 @@ TODO(gp): Describe
   image is not released.
 
   ```bash
-  # Build the local image (and update Poetry dependencies, if needed).
+  # Build the local image (and update `uv.lock` to the latest versions, if
+  # needed).
 
-  > i docker_build_local_image --update-poetry
+  > i docker_build_local_image --update-lock
   ...
   docker image ls 665840871993.dkr.ecr.us-east-1.amazonaws.com/amp:local
 
@@ -303,11 +294,12 @@ TODO(gp): Describe
   # Clean all the Docker images locally, to make sure there is no hidden state.
   > docker system prune --all
 
-  # Update the needed packages.
-  > devops/docker_build/pyproject.toml
+  # Update the needed packages and the lock.
+  > vi devops/docker_build/pyproject.toml
+  > uv lock --directory devops/docker_build
 
   # Visually inspect the updated packages.
-  > git diff devops/docker_build/poetry.lock
+  > git diff devops/docker_build/uv.lock
 
   # Run entire release process.
   > i docker_release_dev_image
@@ -478,7 +470,7 @@ TODO(gp): Describe
       that calls `check_string`, and this method B is called in the test method
       A.
 - For more details see
-  [CmTask528](https://github.com/cryptokaizen/cmamp/issues/528).
+  CmTask528.
 
 ### Lint Workflows
 

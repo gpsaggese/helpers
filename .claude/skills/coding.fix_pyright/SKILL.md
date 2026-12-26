@@ -1,6 +1,7 @@
 ---
 description: Run pyright on Python files and fix the reported lints
 model: haiku
+argument-hint: "<FILE>..."
 ---
 
 # Goal

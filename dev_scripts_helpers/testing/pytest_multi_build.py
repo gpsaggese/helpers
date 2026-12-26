@@ -32,8 +32,8 @@ import helpers.hio as hio
 import helpers.hnotify as hnotify
 import helpers.hparser as hparser
 import helpers.hprint as hprint
-import helpers.hsystem as hsystem
 import helpers.hpytest as hpytest
+import helpers.hsystem as hsystem
 import helpers.htmux as htmux
 
 _LOG = logging.getLogger(__name__)
@@ -152,9 +152,9 @@ def _run_build(
     docker_engine, use_docker_cmd = hpytest.BUILD_CONFIG[build_name]
     if use_docker_cmd:
         opts = "--stage=local -v 1.6.0"
-        full_cmd = f'export CSFY_DOCKER_ENGINE="docker"; invoke docker_cmd {opts} --cmd "{cmd}"'
+        full_cmd = f'export HELPERS_DOCKER_ENGINE="docker"; invoke docker_cmd {opts} --cmd "{cmd}"'
     else:
-        full_cmd = f"export CSFY_DOCKER_ENGINE='{docker_engine}'; {cmd}"
+        full_cmd = f"export HELPERS_DOCKER_ENGINE='{docker_engine}'; {cmd}"
     # Run command and capture output.
     _LOG.debug("Executing: %s", full_cmd)
     exit_code = hsystem.system(

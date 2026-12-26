@@ -26,7 +26,7 @@
 - Current topics include:
   - `architecture`: Architecture and design documentation, including project design
     docs
-  - `auto_task`: Automated task definitions and workflows
+  - `task`: Automated task definitions and workflows
   - `bash`: Bash scripting and shell commands
   - `blog`: Blog post creation and formatting
   - `book`: Book table of contents review
@@ -44,7 +44,9 @@
   - `docs`: Adding content to docs without redundancy
   - `figure`: Figure creation and polish (descriptions, SVG, TikZ)
   - `git`: Git operations (move, delete, merge conflicts, update references)
-  - `github`: Pull requests (naming, description, child PRs) and CI checks
+  - `github_issue`: Creation of a GitHub issue and its addition to a project
+  - `github_pr`: Pull requests (naming, description, child PRs) and CI checks
+  - `github_project`: Titles of the issues in a GitHub project
   - `graphviz`: Graphviz diagrams (flat, architecture, and causal graph styles)
   - `gws`: Google Workspace CLI (`gws`) usage
   - `latex`: LaTeX document processing
@@ -76,6 +78,7 @@
   - `tutorial_in_60_mins`: Hands-on "Learn X in 60 Minutes" tutorials
   - `tutorial_specs`: Proposals for tutorials and the class projects using them
   - `typst`: Typst chapter and slide conventions
+  - `workflow`: How-to guide, reference, and explanation of skills run in sequence
 
 ### Skills
 - A **skill** is a specific, actionable task organized under a topic (e.g.,
@@ -139,10 +142,10 @@
     single executable
 - Other templates cover specific artifacts referenced by individual skills
   rather than a whole file type, e.g. `architecture_doc.template.md`,
-  `slides.template.md`, `github_PR_plan.template.md`,
-  `github_PR_description.template.md`, `book_map.template.md`,
+  `slides.template.md`, `github_pr_split_plan.template.md`,
+  `github_pr_description.template.md`, `book_map.template.md`,
   `graphviz.template.md`, `tikz.template.md`, `typst.template.typ`,
-  `auto_task.template.md`, `specs.template.md`, `research_idea.template.md`,
+  `task.template.md`, `specs.template.md`, `research_idea.template.md`,
   `related_python_packages.template.md`, `tutorial_specs.template.md`, and the
   `project_*.template.md` family for the
   docs of a project
@@ -326,8 +329,8 @@
 
 | Skill                            | Use when                                        |
 | :------------------------------- | :---------------------------------------------- |
-| `coding.todoai_gp`               | Implement the `TODO(ai_gp)` items in a file     |
-| `coding.annotate_with_todoai`    | Add a `TODO(ai_gp)` for each rule violation     |
+| `todo.ai_gp`                     | Implement the `TODO(ai_gp)` items in a file     |
+| `todo.annotate_with_ai`          | Add a `TODO(ai_gp)` for each rule violation     |
 | `coding.reorg_functions`         | Reorder the functions in a file                 |
 | `coding.make_function_private`   | Prefix private functions with an underscore     |
 | `coding.factor_common_code`      | Remove duplicated code, mostly in test files    |
@@ -366,15 +369,15 @@
 - List the pending TODOs with `rig --todo`
 - Run the skill on the file
   ```text
-  claude> /coding.todoai_gp <file>
+  claude> /todo.ai_gp <file>
   ```
   - It fixes also the other instances of the same TODO in the file
   - It removes a TODO only if it was implemented
   - If it cannot do it, it leaves the TODO and adds a comment with the reason
-- Review the diff and run the unit tests of the file
+- Review the diff and run the checks for the file type, e.g., unit tests for code
 - To fix a single TODO, pass the `rig --todo` output line instead of the file
   ```text
-  claude> /coding.todoai_gp <file>:<line>:# TODO(ai_gp): ...
+  claude> /todo.ai_gp <file>:<line>:# TODO(ai_gp): ...
   ```
 
 ### Let the Rules Write the TODOs, Then Implement Them
@@ -385,12 +388,13 @@
   ```bash
   > cc_lint.py --files "<file>" --add_todos --mode one_shot_with_cc
   ```
-  - Alternatively, run `/coding.annotate_with_todoai <file>`
+  - Alternatively, run `/todo.annotate_with_ai <file>`
     - It annotates the file, asks you to commit, and then runs
-      `/coding.todoai_gp` after you confirm
-    - Test files also get the `testing.rules.md` rules
+      `/todo.ai_gp` after you confirm
+    - It works on any file type, with the rules that `.claude/rules.md` maps to
+      the type
 - Read the TODOs and delete the ones you disagree with
-- Commit, then implement the remaining ones with `/coding.todoai_gp <file>`
+- Commit, then implement the remaining ones with `/todo.ai_gp <file>`
 
 ### Clean Up a Python File With a Sequence of Skills
 
@@ -429,7 +433,7 @@
 - Before the first skill
   - Make the unit tests run, so that every later step can be checked
   - Run the notebooks and save their output, to compare against later
-  - Implement the `TODO(ai_gp)` items first with `/coding.todoai_gp`
+  - Implement the `TODO(ai_gp)` items first with `/todo.ai_gp`
 - After each skill
   - Run the unit tests and the notebooks, and check that the output is the same
     as before
@@ -437,7 +441,7 @@
     specialized dasserts in the causal success utils"
 - When a rule does not fit the code, do not force it
   - Leave the `TODO(ai_gp)` in place with a comment on why, as
-    `/coding.todoai_gp` says
+    `/todo.ai_gp` says
   - List these exceptions in the doc of the project, so that reviewers see them
     in one place
 - Check the tests themselves before and after rewriting them
@@ -456,8 +460,8 @@
   claude> /coding.factor_common_code <test_file> --dry_run
   ```
   - It reports the proposed helper functions and the duplicated locations
-  - It writes a vim quickfix `cfile` to jump to the duplicated blocks
-    (`:cfile cfile`)
+  - It writes a vim quickfix file to jump to the duplicated blocks
+    (`:cfile coding.factor_common_code.<INPUT_REF>.cfile`)
 - Run it again without `--dry_run` to apply the refactoring
 - Then run `/coding.fix_type_hints <test_file>` and the unit tests
 
@@ -509,16 +513,16 @@
   ```text
   claude> /notebook.brainstorm_outline <lecture file>
   ```
-  - It writes `notebook_ideas.<TAG>.md` with 5 ideas
+  - It writes `notebook.brainstorm_outline.<INPUT_REF>.md` with 5 ideas
 - Create the outline from a lecture, a URL, or the ideas file
   ```text
-  claude> /notebook.create_outline <lecture file, URL, or notebook_ideas.<TAG>.md>
+  claude> /notebook.create_outline <lecture file, URL, or notebook.brainstorm_outline.<INPUT_REF>.md>
   ```
-  - It writes `notebook_outline.<TAG>.md` with no code
+  - It writes `notebook.create_outline.<INPUT_REF>.md` with no code
   - Review and edit the outline: this is the cheap place to fix the design
 - Implement it
   ```text
-  claude> /notebook.implement_outline <dir>/notebook_outline.<TAG>.md
+  claude> /notebook.implement_outline <dir>/notebook.create_outline.<INPUT_REF>.md
   ```
   - It creates the `.ipynb`, the paired `.py`, and the `*_utils.py`
 - Polish with the skills below, then run the notebook (see "Check That a Notebook
@@ -604,18 +608,18 @@
 - These workflows use skills of other topics and have their own guide
   - The guide owns the order of steps: this section only points to it
 - Plan a project and take a task from idea to merged PR
-  (`architecture.write_design`, `project.write_prd`, `project.create_plan`,
-  `project.update_progress`, `research_idea.format`)
+  (`sw_project.write_design`, `sw_project.write_prd`, `sw_project.create_plan`,
+  `sw_project.update_progress`, `research_idea.format`)
   - [`docs/planning/all.plan_work.how_to_guide.md`](/docs/planning/all.plan_work.how_to_guide.md)
-- Do a task with Claude Code and open the PR (`github.find_name_for_pr`,
-  `github.get_pr_to_pass_local_tests`, `github.get_pr_to_pass_ci_tests`,
-  `github.get_pr_ready_to_merge`, `testing.write_unit_tests`)
+- Do a task with Claude Code and open the PR (`github_pr.write_title_and_description`,
+  `github_pr.pass_local_tests`, `github_pr.pass_ci_tests`,
+  `github_pr.get_ready_to_merge`, `testing.write_unit_tests`)
   - [`docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md`](/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md)
   - Without Claude Code, or to split a PR into child PRs
-    (`github.create_child_pr`):
+    (`github_pr.create_child`):
     [`docs/tools/git/all.manual_flow.how_to_guide.md`](/docs/tools/git/all.manual_flow.how_to_guide.md)
-- Delegate a task list to agents (`auto_task.*`)
-  - [`docs/tools/ai/all.auto_task.how_to_guide.md`](/docs/tools/ai/all.auto_task.how_to_guide.md)
+- Delegate a task list to agents (`task.*`)
+  - [`docs/tools/ai/all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md)
 - Review code with LLMs (`llm_transform.py`, `ai_review.py`, `inject_todos.py`)
   - [`docs/tools/ai/all.ai_review.how_to_guide.md`](/docs/tools/ai/all.ai_review.how_to_guide.md)
 - Decide where a new fact goes and add it (`docs.add_content`, `rules.add`,
@@ -632,16 +636,18 @@
     project
   - [`docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md`](/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md):
     Do a task with Claude Code, from picking the task to a PR
-  - [`docs/tools/ai/all.auto_task.how_to_guide.md`](/docs/tools/ai/all.auto_task.how_to_guide.md):
+  - [`docs/tools/ai/all.task.how_to_guide.md`](/docs/tools/ai/all.task.how_to_guide.md):
     Delegate a task list to agents, from GitHub issue to merged PR
   - [`docs/tools/ai/all.ai_review.how_to_guide.md`](/docs/tools/ai/all.ai_review.how_to_guide.md):
     Review flows with LLMs (`llm_transform.py`, `ai_review.py`, `inject_todos.py`)
   - [`docs/tools/ai/all.code_review_tools.reference.md`](/docs/tools/ai/all.code_review_tools.reference.md):
     Comparison of external code review tools (e.g., GitHub Copilot, CodeRabbit)
   - [`docs/tools/git/all.manual_flow.how_to_guide.md`](/docs/tools/git/all.manual_flow.how_to_guide.md):
-    The PR flow with small PRs and the `github.*` skills
+    The PR flow with small PRs and the `github_pr.*` skills
   - [`docs/documentation_meta/all.where_to_add_material.explanation.md`](/docs/documentation_meta/all.where_to_add_material.explanation.md):
     Where a fact goes: skill, rule file, how-to guide, or blog
+  - [`docs/documentation_meta/all.workflows.explanation.md`](/docs/documentation_meta/all.workflows.explanation.md):
+    Why workflows of skills are documented as they are
   - [`linters2/cc_lint.README.md`](/linters2/cc_lint.README.md): Full reference for
     `cc_lint.py`
   - [`dev_scripts_helpers/system_tools/mdm.README.md`](/dev_scripts_helpers/system_tools/mdm.README.md):

@@ -19,7 +19,7 @@
     DagMeister and the new one in the related Slack channel
     `#notifs-preprod-datapull`
   - Transfer the assignee of
-    [#8785](https://github.com/cryptokaizen/cmamp/issues/8785) to new DagMeister
+    #8785 to new DagMeister
 - The DagMeister is responsible for:
   - Check the Slack channel for any failures from preprod DAGs.
   - Raising the issue on Github for that failure by debugging the root cause of
@@ -34,7 +34,7 @@
 ## Notification system
 
 - `@CK_Airflow_bot` notifies the team about breaks via Slack channel
-  `Kaizen Preprod Datapull Notifications`
+  `Preprod Datapull Notifications`
 - A notification contains:
   - DAG start timestamp
   - Link fo broken DAG
@@ -54,7 +54,7 @@
 
 - File an Issue in GH to report the failing tests and the errors
   - Paste the URL of the failing run
-    - Example: [#9110](https://github.com/cryptokaizen/cmamp/issues/9110)
+    - Example: #9110
   - Provide as much information as possible to give an understanding of the
     problem
   - Stack trace or part of it (if it's too large)

@@ -1,6 +1,7 @@
 ---
 description: Create a notebook to present the API of a package
 model: sonnet
+argument-hint: "<PACKAGE_NAME> [<FILE>] [--only_plan]"
 ---
 
 # Goal
@@ -9,6 +10,11 @@ model: sonnet
   `<PACKAGE_NAME>`: its core primitives, mental model, and API surface
 - Optimize the notebook for learning the library, not for a large real-world
   problem
+
+# Plan Only (`--only_plan`)
+
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 
 # Teaching Philosophy
 

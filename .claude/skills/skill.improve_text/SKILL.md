@@ -1,6 +1,7 @@
 ---
 description: Improve rule or skill file without changing the content
 model: sonnet
+argument-hint: "<RULE_FILE>|<SKILL_FILE>"
 ---
 
 # Goal

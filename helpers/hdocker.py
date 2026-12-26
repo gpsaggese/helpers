@@ -10,6 +10,8 @@ import hashlib
 import logging
 import os
 import platform
+import re
+import shutil
 import time
 from typing import List, Optional, Tuple
 
@@ -29,12 +31,13 @@ _LOG = logging.getLogger(__name__)
 # Docker utilities
 # #############################################################################
 
-# # CSFY_DOCKER_ENGINE architecture
+# # HELPERS_DOCKER_ENGINE architecture
 # The codebase supports two container engines selectable via the
-# `CSFY_DOCKER_ENGINE` environment variable:
+# `HELPERS_DOCKER_ENGINE` environment variable:
 #
 # - "docker": Use the standard `docker` CLI (Linux default).
-# - "apple": Use the native macOS `container` CLI (macOS default).
+# - "apple": Use the native macOS `container` CLI (macOS default when the
+#   `container` CLI is installed; otherwise macOS uses "docker").
 #
 # The engines differ in some CLI semantics
 #
@@ -70,18 +73,24 @@ def get_docker_engine() -> str:
     Get the Docker engine to use ("docker" or "apple").
 
     Reads from the global override if set, otherwise from the
-    `CSFY_DOCKER_ENGINE` environment variable. If the env var is not set,
-    auto-detects based on the platform: "apple" on macOS, "docker" on Linux.
+    `HELPERS_DOCKER_ENGINE` environment variable. If the env var is not set,
+    auto-detects the engine: "apple" on macOS when the Apple `container` CLI is
+    installed, "docker" otherwise (e.g., Linux, or macOS with only Docker
+    Desktop).
 
     :return: Engine name ("docker" or "apple")
     :raises AssertionError: If the engine value is invalid
     """
     if _DOCKER_ENGINE != "":
         return _DOCKER_ENGINE
-    engine = os.environ.get("CSFY_DOCKER_ENGINE")
+    engine = os.environ.get("HELPERS_DOCKER_ENGINE")
     if engine is None:
-        # Auto-detect: use "apple" on macOS, "docker" otherwise.
-        if platform.system() == "Darwin":
+        # Auto-detect: use "apple" on macOS only when its `container` CLI is
+        # installed, "docker" otherwise.
+        if (
+            platform.system() == "Darwin"
+            and shutil.which("container") is not None
+        ):
             engine = "apple"
         else:
             engine = "docker"
@@ -220,7 +229,6 @@ def container_exists(container_name: str, use_sudo: bool) -> Tuple[bool, str]:
     ```
     """
     _LOG.debug(hprint.func_signature_to_str())
-    #
     executable = get_docker_executable(use_sudo)
     cmd = f"{executable} container ls --filter name=/{container_name} -aq"
     _, container_id = hsystem.system_to_one_line(cmd)
@@ -239,7 +247,6 @@ def image_exists(image_name: str, use_sudo: bool) -> Tuple[bool, str]:
     ``` > docker image inspect tmp.prettier ```
     """
     _LOG.debug(hprint.func_signature_to_str())
-    #
     executable = get_docker_executable(use_sudo)
     # `image inspect` returns 0 if the image exists, 1 otherwise.
     cmd = f"{executable} image inspect {image_name}"
@@ -257,12 +264,11 @@ def pull_image(image_name: str, use_sudo: bool) -> None:
 
     E.g.,
     ```
-    > docker pull pandoc/core:3.7
-    > container image pull pandoc/core:3.7
+    > docker pull pandoc/core:3.14
+    > container image pull pandoc/core:3.14
     ```
     """
     _LOG.debug(hprint.func_signature_to_str())
-    #
     executable = get_docker_executable(use_sudo)
     engine = get_docker_engine()
     if engine == "docker":
@@ -284,7 +290,6 @@ def container_rm(container_name: str, use_sudo: bool) -> None:
     :raises AssertionError: If the container ID is not found.
     """
     _LOG.debug(hprint.func_signature_to_str())
-    #
     executable = get_docker_executable(use_sudo)
     # Find the container ID from the name.
     # Docker filter refers to container names using a leading `/`.
@@ -307,7 +312,6 @@ def volume_rm(volume_name: str, use_sudo: bool) -> None:
     :param use_sudo: Whether to use sudo for Docker commands.
     """
     _LOG.debug(hprint.func_signature_to_str())
-    #
     executable = get_docker_executable(use_sudo)
     cmd = f"{executable} volume rm {volume_name}"
     hsystem.system(cmd)
@@ -386,7 +390,7 @@ def check_image_compatibility_with_current_arch(
     # Get the architecture that we are running on.
     current_arch = get_current_arch()
     # > docker image inspect \
-    #   623860924167.dkr.ecr.eu-north-1.amazonaws.com/helpers:local-saggese-1.1.0 \
+    #   ghcr.io/gpsaggese/helpers:local-saggese-1.1.0 \
     #   --format '{{.Architecture}}'
     # arm64
     # Check and pull the image if needed.
@@ -510,7 +514,7 @@ def get_docker_base_cmd(
     E.g.,
     ```
     docker run --rm --user $(id -u):$(id -g) \
-        -e CSFY_AWS_PROFILE -e CSFY_ECR_BASE_PATH \
+        -e AWS_PROFILE \
         ...
         -e OPENAI_API_KEY
     ```
@@ -522,7 +526,7 @@ def get_docker_base_cmd(
     """
     docker_executable = get_docker_executable(use_sudo)
     # Get the env vars to pass to the Docker container.
-    vars_to_pass = henv.get_csfy_env_vars() + henv.get_api_key_env_vars()
+    vars_to_pass = henv.get_helpers_env_vars() + henv.get_api_key_env_vars()
     vars_to_pass = sorted(vars_to_pass)
     vars_to_pass_as_str = " ".join(f"-e {v}" for v in vars_to_pass)
     # Build the command as a list.
@@ -535,7 +539,7 @@ def get_docker_base_cmd(
     ]
     # Handle coverage.
     # TODO(gp): Is this env var standard, or should it be
-    # CSFY_COVERAGE_PROCESS_START?
+    # HELPERS_COVERAGE_PROCESS_START?
     # if os.environ.get("COVERAGE_PROCESS_START"):
     #     _LOG.debug("Enabling coverage")
     #     host_cov_dir = os.path.abspath("coverage_data")
@@ -551,6 +555,51 @@ def get_docker_base_cmd(
     #         ]
     #     )
     return docker_cmd
+
+
+# Name of the extra CA cert file in the Docker build context.
+_EXTRA_CA_CERT_FILE_NAME = "helpers_extra_ca.crt"
+
+
+def _add_extra_ca_cert(dockerfile: str) -> str:
+    """
+    Make the image trust the CA cert in `HELPERS_DOCKER_EXTRA_CA_CERT`, if set.
+
+    This is needed behind a TLS-inspecting proxy, which re-signs HTTPS traffic
+    with a CA that the base images don't trust (e.g., `apk add` and `curl`
+    fail with "certificate signed by unknown authority").
+
+    After each `FROM` line, the cert is copied into the image and appended to
+    the system CA bundle. Keeping it in `/usr/local/share/ca-certificates`
+    makes it survive `update-ca-certificates` calls in later layers.
+
+    :param dockerfile: Content of the Dockerfile
+    :return: Dockerfile trusting the extra CA cert, or `dockerfile` unchanged if
+        `HELPERS_DOCKER_EXTRA_CA_CERT` is not set
+    """
+    ca_cert_path = os.environ.get("HELPERS_DOCKER_EXTRA_CA_CERT", "")
+    if ca_cert_path == "":
+        return dockerfile
+    hdbg.dassert_file_exists(ca_cert_path)
+    _LOG.warning("Adding extra CA cert '%s' to the image", ca_cert_path)
+    dst = f"/usr/local/share/ca-certificates/{_EXTRA_CA_CERT_FILE_NAME}"
+    bundle = "/etc/ssl/certs/ca-certificates.crt"
+    ca_cert_lines = hprint.dedent(
+        f"""
+        COPY {_EXTRA_CA_CERT_FILE_NAME} {dst}
+        RUN mkdir -p /etc/ssl/certs && cat {dst} >> {bundle}
+        ENV SSL_CERT_FILE={bundle} REQUESTS_CA_BUNDLE={bundle} TYPST_CERT={bundle}
+        """
+    )
+    # Insert the lines after each `FROM` line, to cover multi-stage builds.
+    dockerfile = hprint.dedent(dockerfile)
+    dockerfile = re.sub(
+        r"^(FROM\s.*)$",
+        lambda m: m.group(1) + "\n" + ca_cert_lines,
+        dockerfile,
+        flags=re.MULTILINE,
+    )
+    return dockerfile
 
 
 def get_container_image_name(
@@ -588,6 +637,8 @@ def get_container_image_name(
     #         _LOG.warning(
     #             "Skipping coverage addition - not a Python-based Dockerfile"
     #         )
+    # Add the extra CA cert before hashing, so that the image tag changes.
+    dockerfile = _add_extra_ca_cert(dockerfile)
     _LOG.debug("Final Dockerfile:\n%s", dockerfile)
     # Get the current architecture.
     current_arch = get_current_arch()
@@ -623,7 +674,6 @@ def build_container_image(
     _LOG.debug(hprint.func_signature_to_str("dockerfile"))
     # Verify that the Docker system is running before attempting to build.
     hdbg.dassert(is_docker_running(), "Docker engine is not running")
-    #
     image_name_out, dockerfile = get_container_image_name(image_name, dockerfile)
     # Check if the container already exists. If not, build it.
     has_container, _ = image_exists(image_name_out, use_sudo)
@@ -636,9 +686,9 @@ def build_container_image(
     #     _LOG.debug(
     #         "Coverage enabled - forcing rebuild of image: {image_name_out}"
     #     )
-    if bool(os.environ.get("CSFY_DOCKER_FORCE_REBUILD", False)):
+    if bool(os.environ.get("HELPERS_DOCKER_FORCE_REBUILD")):
         _LOG.warning(
-            "CSFY_DOCKER_FORCE_REBUILD forcing to rebuild container without cache"
+            "HELPERS_DOCKER_FORCE_REBUILD forcing to rebuild container without cache"
         )
         force_rebuild = True
     if force_rebuild:
@@ -675,6 +725,13 @@ def build_container_image(
             hio.create_dir(build_context_dir, incremental=incremental)
         temp_dockerfile = os.path.join(build_context_dir, "Dockerfile")
         hio.to_file(temp_dockerfile, dockerfile)
+        # Copy the extra CA cert into the build context, if needed.
+        ca_cert_path = os.environ.get("HELPERS_DOCKER_EXTRA_CA_CERT", "")
+        if ca_cert_path != "":
+            shutil.copyfile(
+                ca_cert_path,
+                os.path.join(build_context_dir, _EXTRA_CA_CERT_FILE_NAME),
+            )
         # Build the container.
         docker_executable = get_docker_executable(use_sudo)
         cmd = [
@@ -699,8 +756,8 @@ def get_host_git_root() -> str:
     """Get the Git root path on the host machine, when inside a Docker
     container.
     """
-    hdbg.dassert_in("CSFY_HOST_GIT_ROOT_PATH", os.environ)
-    host_git_root_path = os.environ["CSFY_HOST_GIT_ROOT_PATH"]
+    hdbg.dassert_in("HELPERS_HOST_GIT_ROOT_PATH", os.environ)
+    host_git_root_path = os.environ["HELPERS_HOST_GIT_ROOT_PATH"]
     return host_git_root_path
 
 
@@ -734,7 +791,7 @@ def get_docker_mount_info(
         # style.
         if (
             use_sibling_container_for_callee
-            and not hserver.is_csfy_dind_enabled()
+            and not hserver.is_dind_enabled()
             and not hserver.is_inside_ci()
         ):
             # For sibling containers (not in DinD, not in CI), we need to get the
@@ -879,7 +936,6 @@ def convert_caller_to_callee_docker_path(
     rel_path = os.path.relpath(caller_file_path, caller_mount_point)
     docker_path = os.path.join(callee_mount_path, rel_path)
     docker_path = os.path.normpath(docker_path)
-    #
     _LOG.debug(
         "  Converted %s -> %s -> %s", caller_file_path, rel_path, docker_path
     )
@@ -907,7 +963,7 @@ def is_path(path: str) -> bool:
         return True
     # Check if it is an absolute or relative path (e.g., starts with "/" or "./"
     # or "../")
-    if path.startswith("/") or path.startswith("./") or path.startswith("../"):
+    if path.startswith(("/", "./", "../")):
         return True
     # Check if it ends with a slash.
     if path.endswith("/"):
@@ -917,9 +973,7 @@ def is_path(path: str) -> bool:
     if basename.startswith(".") and basename.count(".") == 1:
         return True
     # Check if it contains a slash.
-    if "/" in path:
-        return True
-    return False
+    return "/" in path
 
 
 def convert_all_paths_from_caller_to_callee_docker_path(

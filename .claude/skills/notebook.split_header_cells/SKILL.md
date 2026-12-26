@@ -1,6 +1,7 @@
 ---
 description: Split notebook header cells so each cell has a single header and comment
 model: haiku
+argument-hint: "<NOTEBOOK>"
 ---
 
 # Goal
@@ -52,9 +53,8 @@ model: haiku
     ```
 
 ## Sync with Jupytext
-- At the end, run `jupytext --sync` to update the paired Python notebook, per
-  `# Code Architecture and Responsibility` -> `## Utilities vs. Notebook
-  Responsibilities` in `.claude/skills/notebook.rules.md`
+- At the end, sync the paired `.py` file, following
+  `.claude/skills/notebook.rules.md` `## Sync the Paired Python File`
 
 # Constraints
 - Do not change or remove any Python code cell

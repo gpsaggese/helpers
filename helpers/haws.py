@@ -18,36 +18,28 @@ import helpers.hserver as hserver
 _LOG = logging.getLogger(__name__)
 
 
-# AWS profile is used as a mechanism to differentiate between different AWS accounts.
-# See CmampTask12943.
-# `test` and `preprod` environments are in the same account using `ck` profile.
-# `prod` environment is in the different account using `csfy` profile.
-AWS_PROFILE = {
-    "test": "ck",
-    "preprod": "ck",
-    "prod": "csfy",
-}
-
 # #############################################################################
 # Utils
 # #############################################################################
 
 
 def get_session(
-    aws_profile: str, *, region: Optional[str] = None
+    aws_profile: Optional[str] = None, *, region: Optional[str] = None
 ) -> boto3.session.Session:
     """
     Return connected Boto3 session.
 
-    :param aws_profile: AWS profile name to use for the session.
+    :param aws_profile: AWS profile name to use for the session, or `None` for
+        the default profile (e.g., `AWS_PROFILE`, the env vars, or the role)
     :param region: AWS region, if None get region from AWS credentials.
     :return: Boto3 session object.
     """
-    hdbg.dassert_isinstance(aws_profile, str)
+    if aws_profile is not None:
+        hdbg.dassert_isinstance(aws_profile, str)
     # When deploying jobs via ECS the container obtains credentials based on
     # passed task role specified in the ECS task-definition, refer to:
     # https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
-    if aws_profile in ["ck", "csfy"] and hserver.is_inside_ecs_container():
+    if hserver.is_inside_ecs_container():
         _LOG.info("Fetching credentials from task IAM role")
         session = boto3.session.Session()
     else:
@@ -61,7 +53,10 @@ def get_session(
 
 
 def get_service_client(
-    aws_profile: str, service_name: str, *, region: Optional[str] = None
+    aws_profile: Optional[str],
+    service_name: str,
+    *,
+    region: Optional[str] = None,
 ) -> BaseClient:
     """
     Return client to work with desired service in the specific region.
@@ -73,7 +68,9 @@ def get_service_client(
     return client
 
 
-def get_service_resource(aws_profile: str, service_name: str) -> ServiceResource:
+def get_service_resource(
+    aws_profile: Optional[str], service_name: str
+) -> ServiceResource:
     """
     Return resource to work with desired service in the specific region.
     """
@@ -89,7 +86,7 @@ def get_service_resource(aws_profile: str, service_name: str) -> ServiceResource
 
 # TODO(Toma): Deprecate in favor of `get_service_client`.
 def get_ecs_client(
-    aws_profile: str, *, region: Optional[str] = None
+    aws_profile: Optional[str], *, region: Optional[str] = None
 ) -> BaseClient:
     """
     Return client to work with Elastic Container Service in the specific
@@ -103,17 +100,19 @@ def get_ecs_client(
 
 
 def get_task_definition_image_url(
-    task_definition_name: str, environment: str, *, region: Optional[str] = None
+    task_definition_name: str,
+    *,
+    aws_profile: Optional[str] = None,
+    region: Optional[str] = None,
 ) -> str:
     """
     Get ECS task definition by name and return only image URL.
 
     :param task_definition_name: The name of the ECS task definition,
         e.g., `cmamp-test`.
+    :param aws_profile: AWS profile of the task, see `get_session()`
     :param region: AWS region, if None get region from AWS credentials.
-    :param region: look at `get_session()`
     """
-    aws_profile = AWS_PROFILE[environment]
     service_name = "ecs"
     client = get_service_client(aws_profile, service_name, region=region)
     # Get the last revision of the task definition.
@@ -126,16 +125,20 @@ def get_task_definition_image_url(
 
 
 def is_task_definition_exists(
-    task_definition_name: str, *, region: Optional[str] = None
+    task_definition_name: str,
+    *,
+    aws_profile: Optional[str] = None,
+    region: Optional[str] = None,
 ) -> bool:
     """
     Check if a task definition exists in the specified region.
 
     :param task_definition_name: the name of the ECS task definition
+    :param aws_profile: AWS profile of the task, see `get_session()`
     :param region: region of the task definition
     :return: whether the task definition exists
     """
-    client = get_ecs_client("ck", region=region)
+    client = get_ecs_client(aws_profile, region=region)
     try:
         client.describe_task_definition(taskDefinition=task_definition_name)
         return True
@@ -153,8 +156,8 @@ def update_task_definition(
     task_definition_name: str,
     new_image_url: str,
     *,
+    aws_profile: Optional[str] = None,
     region: Optional[str] = None,
-    environment: str,
 ) -> None:
     """
     Create the new revision of specified ECS task definition.
@@ -167,9 +170,9 @@ def update_task_definition(
         test`.
     :param new_image_url: New image URL for task definition. e.g.,
         `***.dkr.ecr.***/cmamp:prod`.
+    :param aws_profile: AWS profile of the task, see `get_session()`
     :param region: AWS region, if None get region from AWS credentials.
     """
-    aws_profile = AWS_PROFILE[environment]
     client = get_ecs_client(aws_profile, region=region)
     # Get the last revision of the task definition.
     task_description = client.describe_task_definition(

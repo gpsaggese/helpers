@@ -119,7 +119,7 @@ def convert_to_filename(string: str) -> str:
     :return: Full path to PNG file
     """
     dst_dir = os.path.join(
-        os.environ["CSFY_GIT_ROOT_PATH"], "lectures_source/figures"
+        os.environ["HELPERS_GIT_ROOT_PATH"], "lectures_source/figures"
     )
     dst_dir = os.path.normpath(dst_dir)
     if not os.path.exists(dst_dir):

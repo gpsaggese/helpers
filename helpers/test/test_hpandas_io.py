@@ -9,7 +9,8 @@ import helpers.hunit_test as hunitest
 
 _LOG = logging.getLogger(__name__)
 
-_AWS_PROFILE = "ck"
+# `None` is the default AWS profile of the user.
+_AWS_PROFILE = None
 
 
 # #############################################################################
@@ -18,8 +19,11 @@ _AWS_PROFILE = "ck"
 
 
 @pytest.mark.requires_aws
-@pytest.mark.requires_ck_infra
 class TestReadDataFromS3(hunitest.TestCase):
+    @pytest.mark.skip(
+        reason="An AWS IAM policy explicitly denies access to the unit test "
+        "S3 bucket."
+    )
     def test_read_csv1(self) -> None:
         s3fs = hs3.get_s3fs(_AWS_PROFILE)
         file_name = os.path.join(

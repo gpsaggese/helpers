@@ -57,7 +57,7 @@ def _parse() -> argparse.ArgumentParser:
     parser.add_argument(
         "--dst_file",
         action="store",
-        default="docs/kaizenflow/ck.script_catalog.reference.md",
+        default="docs/script_catalog.reference.md",
     )
     hparser.add_verbosity_arg(parser)
     return parser

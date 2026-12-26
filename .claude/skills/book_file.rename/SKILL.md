@@ -1,6 +1,7 @@
 ---
 description: Rename a file storing a book or paper into a standard format
 model: haiku
+argument-hint: "<FILE>"
 ---
 
 # Goal

@@ -1,6 +1,7 @@
 ---
 description: Move content from a file into another one without redundancy
 model: haiku
+argument-hint: "<SRC_FILE> <DST_FILE>"
 ---
 
 # Goal

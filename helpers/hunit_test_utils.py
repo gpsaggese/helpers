@@ -11,9 +11,10 @@ import glob
 import logging
 import os
 import re
-from typing import Any, Dict, Generator, List, Optional, Tuple
 import unittest.mock as mock
+from typing import Any, Dict, Generator, List, Optional, Tuple
 
+import invoke
 import pytest
 
 import helpers.hdbg as hdbg
@@ -458,18 +459,6 @@ def execute_only_on_ci() -> None:
         pytest.skip("Only run in CI")
 
 
-def execute_only_on_dev4() -> None:
-    is_dev4_ = hserver.is_dev4()
-    if not is_dev4_:
-        pytest.skip("Only run on dev4")
-
-
-def execute_only_on_dev_csfy() -> None:
-    is_dev_csfy_ = hserver.is_dev_csfy()
-    if not is_dev_csfy_:
-        pytest.skip("Only run on dev CSFY")
-
-
 def execute_only_on_mac(*, version: Optional[str] = None) -> None:
     is_host_mac_ = hserver.is_host_mac()
     if version:
@@ -484,11 +473,11 @@ def check_env_to_str(
     actual = henv.env_to_str(system_signature=False)
     actual = hprint.filter_text("get_name", actual)
     actual = hprint.filter_text("get_repo_map", actual)
-    actual = hprint.filter_text("CSFY_HOST_", actual)
+    actual = hprint.filter_text("HELPERS_HOST_", actual)
     if skip_secrets_vars:
         # TODO(gp): Difference between amp and cmamp.
         actual = hprint.filter_text(
-            "AM_AWS_|CSFY_AWS_|GH_ACTION_ACCESS_TOKEN", actual
+            "AWS_|HELPERS_S3_BUCKET|GH_ACTION_ACCESS_TOKEN", actual
         )
     self_.assert_equal(actual, expected, fuzzy_match=True, purify_text=True)
 
@@ -654,8 +643,9 @@ def capture_sys_calls(
 ) -> Generator[List[Dict[str, Any]], None, None]:
     """
     Context manager that captures all system calls to `subprocess.run()`,
-    `hsystem.system()`, and `hsystem.system_to_string()`, returning them as a
-    list of system calls.
+    `hsystem.system()`, `hsystem.system_to_string()`, and the `ctx.run()` of
+    `invoke` (reported as `invoke.run`), returning them as a list of system
+    calls.
 
     Each system call is a dict with 'function', 'args', and 'kwargs' keys.
 
@@ -709,7 +699,16 @@ def capture_sys_calls(
         _handle_side_effect()
         return (0, "")
 
+    def mock_invoke_run(
+        runner: invoke.runners.Runner, command: str, **kwargs: Any
+    ) -> invoke.Result:
+        _mock_sys_call("invoke.run", command, **kwargs)
+        _handle_side_effect()
+        return invoke.Result(command=command)
+
     with (
+        # Patch the runner, so that the command includes the `cd` of `ctx.cd()`.
+        mock.patch("invoke.runners.Local.run", mock_invoke_run),
         mock.patch("subprocess.run", side_effect=mock_subprocess_run),
         mock.patch("helpers.hsystem.system", side_effect=mock_hsystem_system),
         mock.patch(
