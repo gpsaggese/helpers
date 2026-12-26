@@ -4,10 +4,11 @@ import unittest.mock as umock
 
 import pytest
 
-import dev_scripts_helpers.github.dockerized_sync_gh_issue_labels as dshgdsgil
-import dev_scripts_helpers.github.sync_gh_issue_labels as dshgsgila
 import helpers.hgit as hgit
 import helpers.hunit_test as hunitest
+
+import dev_scripts_helpers.github.dockerized_sync_gh_issue_labels as dshgdsgil
+import dev_scripts_helpers.github.sync_gh_issue_labels as dshgsgila
 
 _LOG = logging.getLogger(__name__)
 
@@ -18,7 +19,6 @@ _LOG = logging.getLogger(__name__)
 
 
 class Test_sync_gh_issue_labels1(hunitest.TestCase):
-
     @pytest.mark.skip("Enable after HelpersTask753")
     @umock.patch.dict(os.environ, {"GITHUB_TEST_TOKEN": "fake_token"})
     @umock.patch(

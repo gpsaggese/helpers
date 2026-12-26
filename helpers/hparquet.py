@@ -973,8 +973,7 @@ def collate_parquet_tile_metadata(
     """
     hdbg.dassert_dir_exists(path)
     # Remove the trailing slash to simplify downstream accounting.
-    if path.endswith("/"):
-        path = path[:-1]
+    path = path.removesuffix("/")
     hdbg.dassert(not path.endswith("/"))
     # Walk the path.
     # os.walk() yields a 3-tuple of the form

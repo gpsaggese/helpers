@@ -6,9 +6,9 @@ from typing import Dict, List, Tuple
 
 import helpers.hio as hio
 import helpers.hunit_test as hunitest
+
 import dev_scripts_helpers.download.bookmark_utils as dshdbou
 import dev_scripts_helpers.download.process_bookmarks as dshdprbo
-
 
 # #############################################################################
 # Test_process_bookmarks_py
@@ -144,9 +144,7 @@ class Test_process_bookmarks_py(hunitest.TestCase):
         dshdbou.write_csv(input_csv, rows, fieldnames=columns)
         merged_filename = "2024-01-01.hn_1.title.summary.md"
         hio.create_dir(output_dir, incremental=True)
-        hio.to_file(
-            os.path.join(output_dir, merged_filename), "cached content"
-        )
+        hio.to_file(os.path.join(output_dir, merged_filename), "cached content")
         argv = [
             "process_bookmarks.py",
             "--input",
@@ -164,9 +162,7 @@ class Test_process_bookmarks_py(hunitest.TestCase):
         expected_content = "cached content"
         # Run test.
         self._run_main(argv)
-        actual_content = hio.from_file(
-            os.path.join(dest_dir, merged_filename)
-        )
+        actual_content = hio.from_file(os.path.join(dest_dir, merged_filename))
         # Check outputs.
         self.assert_equal(actual_content, expected_content)
 
@@ -192,9 +188,7 @@ class Test_process_bookmarks_py(hunitest.TestCase):
         dshdbou.write_csv(input_csv, rows, fieldnames=columns)
         merged_filename = "2024-01-01.hn_1.title.summary.md"
         hio.create_dir(output_dir, incremental=True)
-        hio.to_file(
-            os.path.join(output_dir, merged_filename), "cached content"
-        )
+        hio.to_file(os.path.join(output_dir, merged_filename), "cached content")
         argv = [
             "process_bookmarks.py",
             "--input",
@@ -271,9 +265,7 @@ class Test_process_bookmarks_py(hunitest.TestCase):
         dshdbou.write_csv(input_csv, rows, fieldnames=columns)
         merged_filename = "2024-01-01.hn_1.title.summary.md"
         hio.create_dir(output_dir, incremental=True)
-        hio.to_file(
-            os.path.join(output_dir, merged_filename), "cached content"
-        )
+        hio.to_file(os.path.join(output_dir, merged_filename), "cached content")
         argv = [
             "process_bookmarks.py",
             "--input",
@@ -331,9 +323,7 @@ class Test_process_bookmarks_py(hunitest.TestCase):
         dshdbou.write_csv(input_csv, rows, fieldnames=columns)
         merged_filename = "2024-01-01.hn_1.title.summary.md"
         hio.create_dir(output_dir, incremental=True)
-        hio.to_file(
-            os.path.join(output_dir, merged_filename), "cached content"
-        )
+        hio.to_file(os.path.join(output_dir, merged_filename), "cached content")
         argv = [
             "process_bookmarks.py",
             "--input",
@@ -708,9 +698,13 @@ class Test__reconcile_destination(hunitest.TestCase):
         # Check outputs.
         self.assert_equal(str(actual_copied), str(expected_copied))
         if dest_file_exists:
-            self.assertTrue(os.path.exists(os.path.join(dest_dir, merged_filename)))
+            self.assertTrue(
+                os.path.exists(os.path.join(dest_dir, merged_filename))
+            )
         else:
-            self.assertFalse(os.path.exists(os.path.join(dest_dir, merged_filename)))
+            self.assertFalse(
+                os.path.exists(os.path.join(dest_dir, merged_filename))
+            )
 
     def test1(self) -> None:
         """
@@ -724,9 +718,7 @@ class Test__reconcile_destination(hunitest.TestCase):
         hio.create_dir(output_dir, incremental=True)
         hio.create_dir(dest_dir, incremental=True)
         merged_filename = "2024-01-01.hn_123.title.summary.md"
-        hio.to_file(
-            os.path.join(output_dir, merged_filename), "merged content"
-        )
+        hio.to_file(os.path.join(output_dir, merged_filename), "merged content")
         rows = [
             {
                 "Hn_url": "https://news.ycombinator.com/item?id=123",
@@ -758,12 +750,8 @@ class Test__reconcile_destination(hunitest.TestCase):
         hio.create_dir(output_dir, incremental=True)
         hio.create_dir(dest_dir, incremental=True)
         merged_filename = "2024-01-01.hn_123.title.summary.md"
-        hio.to_file(
-            os.path.join(output_dir, merged_filename), "merged content"
-        )
-        hio.to_file(
-            os.path.join(dest_dir, merged_filename), "already there"
-        )
+        hio.to_file(os.path.join(output_dir, merged_filename), "merged content")
+        hio.to_file(os.path.join(dest_dir, merged_filename), "already there")
         rows = [
             {
                 "Hn_url": "https://news.ycombinator.com/item?id=123",
@@ -814,9 +802,7 @@ class Test__reconcile_destination(hunitest.TestCase):
         dest_dir = os.path.join(scratch_dir, "dest")
         hio.create_dir(output_dir, incremental=True)
         merged_filename = "2024-01-01.hn_123.title.summary.md"
-        hio.to_file(
-            os.path.join(output_dir, merged_filename), "merged content"
-        )
+        hio.to_file(os.path.join(output_dir, merged_filename), "merged content")
         rows = [
             {
                 "Hn_url": "https://news.ycombinator.com/item?id=123",

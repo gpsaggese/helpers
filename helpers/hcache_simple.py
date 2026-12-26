@@ -1893,8 +1893,7 @@ def simple_cache(
         """
         hdbg.dassert_in(cache_type, ("json", "pickle"))
         func_name = getattr(func, "__name__", "unknown_function")
-        if func_name.endswith("_intrinsic"):
-            func_name = func_name[: -len("_intrinsic")]
+        func_name = func_name.removesuffix("_intrinsic")
         # Store function-specific properties.
         # Note: cache type is only set if not already set to prevent accidental
         # cache corruption (e.g., changing from json to pickle would orphan
@@ -1957,8 +1956,7 @@ def simple_cache(
             """
             # Get the function name.
             func_name = getattr(func, "__name__", "unknown_function")
-            if func_name.endswith("_intrinsic"):
-                func_name = func_name[: -len("_intrinsic")]
+            func_name = func_name.removesuffix("_intrinsic")
             # Bypass all caching if globally disabled via `enable_caching(False)`.
             # This hard override takes precedence over `cache_mode` and all
             # per-function properties.

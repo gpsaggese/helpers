@@ -472,10 +472,13 @@ class Test_get_s3_bucket_from_stage(hunitest.TestCase):
         # Define arguments.
         stage = "Invalid"
         # Run.
-        with umock.patch(
-            "helpers.repo_config_utils.get_repo_config",
-            new=self._get_repo_config,
-        ), self.assertRaises(AssertionError) as cm:
+        with (
+            umock.patch(
+                "helpers.repo_config_utils.get_repo_config",
+                new=self._get_repo_config,
+            ),
+            self.assertRaises(AssertionError) as cm,
+        ):
             hs3.get_s3_bucket_from_stage(stage)
         actual = str(cm.exception)
         self.assertIn(

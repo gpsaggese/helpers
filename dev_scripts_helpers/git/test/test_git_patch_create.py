@@ -10,7 +10,6 @@ import helpers.hgit as hgit
 import helpers.hsystem as hsystem
 import helpers.hunit_test as hunitest
 
-
 # #############################################################################
 # Test_git_patch_create_py
 # #############################################################################
