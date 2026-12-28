@@ -100,3 +100,19 @@ To open all versions in vim, run:
     gitlink conflict, `git add` our pointer, commit; test on diverged `helpers_root`
 
 # DONE
+
+### [x] Skip code-changing commit gates during merges
+
+- **Type**: bug
+- **Importance**: medium
+- **Fix complexity**: low
+- **Ready**: yes
+- **Description**:
+  - `check_ruff_format` runs `ruff check --fix` and `ruff format` also when merging,
+    rewriting files and creating conflicts; run such gates only on new code
+- **Solution**:
+  - In `git_hooks/utils.py`, skip `check_ruff_format` if `MERGE_HEAD` exists; keep
+    the other gates; test merge and normal commit in `git_hooks/test/`
+- **Notes**:
+  - The skip applies to the default files; an explicit `file_list` is still processed
+  - Added `Test_check_ruff_format1` and a line in `all.git_hooks.reference.md`

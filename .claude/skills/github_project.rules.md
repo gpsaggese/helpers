@@ -32,6 +32,49 @@ This document contains the rules to follow to organize and check GitHub projects
   - `DraftIssue`: has no issue number, so `gh issue edit` cannot change it; list
     it and let the user decide
 
+# Views and Linked PRs
+
+## Show Only Issues in Each View
+
+- Filter every view of a project on `is:issue`
+- Show the field `Linked pull requests` in every view
+- Keep the PR items in the project, since the filter hides them
+- `gh` cannot edit views, so ask the user to change and save them in the UI
+- Check the filter of each view
+  ```bash
+  > gh api graphql -f query='
+      query {
+        user(login: "<OWNER>") {
+          projectV2(number: <NUM>) {
+            views(first: 20) { nodes { name filter } }
+          }
+        }
+      }'
+  ```
+
+## Link Every PR to Its Issue
+
+- Write `Closes #<NUM>` in the PR description
+  - For an issue in another repo, write `Closes <OWNER>/<REPO>#<NUM>`
+  - `Related to #<NUM>` does not create a link
+  - The token `<Prefix><NUM>` in the title does not create a link
+- A keyword links only a PR that targets the default branch
+  - For a stacked PR, ask the user to link it under `Development` in the sidebar
+    of the issue
+- Check the link
+  ```bash
+  > gh pr view <PR_URL> --json closingIssuesReferences
+  ```
+- Before linking old PRs, ask the user to disable the project workflow
+  `Pull request linked to issue`, since it can change the status of the issues
+
+## Do Not Close an Issue by Merging a PR
+
+- An issue can take several PRs, so merging one does not complete it
+- Ask the user to turn off `Auto-close issues with merged linked pull requests`
+  in `Settings -> General -> Issues` of each repo
+- Close the issue only after its last PR is merged
+
 # Pipeline
 
 ## Follow the Project Template

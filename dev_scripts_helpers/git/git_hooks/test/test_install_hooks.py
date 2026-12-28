@@ -295,6 +295,78 @@ class Test_git_hooks_utils1(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_check_ruff_format1
+# #############################################################################
+
+
+class Test_check_ruff_format1(hunitest.TestCase):
+    """
+    Test `check_ruff_format()` on the files picked up by a commit.
+    """
+
+    def helper(self, is_merge: bool, expected: str) -> None:
+        """
+        Run `check_ruff_format()` in a repo with a badly formatted staged file.
+
+        :param is_merge: if True, the file is staged by a merge in progress,
+            otherwise by `git add`
+        :param expected: expected content of the file after the check
+        """
+        # Prepare inputs.
+        repo_dir = os.path.join(self.get_scratch_space(), "repo")
+        hio.create_dir(repo_dir, incremental=False)
+        file_name = os.path.join(repo_dir, "bad_format.py")
+        # Isolate `git` from the identity, signing, and hooks of the user.
+        git = (
+            f"git -C {repo_dir} -c user.name=test"
+            " -c user.email=test@example.com -c commit.gpgsign=false"
+            f" -c core.hooksPath={os.devnull}"
+        )
+        hsystem.system(f"{git} init -q")
+        hsystem.system(f"{git} commit -q --allow-empty -m init")
+        if is_merge:
+            hsystem.system(f"{git} checkout -q -b other")
+        hio.to_file(file_name, "x=1\n")
+        hsystem.system(f"{git} add bad_format.py")
+        if is_merge:
+            hsystem.system(f"{git} commit -q -m add_file")
+            hsystem.system(f"{git} checkout -q -")
+            hsystem.system(f"{git} merge -q --no-ff --no-commit other")
+        abort_on_error = True
+        # Run test.
+        with hsystem.cd(repo_dir):
+            dsgghout.check_ruff_format(abort_on_error)
+        # Check outputs.
+        actual = hio.from_file(file_name)
+        self.assertEqual(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test that a file staged by a merge is not rewritten.
+        """
+        # Prepare inputs.
+        is_merge = True
+        # Prepare outputs.
+        expected = "x=1\n"
+        # Run test and check outputs.
+        self.helper(is_merge, expected)
+
+    @pytest.mark.skipif(
+        not hsystem.check_exec("ruff"), reason="`ruff` is not installed"
+    )
+    def test2(self) -> None:
+        """
+        Test that a file staged for a normal commit is reformatted.
+        """
+        # Prepare inputs.
+        is_merge = False
+        # Prepare outputs.
+        expected = "x = 1\n"
+        # Run test and check outputs.
+        self.helper(is_merge, expected)
+
+
+# #############################################################################
 # Test_install_hook1
 # #############################################################################
 
