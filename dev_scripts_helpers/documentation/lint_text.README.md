@@ -45,7 +45,8 @@
 
 - Run specific actions only:
   ```bash
-  > ./lint_text.py -i my_file.md --action preprocess beautify postprocess
+  > ./lint_text.py -i my_file.md \
+      --only_action capitalize_header --only_action remove_trailing_periods
   ```
 
 ## Available Actions
@@ -62,7 +63,7 @@
 - **beautify**: Format text with prettier or alternative backends
   - Markdown: supports `prettier`, `mdformat`, `flowmark` backends
   - LaTeX and text: uses prettier
-  - Configurable line width (default: 80 characters)
+  - Configurable line width (default: 85 characters)
   - Can run in Docker or globally
 
 - **postprocess**: Restore preprocessed content and apply final formatting
@@ -213,9 +214,15 @@
 
 ### Action Control
 
-- `--action <action> ...`: Run only specified actions
-  - Omit to run all default actions
-  - Multiple actions can be listed
+- With no option, run all the default actions
+- `--action <action>`: Add an action to the default ones
+- `--skip_action <action>`: Remove an action from the default ones
+- `--only_action <action>`: Run only this action
+  - Incompatible with the other action options
+- `--all_actions`: Start from all the valid actions, instead of the default ones
+- `--clear_actions`: Start from no action, instead of the default ones
+- To pass several actions, repeat the flag, e.g.,
+  `--action refresh_toc --action check_links`
 
 - `--revert`: Restore file from backup copy
   - Requires input file
@@ -319,19 +326,19 @@
 ### Format and Refresh Table of Contents
 
 ```bash
-> ./lint_text.py -i documentation.md --action preprocess beautify postprocess refresh_toc
+> ./lint_text.py -i documentation.md --action refresh_toc
 ```
 
 ### Convert Markdown to Plain Text
 
 ```bash
-> ./lint_text.py -i content.md --action remove_markdown_formatting --output content.txt
+> ./lint_text.py -i content.md --only_action remove_markdown_formatting --output content.txt
 ```
 
 ### Check Links Only
 
 ```bash
-> ./lint_text.py -i documentation.md --action check_links
+> ./lint_text.py -i documentation.md --only_action check_links
 ```
 
 ### Process with Custom Line Width
@@ -392,7 +399,3 @@
 - **Performance**: Docker-based formatters may have startup overhead
 - **Math blocks**: LaTeX math blocks (delimited by `$$`) are protected and not reformatted
 - **Typst files**: Require `typstyle` on `PATH`; formatting is skipped (with a warning) otherwise
-
-## Related Files
-
-- Documentation toolchain guide: `docs/tools/documentation_toolchain/all.notes_toolchain.how_to_guide.md`

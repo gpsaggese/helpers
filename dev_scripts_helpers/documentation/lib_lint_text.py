@@ -1390,7 +1390,7 @@ def _perform_actions(
         action = "typstyle_format"
         if _to_execute_action(action, actions):
             txt = "\n".join(lines)
-            txt = _typstyle_format(txt, width=kwargs.get("width", 80))
+            txt = _typstyle_format(txt, width=kwargs.get("width", 85))
             lines = txt.split("\n")
         return lines
     # Get the file type.
