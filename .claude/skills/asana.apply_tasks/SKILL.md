@@ -7,7 +7,7 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 # Goal
 
 - Apply a plan of Asana changes, one task at a time
-  - E.g., `asana.update_from_email.<INPUT_REF>.md` or `asana.lint.<INPUT_REF>.md`
+  - E.g., `tmp.asana.update_from_email.<INPUT_REF>.md` or `tmp.asana.lint.<INPUT_REF>.md`
 - For each task:
   - Print the changes
   - Ask the user to confirm

@@ -70,7 +70,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [--in_place]"
     > gh pr list --head <NAME> --state all --json number
     ```
 - Save it into `<PREFIX>.title.txt` in the current dir
-  - `<PREFIX>` is `github_pr.write_title_and_description.<INPUT_REF>`
+  - `<PREFIX>` is `tmp.github_pr.write_title_and_description.<INPUT_REF>`
   - `<INPUT_REF>` is `PR<PR_NUM>`, or `<BRANCH_NAME>` if there is no PR, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 - If the user has no issue, write no `<PREFIX>.title.txt` and no

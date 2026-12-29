@@ -51,7 +51,7 @@ argument-hint: "<SRC> <DST> [--only_plan]"
 # Ask for Help If Unsure How to Do
 - If the task is not perfectly clear, you MUST not perform it, but ask for
   clarifications
-  - For a complex task, create `git.move.<INPUT_REF>.md` in the current dir, with
+  - For a complex task, create `tmp.git.move.<INPUT_REF>.md` in the current dir, with
     5 bullet points explaining the plan
     - `<INPUT_REF>` comes from `<SRC>`, as in
       `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
@@ -60,7 +60,7 @@ argument-hint: "<SRC> <DST> [--only_plan]"
 
 # Verification
 - [ ] If created, the output file is
-      `git.move.<INPUT_REF>.md` in the current dir
+      `tmp.git.move.<INPUT_REF>.md` in the current dir
 - [ ] Confirm no reference to `<SRC>` is left
   ```bash
   > grep -r -i <SRC> .

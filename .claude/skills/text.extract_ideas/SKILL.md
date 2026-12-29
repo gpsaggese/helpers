@@ -67,13 +67,13 @@ argument-hint: "<FILE>"
 - Prioritize quality over quantity: select only the most compelling ideas
 
 ## Save the Output
-- Save the output in `text.extract_ideas.<INPUT_REF>.md` in the current dir
+- Save the output in `tmp.text.extract_ideas.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<FILE>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 - Run `lint_text.py -i` to format the output file
 
 # Verification
-- [ ] The output file is `text.extract_ideas.<INPUT_REF>.md` in the current dir
+- [ ] The output file is `tmp.text.extract_ideas.<INPUT_REF>.md` in the current dir
 - [ ] Confirm `lint_text.py -i` ran without errors
 - [ ] Confirm each idea includes Idea, Why it is interesting, and (optional)
   Reflections

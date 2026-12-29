@@ -12,7 +12,7 @@ argument-hint: "<PAPER>"
 - Follow the section `## Suggesting Improvements` of `.claude/skills/paper.rules.md`
 
 # Save the Result
-- Save the suggestions to `paper.suggest_improvements.<INPUT_REF>.md` in the
+- Save the suggestions to `tmp.paper.suggest_improvements.<INPUT_REF>.md` in the
   current dir
   - `<INPUT_REF>` comes from `<PAPER>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
@@ -22,7 +22,7 @@ argument-hint: "<PAPER>"
 
 # Verification
 
-- [ ] The output file is `paper.suggest_improvements.<INPUT_REF>.md` in the
+- [ ] The output file is `tmp.paper.suggest_improvements.<INPUT_REF>.md` in the
       current dir
 - [ ] Exactly 5 suggestions are listed
 - [ ] Each suggestion is written as a bullet point

@@ -362,7 +362,11 @@
     - `## Task Name of a Person` does not apply, since the person is not a contact
   - **Assignee**: the person
   - **Due date**: as in `## Sub-tasks`
-  - **Notes**: only a fact that applies to that person alone
+  - **Notes**:
+    - What to do, repeated from the parent task in each sub-task, so that the
+      person knows it without opening the parent
+    - Then a fact that applies to that person alone, if any
+- When what to do changes, update the parent task and each open sub-task
 - `For` sub-tasks with the same name under different parents are not duplicates
 - A report that names a `For` sub-task gives also the name of its parent task
 

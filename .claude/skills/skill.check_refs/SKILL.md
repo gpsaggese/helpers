@@ -35,17 +35,17 @@ argument-hint: "[<FILE>...]"
 - Report a violation only when certain it is one
 
 ## Report Violations
-- Report all violations in a file `skill.check_refs.<INPUT_REF>.cfile` in the
+- Report all violations in a file `tmp.skill.check_refs.<INPUT_REF>.cfile` in the
   current dir, using the format in `.claude/skills/cfile.rules.md`
   - `<INPUT_REF>` comes from `<FILE>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
-  - Without `<FILE>`, the name is `skill.check_refs.cfile`
+  - Without `<FILE>`, the name is `tmp.skill.check_refs.cfile`
 
 ## Ask the User Which Problems to Fix
 - Ask which problems to fix by printing a numbered list of problems
 
 # Verification
-- [ ] The output file is `skill.check_refs.<INPUT_REF>.cfile` in the current dir
+- [ ] The output file is `tmp.skill.check_refs.<INPUT_REF>.cfile` in the current dir
 - [ ] Every file under `.claude/skills` matching `SKILL.md` or `<TOPIC>.rules.md`
       was checked
 - [ ] The cfile follows the format in `.claude/skills/cfile.rules.md`

@@ -228,7 +228,7 @@
 - Write the description of every PR as described in
   `.claude/skills/sw_project.rules.md` section _"PR Description"_
   - `/github_pr.write_title_and_description` writes a draft of it in
-    `github_pr.write_title_and_description.<INPUT_REF>.description.md`
+    `tmp.github_pr.write_title_and_description.<INPUT_REF>.description.md`
 - Link the PR to its issue as described in _"Filing Process"_ in
   [`docs/work_organization/all.use_github.how_to_guide.md`](/docs/work_organization/all.use_github.how_to_guide.md#filing-process)
   or in the contribution guide of the repo

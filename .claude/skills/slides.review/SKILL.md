@@ -22,9 +22,9 @@ argument-hint: "<FILE> [--only_plan]"
 
 ## Name the Output Files
 - Name the files of both flows after this skill, not after the two flows
-  - `slides.review.<INPUT_REF>.md`: structural proposal and content findings
-  - `slides.review.<INPUT_REF>.before.txt` and
-    `slides.review.<INPUT_REF>.after.txt`: table of content before and after the
+  - `tmp.slides.review.<INPUT_REF>.md`: structural proposal and content findings
+  - `tmp.slides.review.<INPUT_REF>.before.txt` and
+    `tmp.slides.review.<INPUT_REF>.after.txt`: table of content before and after the
     reorganization
   - `<INPUT_REF>` comes from `<FILE>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
@@ -53,6 +53,6 @@ argument-hint: "<FILE> [--only_plan]"
   together, in place
 
 # Verification
-- [ ] The output file is `slides.review.<INPUT_REF>.md` in the current dir
+- [ ] The output file is `tmp.slides.review.<INPUT_REF>.md` in the current dir
 - [ ] The updated slides render correctly, as in
       `.claude/skills/slides.rules.md` `## Verify Rendering`

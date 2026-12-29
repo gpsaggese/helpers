@@ -18,7 +18,7 @@ argument-hint: "<TEXT> [--project <TAG>|<PROJECT_URL>] [--repo <REPO_ARG>] [--on
 
 - With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
   "Create Only a Plan with `--only_plan`"
-- Write the plan to `github_issue.create.<INPUT_REF>.md`, print it, then stop
+- Write the plan to `tmp.github_issue.create.<INPUT_REF>.md`, print it, then stop
   - Run the skill through "Write the Plan", and stop before "Ask for Confirmation"
 
 # Rules
@@ -182,7 +182,7 @@ argument-hint: "<TEXT> [--project <TAG>|<PROJECT_URL>] [--repo <REPO_ARG>] [--on
 
 ## Write the Plan
 
-- Create `github_issue.create.<INPUT_REF>.md` in the current dir
+- Create `tmp.github_issue.create.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<TEXT>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 - Follow the template `.claude/templates/github_issue_plan.template.md`
@@ -294,7 +294,7 @@ argument-hint: "<TEXT> [--project <TAG>|<PROJECT_URL>] [--repo <REPO_ARG>] [--on
 
 # Verification
 
-- [ ] The plan is in `github_issue.create.<INPUT_REF>.md` in the current dir
+- [ ] The plan is in `tmp.github_issue.create.<INPUT_REF>.md` in the current dir
 - [ ] The title starts with the `<TAG>: ` of the project
 - [ ] The repo, its visibility, and the reason of the project are in the plan
 - [ ] Every issue has an assignee that the text or the user gave

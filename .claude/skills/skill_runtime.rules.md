@@ -85,7 +85,7 @@
   - Do not edit, move, or delete an input file or a repo file
   - Run only commands that do not change the work (e.g., `git diff`, `git fetch`,
     `gh pr view`)
-- Write the plan to `<TOPIC>.<ACTION>.<INPUT_REF>.md` in the current dir, per
+- Write the plan to `tmp.<TOPIC>.<ACTION>.<INPUT_REF>.md` in the current dir, per
   `## Generated File Naming`, unless the skill
   names another plan file
 - Add after the title the bullet
@@ -125,8 +125,10 @@
 
 - Name an output file
   ```
-  <TOPIC>.<ACTION>.<INPUT_REF>.<EXT>
+  tmp.<TOPIC>.<ACTION>.<INPUT_REF>.<EXT>
   ```
+  - `tmp.` is a fixed prefix, which marks the file as generated and not to be
+    committed
   - `<TOPIC>.<ACTION>` is the skill's own name, copied unchanged from its directory
     name
   - `<INPUT_REF>` says which inputs the file comes from
@@ -150,10 +152,10 @@
     `book_map.md`), use the name of its dir
   - For an input that is the output file of a skill, reuse its `<INPUT_REF>`
   - If the skill takes no input, or the user passes none and the skill has no
-    default, drop the field: `<TOPIC>.<ACTION>.<EXT>`
+    default, drop the field: `tmp.<TOPIC>.<ACTION>.<EXT>`
 - If one run creates several files, add `<PART>` before the extension
   ```
-  <TOPIC>.<ACTION>.<INPUT_REF>.<PART>.<EXT>
+  tmp.<TOPIC>.<ACTION>.<INPUT_REF>.<PART>.<EXT>
   ```
 - A new run on the same input writes the same file
 - Examples
@@ -167,12 +169,12 @@
     ```
   - **Good**
     ```
-    slides.criticize.Lesson01.1-Intro.md
+    tmp.slides.criticize.Lesson01.1-Intro.md
     ```
   - **Good** (two files from one run)
     ```
-    github_pr.write_title_and_description.PR123.title.txt
-    github_pr.write_title_and_description.PR123.description.md
+    tmp.github_pr.write_title_and_description.PR123.title.txt
+    tmp.github_pr.write_title_and_description.PR123.description.md
     ```
 
 ### When the Rule Does Not Apply
@@ -183,7 +185,8 @@
   name
   - E.g., `README.md`, `<FILE>.README.md`, `docs/01-prd.md`, `related_books.md`,
     `code_tour.md`, `SKILL.md`, source files
-- Temporary files of a run are not output files: keep them in a `tmp.*` file
+- Temporary files of a run are not output files: keep them in a `tmp.*` file whose
+  name differs from the output files
 
 ## Generated File Provenance
 

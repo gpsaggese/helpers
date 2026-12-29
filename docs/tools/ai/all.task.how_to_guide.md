@@ -62,7 +62,7 @@
 - Two ways to get a task list:
   - Write it by hand from `.claude/templates/task.template.md`
   - Generate it from a list of TODOs with `/task.create_specs_from_todos`,
-    which writes `task.create_specs_from_todos.<INPUT_REF>.md`
+    which writes `tmp.task.create_specs_from_todos.<INPUT_REF>.md`
 - See `.claude/skills/task.create_specs_from_todos/SKILL.md` for the
   TODO-to-plan skill
 
@@ -132,7 +132,7 @@
   ```
 
 - It discovers the full stack from `master` up through the top PR, prints it,
-  and writes a `task.restack.md` propagation plan for the user to
+  and writes a `tmp.task.restack.md` propagation plan for the user to
   confirm before touching any branch
 - It propagates strictly bottom-up by merging forward and committing, never by
   rebasing or force-pushing, so review history stays intact

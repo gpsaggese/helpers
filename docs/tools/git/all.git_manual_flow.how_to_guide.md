@@ -574,7 +574,7 @@
 
 - Split current git changes into small, cohesive PRs to simplify merging
 - Analyze current branch and generate a PR split plan
-  (`github_pr.split_branch.<BRANCH>.md`)
+  (`tmp.github_pr.split_branch.<BRANCH>.md`)
 
   ```bash
   claude> /github_pr.split_branch
@@ -639,7 +639,7 @@
 #### `github_pr.audit_open`
 
 - List the open PRs of one or more repos in one markdown table
-  (`github_pr.audit_open.<INPUT_REF>.md`)
+  (`tmp.github_pr.audit_open.<INPUT_REF>.md`)
 - Show the author, issue, title, draft flag, last modification, base branch, and
   number of changed files of each PR
 
@@ -662,7 +662,7 @@
   claude> /github_pr.split_branch
   ```
 
-  - This generates, where `<PREFIX>` is `github_pr.split_branch.<BRANCH>`:
+  - This generates, where `<PREFIX>` is `tmp.github_pr.split_branch.<BRANCH>`:
     - `<PREFIX>.md`: the risk and description of each PR, in the proposed order
     - `<PREFIX>.pr<NUM>.files.txt`: the files of each PR
     - `<PREFIX>.pr<NUM>.pytest.sh`: the tests of each PR
@@ -678,7 +678,7 @@
 
   - This generates `<PREFIX>.merge.txt`, `<PREFIX>.title.txt`, and
     `<PREFIX>.commit_msg.txt`, where `<PREFIX>` is
-    `github_pr.create_child.<BRANCH>`
+    `tmp.github_pr.create_child.<BRANCH>`
   - It does not create the branch or the PR
 - **Build the child PR** by running the commands in `<PREFIX>.merge.txt`
   - The commands create a branch from `origin/master`, copy the files, commit, run
@@ -706,7 +706,7 @@
   - Review the generated message
 
     ```bash
-    > more github_pr.write_title_and_description.<INPUT_REF>.commit_msg.txt
+    > more tmp.github_pr.write_title_and_description.<INPUT_REF>.commit_msg.txt
     ```
 
 - **Copy the branch to a task-named branch**, following the branch naming convention

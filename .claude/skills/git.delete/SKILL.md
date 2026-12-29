@@ -38,14 +38,14 @@ argument-hint: "<SRC> [--only_plan]"
 
 # Verification
 - [ ] If created, the output file is
-      `git.delete.<INPUT_REF>.md` in the current dir
+      `tmp.git.delete.<INPUT_REF>.md` in the current dir
 - [ ] Run the test suite to confirm nothing is broken
 - [ ] Run a final grep for the removed name to catch remaining references
 
 # Ask for Help If Unsure How to Do
 - If the task is not perfectly clear, you MUST not perform it, but ask for
   clarifications
-  - For a complex task, create `git.delete.<INPUT_REF>.md` in the current dir,
+  - For a complex task, create `tmp.git.delete.<INPUT_REF>.md` in the current dir,
     with 5 bullet points explaining the plan
     - `<INPUT_REF>` comes from `<SRC>`, as in
       `.claude/skills/skill_runtime.rules.md` `### Name the Output File`

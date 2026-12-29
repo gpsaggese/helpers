@@ -48,7 +48,7 @@ argument-hint: "<FILE>|<GITHUB_ISSUE_NUM>"
 ## Output Results
 
 - Follow `.claude/skills/task.rules.md`
-- Write the output to `task.criticize.<INPUT_REF>.md` in the current dir, in
+- Write the output to `tmp.task.criticize.<INPUT_REF>.md` in the current dir, in
   the format `.claude/templates/task.template.md`
   - `<INPUT_REF>` comes from `<FILE>`, or is `Issue<GITHUB_ISSUE_NUM>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
@@ -60,7 +60,7 @@ argument-hint: "<FILE>|<GITHUB_ISSUE_NUM>"
 
 # Verification
 
-- [ ] The output file is `task.criticize.<INPUT_REF>.md` in the current dir
+- [ ] The output file is `tmp.task.criticize.<INPUT_REF>.md` in the current dir
 - [ ] The problem statement is clear and unambiguous
 - [ ] The proposed solution is clear and unambiguous
 - [ ] For a project plan or task file, each version has one sentence and at most

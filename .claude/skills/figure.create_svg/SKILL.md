@@ -42,7 +42,7 @@ argument-hint: "<IMAGE>|<DESCRIPTION>"
   proportions, relative positions, and symmetry
 
 ## Save the File
-- Save the SVG to `<OUTPUT_FILE>`, which is `figure.create_svg.<INPUT_REF>.svg`
+- Save the SVG to `<OUTPUT_FILE>`, which is `tmp.figure.create_svg.<INPUT_REF>.svg`
   in the current directory (not in `.claude/`)
   - `<INPUT_REF>` comes from `<IMAGE>|<DESCRIPTION>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
@@ -53,13 +53,13 @@ argument-hint: "<IMAGE>|<DESCRIPTION>"
 ## Render to Image
 - Render the SVG to a PNG for inspection:
   ```bash
-  > inkscape <OUTPUT_FILE> --export-type=png --export-filename=output.png
+  > inkscape <OUTPUT_FILE> --export-type=png --export-filename=tmp.output.png
   ```
 - Then follow `.claude/skills/figure.rules.md`
   `## Render, Compare, and Refine`
 
 # Verification
-- [ ] The output file is `figure.create_svg.<INPUT_REF>.svg` in the current dir
+- [ ] The output file is `tmp.figure.create_svg.<INPUT_REF>.svg` in the current dir
 - [ ] All lines connect cleanly to box edges with no overlap
 - [ ] The diagram closely matches the original (layout, colors, semantics)
 - [ ] Every item in the `What NOT to Do` section of `.claude/skills/svg.rules.md` is

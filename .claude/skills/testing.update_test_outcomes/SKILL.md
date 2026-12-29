@@ -42,7 +42,7 @@ argument-hint: "<FAILING_TESTS> [--only_plan]"
   | dev_scripts_helpers/documentation/test/test_notes_to_pdf.py | Test_notes_to_pdf_output_types::test1 | FAIL | self.assert_equal() with fuzzy_match=True |
   ```
 
-- Save this to `testing.update_test_outcomes.<INPUT_REF>.md` in the current dir
+- Save this to `tmp.testing.update_test_outcomes.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<FAILING_TESTS>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 
@@ -78,5 +78,5 @@ argument-hint: "<FAILING_TESTS> [--only_plan]"
 
 # Verification
 - [ ] The output file is
-      `testing.update_test_outcomes.<INPUT_REF>.md` in the current dir
+      `tmp.testing.update_test_outcomes.<INPUT_REF>.md` in the current dir
 - [ ] Run all the tests to make sure they are passing

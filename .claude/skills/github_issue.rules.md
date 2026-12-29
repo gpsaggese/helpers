@@ -45,7 +45,8 @@ This document contains the rules to follow to write and organize GitHub issues
 ## Assign Every Issue
 
 - Give at least one assignee to every issue
-- Use one accountable owner and name the collaborators in the issue
+- Use one accountable owner and name the collaborators in the issue, per
+  `.claude/skills/github.rules.md` `## Use @mentions for People`
 - Ask the user who the owner is, do not guess it
 
 ## Link Child Issues to Their Parent

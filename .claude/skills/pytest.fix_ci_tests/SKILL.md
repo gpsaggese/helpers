@@ -54,7 +54,7 @@ argument-hint: "[<RUN>] [--only_plan]"
     (env, secrets, container build, flakiness) and fix it
 - `<INPUT_REF>` is `<RUN>`, or the current branch name without `<RUN>`, as in
   `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
-- In `pytest.fix_ci_tests.<INPUT_REF>.md` in the current dir, report a table of
+- In `tmp.pytest.fix_ci_tests.<INPUT_REF>.md` in the current dir, report a table of
   which tests pass on CI and locally, and why they fail on CI and locally
 - Verify the fixes per `# Verification of the Fix` in
   `.claude/skills/pytest.rules.md`
@@ -65,8 +65,8 @@ argument-hint: "[<RUN>] [--only_plan]"
 
 # Verification
 
-- [ ] The output file is `pytest.fix_ci_tests.<INPUT_REF>.md` in the current dir
-- [ ] `pytest.fix_ci_tests.<INPUT_REF>.md` lists a fix for every failing test
+- [ ] The output file is `tmp.pytest.fix_ci_tests.<INPUT_REF>.md` in the current dir
+- [ ] `tmp.pytest.fix_ci_tests.<INPUT_REF>.md` lists a fix for every failing test
 - [ ] Every fix follows `# Verification of the Fix` in
       `.claude/skills/pytest.rules.md`
 - [ ] The failing tests pass on both CI and locally after the fix

@@ -56,7 +56,7 @@ argument-hint: "<FILE>... [--dry_run] [--only_plan]"
       file1.py: l1-l2, l3-l4, ...
       file2.py: l5-l8, ...
       ```
-  - Create a vim quickfix cfile `coding.factor_common_code.<INPUT_REF>.cfile`
+  - Create a vim quickfix cfile `tmp.coding.factor_common_code.<INPUT_REF>.cfile`
     in the current dir for the locations, using the convention in
     `.claude/skills/cfile.rules.md`
     - `<INPUT_REF>` comes from `<FILE>`, as in
@@ -70,7 +70,7 @@ argument-hint: "<FILE>... [--dry_run] [--only_plan]"
 
 # Verification
 - [ ] The output file is
-      `coding.factor_common_code.<INPUT_REF>.cfile` in the current dir
+      `tmp.coding.factor_common_code.<INPUT_REF>.cfile` in the current dir
 - [ ] Confirm proposed functions are non-trivial and each encapsulates a clear
       responsibility
 - [ ] Confirm the code behavior is unchanged after refactoring

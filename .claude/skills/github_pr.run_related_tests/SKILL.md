@@ -66,7 +66,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 - Use `tmp.pytest_failed_multi_build.repro.sh` to reproduce the failures
 
 ## Report
-- Save the report to `github_pr.run_related_tests.<INPUT_REF>.md` in the current
+- Save the report to `tmp.github_pr.run_related_tests.<INPUT_REF>.md` in the current
   dir
   - `<INPUT_REF>` is `PR<PR_NUM>`, or `<BRANCH_NAME>` if there is no PR, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
@@ -86,7 +86,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
 
 # Verification
 
-- [ ] The output file is `github_pr.run_related_tests.<INPUT_REF>.md` in the
+- [ ] The output file is `tmp.github_pr.run_related_tests.<INPUT_REF>.md` in the
       current dir
 - [ ] Every test file modified by the PR is in the selection
 - [ ] Every build in the `Build Statistics` table is `DONE`

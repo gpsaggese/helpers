@@ -80,7 +80,7 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
     `05-tasks.v<X.Y>.md`, following the template
     `docs/planning/template/05-tasks.v0.1.md`
     - E.g., `specs/<ISSUE_NAME>/05-tasks.v0.1.md` for `v0.1`
-  - Otherwise, use `task.create_plan_for_feature.<INPUT_REF>.md` in the
+  - Otherwise, use `tmp.task.create_plan_for_feature.<INPUT_REF>.md` in the
     current dir
     - `<INPUT_REF>` comes from `<FEATURE_DESCRIPTION>`, as in
       `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
@@ -143,7 +143,7 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
 # Verification
 
 - [ ] Without `<PLAN_FILE>` or a project specs dir, the output file is
-      `task.create_plan_for_feature.<INPUT_REF>.md` in the current dir
+      `tmp.task.create_plan_for_feature.<INPUT_REF>.md` in the current dir
 - [ ] In a project specs dir, the output file is `05-tasks.v<X.Y>.md` of the
       version, with at most 10 PRs
 - [ ] The plan follows `.claude/templates/task.template.md`

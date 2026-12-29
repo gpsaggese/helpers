@@ -19,7 +19,7 @@ argument-hint: "<FILE> [--only_plan]"
 - For a file `<FILE>`, write a comprehensive unit test plan per
   `.claude/skills/testing.rules.md`
 - Save a summary of what will be tested to
-  `testing.write_unit_tests.<INPUT_REF>.md` in the current dir
+  `tmp.testing.write_unit_tests.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<FILE>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 
@@ -33,6 +33,6 @@ argument-hint: "<FILE> [--only_plan]"
 
 # Verification
 - [ ] The output file is
-      `testing.write_unit_tests.<INPUT_REF>.md` in the current dir
+      `tmp.testing.write_unit_tests.<INPUT_REF>.md` in the current dir
 - [ ] Make sure everything in `# Verification` in `.claude/skills/testing.rules.md`
   is verified

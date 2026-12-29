@@ -63,7 +63,7 @@ argument-hint: "<BOOK_MAP> [--only_plan]"
 
 ## Write the Plan
 
-- Create `book_map.update.<INPUT_REF>.md` in the current dir
+- Create `tmp.book_map.update.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` is the dir name of `<BOOK_MAP>`, since every book map has the
     same file name
 - Write a checkbox list with a global index per item, so the user can approve by
@@ -184,7 +184,7 @@ Report only these, since they need content judgment:
 
 # Verification
 
-- [ ] The output file is `book_map.update.<INPUT_REF>.md` in the current dir
+- [ ] The output file is `tmp.book_map.update.<INPUT_REF>.md` in the current dir
 - [ ] Confirm chapter numbers are consecutive, zero-padded, with no `?` left
 - [ ] Confirm `## <NN>:` headings, Roadmap rows, and part names follow the Short
       TOC order

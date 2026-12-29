@@ -67,11 +67,11 @@ argument-hint: "<FILE>"
   helpers/docs.md:8 [MEDIUM] Link to API docs is outdated (2023 version, current is 2024)
   ```
 
-- Save this in `text.criticize.<INPUT_REF>.md` in the current dir
+- Save this in `tmp.text.criticize.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<FILE>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
   - E.g., `msml610/lectures_source/Lesson03.1-Knowledge_representation.txt`
-    -> `text.criticize.Lesson03.1-Knowledge_representation.md`
+    -> `tmp.text.criticize.Lesson03.1-Knowledge_representation.md`
 
 ## Wait for User Approval
 - Wait for user to:
@@ -80,6 +80,6 @@ argument-hint: "<FILE>"
 - Once approved, implement the selected changes
 
 # Verification
-- [ ] The output file is `text.criticize.<INPUT_REF>.md` in the current dir
+- [ ] The output file is `tmp.text.criticize.<INPUT_REF>.md` in the current dir
 - [ ] Confirm the cfile follows `.claude/skills/cfile.rules.md`
 - [ ] Confirm every issue has a severity level and a file:line reference
