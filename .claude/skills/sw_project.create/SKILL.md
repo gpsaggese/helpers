@@ -1,5 +1,5 @@
 ---
-description: "Set up a new project: GitHub project, Google Doc, issues, PRs, and docs"
+description: "Set up a new project: GitHub project, Google Doc, Slack, access, and docs"
 model: sonnet
 argument-hint: "<NAME> <TAG> [<NUM>...] [--search <WORDS>] [--repo <REPO_ARG>] [--only_plan] [--no_confirm]"
 ---
@@ -10,6 +10,8 @@ argument-hint: "<NAME> <TAG> [<NUM>...] [--search <WORDS>] [--repo <REPO_ARG>] [
   - `/sw_project.create Foo_Benchmark FB 12 34 --search "thoroughness"`
 - Create the GitHub project and the Google Doc, move the related issues and PRs to
   the project, and add the project to `research/contributors.md`
+- Create the Slack channel, and give the members access to the Google Doc, the
+  GitHub project, and the repo
 - Propose first, and change nothing until the user approves
 
 # Plan Only (`--only_plan`)
@@ -62,8 +64,13 @@ argument-hint: "<NAME> <TAG> [<NUM>...] [--search <WORDS>] [--repo <REPO_ARG>] [
   ```
   ! gh auth refresh -h github.com -s project
   ```
-- Check that the Google Drive and Google Docs connectors are available
-  - If they are not, plan the Google Doc as a manual step
+- Check that the Google Drive, Google Docs, and Slack connectors are available
+  - If one is not, plan its steps as manual steps
+- Check that you can add collaborators to each repo
+  ```bash
+  > gh repo view <OWNER>/<REPO> --json viewerPermission
+  ```
+  - If it is not `ADMIN`, plan the repo access as a manual step
 
 ## Check What Already Exists
 
@@ -105,6 +112,19 @@ argument-hint: "<NAME> <TAG> [<NUM>...] [--search <WORDS>] [--repo <REPO_ARG>] [
     depends on, e.g., a class project issue `<COURSE>_<TERM>_<TOPIC>`
 - Do not move an item on a word match alone
 
+## Find the Members
+
+- The members are the assignees of the `Move` items, and the owners that the user
+  chooses
+  - If there is none, ask the user
+- For each member, collect
+  - The GitHub handle
+  - The Slack user ID, with `mcp__claude_ai_Slack__slack_search_users`
+  - The email, for the Google Doc, from the Slack profile,
+    `gh api users/<HANDLE>`, or `research/contributors.md`
+- Check that the sources name the same person, e.g., by full name or email
+- If a handle or an email is missing, or the sources disagree, ask the user
+
 ## Write the Plan
 
 - Write `tmp.sw_project.create.<TAG>.md` in the current dir, with the bullet
@@ -116,17 +136,20 @@ argument-hint: "<NAME> <TAG> [<NUM>...] [--search <WORDS>] [--repo <REPO_ARG>] [
   - For each `Move` item: the new title, the status, and the projects that it
     leaves
   - The changes to `research/contributors.md`
+  - The Slack channel and its members
+  - The access of each member, with the handle and the email
+  - The text of the comment that tags the members
 - List the `Keep` and `Ask` items with the reason
 - Take the assignees from the issues and the arguments, do not guess them
 
 ## Ask for Confirmation
 
 - `## Draft`: the plan
-- `## Note`: the visibility of the repo and of the project, and the steps of
-  `## Report the Manual Steps`
+- `## Note`: the visibility of the repo, the project, and the Slack channel, and
+  the steps of `## Report the Manual Steps`
 - `## Questions`: one question per `Ask` item and open point, then `Apply`,
   `Change`, or `Stop`
-- Write nothing to GitHub or Drive before the reply is `Apply`
+- Write nothing to GitHub, Drive, or Slack before the reply is `Apply`
 
 ## Create the GitHub Project
 
@@ -153,7 +176,9 @@ argument-hint: "<NAME> <TAG> [<NUM>...] [--search <WORDS>] [--repo <REPO_ARG>] [
   - If a request fails, report the tabs as a manual step
 - Write in the `Project` tab only the goal and the links to the GitHub project and
   the issues
-- Do not change the sharing of the folder or the doc
+- Drop the query of the doc URL before you write it anywhere, since `ouid`
+  identifies an account
+- Do not change the sharing of the folder
 
 ## Move the Issues and PRs
 
@@ -178,6 +203,59 @@ argument-hint: "<NAME> <TAG> [<NUM>...] [--search <WORDS>] [--repo <REPO_ARG>] [
   `.claude/skills/skill_runtime.rules.md` `## Keep the Plan Updated`
 - Do not close an issue, a PR, or a project
 
+## Give the Members Access
+
+- Skip a member who already has the access
+- **Google Doc**: share it with `mcp__claude_ai_Google_Drive__share_file` and
+  `role` `writer`
+  - Check with `mcp__claude_ai_Google_Drive__get_file_permissions`
+- **GitHub project**: give the role `WRITER`, and check that the reply lists the
+  member
+  ```bash
+  > gh api graphql -f query='query { user(login: "<HANDLE>") { id } }'
+  > gh api graphql -f query='
+      mutation($p: ID!, $u: ID!) {
+        updateProjectV2Collaborators(input: {projectId: $p,
+            collaborators: [{userId: $u, role: WRITER}]}) {
+          collaborators(first: 20) { nodes { ... on User { login } } }
+        }
+      }' -f p='<PROJECT_ID>' -f u='<USER_ID>'
+  ```
+- **Repo**: give write access, which sends an invitation to a new collaborator
+  ```bash
+  > gh api repos/<OWNER>/<REPO>/collaborators/<HANDLE>/permission --jq .permission
+  > gh api "repos/<OWNER>/<REPO>/invitations?per_page=100" --jq '.[].invitee.login'
+  > gh api -X PUT repos/<OWNER>/<REPO>/collaborators/<HANDLE> -f permission=push
+  ```
+  - Run the `PUT` only if the permission is not `write` or `admin`, and no
+    invitation is pending
+
+## Create the Slack Channel
+
+- Name it `proj-<NAME>`, in lowercase, with `-` for spaces and `_`, as in
+  `docs/work_organization/all.github_projects_process.reference.md`
+  `### How to set up a new project`
+- Search it first with `mcp__claude_ai_Slack__slack_search_channels`, also among
+  the private and archived channels
+  - If it exists, reuse it, and report the members to add by hand, since the
+    connector cannot invite to an existing channel
+- Create it with the members, with
+  `mcp__claude_ai_Slack__slack_create_conversation`
+  - Public, unless the user asks for a private one
+- Check with `mcp__claude_ai_Slack__slack_list_channel_members`
+- Report a member who is not in the Slack workspace
+- Do not post messages in the channel
+
+## Tag the Members
+
+- Assign the owner that the user chose to the issue
+  ```bash
+  > gh issue edit <ISSUE_NUM> --repo <OWNER>/<REPO> --add-assignee <HANDLE>
+  ```
+- Post one comment on the main issue that `@mentions` the members, with the links
+  to the project and the doc
+  - Do not post it again if the issue already has it
+
 ## Update `research/contributors.md`
 
 - Add the row of `<TAG>` to the table `## Project Tags`, sorted by tag
@@ -196,18 +274,21 @@ argument-hint: "<NAME> <TAG> [<NUM>...] [--search <WORDS>] [--repo <REPO_ARG>] [
 - Do not run these steps: list them for the user, from
   `docs/work_organization/all.github_projects_process.reference.md`
   `### How to set up a new project`
-  - Invite the collaborators to the project and to the repo
-  - Create the Slack channel and the Asana project
+  - Accept the invitation to the repo, for each invited member
+  - Create the Asana project
+  - Add the `Channel Overview` canvas to the Slack channel
   - Create the milestones
   - Save the views of the project in the UI, if a filter or a column is missing
 
 # Constraints
 
-- Make no change on GitHub or Drive before the user approves, unless
+- Make no change on GitHub, Drive, or Slack before the user approves, unless
   `--no_confirm`
 - Change only the items of the plan
 - Never delete or close an issue, a PR, a project, or a Drive file
-- Never guess a tag, an assignee, or a link
+- Never guess a tag, an assignee, an email, or a link
+- Give access only to the members that the plan lists, never to anyone with the
+  link, and never lower or remove an access
 - In a public repo, leave out private data, as in
   `.claude/skills/github_issue.rules.md`
   `## Keep Private Data Out of a Public Repo`
@@ -224,6 +305,11 @@ argument-hint: "<NAME> <TAG> [<NUM>...] [--search <WORDS>] [--repo <REPO_ARG>] [
       table of contents
 - [ ] Every new link in `research/contributors.md` comes from a command or a
       connector result
+- [ ] Each member can edit the Google Doc and the GitHub project, and has write
+      access to the repo or a pending invitation
+- [ ] The Slack channel `proj-<NAME>` has the members
+- [ ] The main issue has one comment that tags the members
 - [ ] The manual steps were reported
-- [ ] A second run creates no duplicate project, folder, doc, or row
+- [ ] A second run creates no duplicate project, folder, doc, row, channel,
+      invitation, or comment
 - [ ] `--no_confirm`: no question was asked, and each skipped action has a reason

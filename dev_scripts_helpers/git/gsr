@@ -1,0 +1,18 @@
+#!/bin/bash -e
+
+# """
+# Print the status of the current repo and of all its submodules, recursively,
+# by running `gs` in each of them.
+# """
+
+# Use an absolute path since `foreach` changes dir and `gs` can also resolve to
+# Ghostscript.
+GS="$(cd "$(dirname "$0")" && pwd)/gs"
+
+if [[ -f .gitmodules ]]; then
+  echo "===================== supermodule ====================="
+fi;
+"$GS" "$@"
+
+git submodule --quiet foreach --recursive \
+  "echo \"===================== submodule \$displaypath =====================\"; '$GS' $*"

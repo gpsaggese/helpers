@@ -48,10 +48,11 @@ Git utility commands and scripts for streamlined development workflows.
 | `gpa`            | Pull with autostash (without pushing)                                        |
 | `grc`            | Continue a rebase operation                                                  |
 | `grs`            | Skip the current commit during a rebase                                      |
-| `gs`             | Print git status of client and submodules                                    |
+| `gs`             | Print short git status of the current repo, without submodules               |
 | `gs_to_files.sh` | Convert git status output to file listing                                    |
 | `gsl`            | List stashed changes                                                         |
-| `gss`            | Print git status in short format with submodule info                         |
+| `gsr`            | Print short git status of the repo and all submodules, recursively           |
+| `gss`            | Print full git status of the repo and its submodules                         |
 
 ## Python Utilities
 | Script              | Description                                                             |
@@ -101,10 +102,11 @@ Git utility commands and scripts for streamlined development workflows.
 
 ## Status and Monitoring
 
-### `gs` / `gss`
+### `gs` / `gsr` / `gss`
 - **What It Does**
-  - `gs`: Print the status of the client and submodules using `git status`
-  - `gss`: Same as `gs` but in short format for quicker overview
+  - `gs`: Print the status of the current repo only, using `git status --short`
+  - `gsr`: Run `gs` in the repo and in all its submodules, recursively
+  - `gss`: Print the full `git status` of the repo and its submodules
   - Useful for understanding the state of your working directory and all
     submodules
 

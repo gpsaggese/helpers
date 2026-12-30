@@ -615,7 +615,7 @@
   `sw_project.update_progress`, `research_idea.format`)
   - [`docs/planning/all.plan_work.how_to_guide.md`](/docs/planning/all.plan_work.how_to_guide.md)
 - Set up a new project (`sw_project.create`): GitHub project, Google Doc, issues,
-  PRs, and `research/contributors.md`
+  PRs, `research/contributors.md`, Slack channel, and access of the members
   - [`.claude/skills/sw_project.create/SKILL.md`](/.claude/skills/sw_project.create/SKILL.md)
 - Do a task with Claude Code and open the PR (`github_pr.write_title_and_description`,
   `github_pr.pass_local_tests`, `github_pr.pass_ci_tests`,
