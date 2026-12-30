@@ -19,10 +19,15 @@ argument-hint: "<GOAL>|<TOPIC>|<SKILL>... [--type how_to|reference|explanation] 
 
 - With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
   "Create Only a Plan with `--only_plan`"
-- Write the plan to `workflow.create.<INPUT_REF>.md`, then stop without executing
+- Write the plan to `tmp.workflow.create.<INPUT_REF>.md`, then stop without executing
   the skill
   - Run through "Draw the Chain", and put in the plan the skills, the diagrams, and
     the names of the files
+
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
 
 # Input
 
@@ -190,4 +195,4 @@ argument-hint: "<GOAL>|<TOPIC>|<SKILL>... [--type how_to|reference|explanation] 
       > grep -ohE '<[A-Z0-9_]+>' .claude/templates/workflow.template.md | sort -u |
           grep -nFf - <FILES>
       ```
-- [ ] With `--only_plan`, only `workflow.create.<INPUT_REF>.md` was written
+- [ ] With `--only_plan`, only `tmp.workflow.create.<INPUT_REF>.md` was written

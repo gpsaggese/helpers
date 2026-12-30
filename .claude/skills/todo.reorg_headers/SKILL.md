@@ -76,6 +76,7 @@ argument-hint: "(no arguments)"
 - Leave `### [x] ...`, `### [.] ...`, or any other existing marker exactly as it is
 
 ## Ask User
+- Ask as in `.claude/skills/skill_runtime.rules.md` section "Ask the User"
 - List each ambiguous case and ask the user how to resolve it
 - Do not make decisions unless you are certain
 

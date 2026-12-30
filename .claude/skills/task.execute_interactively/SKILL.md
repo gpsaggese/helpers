@@ -30,6 +30,11 @@ argument-hint: "<FILE> [--commits] [--only_plan]"
 - Use the commits mode only when the user passes `--commits` or asks for it
 - Both modes stop after each task for the user to review
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # When to Use This Skill
 
 - Follow `.claude/skills/task.rules.md` section "Ask for Clarification Before

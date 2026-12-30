@@ -20,7 +20,7 @@ argument-hint: "[--only_plan]"
 
 - With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
   "Create Only a Plan with `--only_plan`"
-- Write the plan to `todo.move_to_reorg.md`, then stop without executing the skill
+- Write the plan to `tmp.todo.move_to_reorg.md`, then stop without executing the skill
   - Stop after "Propose the Moves"
 
 # References
@@ -108,6 +108,7 @@ argument-hint: "[--only_plan]"
 
 # Ask User
 
+- Ask as in `.claude/skills/skill_runtime.rules.md` section "Ask the User"
 - Any task whose `Priority:` value does not match a stage. Do not guess
 - The full proposed move list, before any file edit
 

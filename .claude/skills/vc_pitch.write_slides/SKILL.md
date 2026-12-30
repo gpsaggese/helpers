@@ -22,9 +22,14 @@ argument-hint: "<TOPIC> [<COMPANY>] [<FOUNDERS>] [<ROUND>] [<ASK>] [<NUM_SLIDES>
 
 - With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
   "Create Only a Plan with `--only_plan`"
-- Write the plan to `vc_pitch.write_slides.<INPUT_REF>.plan.md`, then stop without
+- Write the plan to `tmp.vc_pitch.write_slides.<INPUT_REF>.plan.md`, then stop without
   executing the skill
   - The `.plan.md` suffix keeps the plan separate from the deck
+
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
 
 # Workflow
 
@@ -160,7 +165,7 @@ argument-hint: "<TOPIC> [<COMPANY>] [<FOUNDERS>] [<ROUND>] [<ASK>] [<NUM_SLIDES>
 ## Save Result
 - Save the deck to `<OUTPUT_FILE>`
   - If the user gave an output path, use it
-  - Otherwise, create `vc_pitch.write_slides.<INPUT_REF>.md` in the current dir
+  - Otherwise, create `tmp.vc_pitch.write_slides.<INPUT_REF>.md` in the current dir
     - `<INPUT_REF>` is the input file name without extension, or `<COMPANY>` in
       lowercase with underscores
   - A deck in a course `lectures_source` dir uses the extension `.smd`
@@ -222,7 +227,7 @@ argument-hint: "<TOPIC> [<COMPANY>] [<FOUNDERS>] [<ROUND>] [<ASK>] [<NUM_SLIDES>
 
 # Verification
 - [ ] Without an output path from the user, the output file is
-      `vc_pitch.write_slides.<INPUT_REF>.md` (`.smd` in `lectures_source`) in the
+      `tmp.vc_pitch.write_slides.<INPUT_REF>.md` (`.smd` in `lectures_source`) in the
       current dir
 - [ ] Count the slides. The output must have at most 12
   ```bash

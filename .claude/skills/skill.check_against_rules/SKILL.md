@@ -25,7 +25,7 @@ argument-hint: "<FILE> [<RULE_FILE>...]"
 - List the unmet rules, ordered by importance and effort
 
 ## Save the Plan to File
-- Do not implement any change. Create `skill.check_against_rules.<INPUT_REF>.md`
+- Do not implement any change. Create `tmp.skill.check_against_rules.<INPUT_REF>.md`
   in the current dir, describing all the transformations needed to follow the
   rules, without changing the content or intention of `<FILE>`
   - `<INPUT_REF>` comes from `<FILE>`, as in
@@ -35,7 +35,7 @@ argument-hint: "<FILE> [<RULE_FILE>...]"
 
 # Verification
 - [ ] The output file is
-      `skill.check_against_rules.<INPUT_REF>.md` in the current dir
+      `tmp.skill.check_against_rules.<INPUT_REF>.md` in the current dir
 - [ ] `<FILE>` itself was not modified
 - [ ] The plan file lists every violation found, ordered by importance and
       effort

@@ -39,7 +39,8 @@
 
 - If the problem or the solution is not perfectly clear:
   - You MUST NOT perform the task
-  - Ask for clarification
+  - Ask for clarification, as in `.claude/skills/skill_runtime.rules.md`
+    section "Ask the User"
   - Create a `plan.Issue<GH ISSUE NUM>.PR<PR NUM>.md` in the same directory with 5
     bullet points explaining the plan and wait for confirmation
 - This applies per task when executing a task list (below): stop before that task,

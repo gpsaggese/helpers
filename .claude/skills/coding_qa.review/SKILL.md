@@ -26,7 +26,7 @@ argument-hint: "<INPUT_FILE>..."
     ```
 
 # Save the Result
-- Save all the items of `# Output` to `coding_qa.review.<INPUT_REF>.md` in the
+- Save all the items of `# Output` to `tmp.coding_qa.review.<INPUT_REF>.md` in the
   current dir
   - `<INPUT_REF>` comes from `<INPUT_FILE>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
@@ -35,7 +35,7 @@ argument-hint: "<INPUT_FILE>..."
 - Print the path of the file
 
 # Verification
-- [ ] The output file is `coding_qa.review.<INPUT_REF>.md` in the current dir
+- [ ] The output file is `tmp.coding_qa.review.<INPUT_REF>.md` in the current dir
 - [ ] Every issue cites a line reference in `<INPUT_FILE>`
 - [ ] The fix keeps the original input/output behavior and structure, unless a
       change was necessary

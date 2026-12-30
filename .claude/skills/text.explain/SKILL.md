@@ -34,13 +34,13 @@ argument-hint: "<TEXT>"
 ## Write Output
 - Wrap the output text at 100 columns
 - Do not print the explanation on screen
-- Write `text.explain.<INPUT_REF>.md` in the current dir
+- Write `tmp.text.explain.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<TEXT>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
   - If the file exists, do not read it. Overwrite it
 
 # Verification
-- [ ] The output file is `text.explain.<INPUT_REF>.md` in the current dir
+- [ ] The output file is `tmp.text.explain.<INPUT_REF>.md` in the current dir
 - [ ] Confirm the output file is wrapped at 100 columns
 - [ ] Confirm the original Markdown headers are preserved
 - [ ] Confirm any identified errors are called out in the explanation

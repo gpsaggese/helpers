@@ -19,14 +19,19 @@ argument-hint: "<FILE>|<TEXT> [--only_plan]"
   "Create Only a Plan with `--only_plan`"
 - Do not edit `<FILE>`: put the proposed titles and grouping in the plan
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Read the Inputs
 - If the argument is the path of an existing file, it is `<FILE>`: read it
 - Otherwise the argument is `<TEXT>`
-  - Write `<TEXT>` verbatim to the working file `research_idea.add.<INPUT_REF>.md`
+  - Write `<TEXT>` verbatim to the working file `tmp.research_idea.add.<INPUT_REF>.md`
     in the current dir, per `.claude/skills/skill.rules.md` (e.g.,
-    `research_idea.add.causal_inference.md`)
+    `tmp.research_idea.add.causal_inference.md`)
   - Use the working file as `<FILE>` in the rest of the workflow
 - Read the template `.claude/templates/research_idea.template.md`
 - Read `.claude/skills/research_idea.rules.md` for file naming and directory
@@ -101,7 +106,7 @@ argument-hint: "<FILE>|<TEXT> [--only_plan]"
   formatted research idea
 
 # Verification
-- [ ] `<TEXT>` input was saved verbatim to `research_idea.add.<INPUT_REF>.md`
+- [ ] `<TEXT>` input was saved verbatim to `tmp.research_idea.add.<INPUT_REF>.md`
       and processed as `<FILE>`
 - [ ] Every fragment in `<FILE>` is grouped under a `## <Title>` header
 - [ ] The user approved the titled, grouped `<FILE>` before any new idea file

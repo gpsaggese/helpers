@@ -7,6 +7,11 @@ argument-hint: "(no arguments)"
 # Goal
 - Check that all the actual and the draft blogs have the correct format
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Find Files
@@ -37,15 +42,15 @@ argument-hint: "(no arguments)"
 
 ## Report Violations
 
-- Report all violations in a file `blog.check_format.cfile` in the current dir
+- Report all violations in a file `tmp.blog.check_format.cfile` in the current dir
   using the format in `.claude/skills/cfile.rules.md`
 
 ## Ask Users Whether to Fix the Problems
 - Print a list of problems with indices and ask the user which to fix
 
 # Verification
-- [ ] The output file is `blog.check_format.cfile` in the current dir
-- [ ] Confirm `blog.check_format.cfile` lists concrete file and line references
+- [ ] The output file is `tmp.blog.check_format.cfile` in the current dir
+- [ ] Confirm `tmp.blog.check_format.cfile` lists concrete file and line references
       for each violation
 - [ ] Confirm each reported violation maps to a rule in
       `.claude/skills/blog.rules.md`

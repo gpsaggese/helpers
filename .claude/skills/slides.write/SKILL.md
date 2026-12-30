@@ -37,7 +37,7 @@ argument-hint: "<TOPIC>|<FILE> [<NUM_SLIDES>]"
 ## Save Result
 - Do not print the slides on screen: print only the path of `<OUTPUT_FILE>`
 - Save the result in an output file `<OUTPUT_FILE>`
-  - `<OUTPUT_FILE>` is `slides.write.<INPUT_REF>.md` in the current dir
+  - `<OUTPUT_FILE>` is `tmp.slides.write.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<TOPIC>|<FILE>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
   - If the destination file already exists, delete it and create a new one
@@ -45,6 +45,6 @@ argument-hint: "<TOPIC>|<FILE> [<NUM_SLIDES>]"
   `.claude/skills/skill_runtime.rules.md` `## Generated File Provenance`
 
 # Verification
-- [ ] The output file is `slides.write.<INPUT_REF>.md` in the current dir
+- [ ] The output file is `tmp.slides.write.<INPUT_REF>.md` in the current dir
 - [ ] The new slides in `<OUTPUT_FILE>` render correctly, as in
       `.claude/skills/slides.rules.md` `## Verify Rendering`

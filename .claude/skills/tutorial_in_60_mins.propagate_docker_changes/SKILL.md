@@ -4,6 +4,11 @@ model: haiku
 argument-hint: "[full|last_commit] [--only_plan]"
 ---
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Overview
 - `<SRC_DIR>` = `class_project/project_template`
 - The user can pass the mode: `full` (Mode A, default) or `last_commit`

@@ -29,7 +29,7 @@ argument-hint: "<TARGET_DIR> [--only_plan]"
   - Used only in test files (mark them as "test-only")
 
 ## Output
-- Save a table to `docker.shrink_requirements.<INPUT_REF>.report.md` in the
+- Save a table to `tmp.docker.shrink_requirements.<INPUT_REF>.report.md` in the
   current dir
   - `<INPUT_REF>` comes from `<TARGET_DIR>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
@@ -44,7 +44,7 @@ argument-hint: "<TARGET_DIR> [--only_plan]"
 - Propose the trimmed `requirements.txt` contents and write it to disk
 
 # Verification
-- [ ] The output file is `docker.shrink_requirements.<INPUT_REF>.report.md` in
+- [ ] The output file is `tmp.docker.shrink_requirements.<INPUT_REF>.report.md` in
       the current dir
 - [ ] Confirm every package in `requirements.txt` has a verdict
 - [ ] Confirm no package marked `remove` is still imported anywhere in

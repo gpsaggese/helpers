@@ -207,12 +207,13 @@ flowchart TD
   ```text
   /asana.apply_tasks <PLAN_FILE>
   ```
-- For each task, the skill prints the exact changes, and asks:
+- For each task, the skill prints the exact changes under `## Draft`, and asks
+  under `## Questions`:
   ```text
-  1) Apply
-  2) Skip
-  3) Stop
-  4) Apply all remaining
+  1. Apply
+  2. Skip
+  3. Stop
+  4. Apply all remaining
   ```
 - After each task, it prints the link of the task, and ticks the items in the plan
 - Run it again after an error: it applies only the items that are not done

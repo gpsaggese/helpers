@@ -18,7 +18,7 @@ argument-hint: "<TEXT> [--project <TAG>|<PROJECT_URL>] [--repo <REPO_ARG>] [--on
 
 - With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
   "Create Only a Plan with `--only_plan`"
-- Write the plan to `github_issue.create.<INPUT_REF>.md`, print it, then stop
+- Write the plan to `tmp.github_issue.create.<INPUT_REF>.md`, print it, then stop
   - Run the skill through "Write the Plan", and stop before "Ask for Confirmation"
 
 # Rules
@@ -31,9 +31,7 @@ argument-hint: "<TEXT> [--project <TAG>|<PROJECT_URL>] [--repo <REPO_ARG>] [--on
 - Write only what the text says, and never guess an assignee, a label, a parent
   issue, or a project
 - To ask the user a question, follow
-  `.claude/skills/asana.rules.md` `# Questions to the User`
-  - Print one numbered option per line, accept the number or the name, and end the
-    turn
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
 
 # Arguments
 
@@ -107,7 +105,7 @@ argument-hint: "<TEXT> [--project <TAG>|<PROJECT_URL>] [--repo <REPO_ARG>] [--on
   - Use the most common `<TAG>: ` prefix of the titles of the `Issue` items
   - If no issue has a tag, ask the user for the tag
   - If the tag of the text differs from the tag of the project, put it under
-    `## Open Questions`
+    `## Questions`
 - Read the project id and the pipeline, which is the options of the `Status` field,
   as in `.claude/skills/github_project.rules.md` `## Follow the Project Template`
   ```bash
@@ -144,8 +142,8 @@ argument-hint: "<TEXT> [--project <TAG>|<PROJECT_URL>] [--repo <REPO_ARG>] [--on
 
   | The text and the issues       | Action                              |
   | ----------------------------- | ----------------------------------- |
-  | Same work as an open issue    | `## Open Questions`: create or stop |
-  | Same work as a closed issue   | `## Open Questions`: create or stop |
+  | Same work as an open issue    | `## Questions`: create or stop |
+  | Same work as a closed issue   | `## Questions`: create or stop |
   | Related work, not the same    | List it under `Similar issues`      |
   | No close issue                | Create the issue                    |
 
@@ -161,7 +159,7 @@ argument-hint: "<TEXT> [--project <TAG>|<PROJECT_URL>] [--repo <REPO_ARG>] [--on
   - Put the problem and the wish in `# Description`
   - Put the testable result in `# Done When`
     - If the text does not give one, propose it and mark it under
-      `## Open Questions`
+      `## Questions`
   - Start the body with the `Parent:` and `Depends on:` links only if the text gives
     the issue numbers
   - Point to a plan or a spec, do not copy it, as in
@@ -169,7 +167,7 @@ argument-hint: "<TEXT> [--project <TAG>|<PROJECT_URL>] [--repo <REPO_ARG>] [--on
 - **Assignee**: follow `.claude/skills/github_issue.rules.md`
   `## Assign Every Issue`
   - Use the assignee of the text
-  - Otherwise put the question under `## Open Questions`, with these choices
+  - Otherwise put the question under `## Questions`, with these choices
     - `me`
     - The `**Assignee**` of the section of the project
     - Another GitHub login that the user types
@@ -178,11 +176,11 @@ argument-hint: "<TEXT> [--project <TAG>|<PROJECT_URL>] [--repo <REPO_ARG>] [--on
   > gh label list --repo <OWNER>/<REPO> --limit 200
   ```
 - **Status**: the option `Todo` of the pipeline, since a new issue is not started
-  - If the project has no `Todo` option, put the choice under `## Open Questions`
+  - If the project has no `Todo` option, put the choice under `## Questions`
 
 ## Write the Plan
 
-- Create `github_issue.create.<INPUT_REF>.md` in the current dir
+- Create `tmp.github_issue.create.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<TEXT>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 - Follow the template `.claude/templates/github_issue_plan.template.md`
@@ -192,22 +190,22 @@ argument-hint: "<TEXT> [--project <TAG>|<PROJECT_URL>] [--repo <REPO_ARG>] [--on
 
 ## Ask for Confirmation
 
-- Print the plan in a `text` block
+- Ask as in `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+- `## Draft`: the plan
   - Give the repo and its visibility
   - Give the project, and the reason of the choice
   - Give the title, the assignee, the labels, the status, and the body
   - List the similar issues, with their links
-- Below the block, print each open point of `## Open Questions` with its numbered
-  choices
-- Print these options, and end the turn
+- `## Note`: the assumptions of the plan
+- `## Questions`: one question per open point, then what to do with the plan, with
+  these options
   ```text
-  What do you want to do?
-  1) Create
-  2) Change the project, the repo, or a field
-  3) Stop
+  1. Create
+  2. Change the project, the repo, or a field
+  3. Stop
   ```
 - On a change, repeat the steps that it affects, update the plan file, print the
-  plan, and ask again
+  reply, and ask again
 - Do not create an issue with an open point
 
 ## Create the Issue
@@ -263,7 +261,7 @@ argument-hint: "<TEXT> [--project <TAG>|<PROJECT_URL>] [--repo <REPO_ARG>] [--on
   - Never edit, comment on, close, reopen, or delete another issue
   - Never edit the project, its fields, or its other items
 - Write in the title and the body only what the text says
-  - In a public repo, put private data under `## Open Questions` and leave it out,
+  - In a public repo, put private data under `## Questions` and leave it out,
     e.g., emails, phone numbers, grades, and names of students
 - Keep scratch files in the scratchpad directory, and do not `git add` or commit the
   plan
@@ -278,23 +276,32 @@ argument-hint: "<TEXT> [--project <TAG>|<PROJECT_URL>] [--repo <REPO_ARG>] [--on
 - **Good** (the tag and the project have a reason, the owner is asked, and the user
   decides)
   ```text
+  ## Draft
   Repo: <OWNER>/<REPO> (public)
   Project: <PROJECT_TITLE> (the text starts with its tag, <TAG>)
   Title: <TAG>: Fix the checker on empty auction tables
-  Assignee: open point 1
+  Assignee: see Q1
   Similar issues: none
 
-  1) Who is the owner? 1) me 2) <LOGIN_OF_SECTION> 3) other
+  ## Questions
+  The issue is not created yet.
 
-  What do you want to do?
-  1) Create
-  2) Change the project, the repo, or a field
-  3) Stop
+  ### Q1: Who is the owner?
+  Select:
+  1. me
+  2. <LOGIN_OF_SECTION>
+  3. Another login
+
+  ### Q2: What should I do?
+  Select:
+  1. Create
+  2. Change the project, the repo, or a field
+  3. Stop
   ```
 
 # Verification
 
-- [ ] The plan is in `github_issue.create.<INPUT_REF>.md` in the current dir
+- [ ] The plan is in `tmp.github_issue.create.<INPUT_REF>.md` in the current dir
 - [ ] The title starts with the `<TAG>: ` of the project
 - [ ] The repo, its visibility, and the reason of the project are in the plan
 - [ ] Every issue has an assignee that the text or the user gave

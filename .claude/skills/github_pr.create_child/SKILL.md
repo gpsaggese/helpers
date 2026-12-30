@@ -8,6 +8,11 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [PR<PLAN_NUM>]"
 - Given a `<SRC>` Git branch, write instructions to build a child PR on a
   new `<DST>` branch
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Resolve the Input
@@ -24,8 +29,8 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [PR<PLAN_NUM>]"
 ## Select the Content of the Child PR
 - `<INPUT_REF>` is `<SRC>`, as in `.claude/skills/skill_runtime.rules.md`
   `### Name the Output File`
-  - `<PREFIX>` is `github_pr.create_child.<INPUT_REF>`
-  - `<SPLIT_PREFIX>` is `github_pr.split_branch.<INPUT_REF>`
+  - `<PREFIX>` is `tmp.github_pr.create_child.<INPUT_REF>`
+  - `<SPLIT_PREFIX>` is `tmp.github_pr.split_branch.<INPUT_REF>`
   - All the files are in the current dir
 - If `<SPLIT_PREFIX>.md` exists
   - Use the PR `PR<PLAN_NUM>`
@@ -84,8 +89,8 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [PR<PLAN_NUM>]"
   # Set the variables.
   > export SRC_BRANCH=HelpersTask1273_Get_Mac_tests_to_pass
   > export DST_BRANCH=HelpersTask1273_Get_Mac_tests_to_pass_4
-  > export PREFIX=github_pr.create_child.$SRC_BRANCH
-  > export PR2=github_pr.split_branch.$SRC_BRANCH.pr2
+  > export PREFIX=tmp.github_pr.create_child.$SRC_BRANCH
+  > export PR2=tmp.github_pr.split_branch.$SRC_BRANCH.pr2
   > export FILES=$(cat $PR2.files.txt)
 
   # Create the branch from `origin/master`, without a draft PR.
@@ -102,9 +107,9 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [PR<PLAN_NUM>]"
   > git commit -F $PREFIX.commit_msg.txt
 
   # Run the tests, in the container and outside.
-  > export HELPERS_DOCKER_ENGINE="docker"; i docker_cmd --stage=local -v 1.6.0 --cmd "./$PR2.pytest.sh 2>&1 | tee build1.txt"
-  > export HELPERS_DOCKER_ENGINE="docker"; ./$PR2.pytest.sh 2>&1 | tee build2.txt
-  > export HELPERS_DOCKER_ENGINE="apple"; ./$PR2.pytest.sh 2>&1 | tee build3.txt
+  > export HELPERS_DOCKER_ENGINE="docker"; i docker_cmd --stage=local -v 1.6.0 --cmd "./$PR2.pytest.sh 2>&1 | tee tmp.build1.txt"
+  > export HELPERS_DOCKER_ENGINE="docker"; ./$PR2.pytest.sh 2>&1 | tee tmp.build2.txt
+  > export HELPERS_DOCKER_ENGINE="apple"; ./$PR2.pytest.sh 2>&1 | tee tmp.build3.txt
 
   # Push, create the PR, and watch the CI.
   > git push
@@ -126,7 +131,7 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [PR<PLAN_NUM>]"
 
 # Verification
 - [ ] The output files are in the current dir and start with
-      `github_pr.create_child.<INPUT_REF>`
+      `tmp.github_pr.create_child.<INPUT_REF>`
 - [ ] Confirm `<PREFIX>.merge.txt`, `<PREFIX>.title.txt`,
       `<PREFIX>.commit_msg.txt`, `<FILES_TXT>`, and `<PYTEST_SH>` exist
 - [ ] Confirm `<PYTEST_SH>` is executable and runs the correct tests

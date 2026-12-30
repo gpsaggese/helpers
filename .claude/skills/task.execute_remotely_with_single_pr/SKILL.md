@@ -21,6 +21,11 @@ argument-hint: "<FILE>|<ISSUE_NUM>|<ISSUE_URL> [--only_plan]"
   https://github.com/gpsaggese/gpsaggese.github.io/issues/580)
 - `--only_plan`: write the dispatch plan to a file, without executing it
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # When to Use This Skill
 
 - Use it when tasks are clear enough for an unattended agent, and need no local

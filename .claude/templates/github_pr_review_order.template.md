@@ -4,7 +4,7 @@
 
 1. #<PR_NUM> <TITLE>
    - <Reason>
-   - Review: `github_pr.describe.<PR_NAME>.md`
+   - Review: `tmp.github_pr.describe.<PR_NAME>.md`
 2. #<PR_NUM> <TITLE>
    - <Reason>
-   - Review: `github_pr.describe.<PR_NAME>.md`
+   - Review: `tmp.github_pr.describe.<PR_NAME>.md`

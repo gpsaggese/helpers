@@ -68,7 +68,7 @@ argument-hint: "<IMAGE>|<DESCRIPTION>"
 
 ## Save the File
 - Save the LaTeX code to `<OUTPUT_FILE>`, which is
-  `figure.create_tikz.<INPUT_REF>.tex` in the current directory (not in
+  `tmp.figure.create_tikz.<INPUT_REF>.tex` in the current directory (not in
   `.claude/`)
   - `<INPUT_REF>` comes from `<IMAGE>|<DESCRIPTION>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
@@ -82,14 +82,14 @@ argument-hint: "<IMAGE>|<DESCRIPTION>"
   ```bash
   > ./helpers_root/dev_scripts_helpers/dockerize/dockerized_tikz_to_bitmap.py \
       -i <OUTPUT_FILE> \
-      -o output.png
+      -o tmp.output.png
   ```
 
 - Then follow `.claude/skills/figure.rules.md`
   `## Render, Compare, and Refine`
 
 # Verification
-- [ ] The output file is `figure.create_tikz.<INPUT_REF>.tex` in the current dir
+- [ ] The output file is `tmp.figure.create_tikz.<INPUT_REF>.tex` in the current dir
 - [ ] All lines connect cleanly to box edges with no overlap
 - [ ] The diagram closely matches the original (same layout, colors, semantics)
 

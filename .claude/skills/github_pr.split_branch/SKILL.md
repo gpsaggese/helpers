@@ -16,9 +16,14 @@ argument-hint: "(no arguments)"
   - Create `<PREFIX>.approach.md` with 5 bullet points explaining what the plan
     is
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Output Files
 - The output files are in the current dir and their names start with `<PREFIX>`,
-  which is `github_pr.split_branch.<INPUT_REF>`
+  which is `tmp.github_pr.split_branch.<INPUT_REF>`
   - `<INPUT_REF>` is the current branch name, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 
@@ -102,7 +107,7 @@ argument-hint: "(no arguments)"
 
 # Verification
 - [ ] The output files are in the current dir and start with
-      `github_pr.split_branch.<INPUT_REF>`
+      `tmp.github_pr.split_branch.<INPUT_REF>`
 - [ ] Confirm every changed file is assigned to exactly one PR
 - [ ] Confirm each PR's `<PREFIX>.pr<NUM>.pytest.sh` is executable and passes
 - [ ] Confirm `<PREFIX>.md` passes `lint_text.py`

@@ -8,6 +8,11 @@ argument-hint: "<FILE>"
 - Annotate the file `<FILE>`, of any type, with a TODO for each violated rule and
   convention
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Determine the Rules to Apply

@@ -10,7 +10,7 @@ argument-hint: "<TARGET>"
   Docker container faster and smaller without changing its functionality
 
 # Save the Result
-- Save the proposals to `docker.shrink_container.<INPUT_REF>.md` in the current
+- Save the proposals to `tmp.docker.shrink_container.<INPUT_REF>.md` in the current
   dir
   - `<INPUT_REF>` comes from `<TARGET>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
@@ -19,7 +19,7 @@ argument-hint: "<TARGET>"
 - Print the path of the file
 
 # Verification
-- [ ] The output file is `docker.shrink_container.<INPUT_REF>.md` in the current
+- [ ] The output file is `tmp.docker.shrink_container.<INPUT_REF>.md` in the current
       dir
 - [ ] Confirm each proposed change preserves the container's existing
       functionality
