@@ -218,12 +218,11 @@ This directory has no subdirectories.
   - `cmd+ctrl+0`: center half
   - `cmd+ctrl+3`: first third
   - `cmd+ctrl+4`: first fourth
-  - Add `opt` for the mirrored window (last third, last fourth)
-  - Do not add `shift`, since `cmd+ctrl+shift+3` and `cmd+ctrl+shift+4` are the
-    macOS screenshot-to-clipboard shortcuts
+  - `cmd+ctrl+9`: maximize
 - Clears the old `firstTwoThirds`, `centerTwoThirds`, and `centerThird` shortcuts
   that clash with text selection and Chrome tab switching
-- Clears `centerThreeFourths`, to free the keys
+- Clears `centerThreeFourths`, `lastThird`, and `lastFourth`, which an earlier
+  version of the script set
 - Backs up the preferences to `~/rectangle_prefs_backup.<timestamp>.plist`, quits
   Rectangle before writing, and restarts it after
 

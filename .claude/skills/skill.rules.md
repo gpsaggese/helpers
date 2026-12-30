@@ -20,7 +20,7 @@
   ---
   description: Brief action-oriented description of what the skill does
   model: haiku
-  argument-hint: "[<FILE>] [--dry_run]"
+  argument-hint: "<FILE> [--dry_run]"
   ---
   ```
 - **Required fields**: every skill must have `description`, `model`, and
@@ -36,15 +36,15 @@
   - **Bad**: missing `model` and `argument-hint`
     ```yaml
     ---
-    description: Check the references in all the skill files
+    description: Fix Python docstrings
     ---
     ```
   - **Good**: all fields present
     ```yaml
     ---
-    description: Check the references in all the skill files
+    description: Fix Python docstrings
     model: haiku
-    argument-hint: "[<FILE>...]"
+    argument-hint: "<FILE>..."
     ---
     ```
 - **Guidelines for description**:
@@ -60,20 +60,38 @@
   - Use this notation
     - `<NAME>`: a value that the user replaces
     - `[...]`: an optional argument; without brackets the argument is required
+    - `"<NAME>"`: a value that the user writes in quotes, e.g., a query
     - `A|B`: a choice between `A` and `B`
     - `<NAME>...`: one or more values
-    - `--<FLAG>`: an option
+    - `--<NAME>`: an option, see `## Arguments and Options`
   - Write `"(no arguments)"` for a skill that takes none
   - Keep the hint and the skill text consistent: the text says what each argument
     and option of the hint does, and the hint lists all of them
   - **Bad** (not quoted, so YAML reads a list)
     ```yaml
-    argument-hint: [<DIR>|<PR_NAME>|<URL>|<PR_NUM>]
+    argument-hint: [--only_plan]
     ```
   - **Good**
     ```yaml
-    argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>]"
+    argument-hint: "[--only_plan]"
     ```
+
+## Arguments and Options
+
+- Pass by position only a mandatory input
+  - The main input is the first argument
+  - It is typically a query, which the user writes in quotes, e.g., `"<QUERY>"`
+- Pass every option as `--<NAME>`, i.e., every optional input, value, or flag
+  - E.g., an output file, a count, a limit, a mode
+  - Do not infer the meaning of a value from its position or its extension
+- **Bad** (the output file is positional, so it reads like a part of the query)
+  ```yaml
+  argument-hint: "<QUERY> [<OUTPUT_FILE>]"
+  ```
+- **Good**
+  ```yaml
+  argument-hint: '"<QUERY>" [--output_file=<OUTPUT_FILE>]'
+  ```
 
 ## Naming Conventions
 

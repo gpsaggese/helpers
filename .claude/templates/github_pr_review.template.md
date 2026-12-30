@@ -42,6 +42,17 @@
 - <Point 4>
 - <Point 5>
 
+## Change Chunks
+
+- Check out the PR branch, then review the chunks one by one from inside its repo:
+  ```bash
+  > ./github_pr.describe.<PR_NAME>.review_chunks.sh
+  ```
+- **Chunk 1: <CHUNK_TITLE>**
+  - <What changes and why>
+  - **Files**:
+    - `<PATH>`
+
 ## Problems to Check
 
 - **<AXIS>**

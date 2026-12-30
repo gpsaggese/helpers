@@ -1,10 +1,22 @@
 #!/bin/bash
 # """
-# Set the Rectangle window-manager shortcuts to cmd+ctrl+<digit>. Use 1 for
-# left half, 2 for right half, 0 for center half, 3 for first third, and 4 for
-# first fourth. Add opt for the mirrored version (last third, last fourth). The
-# script backs up the preferences, kills Rectangle, clears clashing shortcuts,
-# sets the new shortcuts, and restarts Rectangle.
+# Set the keyboard shortcuts of the Rectangle macOS window manager. The script
+# backs up the preferences, kills Rectangle, clears clashing shortcuts, sets the
+# new shortcuts, and restarts Rectangle.
+#
+# Shortcuts:
+#   cmd+ctrl+1      Left half
+#   cmd+ctrl+2      Right half
+#   cmd+ctrl+0      Center half
+#   cmd+ctrl+3      First third
+#   cmd+ctrl+4      First fourth
+#   cmd+ctrl+9      Maximize
+#
+# Cleared shortcuts: `firstTwoThirds`, `centerTwoThirds`, `centerThird`,
+# `centerThreeFourths`, `lastThird`, and `lastFourth`.
+#
+# The preferences are backed up to
+# `~/rectangle_prefs_backup.<timestamp>.plist`.
 #
 # Usage:
 #   > ./set_rectangle_shortcuts.sh
@@ -16,19 +28,16 @@ DOMAIN="com.knollsoft.Rectangle"
 
 # NSEvent modifier flags.
 CTRL=262144
-OPT=524288
 CMD=1048576
 MOD=$((CMD + CTRL))
-# Do not use shift for the mirrored shortcuts: ctrl+cmd+shift+3 and
-# ctrl+cmd+shift+4 are the macOS screenshot-to-clipboard shortcuts.
-MOD_MIRROR=$((CMD + CTRL + OPT))
 
-# Key codes for the digits 0-4 on an ANSI keyboard.
+# Key codes for the digits 0-4 and 9 on an ANSI keyboard.
 KEY_0=29
 KEY_1=18
 KEY_2=19
 KEY_3=20
 KEY_4=21
+KEY_9=25
 
 set_shortcut() {
   # """
@@ -142,6 +151,8 @@ clear_shortcut centerThird
 
 # Clear shortcuts that an earlier version of this script set.
 clear_shortcut centerThreeFourths
+clear_shortcut lastThird
+clear_shortcut lastFourth
 
 # New shortcuts.
 set_shortcut leftHalf "${KEY_1}" "${MOD}"
@@ -149,10 +160,7 @@ set_shortcut rightHalf "${KEY_2}" "${MOD}"
 set_shortcut centerHalf "${KEY_0}" "${MOD}"
 set_shortcut firstThird "${KEY_3}" "${MOD}"
 set_shortcut firstFourth "${KEY_4}" "${MOD}"
-
-# Mirrored shortcuts with opt.
-set_shortcut lastThird "${KEY_3}" "${MOD_MIRROR}"
-set_shortcut lastFourth "${KEY_4}" "${MOD_MIRROR}"
+set_shortcut maximize "${KEY_9}" "${MOD}"
 
 # Restart Rectangle so that it loads the new shortcuts.
 start_rectangle
