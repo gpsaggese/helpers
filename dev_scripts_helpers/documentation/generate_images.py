@@ -26,14 +26,14 @@ import os
 import re
 from typing import List, Optional
 
+import openai
+import requests
+from tqdm import tqdm
+
 import helpers.hdbg as hdbg
 import helpers.hio as hio
 import helpers.hparser as hparser
 import helpers.hprint as hprint
-
-import openai
-import requests
-from tqdm import tqdm
 
 _LOG = logging.getLogger(__name__)
 

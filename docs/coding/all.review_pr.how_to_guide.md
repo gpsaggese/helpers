@@ -34,6 +34,13 @@
   - Suggests the order in which to review a list of PRs
   - Reads the PR from GitHub, so you do not need a local checkout
   - Writes the description to `github_pr.describe.<PR_NAME>.md` in the current dir
+  - Groups the changes into cohesive chunks, each with a description and its files
+- To review the chunks one by one, check out the PR branch and run from inside its
+  repo
+  ```bash
+  > ./github_pr.describe.<PR_NAME>.review_chunks.sh
+  ```
+  - For each chunk, the script opens the diff with `i git_branch_diff --files`
 
 ## Review the Diff with AI
 

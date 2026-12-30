@@ -21,7 +21,6 @@ import helpers.hdbg as hdbg  # noqa: E402 module level import not at top of file
 import helpers.hs3 as hs3  # noqa: E402 module level import not at top of file  # pylint: disable=wrong-import-position
 import helpers.hunit_test as hunitest  # noqa: E402 module level import not at top of file  # pylint: disable=wrong-import-position
 
-
 # #############################################################################
 # S3Mock_TestCase
 # #############################################################################
@@ -74,7 +73,9 @@ class S3Mock_TestCase(hunitest.TestCase):
             import helpers.hsecrets as hsecret
 
             try:
-                self.binance_secret = hsecret.get_secret("binance.preprod.trading.1")
+                self.binance_secret = hsecret.get_secret(
+                    "binance.preprod.trading.1"
+                )
             except Exception:
                 # Secret may not exist or be marked for deletion. Skip silently
                 # as it's not currently used in the tests.

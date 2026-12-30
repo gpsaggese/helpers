@@ -688,7 +688,7 @@ class Test_check_dataframe1(hunitest.TestCase):
         self, actual: pd.DataFrame, abort_on_error: bool, err_threshold: float
     ) -> Tuple[bool, bool, Optional[bool]]:
         golden_outcomes = pd.DataFrame(
-            [[0, 1, 2], [3, 4, 5]], columns="a b c".split()
+            [[0, 1, 2], [3, 4, 5]], columns=["a", "b", "c"]
         )
         #
         tag = "test_df"
@@ -714,7 +714,7 @@ class Test_check_dataframe1(hunitest.TestCase):
         """
         if _to_skip_on_update_outcomes():
             return
-        actual = pd.DataFrame([[0, 1, 2], [3, 4, 5]], columns="a b c".split())
+        actual = pd.DataFrame([[0, 1, 2], [3, 4, 5]], columns=["a", "b", "c"])
         abort_on_error = True
         err_threshold = 0.0001
         outcome_updated, file_exists, is_equal = self._check_df_helper(
@@ -731,7 +731,7 @@ class Test_check_dataframe1(hunitest.TestCase):
         """
         if _to_skip_on_update_outcomes():
             return
-        actual = pd.DataFrame([[0, 1.01, 2], [3, 4, 5]], columns="a b c".split())
+        actual = pd.DataFrame([[0, 1.01, 2], [3, 4, 5]], columns=["a", "b", "c"])
         abort_on_error = True
         err_threshold = 0.05
         outcome_updated, file_exists, is_equal = self._check_df_helper(
@@ -748,7 +748,7 @@ class Test_check_dataframe1(hunitest.TestCase):
         """
         if _to_skip_on_update_outcomes():
             return
-        actual = pd.DataFrame([[0, 1.05, 2], [3, 4, 5]], columns="a b c".split())
+        actual = pd.DataFrame([[0, 1.05, 2], [3, 4, 5]], columns=["a", "b", "c"])
         abort_on_error = True
         err_threshold = 0.05
         outcome_updated, file_exists, is_equal = self._check_df_helper(
@@ -765,7 +765,7 @@ class Test_check_dataframe1(hunitest.TestCase):
         """
         if _to_skip_on_update_outcomes():
             return
-        actual = pd.DataFrame([[0, 1.06, 2], [3, 4, 5]], columns="a b c".split())
+        actual = pd.DataFrame([[0, 1.06, 2], [3, 4, 5]], columns=["a", "b", "c"])
         abort_on_error = False
         err_threshold = 0.05
         outcome_updated, file_exists, is_equal = self._check_df_helper(
@@ -803,7 +803,7 @@ class Test_check_dataframe1(hunitest.TestCase):
         """
         if _to_skip_on_update_outcomes():
             return
-        actual = pd.DataFrame([[0, 1, 2], [3, 4, 5]], columns="a d c".split())
+        actual = pd.DataFrame([[0, 1, 2], [3, 4, 5]], columns=["a", "d", "c"])
         abort_on_error = False
         err_threshold = 0.05
         outcome_updated, file_exists, is_equal = self._check_df_helper(
@@ -820,9 +820,9 @@ class Test_check_dataframe1(hunitest.TestCase):
         """
         if _to_skip_on_update_outcomes():
             return
-        actual = pd.DataFrame([[0, 1, 2], [3, 4, 5]], columns="a b c".split())
+        actual = pd.DataFrame([[0, 1, 2], [3, 4, 5]], columns=["a", "b", "c"])
         golden_outcome = pd.DataFrame(
-            [[0, 2, 2], [3, 4, 5]], columns="a b c".split()
+            [[0, 2, 2], [3, 4, 5]], columns=["a", "b", "c"]
         )
         # Force updating the golden outcomes.
         self.mock_update_tests()
@@ -855,7 +855,7 @@ class Test_check_dataframe1(hunitest.TestCase):
         """
         if _to_skip_on_update_outcomes():
             return
-        actual = pd.DataFrame([[0, 1.06, 2], [3, 4, 5]], columns="a b c".split())
+        actual = pd.DataFrame([[0, 1.06, 2], [3, 4, 5]], columns=["a", "b", "c"])
         abort_on_error = True
         err_threshold = 0.05
         with self.assertRaises(RuntimeError):
@@ -870,7 +870,7 @@ class Test_check_dataframe1(hunitest.TestCase):
         """
         if _to_skip_on_update_outcomes():
             return
-        actual = pd.DataFrame([[0, 1, 2], [3, 4, 5]], columns="a b c".split())
+        actual = pd.DataFrame([[0, 1, 2], [3, 4, 5]], columns=["a", "b", "c"])
         # Force updating the golden outcomes.
         self.mock_update_tests()
         tag = "test_df"
@@ -904,7 +904,7 @@ class Test_check_dataframe1(hunitest.TestCase):
         """
         if _to_skip_on_update_outcomes():
             return
-        actual = pd.DataFrame([[0, 1, 2], [3, 4, 5]], columns="a b c".split())
+        actual = pd.DataFrame([[0, 1, 2], [3, 4, 5]], columns=["a", "b", "c"])
         tag = "test_df"
         _, file_name = self._get_golden_outcome_file_name(tag)
         try:
@@ -934,7 +934,7 @@ class Test_check_dataframe1(hunitest.TestCase):
         """
         if _to_skip_on_update_outcomes():
             return
-        actual = pd.DataFrame([[0, 1, 2], [3, 4, 5]], columns="a b c".split())
+        actual = pd.DataFrame([[0, 1, 2], [3, 4, 5]], columns=["a", "b", "c"])
         tag = "test_df"
         _, file_name = self._get_golden_outcome_file_name(tag)
         try:
@@ -977,7 +977,7 @@ class Test_check_string_debug1(hunitest.TestCase):
         )
 
     def test2(self) -> None:
-        actual = pd.DataFrame([[0, 1, 2], [3, 4, 5]], columns="a b c".split())
+        actual = pd.DataFrame([[0, 1, 2], [3, 4, 5]], columns=["a", "b", "c"])
         # action_on_missing_golden = "assert"
         action_on_missing_golden = "update"
         self.check_dataframe(

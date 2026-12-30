@@ -43,6 +43,8 @@
   - Forbidden words
   - Blocking `*.log`/`tmp.*` scratch files
   - Running `ruff` on touched Python files
+    - The check is skipped during a merge (`MERGE_HEAD` exists), since rewriting
+      the merged files creates conflicts
     - The hook runs the `ruff` next to the Python of the thin venv, else the one
       on `PATH`; the thin venv pins `ruff==0.17.6`, the same version as
       `.pre-commit-config.yaml`

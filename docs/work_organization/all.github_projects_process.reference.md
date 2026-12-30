@@ -110,6 +110,10 @@
 
 ### How to set up a new project
 
+- For a research project of `umd_classes`, run
+  [`/sw_project.create`](/.claude/skills/sw_project.create/SKILL.md), which runs
+  some steps of this section and lists the others
+
 - Click on `Projects` tab in the desired repository, e.g.
   `<org>/cmamp`
 

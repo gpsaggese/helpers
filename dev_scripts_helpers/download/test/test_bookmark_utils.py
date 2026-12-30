@@ -4,6 +4,7 @@ import unittest.mock as umock
 
 import helpers.hunit_test as hunitest
 import helpers.hunit_test_utils as hunteuti
+
 import dev_scripts_helpers.download.bookmark_utils as dshdbou
 
 _LOG = logging.getLogger(__name__)
@@ -133,7 +134,9 @@ class Test_download_from_gsheet(hunitest.TestCase):
         # Run test.
         actual = self.helper(rows, columns)
         # Check outputs.
-        self.assertTrue(os.path.exists(actual), "Downloaded file should exist on disk")
+        self.assertTrue(
+            os.path.exists(actual), "Downloaded file should exist on disk"
+        )
 
     def test3(self) -> None:
         """
@@ -146,7 +149,9 @@ class Test_download_from_gsheet(hunitest.TestCase):
         # Run test.
         actual = self.helper(rows, columns)
         # Check outputs.
-        self.assertTrue(os.path.exists(actual), "File should exist even with empty CSV")
+        self.assertTrue(
+            os.path.exists(actual), "File should exist even with empty CSV"
+        )
 
     def test4(self) -> None:
         """

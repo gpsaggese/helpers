@@ -1384,7 +1384,7 @@ class Test_merge_dfs1(hunitest.TestCase):
             "col3": [1, 2, 3, 4, 30, 300, 300, np.nan, 300, 300, 30],
             "threshold_col": [0, 1, 3, 5, 7, 9, 11, 13, 15, 70, 700],
         }
-        index1 = range(0, 11)
+        index1 = range(11)
         df1 = self.get_dataframe(data1, index1)
         #
         data2 = {

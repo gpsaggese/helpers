@@ -22,6 +22,10 @@ ignore = [
   "FLY002",
   # PLR0402: Use `from X import Y` (repo style is `import X.Y as Y`)
   "PLR0402",
+  # PLR2044: Empty comment (repo style uses `#` to separate chunks of code)
+  "PLR2044",
+  # RUF010: Use explicit conversion flag (repo style uses `str()` in f-strings)
+  "RUF010",
   # RUF100: Unused `noqa` (keep `# noqa: E402` after `pytest.importorskip`)
   "RUF100",
   # UP006: Use `dict` instead of `Dict` (repo style uses `typing.Dict/List`)

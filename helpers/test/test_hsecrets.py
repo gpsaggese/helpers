@@ -15,7 +15,6 @@ if _HAS_MOTO:
     import botocore
     import pytest
 
-    import helpers.hgit as hgit
     import helpers.hs3 as hs3
     import helpers.hsecrets as hsecret
     import helpers.hserver as hserver

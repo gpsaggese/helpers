@@ -1,21 +1,13 @@
 #!/bin/bash -e
 
 # """
-# Print the status of the clients and of the submodules with
+# Print the status of the current repo only, without the submodules, with
 # > git status --short
+#
+# Use `gsr` to include the submodules.
 # """
 
 source helpers.sh
 
-if [[ -f .gitmodules ]]; then
-    echo "===================== supermodule ====================="
-fi;
-
 echo "branch: "$(execute_with_verbose "git branch --show-current")
 execute_with_verbose "git status --short $*"
-
-if [[ -f .gitmodules ]]; then
-  echo "===================== submodule ====================="
-  echo "branch: "$(execute_with_verbose "git submodule foreach git branch --show-current")
-  execute_with_verbose "git submodule foreach git status --short $*"
-fi;

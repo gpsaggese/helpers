@@ -534,6 +534,17 @@ def _find_ruff() -> Optional[str]:
     return ruff_path
 
 
+def _is_merge_in_progress() -> bool:
+    """
+    Check whether the Git client of the current dir is in the middle of a merge.
+    """
+    # `MERGE_HEAD` exists until the merge commit is created. `rev-parse` finds
+    # it also in worktrees and submodules, where `.git` is a file.
+    cmd = f"{_GIT_BINARY_PATH} rev-parse -q --verify MERGE_HEAD"
+    rc, _ = _system_to_string(cmd, abort_on_error=False)
+    return rc == 0
+
+
 def check_ruff_format(
     abort_on_error: bool = True, file_list: Optional[List[str]] = None
 ) -> None:
@@ -544,10 +555,18 @@ def check_ruff_format(
     that happens the commit is not aborted: the reformatted file is just
     reported so the user can `git add` it later, and the commit proceeds.
 
+    During a merge the default files are not processed, since they include the
+    ones coming from the other branch and rewriting them creates conflicts.
+
     :param file_list: files to process
-        - Default: the staged/modified files from `_get_files()`
+        - Default: the staged/modified files from `_get_files()`, or none
+          during a merge
     """
     func_name = _report()
+    if file_list is None and _is_merge_in_progress():
+        print(color_highlight("Merge in progress: skipping", "yellow"))
+        _handle_error(func_name, False, abort_on_error)
+        return
     ruff_path = _find_ruff()
     if ruff_path is None:
         _LOG.error(

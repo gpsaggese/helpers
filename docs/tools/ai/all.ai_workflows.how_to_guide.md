@@ -68,6 +68,7 @@
   - `script`: Conventions for CLI scripts
   - `skill`: Authoring, checking, and maintaining skills and rules
   - `slides`: Presentation slide creation
+  - `sota`: State of the art of a query: software, papers, books, and HN threads
   - `svg`: SVG graphics handling
   - `system`: System analysis (e.g., disk usage)
   - `testing`: Unit test writing and conventions
@@ -146,7 +147,9 @@
   `github_pr_description.template.md`, `book_map.template.md`,
   `graphviz.template.md`, `tikz.template.md`, `typst.template.typ`,
   `task.template.md`, `specs.template.md`, `research_idea.template.md`,
-  `related_python_packages.template.md`, `tutorial_specs.template.md`, and the
+  `related_python_packages.template.md`,
+  `sota.template.md`, `tutorial_specs.template.md`,
+  and the
   `project_*.template.md` family for the
   docs of a project
 - List all templates with `ls .claude/templates`
@@ -611,6 +614,9 @@
   (`sw_project.write_design`, `sw_project.write_prd`, `sw_project.create_plan`,
   `sw_project.update_progress`, `research_idea.format`)
   - [`docs/planning/all.plan_work.how_to_guide.md`](/docs/planning/all.plan_work.how_to_guide.md)
+- Set up a new project (`sw_project.create`): GitHub project, Google Doc, issues,
+  PRs, `research/contributors.md`, Slack channel, and access of the members
+  - [`.claude/skills/sw_project.create/SKILL.md`](/.claude/skills/sw_project.create/SKILL.md)
 - Do a task with Claude Code and open the PR (`github_pr.write_title_and_description`,
   `github_pr.pass_local_tests`, `github_pr.pass_ci_tests`,
   `github_pr.get_ready_to_merge`, `testing.write_unit_tests`)

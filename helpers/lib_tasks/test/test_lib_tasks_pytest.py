@@ -90,7 +90,6 @@ class Test_build_run_command_line1(hunitest.TestCase):
             expected = _purify_pytest_command(expected)
             self.assert_equal(actual, expected)
 
-
     def test_run_fast_tests1_inside_ci(self) -> None:
         """
         Mock test for running fast tests inside CI flow only.
@@ -103,9 +102,7 @@ class Test_build_run_command_line1(hunitest.TestCase):
             '-o junit_suite_name="helpers"'
         )
         is_inside_ci_return_value = True
-        self.run_fast_tests1_helper(
-            is_inside_ci_return_value, expected
-        )
+        self.run_fast_tests1_helper(is_inside_ci_return_value, expected)
 
     def test_run_fast_tests1_outside_ci(self) -> None:
         """
@@ -119,9 +116,7 @@ class Test_build_run_command_line1(hunitest.TestCase):
             '-o junit_suite_name="helpers"'
         )
         is_inside_ci_return_value = False
-        self.run_fast_tests1_helper(
-            is_inside_ci_return_value, expected
-        )
+        self.run_fast_tests1_helper(is_inside_ci_return_value, expected)
 
     def run_fast_tests2_helper(
         self,
@@ -159,7 +154,6 @@ class Test_build_run_command_line1(hunitest.TestCase):
             expected = _purify_pytest_command(expected)
             self.assert_equal(actual, expected)
 
-
     def test_run_fast_tests2_inside_ci(self) -> None:
         """
         Mock test for running fast tests inside CI flow only.
@@ -172,9 +166,7 @@ class Test_build_run_command_line1(hunitest.TestCase):
             '-o junit_suite_name="helpers"'
         )
         is_inside_ci_return_value = True
-        self.run_fast_tests1_helper(
-            is_inside_ci_return_value, expected
-        )
+        self.run_fast_tests1_helper(is_inside_ci_return_value, expected)
 
     def test_run_fast_tests2_outside_ci(self) -> None:
         """
@@ -190,9 +182,7 @@ class Test_build_run_command_line1(hunitest.TestCase):
             r'-o junit_suite_name="helpers"'
         )
         is_inside_ci_return_value = False
-        self.run_fast_tests2_helper(
-            is_inside_ci_return_value, expected
-        )
+        self.run_fast_tests2_helper(is_inside_ci_return_value, expected)
 
     def run_fast_tests5_helper(
         self,
@@ -230,7 +220,6 @@ class Test_build_run_command_line1(hunitest.TestCase):
             expected = _purify_pytest_command(expected)
             self.assert_equal(actual, expected)
 
-
     def test_run_fast_tests5_inside_ci(self) -> None:
         """
         Mock test for running fast tests inside CI flow only.
@@ -243,9 +232,7 @@ class Test_build_run_command_line1(hunitest.TestCase):
             '-o junit_suite_name="helpers"'
         )
         is_inside_ci_return_value = True
-        self.run_fast_tests1_helper(
-            is_inside_ci_return_value, expected
-        )
+        self.run_fast_tests1_helper(is_inside_ci_return_value, expected)
 
     def test_run_fast_tests5_outside_ci(self) -> None:
         """
@@ -261,9 +248,7 @@ class Test_build_run_command_line1(hunitest.TestCase):
             " | tee tmp.pytest.fast_tests.log"
         )
         is_inside_ci_return_value = False
-        self.run_fast_tests5_helper(
-            is_inside_ci_return_value, expected
-        )
+        self.run_fast_tests5_helper(is_inside_ci_return_value, expected)
 
     def run_fast_tests6_helper(
         self,
@@ -301,7 +286,6 @@ class Test_build_run_command_line1(hunitest.TestCase):
             expected = _purify_pytest_command(expected)
             self.assert_equal(actual, expected)
 
-
     def test_run_fast_tests6_inside_ci(self) -> None:
         """
         Mock test for running fast tests inside CI flow only.
@@ -314,9 +298,7 @@ class Test_build_run_command_line1(hunitest.TestCase):
             '-o junit_suite_name="helpers"'
         )
         is_inside_ci_return_value = True
-        self.run_fast_tests1_helper(
-            is_inside_ci_return_value, expected
-        )
+        self.run_fast_tests1_helper(is_inside_ci_return_value, expected)
 
     def test_run_fast_tests6_outside_ci(self) -> None:
         """
@@ -330,9 +312,7 @@ class Test_build_run_command_line1(hunitest.TestCase):
             '-o junit_suite_name="helpers"'
         )
         is_inside_ci_return_value = False
-        self.run_fast_tests6_helper(
-            is_inside_ci_return_value, expected
-        )
+        self.run_fast_tests6_helper(is_inside_ci_return_value, expected)
 
     def run_fast_tests7_helper(
         self,
@@ -370,7 +350,6 @@ class Test_build_run_command_line1(hunitest.TestCase):
             expected = _purify_pytest_command(expected)
             self.assert_equal(actual, expected)
 
-
     def test_run_fast_tests7_inside_ci(self) -> None:
         """
         Mock test for running fast tests inside CI flow only.
@@ -383,9 +362,7 @@ class Test_build_run_command_line1(hunitest.TestCase):
             '-o junit_suite_name="helpers"'
         )
         is_inside_ci_return_value = True
-        self.run_fast_tests1_helper(
-            is_inside_ci_return_value, expected
-        )
+        self.run_fast_tests1_helper(is_inside_ci_return_value, expected)
 
     def test_run_fast_tests7_outside_ci(self) -> None:
         """
@@ -399,9 +376,7 @@ class Test_build_run_command_line1(hunitest.TestCase):
             '-o junit_suite_name="helpers"'
         )
         is_inside_ci_return_value = False
-        self.run_fast_tests7_helper(
-            is_inside_ci_return_value, expected
-        )
+        self.run_fast_tests7_helper(is_inside_ci_return_value, expected)
 
     def get_custom_marker_helper(
         self,
