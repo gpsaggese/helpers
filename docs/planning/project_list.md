@@ -44,6 +44,10 @@
 
 - [`helpers_root/dev_scripts_helpers/coding_tools/call_graph/`](/helpers_root/dev_scripts_helpers/coding_tools/call_graph/)
   - Has the plan, the progress log, the decisions log, and the `README.md`
+- [`helpers_root/specs/HelpersTask1562_Add_a_configurable_pipeline_to_maintain_markdown_files/`](/helpers_root/specs/HelpersTask1562_Add_a_configurable_pipeline_to_maintain_markdown_files/)
+  - The pipeline to maintain the markdown files of a repo
+  - Has the decisions log, the plan, and the `README.md`
+  - Missing the progress log and the meta-doc
 - [`helpers_root/dev_scripts_helpers/repo_checks/`](/helpers_root/dev_scripts_helpers/repo_checks/)
   - Has the architecture design, the checks design, the decisions log, the tasks
     queue, and the `README.md` of `docs/`
@@ -63,14 +67,15 @@
 
 - Every path in the first column is relative to the repo root
 - Every project keeps its docs in its `docs/` dir
-  - Except `helpers_root/specs/HelpersTask1465/`, which is the specs dir of its
-    project
+  - Except the ones in `helpers_root/specs/`, which are the specs dirs of their
+    projects
 
   | Project                                                                                                             | `01-prd.md` | `02*-design.*.md` | `03-decisions.md` | `04-plan.md` | `07-progress.md` | `08-how_we_work.md` | `README.md` |
   | :------------------------------------------------------------------------------------------------------------------ | :---------- | :---------------- | :---------------- | :----------- | :--------------- | :------------------ | :---------- |
   | `research/Noesis/`                                                                                                  |             | x                 | x                 | x            | x                | x                   | x           |
   | `helpers_root/specs/HelpersTask1465/`                                                                               | x           | x                 | x                 | x            | x                | x                   | x           |
   | `helpers_root/dev_scripts_helpers/coding_tools/call_graph/`                                                         |             |                   | x                 | x            | x                |                     | x           |
+  | `helpers_root/specs/HelpersTask1562_Add_a_configurable_pipeline_to_maintain_markdown_files/`                        |             |                   | x                 | x            |                  |                     | x           |
   | `helpers_root/dev_scripts_helpers/repo_checks/`                                                                     |             | x                 | x                 |              |                  |                     | x           |
   | `research/Estimate_academic_paper_quality/`                                                                         | x           | x                 | x                 |              |                  |                     |             |
   | `class_project/msml610/Fall2026/projects/UmdTask733_MSML610_Fall2026_Causal_Analysis_of_Financial_Tradability/`     |             |                   | x                 |              | x                |                     |             |
