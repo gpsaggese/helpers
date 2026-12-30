@@ -8,6 +8,11 @@ argument-hint: "[<FILE>...]"
 - Check that all the skill and rule files have references
 - The user can pass files `<FILE>` to limit all the steps and checks to them
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Find Files

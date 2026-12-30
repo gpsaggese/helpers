@@ -15,6 +15,11 @@ argument-hint: "<FUNCTION>|<FILE>... [--only_plan]"
   "Create Only a Plan with `--only_plan`"
 - Stop before "Implement After Approval"
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Establish Current Coverage

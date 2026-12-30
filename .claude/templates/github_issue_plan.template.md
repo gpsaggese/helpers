@@ -4,7 +4,9 @@
 - **Text**: <TEXT>
 - **Status**: pending approval
 
-## [ ] <TAG>: <SUMMARY>
+## Draft
+
+### [ ] <TAG>: <SUMMARY>
 
 - **Repo**: [<OWNER>/<REPO>](<REPO_URL>), <public|private>
 - **Project**: [<PROJECT_TITLE>](<PROJECT_URL>)
@@ -30,8 +32,14 @@
   - <TESTABLE_RESULT>
   ```
 
-## Open Questions
+## Note
 
-- <POINT>
-  1) <CHOICE_A>
-  2) <CHOICE_B>
+- <ASSUMPTION_OR_ITEM_TO_CHANGE>
+
+## Questions
+
+### Q1: <POINT>
+
+Select:
+1. <CHOICE_A>
+2. <CHOICE_B>

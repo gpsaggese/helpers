@@ -27,6 +27,11 @@ argument-hint: "<FILE> [<TITLE>] [--only_plan] [--no_confirm]"
 - If the selected task has an unclear point, reset its marker to `[ ]`, add the
   open questions as notes under the task, report them, and stop
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Input Format
 
 - `<FILE>` is a markdown file where each task is an H3 header, with a marker before

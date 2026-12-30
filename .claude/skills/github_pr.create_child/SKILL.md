@@ -8,6 +8,11 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [PR<PLAN_NUM>]"
 - Given a `<SRC>` Git branch, write instructions to build a child PR on a
   new `<DST>` branch
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Resolve the Input

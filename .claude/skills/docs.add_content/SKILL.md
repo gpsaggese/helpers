@@ -19,6 +19,11 @@ argument-hint: "<CONTENT> [<TARGET>] [--only_plan]"
 - With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
   "Create Only a Plan with `--only_plan`"
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Conventions
 
 - Follow the rules in

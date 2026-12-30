@@ -16,6 +16,11 @@ argument-hint: "[--only_plan]"
   skill
   - Stop before "Execute the Plan"
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Read Skill Rules

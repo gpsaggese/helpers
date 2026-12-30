@@ -15,6 +15,11 @@ argument-hint: "[<RUN>] [--only_plan]"
 - With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
   "Create Only a Plan with `--only_plan`"
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 - Read `.claude/skills/pytest.rules.md`

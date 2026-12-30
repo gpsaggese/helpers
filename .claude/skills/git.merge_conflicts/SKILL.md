@@ -15,6 +15,11 @@ argument-hint: "[--only_plan]"
 - Write the plan to `tmp.git.merge_conflicts.md`, then stop without executing the skill
   - List each conflicted file and its proposed fix
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Identify the Operation In Progress

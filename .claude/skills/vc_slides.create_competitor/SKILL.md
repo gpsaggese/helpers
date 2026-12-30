@@ -14,6 +14,11 @@ argument-hint: "[<PITCH_FILE>] [<OUTPUT_FILE>] [<RELATED_WORK_FILE>]"
 - Follow the template `.claude/templates/vc_slides_competitors.template.md`
 - The deck comes from `.claude/skills/vc_pitch.write_slides/SKILL.md`
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Role

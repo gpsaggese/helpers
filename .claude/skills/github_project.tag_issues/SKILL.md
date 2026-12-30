@@ -20,6 +20,11 @@ argument-hint: "<TAG> <PROJECT_URL> [--only_plan]"
   the skill
   - Run the skill through "Write the Plan Files", and stop before "Get Approval"
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Inputs
 - `<TAG>`: the prefix word, without colon (e.g., `Noesis`)
 - `<PROJECT_URL>`: the project URL in one of these forms

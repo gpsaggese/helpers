@@ -200,18 +200,18 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
 ### Ask for Confirmation
 
 - For this and any other question of the skill, follow
-  `.claude/skills/asana.rules.md` `# Questions to the User`
-- Print the preview of the current task as a normal message, in a `text` block
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+- `## Draft`: the preview of the current task, in a `text` block
   - Put in the block only what needs to be done from the plan
   - Do not repeat or summarize the block outside it
-- Below the block, print each open point of the task in one line
-- Print these options, and end the turn to wait for the reply
+- `## Note`: each open point of the task, one bullet each
+- `## File Output`: `<PLAN_FILE>`
+- `## Questions`: these options
   ```text
-  What do you want to do?
-  1) Apply
-  2) Skip
-  3) Stop
-  4) Apply all remaining
+  1. Apply
+  2. Skip
+  3. Stop
+  4. Apply all remaining
   ```
 - Handle the reply as follows:
   - **Apply**: write the changes of the preview
@@ -293,15 +293,19 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
   ```
 - **Good** (one preview, one approval, one link)
   ```text
+  ## Draft
   [1/6] CREATE: Write the onboarding doc
     Section: Docs
     Due: 2026-12-05
     Assignee: Jane Doe
-  What do you want to do?
-  1) Apply
-  2) Skip
-  3) Stop
-  4) Apply all remaining
+
+  ## Questions
+  Task 1 of 6 is not written yet. What should I do?
+  Select:
+  1. Apply
+  2. Skip
+  3. Stop
+  4. Apply all remaining
   > 1
   Created: Write the onboarding doc <TASK_URL>
   ```
@@ -312,7 +316,8 @@ argument-hint: "<PLAN_FILE> [--only_plan] [--no_confirm]"
       approval unless `--no_confirm` is set or the user replied `apply all remaining`
 - [ ] After `apply all remaining`: no question was asked, and every remaining item
       has an `Executed` or a `Not executed` note
-- [ ] Each preview and question was plain text, with no `AskUserQuestion` call
+- [ ] Each preview and question had the sections of "Ask the User", with no
+      `AskUserQuestion` call
 - [ ] Each question with options listed them as numbered lines
 - [ ] Each written field and comment matches the preview
 - [ ] `--no_confirm`: no question was asked, and every processed item has an

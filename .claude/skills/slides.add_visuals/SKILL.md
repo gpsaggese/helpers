@@ -14,6 +14,11 @@ argument-hint: "<FILE>|<TEXT> [--only_plan]"
   "Create Only a Plan with `--only_plan`"
 - Run the skill through "Save the Plan", and stop before "Ask User to Confirm"
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Read Related Rules

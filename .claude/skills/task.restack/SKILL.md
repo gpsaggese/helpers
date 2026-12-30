@@ -15,6 +15,11 @@ argument-hint: "[--only_plan]"
 
 - `--only_plan`: write the propagation plan to a file, without executing it
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # When to Use This Skill
 
 - Use after a PR in the middle or bottom of a stack was reviewed and changed,

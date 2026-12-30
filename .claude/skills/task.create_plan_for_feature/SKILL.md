@@ -20,6 +20,11 @@ argument-hint: "<FEATURE_DESCRIPTION> [<PLAN_FILE>]"
     `specs/<ISSUE_NAME>/04-plan.md v0.1`
 - `<PLAN_FILE>`: optional, an existing plan file to extend
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # When to Use This Skill
 
 - Use it when one request needs several independently reviewable changes, and at

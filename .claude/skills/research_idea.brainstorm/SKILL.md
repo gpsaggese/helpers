@@ -8,6 +8,11 @@ argument-hint: "(no arguments)"
 - Given the existing research ideas, propose 5 new ideas in the same spirit: thought
   provoking and worth researching
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Read the Existing Ideas

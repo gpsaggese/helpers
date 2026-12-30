@@ -13,6 +13,11 @@ argument-hint: "<QUERY>|<FILE> [--project <PROJECT>]..."
 - Write only the plan: this skill never writes to Asana
   - The user reviews the plan, then runs `/asana.apply_tasks <PLAN_FILE>`
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Arguments
 
 - `<QUERY>`: what the user wants to create or change in Asana

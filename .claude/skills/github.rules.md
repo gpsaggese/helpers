@@ -50,6 +50,7 @@ issues, projects, branches, and Pull Requests
 - Treat every change to GitHub (rename, edit, comment, close) as visible to others
   and hard to undo
 - Show the exact before / after, wait for a clear "go", then apply
+  - Show and ask as in `.claude/skills/skill_runtime.rules.md` section "Ask the User"
   - An answer to a design question is not a "go"
   - A "do not change" given earlier stays in force until the "go"
 - Apply the change with one command per item, from a reviewed script, and stop at

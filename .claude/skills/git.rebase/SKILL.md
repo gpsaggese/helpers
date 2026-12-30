@@ -15,6 +15,11 @@ argument-hint: "[--only_plan]"
 - Write the plan to `tmp.git.rebase.md`, then stop without executing the skill
   - Do not start the rebase: find the likely conflicts with `git log` and `git diff`
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Check the Starting State

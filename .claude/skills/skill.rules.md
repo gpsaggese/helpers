@@ -253,6 +253,32 @@
   - [ ] `--no_confirm`: no question was asked, and each skipped action has a reason
   ```
 
+## Ask the User
+
+- A skill that asks the user anything follows
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+- Add this section to the skill, after `# Goal` (after `# Plan Only` and
+  `# No Confirm`, if present)
+  ```markdown
+  # Ask the User
+
+  - For every question of the skill, follow
+    `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+  ```
+- In a step that asks, write only the content of the sections and the options, not
+  another format
+  - **Bad** (the skill defines its own prompt)
+    ```text
+    What do you want to do?
+    1) Apply
+    2) Stop
+    ```
+  - **Good** (the skill gives only the content)
+    ```markdown
+    - `## Draft`: the new titles
+    - `## Questions`: the options `Apply` and `Stop`
+    ```
+
 ## Execute a Plan
 
 - A skill that accepts a plan, or that writes a plan and then executes it, follows

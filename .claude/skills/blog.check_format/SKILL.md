@@ -7,6 +7,11 @@ argument-hint: "(no arguments)"
 # Goal
 - Check that all the actual and the draft blogs have the correct format
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Find Files

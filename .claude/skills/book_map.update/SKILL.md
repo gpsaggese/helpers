@@ -123,7 +123,9 @@ Report only these, since they need content judgment:
 
 ## Wait for Approval
 
-- Print only the plan path and the item count
+- Ask as in `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+  - `## Draft`: one line per item of the plan, with its index
+  - `## Questions`: which items to approve, by index
 - Wait for the user to approve items by index, or to give corrections
 
 ## Apply the Approved Items

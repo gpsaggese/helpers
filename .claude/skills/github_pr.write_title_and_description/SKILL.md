@@ -10,6 +10,11 @@ argument-hint: "[<DIR>|<PR_NAME>|<URL>|<PR_NUM>] [--in_place]"
 - With `--in_place`, also write the command that renames the existing branch and
   sets the description of its PR
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Resolve the Input

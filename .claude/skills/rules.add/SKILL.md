@@ -10,6 +10,11 @@ argument-hint: "<CONTENT> [<TARGET_RULE_FILE>]"
   - (Optional) The target rule file `<TARGET_RULE_FILE>`, in the format
     `.claude/skills/*.rules.md`
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Read Skill Rules

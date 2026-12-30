@@ -16,6 +16,11 @@ argument-hint: "[--only_plan]"
   the skill
   - Stop before "Wait for the User"
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Read the Existing Ideas

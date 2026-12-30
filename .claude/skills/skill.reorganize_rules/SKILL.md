@@ -14,6 +14,11 @@ argument-hint: "<RULE_FILE> [--only_plan]"
   "Create Only a Plan with `--only_plan`"
 - Put the proposed organization in the plan
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Read the Rule File

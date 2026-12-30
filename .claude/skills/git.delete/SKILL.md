@@ -14,6 +14,11 @@ argument-hint: "<SRC> [--only_plan]"
 - With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
   "Create Only a Plan with `--only_plan`"
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # If `<SRC>` Is a Function
 - **Remove the function definition** from its source file
 - **Find all callers** across the codebase and remove or refactor them

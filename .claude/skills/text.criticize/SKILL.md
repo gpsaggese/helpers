@@ -12,6 +12,11 @@ argument-hint: "<FILE>"
 - Propose concrete improvements to content, flow, visual clarity, pacing,
   and audience fit
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Read the Material

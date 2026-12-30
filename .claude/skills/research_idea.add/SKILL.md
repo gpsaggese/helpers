@@ -19,6 +19,11 @@ argument-hint: "<FILE>|<TEXT> [--only_plan]"
   "Create Only a Plan with `--only_plan`"
 - Do not edit `<FILE>`: put the proposed titles and grouping in the plan
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Read the Inputs

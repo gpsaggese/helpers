@@ -12,6 +12,11 @@ argument-hint: "<TAG>|--all [--closed] [<REPO_ARG>...]"
 - Write every violation in a report, and the fixes in a script
 - Never write to GitHub: the user reviews the script, then runs it
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Arguments
 
 - `<TAG>`: check one tag and its project, e.g., `RS`

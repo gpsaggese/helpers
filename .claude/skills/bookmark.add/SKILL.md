@@ -13,6 +13,11 @@ argument-hint: "<LINK>..."
   // TODO(gp): incorporate the link <LINK> to <TOPIC>
   ```
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Collect Material

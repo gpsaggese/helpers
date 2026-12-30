@@ -668,10 +668,7 @@
 # Questions to the User
 
 - Apply this section to a skill that points to it
-- Do not use `AskUserQuestion`
-- In a question with options, print one numbered option per line
-  - Accept the number or the name of an option as the reply
-- End the turn to wait for the reply
+- Follow `.claude/skills/skill_runtime.rules.md` section "Ask the User"
 
 # Plan Before Change
 

@@ -108,6 +108,7 @@ argument-hint: "[--only_plan]"
 
 # Ask User
 
+- Ask as in `.claude/skills/skill_runtime.rules.md` section "Ask the User"
 - Any task whose `Priority:` value does not match a stage. Do not guess
 - The full proposed move list, before any file edit
 

@@ -259,19 +259,20 @@ argument-hint: "[--email_account <ACCOUNT>] [--asana_workspace <WORKSPACE>] [--s
 
 - With `--only_plan`, skip this step: tell the user to review the plan, then to run
   `/asana.apply_tasks <PLAN_FILE>`
-- Print all the tasks of the plan, one numbered line each:
+- Ask as in `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+- `## Draft`: all the tasks of the plan, one numbered line each:
   `<N>. CREATE|UPDATE <TASK_NAME>: <CHANGE>`
 - If the plan has no item to apply and no open decision, stop
-- Number the decisions, as in `### Number the Decisions`
+- Number the decisions, as in `### Number the Decisions`, and print their table in
+  `## Draft`
 - With `--no_confirm`, apply all the tasks without asking, and leave the decisions
   open
-- Otherwise print these replies, and end the turn to wait for the answer
-  - Do not use `AskUserQuestion`
+- Otherwise print these options in `## Questions`
   ```text
-  go                        Apply all the tasks and the recommendations
-  go, D2 <CHOICE>, skip 5   Same, with only these changes
-  each                      Confirm each task
-  stop                      Apply nothing
+  1. go: apply all the tasks and the recommendations (recommended)
+  2. go, D2 <CHOICE>, skip 5: the same, with only these changes
+  3. each: confirm each task
+  4. stop: apply nothing
   ```
 - A reply that gives only changes (e.g., `D3 ignore`) means `go` with them
 - For `go` or `each`:
@@ -296,8 +297,8 @@ argument-hint: "[--email_account <ACCOUNT>] [--asana_workspace <WORKSPACE>] [--s
   | -- | ----------------------------- | ----------- |
   | D1 | Invoice: payment is scheduled | Complete    |
   ```
-- Below the table, state the risk or the assumption behind a recommendation, if
-  any
+- State the risk or the assumption behind a recommendation, if any, under
+  `## Note`
 
 ### Apply the Decisions
 

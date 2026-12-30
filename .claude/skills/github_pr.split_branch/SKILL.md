@@ -16,6 +16,11 @@ argument-hint: "(no arguments)"
   - Create `<PREFIX>.approach.md` with 5 bullet points explaining what the plan
     is
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Output Files
 - The output files are in the current dir and their names start with `<PREFIX>`,
   which is `tmp.github_pr.split_branch.<INPUT_REF>`

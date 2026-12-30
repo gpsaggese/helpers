@@ -26,6 +26,11 @@ argument-hint: "<TOPIC> [<COMPANY>] [<FOUNDERS>] [<ROUND>] [<ASK>] [<NUM_SLIDES>
   executing the skill
   - The `.plan.md` suffix keeps the plan separate from the deck
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Role

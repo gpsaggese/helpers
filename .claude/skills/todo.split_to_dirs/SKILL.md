@@ -51,6 +51,7 @@ argument-hint: "<FILE> <dir> <topic>[,<topic>...]"
 
 # Ask User
 
+- Ask as in `.claude/skills/skill_runtime.rules.md` section "Ask the User"
 - A topic not in `<FILE>`
 - A `<dir>` that does not exist or is outside the repos the user works in
 - A topic that already has tasks in a third `todos.md`

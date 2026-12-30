@@ -15,6 +15,11 @@ argument-hint: "<ASANA_PROJECT>|--all"
 - Write only the plan and `my_info.md`: this skill never writes to Asana
   - The user reviews the plan, then runs `/asana.apply_tasks <PLAN_FILE>`
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Arguments
 
 - `<ASANA_PROJECT>`: URL or name of one project

@@ -24,6 +24,11 @@ argument-hint: "<GOAL>|<TOPIC>|<SKILL>... [--type how_to|reference|explanation] 
   - Run through "Draw the Chain", and put in the plan the skills, the diagrams, and
     the names of the files
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Input
 
 - Pass one of:

@@ -14,6 +14,11 @@ argument-hint: "<FILE> [--only_plan]"
   "Create Only a Plan with `--only_plan`"
 - Run the skill through "Wait for User", and stop before "Perform Reorganization"
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 - Read the conventions in `.claude/skills/slides.rules.md`
 - The output files are in the current dir and start with `<PREFIX>`, which is
