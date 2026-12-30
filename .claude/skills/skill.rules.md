@@ -121,7 +121,7 @@
 - Every skill that writes an output file states its name in the `SKILL.md` and
   checks it in `# Verification`
   ```
-  - [ ] The output file is `<TOPIC>.<ACTION>.<INPUT_REF>.<EXT>` in the current dir
+  - [ ] The output file is `tmp.<TOPIC>.<ACTION>.<INPUT_REF>.<EXT>` in the current dir
   ```
 
 ## Add Provenance to a Skill
@@ -249,7 +249,7 @@
 - Add a bullet to the section only for what differs from
   `.claude/skills/skill_runtime.rules.md` section "Create Only a Plan with
   `--only_plan`", e.g.,
-  - A plan file that is not `<TOPIC>.<ACTION>.<INPUT_REF>.md`
+  - A plan file that is not `tmp.<TOPIC>.<ACTION>.<INPUT_REF>.md`
   - The step before or after which the run stops
 - Add a `# Verification` item that starts with `--only_plan` only for a condition
   that the section of `skill_runtime.rules.md` does not check
@@ -270,6 +270,32 @@
   ```
   - [ ] `--no_confirm`: no question was asked, and each skipped action has a reason
   ```
+
+## Ask the User
+
+- A skill that asks the user anything follows
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+- Add this section to the skill, after `# Goal` (after `# Plan Only` and
+  `# No Confirm`, if present)
+  ```markdown
+  # Ask the User
+
+  - For every question of the skill, follow
+    `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+  ```
+- In a step that asks, write only the content of the sections and the options, not
+  another format
+  - **Bad** (the skill defines its own prompt)
+    ```text
+    What do you want to do?
+    1) Apply
+    2) Stop
+    ```
+  - **Good** (the skill gives only the content)
+    ```markdown
+    - `## Draft`: the new titles
+    - `## Questions`: the options `Apply` and `Stop`
+    ```
 
 ## Execute a Plan
 

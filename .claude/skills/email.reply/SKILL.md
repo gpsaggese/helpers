@@ -9,6 +9,11 @@ argument-hint: "<EMAIL_TITLE>|<ACCOUNT> <N>"
 - Create a draft reply for one or more emails
 - Never send an email
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Input
 
 - The user gives one of:

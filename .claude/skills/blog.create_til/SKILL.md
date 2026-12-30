@@ -32,7 +32,7 @@ argument-hint: "<TOPIC>"
 - Add TL;DR as in `.claude/skills/blog.rules.md` `## TL;DR Section`
 
 ## Save the Result
-- Save the post to `<OUTPUT_FILE>`, which is `blog.create_til.<INPUT_REF>.md` in
+- Save the post to `<OUTPUT_FILE>`, which is `tmp.blog.create_til.<INPUT_REF>.md` in
   the current dir
   - `<INPUT_REF>` comes from `<TOPIC>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
@@ -73,7 +73,7 @@ argument-hint: "<TOPIC>"
 
 # Verification
 
-- [ ] The output file is `blog.create_til.<INPUT_REF>.md` in the current dir
+- [ ] The output file is `tmp.blog.create_til.<INPUT_REF>.md` in the current dir
 - [ ] Confirm front matter and a TL;DR are present per
       `.claude/skills/blog.rules.md`
 - [ ] Confirm the post is between 500 and 1000 words

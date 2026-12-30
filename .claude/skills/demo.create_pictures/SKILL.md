@@ -7,7 +7,7 @@ argument-hint: "<STORYBOARD>"
 # Goal
 - Given the text of a storyboard for a presentation, generate an image prompt
   for each slide and save the result to `<OUTPUT_FILE>`
-  - `<OUTPUT_FILE>` is `demo.create_pictures.<INPUT_REF>.md` in the current dir
+  - `<OUTPUT_FILE>` is `tmp.demo.create_pictures.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<STORYBOARD>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 
@@ -45,7 +45,7 @@ argument-hint: "<STORYBOARD>"
 
 # Verification
 - [ ] The output file is
-      `demo.create_pictures.<INPUT_REF>.md` in the current dir
+      `tmp.demo.create_pictures.<INPUT_REF>.md` in the current dir
 - [ ] Confirm `<OUTPUT_FILE>` has one prompt per storyboard slide
 - [ ] Confirm each prompt follows the CHARACTERS / STYLE ANCHOR / SETTINGS /
       CAMERA format

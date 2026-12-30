@@ -193,9 +193,9 @@
 
 - Apply this section to a skill that generates a figure file from an image or a
   description
-- Render the figure to `output.png` with the command of the skill, and open it
+- Render the figure to `tmp.output.png` with the command of the skill, and open it
   ```bash
-  > open output.png
+  > open tmp.output.png
   ```
 - If the PNG differs from the input in significant ways:
   - Identify the layout discrepancies
@@ -203,11 +203,11 @@
   - Render again and verify
 - Build a side-by-side comparison, and open it
   ```bash
-  > montage <ORIGINAL_IMAGE> output.png -tile 2x1 -geometry 500x+10+10 \
-      -background white comparison.png
-  > open comparison.png
+  > montage <ORIGINAL_IMAGE> tmp.output.png -tile 2x1 -geometry 500x+10+10 \
+      -background white tmp.comparison.png
+  > open tmp.comparison.png
   ```
-- Remove `comparison.png` after the user has seen it. It is a temp file, not a
+- Remove `tmp.comparison.png` after the user has seen it. It is a temp file, not a
   deliverable
 
 ## Best Practices

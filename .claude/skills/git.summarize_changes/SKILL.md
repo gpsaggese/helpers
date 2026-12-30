@@ -63,7 +63,7 @@ argument-hint: "[<PR_NUM>|<URL>|<PR_NAME>|--staged]"
   - `## Write the Body`
   - `## Add Footers`
   - `## Summarize Mixed Changes`
-- Write it to `git.summarize_changes.<INPUT_REF>.txt` in the current dir
+- Write it to `tmp.git.summarize_changes.<INPUT_REF>.txt` in the current dir
   - `<INPUT_REF>` is `PR<PR_NUM>` for a PR, or `<BRANCH_NAME>` for the files of
     the working tree, as in `.claude/skills/skill_runtime.rules.md`
     `### Name the Output File`
@@ -97,7 +97,7 @@ argument-hint: "[<PR_NUM>|<URL>|<PR_NAME>|--staged]"
 
 # Verification
 
-- [ ] The output file is `git.summarize_changes.<INPUT_REF>.txt` in the current dir
+- [ ] The output file is `tmp.git.summarize_changes.<INPUT_REF>.txt` in the current dir
 - [ ] The final output is the absolute path of the file, without the message
 - [ ] The header is `<type>[(<scope>)][!]: <description>`, under 72 chars, with an
       imperative lowercase description and no trailing period

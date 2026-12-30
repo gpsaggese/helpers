@@ -16,6 +16,11 @@ argument-hint: "<FILE> <PROMPT>"
 - Generalize: infer the underlying *rule*. Do not hard-code the strings from this
   one diff
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Inputs
 
 - If `<FILE>` or `<PROMPT>` is missing or ambiguous, stop and ask the user. Do not

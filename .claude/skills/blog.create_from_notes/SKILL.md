@@ -21,7 +21,7 @@ argument-hint: "<FILE>|<TEXT>"
 
 ## Save the Result
 - With `<FILE>`, write the blog back to `<FILE>`
-- With `<TEXT>`, save the blog to `blog.create_from_notes.<INPUT_REF>.md` in the
+- With `<TEXT>`, save the blog to `tmp.blog.create_from_notes.<INPUT_REF>.md` in the
   current dir
   - `<INPUT_REF>` comes from `<TEXT>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
@@ -41,7 +41,7 @@ argument-hint: "<FILE>|<TEXT>"
   ```
 
 # Verification
-- [ ] With `<TEXT>`, the output file is `blog.create_from_notes.<INPUT_REF>.md`
+- [ ] With `<TEXT>`, the output file is `tmp.blog.create_from_notes.<INPUT_REF>.md`
       in the current dir
 - [ ] Confirm the blog follows `.claude/skills/blog.rules.md`
 - [ ] Confirm `website/format_blog.sh` ran without errors

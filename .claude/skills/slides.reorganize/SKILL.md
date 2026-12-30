@@ -14,10 +14,15 @@ argument-hint: "<FILE> [--only_plan]"
   "Create Only a Plan with `--only_plan`"
 - Run the skill through "Wait for User", and stop before "Perform Reorganization"
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 - Read the conventions in `.claude/skills/slides.rules.md`
 - The output files are in the current dir and start with `<PREFIX>`, which is
-  `slides.reorganize.<INPUT_REF>`
+  `tmp.slides.reorganize.<INPUT_REF>`
   - `<INPUT_REF>` comes from `<FILE>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 
@@ -73,8 +78,8 @@ argument-hint: "<FILE> [--only_plan]"
   content
 
 # Verification
-- [ ] The output files are `slides.reorganize.<INPUT_REF>.md`,
-      `slides.reorganize.<INPUT_REF>.before.txt`, and
-      `slides.reorganize.<INPUT_REF>.after.txt` in the current dir
+- [ ] The output files are `tmp.slides.reorganize.<INPUT_REF>.md`,
+      `tmp.slides.reorganize.<INPUT_REF>.before.txt`, and
+      `tmp.slides.reorganize.<INPUT_REF>.after.txt` in the current dir
 - [ ] The updated slides render correctly, as in
       `.claude/skills/slides.rules.md` `## Verify Rendering`

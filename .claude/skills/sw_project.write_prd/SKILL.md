@@ -17,6 +17,11 @@ argument-hint: "<IDEA> [<SPECS_DIR>]"
   - If missing, use `specs/<ISSUE_NAME>/` in the root of the repo, per
     `.claude/skills/sw_project.rules.md` section "Keep All the Docs in One Dir"
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Read the Idea

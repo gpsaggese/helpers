@@ -13,6 +13,11 @@ argument-hint: "<TEST_FILE> [--only_plan]"
   "Create Only a Plan with `--only_plan`"
 - Stop before "Get User Confirmation"
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Find Tested Functions

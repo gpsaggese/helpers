@@ -25,7 +25,7 @@ argument-hint: "<TODO_FILE>"
 - Devise a plan to fix the problem and a plan to verify the fix
 
 ## Write the Fix Plan
-- Create a plan `task.create_specs_from_todos.<INPUT_REF>.md`
+- Create a plan `tmp.task.create_specs_from_todos.<INPUT_REF>.md`
   in the current dir using the template `.claude/templates/task.template.md`
   - `<INPUT_REF>` comes from `<TODO_FILE>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
@@ -58,7 +58,7 @@ argument-hint: "<TODO_FILE>"
 
 # Verification
 - [ ] The output file is
-      `task.create_specs_from_todos.<INPUT_REF>.md` in the current dir
+      `tmp.task.create_specs_from_todos.<INPUT_REF>.md` in the current dir
 - [ ] The plan file contains one issue block per input TODO
 - [ ] Every issue block has type, reason, proposed fix, confidence, complexity, and
   verification plan filled in

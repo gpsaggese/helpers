@@ -12,6 +12,11 @@ argument-hint: "<FILE> [<NUM_SLIDES>]"
 - Fix the slides in `<FILE>`, `<NUM_SLIDES>` at a time, so the user can review
   each chunk
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 - Read `.claude/skills/slides.rules.md`
 

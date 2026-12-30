@@ -12,7 +12,12 @@ argument-hint: "[--only_plan]"
 
 - With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
   "Create Only a Plan with `--only_plan`"
-- Write the plan to `git.update_references.md`, then stop without executing the skill
+- Write the plan to `tmp.git.update_references.md`, then stop without executing the skill
+
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
 
 # Workflow
 
@@ -62,7 +67,7 @@ argument-hint: "[--only_plan]"
   - Repos
   - Files
 
-- Create a vim quickfix cfile `git.update_references.cfile` in the current dir
+- Create a vim quickfix cfile `tmp.git.update_references.cfile` in the current dir
   for the locations, using the conventions in `.claude/skills/cfile.rules.md`
 
 - Pause and ask the user to continue
@@ -71,7 +76,7 @@ argument-hint: "[--only_plan]"
 - Update the references in all the repos
 
 # Verification
-- [ ] The output file is `git.update_references.cfile` in the current dir
+- [ ] The output file is `tmp.git.update_references.cfile` in the current dir
 - [ ] Confirm every reference to each moved, renamed, or deleted file was
       updated in every repo
 - [ ] Re-run the search and confirm no stale reference remains

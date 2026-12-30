@@ -22,7 +22,7 @@ argument-hint: "<FILE>"
 
 ## Output File
 - Write the converted markdown to `<OUTPUT_FILE>`, which is
-  `slides.convert_to_typst.<INPUT_REF>.md` in the current dir
+  `tmp.slides.convert_to_typst.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<FILE>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 - Print the path of `<OUTPUT_FILE>`
@@ -90,7 +90,7 @@ argument-hint: "<FILE>"
   ```
 
 # Verification
-- [ ] The output file is `slides.convert_to_typst.<INPUT_REF>.md` in the current
+- [ ] The output file is `tmp.slides.convert_to_typst.<INPUT_REF>.md` in the current
       dir
 - [ ] The converted slides in `<OUTPUT_FILE>` render correctly, as in
       `.claude/skills/slides.rules.md` `## Verify Rendering`

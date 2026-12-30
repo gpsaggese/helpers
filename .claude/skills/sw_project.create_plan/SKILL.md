@@ -17,6 +17,11 @@ argument-hint: "<DESIGN> [<SPECS_DIR>]"
 - `<SPECS_DIR>`: the specs dir of the project, optional
   - If missing, use the dir of `<DESIGN>`
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Read the Inputs

@@ -9,6 +9,11 @@ argument-hint: "<SRC_DIR> <DST_DIR> [--only_plan]"
 - Write a LaTeX paper in `<DST_DIR>`, using the content of `<SRC_DIR>`
 - Follow the rules in `.claude/skills/paper.rules.md`
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Inputs
 
 - `<SRC_DIR>`: dir with the content of the paper (e.g., design docs, notes, code,

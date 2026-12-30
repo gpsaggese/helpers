@@ -27,7 +27,7 @@ argument-hint: "<IMAGE>|<CONCEPT>"
      clarity (e.g. color coding, callout labels, a legend, or a simpler layout)
 
 # Save the Result
-- Save the description to `figure.create_description.<INPUT_REF>.md` in the
+- Save the description to `tmp.figure.create_description.<INPUT_REF>.md` in the
   current dir
   - `<INPUT_REF>` comes from `<IMAGE>|<CONCEPT>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
@@ -43,7 +43,7 @@ argument-hint: "<IMAGE>|<CONCEPT>"
 - Do not invent details that are not present in the input
 
 # Verification
-- [ ] The output file is `figure.create_description.<INPUT_REF>.md` in the
+- [ ] The output file is `tmp.figure.create_description.<INPUT_REF>.md` in the
       current dir
 - [ ] Confirm the description covers Overview, Structure, and Key insight
 - [ ] Confirm the description is under 200 words, or the diagram justifies more

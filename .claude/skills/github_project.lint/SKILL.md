@@ -12,6 +12,11 @@ argument-hint: "<TAG>|--all [--closed] [<REPO_ARG>...]"
 - Write every violation in a report, and the fixes in a script
 - Never write to GitHub: the user reviews the script, then runs it
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Arguments
 
 - `<TAG>`: check one tag and its project, e.g., `RS`
@@ -28,14 +33,13 @@ argument-hint: "<TAG>|--all [--closed] [<REPO_ARG>...]"
 - Each check names the section of the rules that it enforces
 - If this file and the rules disagree, follow the rules
 
-# Classes of Violations
+# Types of Violations
 
-- **Fix**: one correct change, with no choice for the user
-  - It goes to the script
-- **Decide**: a choice between options
-  - It goes to the script only after the user chooses an option
-- **Manual**: no `gh` command fixes it
-  - List it in the report with the next step
+- The types are defined in `.claude/skills/github.rules.md`
+  `## Report Before Changing`
+  - **Fix**: it goes to the script
+  - **Decision**: it goes to the script only after the user chooses an option
+  - **Manual**: it goes only to the report
 
 # Workflow
 
@@ -50,7 +54,7 @@ argument-hint: "<TAG>|--all [--closed] [<REPO_ARG>...]"
     ```
 - If the table is missing, stop and tell the user
 - For a row with the tag `(none yet)`, skip the checks of its project, and report
-  it once as `Manual`
+  it once with the type `Manual`
 - If `<TAG>` is not in the table, stop and tell the user
 
 ## Read From GitHub
@@ -78,56 +82,53 @@ argument-hint: "<TAG>|--all [--closed] [<REPO_ARG>...]"
 - **Not in the project** (`## Match the Project and the Tag`): an open issue, or
   a closed one with `--closed`, with a tag of the table, that is not in the
   project of the tag
-  - Class `Fix`: add it
+  - Type `Fix`: add it
 - **Different tag** (`## Match the Project and the Tag`): an issue in a project of
   the table, with the tag of another project, or with a tag that the table does
-  not have. Class `Decide`
+  not have. Type `Decision`
   - Option 1: replace the prefix with the tag of the project
   - Option 2: move the issue to the project of its tag, if the table has it
 - **Unknown tag** (`## Match the Project and the Tag`): an issue in no project,
-  whose prefix is not in the table. Class `Manual`
+  whose prefix is not in the table. Type `Manual`
   - A prefix can be plain text, e.g., `ModuleNotFoundError:`: do not guess
 - **No tag** (`## Prefix Issue Titles With a Project Tag`): a title with no prefix.
-  Class `Decide`
+  Type `Decision`
   - If the issue is in one project of the table, the option is to add its tag
   - Otherwise ask the user for the project
   - With `<TAG>`, check only the issues of its project
 - **Child outside the project** (`## Link Child Issues to Their Parent`): an issue
-  with `Parent: #<NUM>` that is not in the project of its parent. Class `Fix`
-- **Draft issue** (`## Handle Each Project Item Type Differently`): class `Manual`
+  with `Parent: #<NUM>` that is not in the project of its parent. Type `Fix`
+- **Draft issue** (`## Handle Each Project Item Type Differently`): type `Manual`
 
 ## Check Titles and Fields
 
 - **Roadmap ID format** (`## Prefix Issue Titles With a Project Tag`): a prefix
-  `<TAG>_` instead of `<TAG>: `. Class `Fix`
-- **Redundant words** (`## Drop Redundant Words From Titles`): class `Decide`,
+  `<TAG>_` instead of `<TAG>: `. Type `Fix`
+- **Redundant words** (`## Drop Redundant Words From Titles`): type `Decision`,
   with the shorter title as the option
-- **No assignee** (`## Assign Every Issue`): an open issue with no assignee. Class
-  `Decide`: do not guess the owner
+- **No assignee** (`## Assign Every Issue`): an open issue with no assignee. Type
+  `Decision`: do not guess the owner
 
 ## Check the Pipeline
 
 - **Different pipeline** (`## Follow the Project Template`): the options of
   `Status` differ from the ones of the template project in name, color, or
-  description. Class `Manual`
+  description. Type `Manual`
   - The next step is `## Change the Options Without Losing the Status`
 - **Wrong status** (`## Set the Status From the State of the Issue`): the `Status`
-  differs from the one of the table of that section. Class `Fix`
+  differs from the one of the table of that section. Type `Fix`
   - The row `Closed` applies only with `--closed`
   - Check also the issues that the script adds to a project
-  - If the project does not have the option, class `Manual`
+  - If the project does not have the option, type `Manual`
 
 ## Write the Output
 
 - Create these files in the current dir
-  - `github_project.lint.<INPUT_REF>.md`: the report
-  - `github_project.lint.<INPUT_REF>.sh`: the fixes
+  - `tmp.github_project.lint.<INPUT_REF>.md`: the report
+  - `tmp.github_project.lint.<INPUT_REF>.sh`: the fixes
   - `<INPUT_REF>` is `<TAG>`, or `all` with `--all`
-- Write the report as in `.claude/skills/github.rules.md`
-  `## Report Before Changing`
-  - One table with the columns `#`, `Class`, `Rule`, `Item`, `Fix`
-  - Number the violations from 1
-  - Below the table, the options of each `Decide` item
+- Write the report and the reply with the table of
+  `.claude/skills/github.rules.md` `## Report Before Changing`
 - Write one command per `Fix` item in the script
   - Order: titles, then additions to projects, then statuses
   ```bash
@@ -142,7 +143,7 @@ argument-hint: "<TAG>|--all [--closed] [<REPO_ARG>...]"
   - Escape a single quote in a value as `'\''`
 - Add the `Generated by` bullet to the report per
   `.claude/skills/skill_runtime.rules.md` `## Generated File Provenance`
-- Print the paths of both files and the counts by class
+- Print the table, the paths of both files, and the counts by type
 
 ## Choose the Options
 
@@ -153,7 +154,7 @@ argument-hint: "<TAG>|--all [--closed] [<REPO_ARG>...]"
 
 - Tell the user to review the script, then to run it
   ```
-  ! bash github_project.lint.<INPUT_REF>.sh
+  ! bash tmp.github_project.lint.<INPUT_REF>.sh
   ```
 - The script needs the `project` scope, since `read:project` cannot write
   ```
@@ -175,19 +176,24 @@ argument-hint: "<TAG>|--all [--closed] [<REPO_ARG>...]"
   ```text
   `XY` looks like project 7: adding the issues there
   ```
-- **Good** (numbered violations from the table of tags)
-  ```text
-  #1 Fix    #1061 RS: add to Optimal_strategy_for_racket_sports
-  #2 Decide #<NUM> `Racket sports:` -> `RS:`
-  #3 Manual #<NUM> `ModuleNotFoundError:` is not in the table
-  Fix 1, Decide 1, Manual 1
+- **Good** (projects and tags come from the table of tags)
+  ```markdown
+  | Type     | ID | Issue  | Link  | Problem                 | Proposed solution       |
+  | :------- | -: | :----- | :---- | :---------------------- | :---------------------- |
+  | Fix      |  1 | #1061  | <URL> | Not in the `RS` project | Add it to the project   |
+  | Decision |  2 | #<NUM> | <URL> | Tag `Racket sports:`    | `2:1` rename to `RS:`   |
+  | Manual   |  3 | #<NUM> | <URL> | Unknown tag             | Add the tag to the list |
+
+  Fix 1, Decision 1, Manual 1
   ```
 
 # Verification
 
-- [ ] The output files are `github_project.lint.<INPUT_REF>.md` and
-      `github_project.lint.<INPUT_REF>.sh` in the current dir
-- [ ] Every violation has a number, a class, a rule, and a URL returned by `gh`
+- [ ] The output files are `tmp.github_project.lint.<INPUT_REF>.md` and
+      `tmp.github_project.lint.<INPUT_REF>.sh` in the current dir
+- [ ] The report and the reply have the columns of
+      `.claude/skills/github.rules.md` `## Report Before Changing`, with one row
+      per violation and URLs returned by `gh`
 - [ ] The number of items read is equal to `items.totalCount` of each project,
       before dropping the closed ones
 - [ ] Without `--closed`, no violation is about a closed issue or PR

@@ -11,6 +11,11 @@ argument-hint: "<CHAPTER>..."
 - Propose concrete, ranked improvements to topics, ordering, scope, and audience
   fit
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Read the Material
@@ -64,7 +69,7 @@ argument-hint: "<CHAPTER>..."
   - **LOW**: minor polish
 
 ## Write Result
-- Write results to `book.criticize_toc.<INPUT_REF>.md` in the current dir
+- Write results to `tmp.book.criticize_toc.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<CHAPTER>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 - Use the format in `## Write the Results` in
@@ -77,7 +82,7 @@ argument-hint: "<CHAPTER>..."
   Roadmap, Goals, Topics, Slides, Lesson Materials)
 
 # Verification
-- [ ] The output file is `book.criticize_toc.<INPUT_REF>.md` in the current dir
+- [ ] The output file is `tmp.book.criticize_toc.<INPUT_REF>.md` in the current dir
 - [ ] Confirm each reported issue cites the exact `### Topics` bullet or
       chapter it refers to
 - [ ] Confirm no edit to `book_map.md` was made before the user approved it

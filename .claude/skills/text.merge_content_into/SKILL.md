@@ -12,6 +12,11 @@ argument-hint: "<CONTENT> [<TARGET>]"
      blog) or a part of a file (e.g., a chapter, section, slide number)
 - Propose where and how to include `<CONTENT>` in `<TARGET>`
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 - Read the proposed content `<CONTENT>`

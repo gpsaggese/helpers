@@ -23,6 +23,11 @@ argument-hint: "<PRD> [<SPECS_DIR>] [--only_plan]"
   "Create Only a Plan with `--only_plan`"
 - Put the proposed component split in the plan
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Read the Inputs

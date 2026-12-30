@@ -15,6 +15,11 @@ argument-hint: "<FAILURE_INFO> [--only_plan]"
 - Run the skill through "Prepare A Plan to Fix Failures", and stop before
   "Implement and Verify the Fix"
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Workflow
 
 ## Run Tests
@@ -67,7 +72,7 @@ argument-hint: "<FAILURE_INFO> [--only_plan]"
 ## Prepare A Plan to Fix Failures
 - Prepare a plan following `# Format for Unit Test Fixing Plan` in
   `.claude/skills/pytest.rules.md`
-- Save it in `pytest.fix_local_tests.<INPUT_REF>.md` in the current dir
+- Save it in `tmp.pytest.fix_local_tests.<INPUT_REF>.md` in the current dir
   - `<INPUT_REF>` comes from `<FAILURE_INFO>`, as in
     `.claude/skills/skill_runtime.rules.md` `### Name the Output File`
 - Do not print the plan on screen: print only its path
@@ -82,8 +87,8 @@ argument-hint: "<FAILURE_INFO> [--only_plan]"
 # Verification
 
 - [ ] The output file is
-      `pytest.fix_local_tests.<INPUT_REF>.md` in the current dir
-- [ ] `pytest.fix_local_tests.<INPUT_REF>.md` lists a fix for every failing test
+      `tmp.pytest.fix_local_tests.<INPUT_REF>.md` in the current dir
+- [ ] `tmp.pytest.fix_local_tests.<INPUT_REF>.md` lists a fix for every failing test
 - [ ] Every fix follows `# Verification of the Fix` in
       `.claude/skills/pytest.rules.md`
 - [ ] The failing tests pass locally after the fix

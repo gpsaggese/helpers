@@ -20,6 +20,11 @@ argument-hint: "<FILE> [--only_plan]"
   - `<FILE>`: file with the ordered task list (e.g., `05-tasks.v0.1.md`)
   - `--only_plan`: write the execution plan to a file, without executing it
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # When to Use This Skill
 
 - Use only when tasks favor stacked execution: complete specs, a real dependency

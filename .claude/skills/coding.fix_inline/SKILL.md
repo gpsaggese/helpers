@@ -39,6 +39,11 @@ argument-hint: "<FILE>..."
 
 - Read and apply to `<FILES>` the rules from `.claude/skills/coding.rules.md`
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Verification
 - [ ] Confirm the user approved removal before any thin function is deleted
 - [ ] Confirm every call site of a removed function is inlined correctly

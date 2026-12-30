@@ -7,7 +7,7 @@ argument-hint: "<FILE>..."
 # Goal
 
 - Read the Python files passed by the user and write
-  `readme_file.explain_code.<INPUT_REF>.md`, documenting their classes,
+  `tmp.readme_file.explain_code.<INPUT_REF>.md`, documenting their classes,
   functions, interfaces, and relationships
 
 # Workflow
@@ -19,7 +19,7 @@ argument-hint: "<FILE>..."
 ## Generate the Document
 
 - Write the file in the current directory as
-  `readme_file.explain_code.<INPUT_REF>.md`
+  `tmp.readme_file.explain_code.<INPUT_REF>.md`
   - `<INPUT_REF>` is the name of the source file without extension (e.g.,
     `batch_call_auction` for `batch_call_auction.py`)
   - For several files, use the first one plus `_and_<N>_more`
@@ -207,7 +207,7 @@ argument-hint: "<FILE>..."
 # Verification
 
 - [ ] The output file is
-      `readme_file.explain_code.<INPUT_REF>.md` in the current dir
+      `tmp.readme_file.explain_code.<INPUT_REF>.md` in the current dir
 - Every class and function name mentioned exists in a file that was read
 - Every file that was read appears as a level-2 header in each section where
   it has content, using the same path used to read it

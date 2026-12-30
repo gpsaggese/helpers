@@ -87,6 +87,7 @@ argument-hint: "(no arguments)"
 
 ## Ask User
 
+- Ask as in `.claude/skills/skill_runtime.rules.md` section "Ask the User"
 - Any H2 whose `(<Stage>)` suffix is not a known stage
 - Any H3 task header with a marker other than `[ ]`, `[x]`, or `[.]`
 - Any case where a task's bare topic name does not clearly match an existing H2, and

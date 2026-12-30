@@ -19,6 +19,11 @@ argument-hint: "<FILE> [draft|schedule] [<EMAILS>...]"
   - `# SENT`: the send is scheduled, or the email is delivered
 - Never send an email now
 
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
+
 # Input
 
 - The user gives:

@@ -24,23 +24,23 @@ argument-hint: "<FILE>"
   rule sets on one figure
 
 ## Render the Original (Before)
-- Render the figure as given, with no edits, to `before.png`
+- Render the figure as given, with no edits, to `tmp.before.png`
   - TikZ:
     ```bash
     > dev_scripts_helpers/dockerize/dockerized_tikz_to_bitmap.py \
-        -i <FILE>.tex -o before.png
+        -i <FILE>.tex -o tmp.before.png
     ```
   - SVG:
     ```bash
-    > inkscape <FILE>.svg --export-type=png --export-filename=before.png
+    > inkscape <FILE>.svg --export-type=png --export-filename=tmp.before.png
     ```
   - Graphviz:
     ```bash
-    > dot -Tpng <FILE>.dot -o before.png
+    > dot -Tpng <FILE>.dot -o tmp.before.png
     ```
   - Mermaid:
     ```bash
-    > mmdc -i <FILE>.mmd -o before.png
+    > mmdc -i <FILE>.mmd -o tmp.before.png
     ```
 - Keep this file untouched. It is the baseline for the final comparison
 
@@ -61,21 +61,21 @@ argument-hint: "<FILE>"
 - Do not change the figure's meaning or content. Change only its visual execution
 
 ## Render the Result and Iterate
-- Re-render to `after.png` with the same command, swapping the output name
-  (`-o after.png` / `--export-filename=after.png`)
-- Inspect `after.png`. If it still breaks a rule (cramped spacing, overlapping
+- Re-render to `tmp.after.png` with the same command, swapping the output name
+  (`-o tmp.after.png` / `--export-filename=tmp.after.png`)
+- Inspect `tmp.after.png`. If it still breaks a rule (cramped spacing, overlapping
   labels, inconsistent strokes, non-semantic colors), fix the source and
   re-render. Repeat until the figure is professional per the rules
 
 ## Compare Side by Side
 - Build one image with the before and after panels side by side, and open it:
   ```bash
-  > montage before.png after.png -tile 2x1 -geometry +10+10 -label '%f' comparison.png
-  > open comparison.png
+  > montage tmp.before.png tmp.after.png -tile 2x1 -geometry +10+10 -label '%f' tmp.comparison.png
+  > open tmp.comparison.png
   ```
 
 # Verification
-- [ ] `comparison.png` opened and shows `before.png` and `after.png` clearly
+- [ ] `tmp.comparison.png` opened and shows `tmp.before.png` and `tmp.after.png` clearly
       labeled side by side
-- [ ] `after.png` has no unresolved violation from the rules file applied above
+- [ ] `tmp.after.png` has no unresolved violation from the rules file applied above
 - [ ] The figure's content and meaning are unchanged. Only styling improved

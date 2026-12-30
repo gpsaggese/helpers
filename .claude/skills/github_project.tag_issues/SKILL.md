@@ -16,9 +16,14 @@ argument-hint: "<TAG> <PROJECT_URL> [--only_plan]"
 
 - With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
   "Create Only a Plan with `--only_plan`"
-- Write the plan to `github_project.tag_issues.<TAG>.md`, then stop without executing
+- Write the plan to `tmp.github_project.tag_issues.<TAG>.md`, then stop without executing
   the skill
   - Run the skill through "Write the Plan Files", and stop before "Get Approval"
+
+# Ask the User
+
+- For every question of the skill, follow
+  `.claude/skills/skill_runtime.rules.md` section "Ask the User"
 
 # Inputs
 - `<TAG>`: the prefix word, without colon (e.g., `Noesis`)
@@ -91,11 +96,11 @@ argument-hint: "<TAG> <PROJECT_URL> [--only_plan]"
 
 ## Write the Plan Files
 - Write a table with columns `#`, `Before`, `After` into
-  `github_project.tag_issues.<TAG>.md` in the current dir
+  `tmp.github_project.tag_issues.<TAG>.md` in the current dir
   - Include only the issues that change
   - Below the table, list the unchanged items by number with the reason (already
     prefixed, PR, draft issue)
-- Write the commands into `github_project.tag_issues.<TAG>.sh`
+- Write the commands into `tmp.github_project.tag_issues.<TAG>.sh`
   - One line per changed issue, using the `content.repository` of that item:
     ```bash
     gh issue edit <ISSUE_NUM> --repo <OWNER>/<REPO> --title '<NEW_TITLE>'
@@ -118,7 +123,7 @@ argument-hint: "<TAG> <PROJECT_URL> [--only_plan]"
 ## Apply the Renames
 - Run the script after the "go":
   ```bash
-  > bash github_project.tag_issues.<TAG>.sh
+  > bash tmp.github_project.tag_issues.<TAG>.sh
   ```
 - Each command prints the issue URL on success
 - If a command fails, stop, report the failing issue number and the error line,
@@ -132,8 +137,8 @@ argument-hint: "<TAG> <PROJECT_URL> [--only_plan]"
   at the end
 
 # Verification
-- [ ] The output files are `github_project.tag_issues.<TAG>.md` and
-      `github_project.tag_issues.<TAG>.sh` in the current dir
+- [ ] The output files are `tmp.github_project.tag_issues.<TAG>.md` and
+      `tmp.github_project.tag_issues.<TAG>.sh` in the current dir
 - [ ] Re-read the project items with the same `gh project item-list` command
 - [ ] Confirm the item count equals the count before the renames
 - [ ] Confirm every item with `content.type` equal to `Issue` has a title that starts
