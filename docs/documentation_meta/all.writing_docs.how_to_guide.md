@@ -6,7 +6,7 @@
   * [Always use Linter](#always-use-linter)
   * [Add a table of contents](#add-a-table-of-contents)
 - [Add one level 1 heading](#add-one-level-1-heading)
-- [Use 80 columns formatting for md files](#use-80-columns-formatting-for-md-files)
+- [Use 85 columns formatting for markdown files](#use-85-columns-formatting-for-markdown-files)
   * [Use good vs bad](#use-good-vs-bad)
   * [Use an empty line after heading](#use-an-empty-line-after-heading)
   * [Bullet lists](#bullet-lists)
@@ -125,7 +125,7 @@
   - Paul on 2024-03-10
   ```
 
-### Use 80 columns formatting for markdown files
+### Use 85 columns formatting for markdown files
 
 - The `linter` takes care of reflowing the text
 - `vim` has a `:gq` command to reflow the comments

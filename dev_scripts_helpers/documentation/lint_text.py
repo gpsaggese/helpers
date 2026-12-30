@@ -8,11 +8,8 @@
 # ///
 
 """
-See instructions at
-`docs/tools/documentation_toolchain/all.notes_toolchain.how_to_guide.md`
-
-For a description of the architecture of this file, see the file
-`lint_text.README.md` in the same directory.
+See instructions and a description of the architecture of this file at
+`dev_scripts_helpers/documentation/lint_text.README.md`
 """
 
 import argparse
