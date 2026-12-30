@@ -34,7 +34,7 @@
 | `02-design.architecture.md` | The dev system today and after the cleanup, with C4 diagrams        | Design     |
 | `03-decisions.md`           | Decisions, accepted and proposed, with the alternatives             | Specs      |
 | `04-plan.md`                | Roadmap by theme (`B`, `R`, `U`, `A`, `D`, `C`, `L`, `T`, `W`)      | Plans      |
-| `05-tasks.md`               | Task plans of `v0.1` (`PR_B1`-`PR_B5`, `PR_A2`) and `v0.2` (`PR_R*`) | Plans      |
+| `05-tasks.md`               | Task plans of `v0.1`-`v0.6`                                         | Plans      |
 | `06-spec.PR_B1.md`          | Spec of `PR_B1`: optional AWS and Slack steps in CI                 | Specs      |
 | `06-spec.PR_A2.md`          | Spec of `PR_A2`: registry from `repo_config.yaml`, no env var       | Specs      |
 | `06-spec.PR_B4.md`          | Spec of `PR_B4`: dev image flow on `ghcr.io/gpsaggese`              | Specs      |
@@ -47,6 +47,10 @@
 | `06-spec.PR_A1.md`          | Spec of `PR_A1`: optional `s3_bucket_info`, asserts with the key    | Specs      |
 | `06-spec.PR_A5.md`          | Spec of `PR_A5`: standard `AWS_*` env vars and `HELPERS_S3_BUCKET`  | Specs      |
 | `06-spec.PR_A3.md`          | Spec of `PR_A3`: default AWS profile, per-env values in repo_config | Specs      |
+| `06-spec.PR_D7.md`          | Spec of `PR_D7`: container user created in the entrypoint           | Specs      |
+| `06-spec.PR_L2.md`          | Spec of `PR_L2`: remove `linters`, keep `linters2`                  | Specs      |
+| `06-spec.PR_T3.md`          | Spec of `PR_T3`: robust git hooks                                   | Specs      |
+| `06-spec.PR_T5.md`          | Spec of `PR_T5`: tests of the design invariants                     | Specs      |
 | `07-progress.md`            | Status, findings with evidence, next steps, and history             | Plans      |
 | `08-how_we_work.md`         | Issues, branches, PRs, agents, and records for the cleanup          | Onboarding |
 | `09-onboarding.md`          | Access, setup, tests, checks, and a first PR                        | Onboarding |

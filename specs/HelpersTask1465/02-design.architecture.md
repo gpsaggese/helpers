@@ -17,6 +17,8 @@
   - Add a component doc `02.<N>-design.<component>.md` only when a PR needs a design,
     e.g., the container user, see
     [`D16`](/specs/HelpersTask1465/03-decisions.md#d16-create-the-container-user-in-the-entrypoint)
+- **State on 2026-12-26**: `v0.1`-`v0.6` are in `master`, so "Today" below is
+  the code before the cleanup, and only the docs site (`v0.7`) is left to build
 - **Where it fits**: [`01-prd.md`](/specs/HelpersTask1465/01-prd.md) -> this doc ->
   [`04-plan.md`](/specs/HelpersTask1465/04-plan.md)
 - **Decisions**: [`03-decisions.md`](/specs/HelpersTask1465/03-decisions.md)
@@ -25,7 +27,7 @@
 
 - `helpers` is cloud agnostic: its own dev system needs no cloud account
 - `helpers` still supports cloud-specific services
-  - E.g., push the images to GHCR, AWS ECR, or Docker Hub
+  - E.g., push the images to GHCR or AWS ECR
 - The including repo picks the service, in its `repo_config.yaml` and its CI
   variables
 - The code of the cloud services stays in `helpers`: several including repos use the
@@ -100,7 +102,7 @@ flowchart LR
   | AWS IAM (CI step)                    | Credentials for the tests               | Optional: runs only when configured    |
   | AWS S3 buckets in `repo_config.yaml` | Test inputs, HTML, and coverage uploads | Optional: no bucket in `helpers`       |
   | AWS ECS                              | Task definitions in `tasks.py`          | Optional: needs the repo config        |
-  | Docker Hub `causify`                 | A release target of the image           | `causify` removed, Docker Hub optional |
+  | Docker Hub `causify`                 | A release target of the image           | Removed                                |
   | Causify env vars (`CSFY_*`)          | Host detection, config, CI flags        | Generic names                          |
 
 ### Containers (Target)

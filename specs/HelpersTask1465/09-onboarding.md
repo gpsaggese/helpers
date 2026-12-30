@@ -18,12 +18,8 @@
 - `gh` logged in with the `repo`, `workflow`, and `read:packages` scopes
   - Add `read:project` to read the
     [Cleanup project](https://github.com/users/gpsaggese/projects/17)
-- The dev image
-  - Until the first run before `PR_B1`: read access to `ghcr.io/causify-ai/helpers`,
-    a private package of another org
-  - After the first run: `ghcr.io/gpsaggese/helpers`, a public package
-- No AWS account: no test needs one, see finding 4 of
-  [`07-progress.md`](/specs/HelpersTask1465/07-progress.md)
+- The dev image `ghcr.io/gpsaggese/helpers:dev`
+- No AWS account: no test of `helpers` needs one
 
 ## 3. Setup
 
@@ -33,15 +29,8 @@
   > ./dev_scripts_helpers/thin_client/build.py
   > source dev_scripts_helpers/thin_client/setenv.sh
   ```
-- Until `PR_R1` merges, set the registry env var, or every `invoke` command fails
-  - `invoke docker_pull` pulls `$CSFY_ECR_BASE_PATH/helpers:dev`
-  - Use `ghcr.io/causify-ai` until the first run pushes to `ghcr.io/gpsaggese`
+- Pull the dev image; the task logs in only when the pull fails
   ```bash
-  > export CSFY_ECR_BASE_PATH=ghcr.io/gpsaggese
-  ```
-- Pull the dev image; only the private `causify-ai` package needs the login
-  ```bash
-  > gh auth token | docker login ghcr.io -u <github_user> --password-stdin
   > invoke docker_pull
   ```
 
@@ -89,22 +78,20 @@
 
 ## 7. Pick a First Task
 
-- Take the first unchecked PR of `v0.1` in
-  [`04-plan.md`](/specs/HelpersTask1465/04-plan.md), e.g., `PR_B1`
+- Take `PR_W1` of `v0.7` in [`04-plan.md`](/specs/HelpersTask1465/04-plan.md), or
+  a follow-up issue of "Next" in
+  [`07-progress.md`](/specs/HelpersTask1465/07-progress.md)
 - Follow [`08-how_we_work.md`](/specs/HelpersTask1465/08-how_we_work.md) for the
   issue, the branch, and the PR
 
 ## 8. Common Problems
 
-- **`KeyError: 'CSFY_ECR_BASE_PATH'` on any `invoke` command**: set the env var, see
-  "Setup"; `PR_R1` removes the need
-- **`docker pull` of the dev image fails with `denied`**: the image is still the
-  private `causify-ai` package, so log in to GHCR with a token that can read it
-- **Docker-in-Docker does not start on Mac**: the container needs `--privileged`,
-  see finding 9 of [`07-progress.md`](/specs/HelpersTask1465/07-progress.md)
-- **The CI test workflows fail at "Configure AWS credentials"**: expected until
-  `PR_B1` merges
+- **The thin environment fails after the move to `uv`**: rebuild it once with
+  `./dev_scripts_helpers/thin_client/build.py`
+- **`pre-commit.py` says that `ruff` is missing**: run
+  `source dev_scripts_helpers/thin_client/setenv.sh`
+- **No Docker-in-Docker on Mac**: by choice, the container uses sibling
+  containers, see
+  [`D53`](/specs/HelpersTask1465/03-decisions.md#d53-defer-the-docker-in-docker-opt-in-on-mac)
+  and #1509
 - **The CI test workflows do not run on the PR**: they skip draft PRs
-- **`pre-commit.py` fails at `check_gitleaks` with `container: command not found`
-  on Mac**: set `CSFY_DOCKER_ENGINE=docker`, see finding 12 of
-  [`07-progress.md`](/specs/HelpersTask1465/07-progress.md)

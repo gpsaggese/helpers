@@ -67,6 +67,7 @@
   - [x] `PR_B2`
   - [x] `PR_B3`
   - [x] `PR_B4`
+  - [x] `PR_B5`, added in #1488
   - [x] `PR_A2`, moved from `v0.4` per
     [`D32`](/specs/HelpersTask1465/03-decisions.md#d32-move-pr_a2-to-v01-and-list-only-ghcr)
 - `v0.2` No Causify names: `invoke --list` works in a shell with no `CSFY_*` env var,
@@ -261,6 +262,8 @@
 
 ### `PR_B1`: [x] Make the AWS step of the CI workflows optional
 
+- **PR**: [#1482](https://github.com/gpsaggese/helpers/pull/1482),
+  in `master` with #1480
 - **Background**:
   - Four workflows run `aws-actions/configure-aws-credentials@v1`:
     - [`common_run_tests.yml`](/.github/workflows/common_run_tests.yml)
@@ -307,6 +310,8 @@
 
 ### `PR_B2`: [x] Stop the daily run of the MkDocs workflow
 
+- **PR**: [#1483](https://github.com/gpsaggese/helpers/pull/1483),
+  in `master` with #1480
 - **Background**:
   - [`publish_mkdocs.yml`](/.github/workflows/publish_mkdocs.yml) runs every day and
     has not succeeded since 2026-05-01
@@ -323,6 +328,8 @@
 
 ### `PR_B3`: [x] Fix the Gitleaks scan
 
+- **PR**: [#1484](https://github.com/gpsaggese/helpers/pull/1484),
+  in `master` with #1480
 - **Background**:
   - Every scheduled run of [`gitleaks.yml`](/.github/workflows/gitleaks.yml) on
     record (200) fails with `Leaks detected`; the push and PR runs pass, since they
@@ -341,6 +348,8 @@
 
 ### `PR_B4`: [x] Publish the dev image to the GHCR of the repo owner
 
+- **PR**: [#1485](https://github.com/gpsaggese/helpers/pull/1485),
+  in `master` with #1480
 - **Background**:
   - `invoke docker_pull` pulls `$CSFY_ECR_BASE_PATH/helpers:dev`, and CI sets
     `CSFY_ECR_BASE_PATH: ghcr.io/${{ github.repository_owner }}`
@@ -389,6 +398,8 @@
 
 ### `PR_A2`: [x] Let the including repo pick the container registry
 
+- **PR**: [#1486](https://github.com/gpsaggese/helpers/pull/1486),
+  in `master` with #1480
 - **Background**:
   - `get_container_registry_url()` defaults to `ecr`
   - `docker_tag_push_dev_image` has the targets `aws_ecr.ck` and `dockerhub.causify`
@@ -428,10 +439,23 @@
 - **Depends on**: `PR_B4`
 - **Complexity**: high, since it touches about 20 files
 
+### `PR_B5`: [x] Skip the CK infra tests in the CI of a repo with no AWS account
+
+- **PR**: [#1488](https://github.com/gpsaggese/helpers/pull/1488),
+  in `master` with #1480
+- **Changes**:
+  - Skip the tests that need AWS when CI has no AWS region set
+  - Mock the Docker calls of `Test_run_build`
+  - `PR_R3` later replaced the CK marker with `requires_aws`
+- **Depends on**: `PR_B1`
+- **Complexity**: low
+
 ## v0.2: No Causify Names
 
 ### `PR_R1`: [x] Make tasks.py work without company env vars
 
+- **PR**: [#1491](https://github.com/gpsaggese/helpers/pull/1491),
+  in `master` with #1489
 - **Background**:
   - [`tasks.py`](/tasks.py) runs
     `ECR_BASE_PATH = os.environ["CSFY_ECR_BASE_PATH"]` at import time, so every
@@ -454,6 +478,8 @@
 
 ### `PR_R2`: [x] Rename the CSFY, AM, and CK env vars to HELPERS
 
+- **PR**: [#1492](https://github.com/gpsaggese/helpers/pull/1492),
+  in `master` with #1489
 - **Background**:
   - The code, the workflows, and the docs use `CSFY_*`, `AM_*`, and `CK_*` names
   - The thin environment, the compose file, the entrypoint, and the workflows set
@@ -494,6 +520,8 @@
 
 ### `PR_R3`: [x] Replace the Causify host detection and the CK pytest markers
 
+- **PR**: [#1493](https://github.com/gpsaggese/helpers/pull/1493),
+  in `master` with #1489
 - **Background**:
   - [`hserver.py`](/helpers/hserver.py) detects Causify hosts, e.g., `is_dev_csfy()`
   - [`pytest.ini`](/pytest.ini) defines `requires_ck_infra` and `requires_ck_aws`,
@@ -517,6 +545,8 @@
 
 ### `PR_R5`: [x] Remove the branches on including repos
 
+- **PR**: [#1494](https://github.com/gpsaggese/helpers/pull/1494),
+  in `master` with #1489
 - **Background**: see finding 15 of
   [`07-progress.md`](/specs/HelpersTask1465/07-progress.md)
   - `hserver.py`, `lib_tasks_docker.py`, and `repo_config_utils.py` branch on repo
@@ -544,6 +574,8 @@
 
 ### `PR_R4`: [x] Remove the remaining Causify and CK names
 
+- **PR**: [#1495](https://github.com/gpsaggese/helpers/pull/1495),
+  in `master` with #1489
 - **Background**: after `PR_R1`-`PR_R3` and `PR_R5`, the Causify grep still matches
   names, links, and build files
 - **Changes**:
@@ -567,6 +599,8 @@
 
 ### `PR_U2`: [x] Lock the thin environment with uv and remove Poetry
 
+- **PR**: [#1500](https://github.com/gpsaggese/helpers/pull/1500),
+  in `master` with #1489
 - **Background**:
   - [`requirements.txt`](/dev_scripts_helpers/thin_client/requirements.txt) of the
     thin environment installs `poetry` and Compose v1 (`docker-compose`), and
@@ -597,6 +631,8 @@
 
 ### `PR_U1`: [x] Build the dev image with uv
 
+- **PR**: [#1501](https://github.com/gpsaggese/helpers/pull/1501),
+  in `master` with #1489
 - **Background**:
   - [`devops/docker_build/pyproject.toml`](/devops/docker_build/pyproject.toml) uses
     `[tool.poetry]`, with `poetry.lock` and `poetry.toml`
@@ -652,6 +688,8 @@
 
 ### `PR_U3`: [x] Remove the unused packages and the old pins of the image
 
+- **PR**: [#1502](https://github.com/gpsaggese/helpers/pull/1502),
+  in `master` with #1489
 - **Background**: `PR_U1` moves the dependencies as they are, per
   [`D44`](/specs/HelpersTask1465/03-decisions.md#d44-clean-the-image-dependencies-in-their-own-pr)
 - **Changes**:
@@ -673,6 +711,8 @@
 
 ### `PR_A1`: [x] Make the S3 buckets optional in repo_config.yaml
 
+- **PR**: [#1505](https://github.com/gpsaggese/helpers/pull/1505),
+  in `master` with #1489
 - **Background**: `s3_bucket_info` of [`repo_config.yaml`](/repo_config.yaml) lists
   `s3://cryptokaizen-*` buckets and a private IP
 - **Changes**:
@@ -693,6 +733,8 @@
 
 ### `PR_A5`: [x] Use the standard AWS env vars in the AWS library
 
+- **PR**: [#1506](https://github.com/gpsaggese/helpers/pull/1506),
+  in `master` with #1489
 - **Changes**:
   - Replace `HELPERS_AWS_*` with the standard AWS env vars in `haws`, `hs3`,
     `hsecrets`, and the docs, per
@@ -713,6 +755,8 @@
 
 ### `PR_A3`: [x] Remove the company values from the ECS and Airflow tasks
 
+- **PR**: [#1507](https://github.com/gpsaggese/helpers/pull/1507),
+  in `master` with #1489
 - **Changes**:
   - Keep the ECS tasks of
     [`lib_tasks_aws.py`](/helpers/lib_tasks/lib_tasks_aws.py) and
@@ -739,6 +783,8 @@
 
 ### `PR_A6`: [x] Remove the AWS CLI from the image
 
+- **PR**: [#1508](https://github.com/gpsaggese/helpers/pull/1508),
+  in `master` with #1489
 - **Background**:
   - `os_packages.txt` runs `install_os_aws_cli.sh`, which downloads the latest AWS
     CLI
@@ -766,6 +812,8 @@
 
 ### `PR_D1`: [x] Install pyright, pre-commit, and ruff in the image
 
+- **PR**: [#1512](https://github.com/gpsaggese/helpers/pull/1512),
+  in `master` with #1489
 - **Background**: `invoke lint` runs `linters2/lint.py` in `helpers:prod` with the
   `pyright` action, but nothing in `devops/docker_build/` installs `pyright`
 - **Changes**:
@@ -781,6 +829,8 @@
 
 ### `PR_D2`: [x] Delete the unused build files and the dead code of the image
 
+- **PR**: [#1513](https://github.com/gpsaggese/helpers/pull/1513),
+  in `master` with #1489
 - **Changes**:
   - Delete `fstab` (mounts an S3 bucket and a CIFS share on a private IP) and
     `install_cprofile.sh`: `dev.Dockerfile` uses neither
@@ -799,6 +849,8 @@
 
 ### `PR_D3`: [x] Fix the build args of docker_build_local_image
 
+- **PR**: [#1514](https://github.com/gpsaggese/helpers/pull/1514),
+  in `master` with #1489
 - **Changes**:
   - `CLEAN_UP_INSTALLATION`: `--no-cleanup-installation` passes the string `False`,
     but `[[ $CLEAN_UP_INSTALLATION ]]` is true for any non-empty string
@@ -810,6 +862,8 @@
 
 ### `PR_D4`: [x] Source thin_client_utils.sh once in the container
 
+- **PR**: [#1515](https://github.com/gpsaggese/helpers/pull/1515),
+  in `master` with #1489
 - **Changes**:
   - Keep the `source` of `thin_client_utils.sh` and the `set_up_docker_git` call
     only in `docker_setenv.sh`, since `entrypoint.sh` sources it first
@@ -821,6 +875,8 @@
 
 ### `PR_D5`: [x] Use the docker compose plugin instead of a docker-compose download
 
+- **PR**: [#1516](https://github.com/gpsaggese/helpers/pull/1516),
+  in `master` with #1489
 - **Background**: `install_dind.sh` downloads the latest standalone `docker-compose`
   from the GitHub API at build time, so the build is not reproducible and can hit
   the rate limit
@@ -837,6 +893,8 @@
 
 ### `PR_D6`: [x] Modernize the build inputs of the image
 
+- **PR**: [#1517](https://github.com/gpsaggese/helpers/pull/1517),
+  in `master` with #1489
 - **Changes**:
   - Pick the build context in the `tar` command and delete `dockerignore.dev`,
     `dockerignore.prod`, and `_prepare_docker_ignore()`, per
@@ -851,6 +909,8 @@
 
 ### `PR_D7`: [x] Create the container user in the entrypoint
 
+- **PR**: [#1518](https://github.com/gpsaggese/helpers/pull/1518),
+  in `master` with #1489
 - **Background**:
   - [`create_users.sh`](/devops/docker_build/create_users.sh) and
     [`etc_sudoers`](/devops/docker_build/etc_sudoers) work only for host IDs 0, 501,
@@ -869,6 +929,8 @@
 
 ### `PR_D8`: [x] Fix Docker-in-Docker and keep sibling containers
 
+- **PR**: [#1519](https://github.com/gpsaggese/helpers/pull/1519),
+  in `master` with #1489
 - **Changes**:
   - Remove `docker_info.use_sibling_container_in_unit_tests` from
     `repo_config.yaml` and the fixture of `test_repo_config_utils.py`: no code reads
@@ -898,6 +960,8 @@
 
 ### `PR_C1`: [x] Remove the stale files at the repo root and ignore the scratch files
 
+- **PR**: [#1522](https://github.com/gpsaggese/helpers/pull/1522),
+  in `master` with #1489
 - **Changes**:
   - Remove the empty files `instr.md`, `instr2.md`, and `tasks.md`, and add
     `instr*.md` to `.gitignore`, since `/instr`, `/instr2`, and `create_instr` use
@@ -921,6 +985,8 @@
 
 ### `PR_C2`: [x] Remove the dead lint config
 
+- **PR**: [#1523](https://github.com/gpsaggese/helpers/pull/1523),
+  in `master` with #1489
 - **Changes**:
   - Remove `.isort.cfg`, since Ruff sorts the imports and the two configs disagree,
     and remove it from `_FILES_TO_LINK` in `create_all_helpers_links.py`
@@ -935,6 +1001,8 @@
 
 ### `PR_C3`: [x] Have lib_mermaid.py write the Puppeteer config
 
+- **PR**: [#1524](https://github.com/gpsaggese/helpers/pull/1524),
+  in `master` with #1489
 - **Changes**:
   - Remove `puppeteerConfig.json` and have
     [`lib_mermaid.py`](/dev_scripts_helpers/dockerize/lib_mermaid.py) write the
@@ -946,6 +1014,8 @@
 
 ### `PR_L1`: [x] Move import_check into linters2
 
+- **PR**: [#1528](https://github.com/gpsaggese/helpers/pull/1528),
+  in `master` with #1489
 - **Changes**:
   - `git mv import_check linters2/import_check` and update the imports
   - Regenerate the golden outcomes that embed `$GIT_ROOT/import_check/...` paths
@@ -958,6 +1028,8 @@
 
 ### `PR_L2`: [x] Remove linters and keep only linters2
 
+- **PR**: [#1529](https://github.com/gpsaggese/helpers/pull/1529),
+  in `master` with #1489
 - **Background**: these modules import from `linters/`:
   - `linters2/add_class_frames.py`, `linters2/normalize_import.py`,
     `linters2/fix_comments.py`
@@ -981,6 +1053,8 @@
 
 ### `PR_T1`: [x] Fix the pytest config
 
+- **PR**: [#1525](https://github.com/gpsaggese/helpers/pull/1525),
+  in `master` with #1489
 - **Changes**:
   - Remove the `PYANNOTATE` block of `conftest.py`: `pyannotate` is not installed
   - Fix `--dbg`, which appends `-s` to `sys.argv` after pytest parsed it: fail
@@ -998,6 +1072,8 @@
 
 ### `PR_T2`: [x] Fix the PATH and the venv fallback of the thin environment
 
+- **PR**: [#1526](https://github.com/gpsaggese/helpers/pull/1526),
+  in `master` with #1489
 - **Changes**:
   - `set_path()` adds to `PATH` only the dirs with executable files, as its TODO
     suggests
@@ -1010,6 +1086,8 @@
 
 ### `PR_T3`: [x] Make the git hooks robust
 
+- **PR**: [#1530](https://github.com/gpsaggese/helpers/pull/1530),
+  in `master` with #1489
 - **Changes**:
   - The hook runs the `ruff` that is on `PATH` and skips the check when `ruff` is
     missing: run the pinned version and fail when it is missing
@@ -1035,6 +1113,8 @@
 
 ### `PR_T4`: [x] Fix ctags.sh
 
+- **PR**: [#1527](https://github.com/gpsaggese/helpers/pull/1527),
+  in `master` with #1489
 - **Changes**:
   - Forward `"$@"` in the root wrapper, so that `--exclude` reaches the script
   - Clone `universal-ctags` over `https://` at a pinned version, without
@@ -1044,6 +1124,8 @@
 
 ### `PR_T5`: [x] Add the checks of the design invariants
 
+- **PR**: [#1531](https://github.com/gpsaggese/helpers/pull/1531),
+  in `master` with #1489
 - **Background**: no test checks `I6` or `I9`
   - Finding 17 of [`07-progress.md`](/specs/HelpersTask1465/07-progress.md) saw
     no cycle, but `hmarkdown` and `hmarkdown_toc` import each other (2026-12-04):
