@@ -128,14 +128,23 @@
     // lesson_title=<Lesson X.Y: Title>
     // slides_engine=typst
     ```
-  - `type` selects the logo of the title slide: `UMD_slides` or `ADIA_slides`
+  - `type` selects the logo and the people of the title slide: `UMD_slides`,
+    `UMD_book_slides`, or `ADIA_slides`
+  - For a book, use `UMD_book_slides` and title each file
+    `Chapter XX.YY: <Title>`, with two digits per number, e.g.,
+    `// lesson_title=Chapter 01.01: LLM-Assisted Code Generation`
   - Add optional directives right before `slides_engine`, as `// <key>=<value>`
     - `Authors`: free-form string of people shown on the title slide as
       `Authors: <string>`, e.g., `// Authors=GP, Rui, Emanuele (FA)`
-      - Default: the line `Instructor: Dr. GP Saggese` for `UMD_slides`, no
-        line for `ADIA_slides`
+      - Separate people with `;` to show one per line, e.g.,
+        `// Authors=Alice - alice@x.com; Bob - bob@x.com`
+      - Default: the line `Instructor: Dr. GP Saggese` for `UMD_slides`,
+        `Authors: Dr. GP Saggese` for `UMD_book_slides`, no line for
+        `ADIA_slides`
     - `logo`: logo path relative to the repo root, overriding the one of `type`
     - `version`: version string shown on the title slide
+  - Do not write dates: the title slide shows when the file was last changed
+    and when the PDF was compiled
   - Put a `// TODO(gp): ...` comment after the whole block, since a comment that
     is not `// <key>=<value>` ends the block
 - Do not list references in the header, e.g., no `// References:` comment

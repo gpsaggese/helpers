@@ -23,6 +23,7 @@ import dev_scripts_helpers.documentation.lib_notes_to_pdf as dshdlntpd
 import logging
 import os
 import re
+import shlex
 from typing import Any, List, Optional, Tuple
 
 import helpers.hdbg as hdbg
@@ -149,7 +150,14 @@ def resolve_slides_engine(file_name: str, slides_engine: str) -> str:
 
 
 def preprocess_notes(
-    file_name: str, prefix: str, type_: str, toc_type: str, output_format: str
+    file_name: str,
+    prefix: str,
+    type_: str,
+    toc_type: str,
+    output_format: str,
+    *,
+    source_file: str = "",
+    no_timestamps: bool = False,
 ) -> str:
     """
     Pre-process the file.
@@ -159,6 +167,8 @@ def preprocess_notes(
     :param type_: Type of output to generate
     :param toc_type: Type of table of contents to add
     :param output_format: Output format for color commands (latex or typst)
+    :param source_file: Original file, when `file_name` is derived from it
+    :param no_timestamps: Don't show the dates on the title slide
     :return: The path to the processed file
     """
     exec_file = hgit.find_file("preprocess_notes.py")
@@ -169,6 +179,10 @@ def preprocess_notes(
         + f" --type {type_} --toc_type {toc_type}"
         + f" --output_format {output_format}"
     )
+    if source_file:
+        cmd += f" --source_file {shlex.quote(source_file)}"
+    if no_timestamps:
+        cmd += " --no_timestamps"
     _ = _system(cmd)
     file_name = file2
     return file_name

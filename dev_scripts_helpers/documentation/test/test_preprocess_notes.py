@@ -1,3 +1,4 @@
+import datetime
 import os
 from collections.abc import Sequence
 from typing import Dict, List, Optional
@@ -2905,6 +2906,222 @@ class Test__generate_title_slide(hunitest.TestCase):
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
             dshdprno._generate_title_slide(metadata, output_format)
+
+
+# #############################################################################
+# Test__split_people
+# #############################################################################
+
+
+class Test__split_people(hunitest.TestCase):
+    """
+    Test the `_split_people()` function.
+    """
+
+    def helper(self, people: str, expected: list[str]) -> None:
+        """
+        Test helper for `_split_people()`.
+
+        :param people: string of people
+        :param expected: expected people, one per line of the title slide
+        """
+        # Run test.
+        actual = dshdprno._split_people(people)
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test that commas keep people on the same line.
+        """
+        # Prepare inputs.
+        people = "Alice, Bob"
+        # Prepare outputs.
+        expected = ["Alice, Bob"]
+        # Run test.
+        self.helper(people, expected)
+
+    def test2(self) -> None:
+        """
+        Test that semicolons put each person on its own line.
+        """
+        # Prepare inputs.
+        people = "Alice - a@x.com; Bob - b@x.com;"
+        # Prepare outputs.
+        expected = ["Alice - a@x.com", "Bob - b@x.com"]
+        # Run test.
+        self.helper(people, expected)
+
+
+# #############################################################################
+# Test__get_last_modified_time
+# #############################################################################
+
+
+class Test__get_last_modified_time(hunitest.TestCase):
+    """
+    Test the `_get_last_modified_time()` function.
+    """
+
+    def helper(self, *, commit: bool, modify: bool) -> str:
+        """
+        Create a file in a new Git repo and get its last modification date.
+
+        The commit is dated 2020-01-02 and the file system time 2021-03-04.
+
+        :param commit: whether to commit the file
+        :param modify: whether to change the file after the commit
+        :return: date of the last modification, e.g., "2020-01-02"
+        """
+        # Create the repo.
+        repo_dir = self.get_scratch_space()
+        file_name = os.path.join(repo_dir, "slides.smd")
+        hio.to_file(file_name, "v1")
+        git_cmd = f"git -C {repo_dir}"
+        hsystem.system(f"{git_cmd} init --quiet")
+        if commit:
+            hsystem.system(f"{git_cmd} add slides.smd")
+            hsystem.system(
+                f"{git_cmd} -c user.name=a -c user.email=a@x.com"
+                " -c core.hooksPath=/dev/null -c commit.gpgsign=false"
+                " commit --quiet -m v1 --date=2020-01-02T12:00:00"
+            )
+        if modify:
+            hio.to_file(file_name, "v2")
+        # Set the file system time, as a checkout would.
+        mtime = datetime.datetime(2021, 3, 4, 12, 0).timestamp()
+        os.utime(file_name, (mtime, mtime))
+        # Run test.
+        actual = dshdprno._get_last_modified_time(file_name)
+        return actual.strftime("%Y-%m-%d")
+
+    def test1(self) -> None:
+        """
+        Test that a committed file has the date of its commit.
+        """
+        # Run test.
+        actual = self.helper(commit=True, modify=False)
+        # Check outputs.
+        self.assert_equal(actual, "2020-01-02")
+
+    def test2(self) -> None:
+        """
+        Test that a file with uncommitted changes has the file system date.
+        """
+        # Run test.
+        actual = self.helper(commit=True, modify=True)
+        # Check outputs.
+        self.assert_equal(actual, "2021-03-04")
+
+    def test3(self) -> None:
+        """
+        Test that an untracked file has the file system date.
+        """
+        # Run test.
+        actual = self.helper(commit=False, modify=False)
+        # Check outputs.
+        self.assert_equal(actual, "2021-03-04")
+
+
+# #############################################################################
+# Test__generate_title_slide_book
+# #############################################################################
+
+
+class Test__generate_title_slide_book(hunitest.TestCase):
+    """
+    Test `_generate_title_slide()` for a book with several authors and dates.
+    """
+
+    def helper(self, output_format: str, expected: str) -> None:
+        """
+        Test helper for `_generate_title_slide()`.
+
+        :param output_format: 'latex' or 'typst'
+        :param expected: expected title slide
+        """
+        # Prepare inputs.
+        metadata = {
+            "type": "UMD_book_slides",
+            "course_title": "C",
+            "lesson_title": "Chapter 01.01: T",
+            "Authors": "Alice; Bob",
+            "version": "v1_0",
+            "last_modified": "2026-11-09 17:34 EST",
+            "compiled": "2026-12-31 14:05 EST",
+        }
+        # Run test.
+        actual = dshdprno._generate_title_slide(metadata, output_format)
+        actual = "\n".join(actual)
+        # Check outputs.
+        self.assert_equal(actual, expected, dedent=True)
+
+    def test1(self) -> None:
+        """
+        Test the Typst title slide.
+        """
+        # Prepare outputs.
+        expected = r"""
+        ```{=typst}
+        ====
+
+        #slide[
+          #grid(
+            columns: (20%, 80%),
+            gutter: 0.5cm,
+            align(top + left)[#image("msml610/lectures_source/figures/UMD_Logo.png", width: 3.5cm)],
+            align(top + left)[
+              #v(0.2cm)
+              #text(size: 28pt)[C]
+            ]
+          )
+
+          #v(1.5cm)
+          #align(center)[#text(size: 32pt, weight: "bold", fill: rgb("#0066CC"))[Chapter 01.01: T]]
+
+          #v(1.2cm)
+          #text(size: 24pt)[Authors: Alice \ Bob]
+          #v(0.3cm)
+          #text(size: 14pt, fill: rgb("#666666"))[Version: v1\_0 \ Last modified: 2026-11-09 17:34 EST \ Compiled: 2026-12-31 14:05 EST]
+        ]
+        ```
+        """
+        # Run test.
+        self.helper("typst", expected)
+
+    def test2(self) -> None:
+        """
+        Test the LaTeX title slide.
+        """
+        # Prepare outputs.
+        expected = r"""
+        ::: columns
+        :::: {.column width=20%}
+        ![](msml610/lectures_source/figures/UMD_Logo.png)
+        ::::
+        :::: {.column width=80%}
+
+        C
+        ::::
+        :::
+
+        \vspace{1cm}
+
+        **$$\text{\blue{Chapter 01.01: T}}$$**
+
+        \vspace{1cm}
+
+        **Authors**: Alice\
+        Bob
+
+        \footnotesize
+
+        **Version**: v1_0\
+        **Last modified**: 2026-11-09 17:34 EST\
+        **Compiled**: 2026-12-31 14:05 EST
+        """
+        # Run test.
+        self.helper("latex", expected)
 
 
 # #############################################################################

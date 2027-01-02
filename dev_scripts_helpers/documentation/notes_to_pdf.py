@@ -147,8 +147,16 @@ def _run_all(args: argparse.Namespace) -> None:
     to_execute, actions = dshdlntpd.mark_action(action, actions)
     if to_execute:
         output_format = "typst" if slides_engine == "typst" else "latex"
+        # Pass the original file only when `file_name` is a filtered copy.
+        source_file = args.input if file_name != args.input else ""
         file_name = dshdlntpd.preprocess_notes(
-            file_name, prefix, args.type, args.toc_type, output_format
+            file_name,
+            prefix,
+            args.type,
+            args.toc_type,
+            output_format,
+            source_file=source_file,
+            no_timestamps=args.no_timestamps,
         )
     # - Render_images
     action = "render_images"
@@ -390,6 +398,15 @@ def _parse() -> argparse.ArgumentParser:
         action="store_true",
         default=False,
         help="Use the host tools instead of the dockerized ones",
+    )
+    parser.add_argument(
+        "--no_timestamps",
+        action="store_true",
+        default=False,
+        help=(
+            "Don't show the last modification and compilation dates on the "
+            "title slide, e.g., to get a reproducible output"
+        ),
     )
     parser.add_argument(
         "--daemon",
