@@ -20,9 +20,11 @@ import dev_scripts_helpers.documentation.preprocess_notes as dsdoprno
 """
 
 import argparse
+import datetime
 import logging
 import os
 import re
+import shlex
 from re import Match
 from typing import List, Optional, cast
 
@@ -31,7 +33,7 @@ from tqdm import tqdm
 import helpers.hmarkdown as hmarkdo
 import helpers.hmarkdown_toc as hmartoc
 import helpers.hselect_action as hselacti
-from helpers import hdbg, hio, hparser, hprint
+from helpers import hdbg, hio, hparser, hprint, hsystem
 
 _LOG = logging.getLogger(__name__)
 
@@ -59,6 +61,12 @@ _SLIDE_TYPES: dict[str, dict[str, str]] = {
     "UMD_slides": {
         "logo": "msml610/lectures_source/figures/UMD_Logo.png",
         "people_label": "Instructor",
+        "people": "Dr. GP Saggese - gsaggese@umd.edu",
+    },
+    # Like `UMD_slides`, but a book has authors and not an instructor.
+    "UMD_book_slides": {
+        "logo": "msml610/lectures_source/figures/UMD_Logo.png",
+        "people_label": "Authors",
         "people": "Dr. GP Saggese - gsaggese@umd.edu",
     },
     "ADIA_slides": {
@@ -423,6 +431,94 @@ def _format_people_typst(people: str) -> str:
     return txt
 
 
+def _split_people(people: str) -> list[str]:
+    """
+    Split a string of people into one string per line of the title slide.
+
+    E.g., "Alice - a@x.com; Bob" -> ["Alice - a@x.com", "Bob"]
+
+    :param people: string of people, separated by `;` to use one line each
+    :return: non-empty strings of people
+    """
+    parts = [part.strip() for part in people.split(";")]
+    return [part for part in parts if part]
+
+
+def _format_time(time: datetime.datetime) -> str:
+    """
+    Format a time in the local time zone.
+
+    E.g., "2026-12-31 14:05 EST"
+
+    :param time: time with or without time zone (without means local time)
+    :return: date, time, and local time zone
+    """
+    return time.astimezone().strftime("%Y-%m-%d %H:%M %Z")
+
+
+def _get_last_modified_time(file_name: str) -> datetime.datetime:
+    """
+    Get the time of the last change of a file.
+
+    The file system time is reset by a Git checkout, so use the author date of
+    the last commit touching the file. Use the file system time only when Git
+    can't tell, i.e., the file has uncommitted changes, is untracked, or is
+    outside a Git repo.
+
+    :param file_name: path of the file
+    :return: time of the last change
+    """
+    _LOG.debug(hprint.to_str("file_name"))
+    dir_name, base_name = os.path.split(os.path.abspath(file_name))
+    git_cmd = f"git -C {shlex.quote(dir_name)}"
+    base_name = shlex.quote(base_name)
+    # A non-empty status means that the file differs from the last commit.
+    cmd = f"{git_cmd} status --porcelain -- {base_name}"
+    rc, status = hsystem.system_to_string(cmd, abort_on_error=False)
+    commit_date = ""
+    if rc == 0 and not status.strip():
+        cmd = f"{git_cmd} log -1 --format=%aI -- {base_name}"
+        _, commit_date = hsystem.system_to_string(cmd)
+        commit_date = commit_date.strip()
+    if commit_date:
+        time = datetime.datetime.fromisoformat(commit_date)
+    else:
+        time = datetime.datetime.fromtimestamp(os.path.getmtime(file_name))
+    _LOG.debug("return=%s", time)
+    return time
+
+
+def _get_timestamps(file_name: str) -> dict[str, str]:
+    """
+    Get the dates shown on the title slide.
+
+    :param file_name: slides source file
+    :return: metadata with keys 'last_modified' and 'compiled'
+    """
+    timestamps = {
+        "last_modified": _format_time(_get_last_modified_time(file_name)),
+        "compiled": _format_time(datetime.datetime.now()),
+    }
+    return timestamps
+
+
+def _get_footer(metadata: dict[str, str]) -> list[tuple[str, str]]:
+    """
+    Get the lines in small print at the bottom of the title slide.
+
+    :param metadata: dict with optional keys 'version', 'last_modified',
+        'compiled'
+    :return: (label, value) for each value that is not empty
+    """
+    keys = [
+        ("Version", "version"),
+        ("Last modified", "last_modified"),
+        ("Compiled", "compiled"),
+    ]
+    footer = [(label, metadata[key]) for label, key in keys if metadata.get(key)]
+    return footer
+
+
 # TODO(ai_gp2): Move this to the umd_repo.
 def _generate_title_slide_latex(metadata: dict[str, str]) -> list[str]:
     r"""
@@ -432,14 +528,17 @@ def _generate_title_slide_latex(metadata: dict[str, str]) -> list[str]:
     and `\blue{}` commands matching existing hand-crafted format.
 
     :param metadata: dict with keys 'type', 'course_title', 'lesson_title',
-        'version' and optionally 'logo', 'Authors'
+        and optionally 'logo', 'Authors', 'version', 'last_modified',
+        'compiled'
     :return: list of lines forming the title slide
     """
     course_title = metadata.get("course_title", "")
     lesson_title = metadata.get("lesson_title", "")
-    version = metadata.get("version", "")
     logo_path = _get_logo_path(metadata)
     people_label, people = _get_people(metadata)
+    footer = _get_footer(metadata)
+    # With several small-print lines, tighten the slide so that they fit.
+    is_compact = len(footer) > 1
     lines = [
         "::: columns",
         ":::: {.column width=20%}",
@@ -451,23 +550,25 @@ def _generate_title_slide_latex(metadata: dict[str, str]) -> list[str]:
         "::::",
         ":::",
         "",
-        r"\vspace{2cm}",
+        r"\vspace{1cm}" if is_compact else r"\vspace{2cm}",
         "",
         f"**$$\\text{{\\blue{{{lesson_title}}}}}$$**",
         "",
-        r"\vspace{3cm}",
+        r"\vspace{1cm}" if is_compact else r"\vspace{3cm}",
         "",
     ]
     if people:
+        # A trailing backslash is a hard line break in pandoc.
+        people = "\\\n".join(_split_people(people))
         lines += [
             f"**{people_label}**: {people}",
             "",
         ]
-    if version:
-        lines += [
-            f"**Version**: {version}",
-            "",
-        ]
+    if footer:
+        if is_compact:
+            lines += [r"\footnotesize", ""]
+        footer_lines = [f"**{label}**: {value}" for label, value in footer]
+        lines += ["\\\n".join(footer_lines), ""]
     return lines
 
 
@@ -479,16 +580,19 @@ def _generate_title_slide_typst(metadata: dict[str, str]) -> list[str]:
     Creates a Typst grid-based title slide with text formatting and colors.
 
     :param metadata: dict with keys 'type', 'course_title', 'lesson_title',
-        'version' and optionally 'logo', 'Authors'
+        and optionally 'logo', 'Authors', 'version', 'last_modified',
+        'compiled'
     :return: list of lines forming the title slide
     """
     course_title = metadata.get("course_title", "")
     lesson_title = metadata.get("lesson_title", "")
-    version = metadata.get("version", "")
     logo_path = _get_logo_path(metadata)
     people_label, people = _get_people(metadata)
+    footer = _get_footer(metadata)
+    # With several small-print lines, tighten the slide so that they fit.
+    people_gap = "1.2cm" if len(footer) > 1 else "2.5cm"
     # Note: the leading blank lines and the 10-space indentation of
-    # `people_line` and `version_line` below are important: they are
+    # `people_line` and `footer_line` below are important: they are
     # spliced into `txt`'s last two `{}` below, and the single
     # `hprint.dedent(txt)` call at the end of this function relies on this
     # indentation matching the sibling Typst lines (e.g. `#v(1.5cm)`) to
@@ -496,20 +600,26 @@ def _generate_title_slide_typst(metadata: dict[str, str]) -> list[str]:
     # here would zero out their indentation and corrupt that later
     # computation.
     if people:
-        people_typst = _format_people_typst(people)
+        # A backslash followed by a space is a line break in Typst.
+        people_typst = " \\ ".join(
+            _format_people_typst(person) for person in _split_people(people)
+        )
         label_typst = _escape_typst(people_label)
         people_line = rf"""
 
-          #v(2.5cm)
+          #v({people_gap})
           #text(size: 24pt)[{label_typst}: {people_typst}]"""
     else:
         people_line = ""
-    if version:
-        version_line = rf"""
+    if footer:
+        footer_typst = " \\ ".join(
+            f"{label}: {_escape_typst(value)}" for label, value in footer
+        )
+        footer_line = rf"""
           #v(0.3cm)
-          #text(size: 14pt, fill: rgb("#666666"))[Version: {version}]"""
+          #text(size: 14pt, fill: rgb("#666666"))[{footer_typst}]"""
     else:
-        version_line = ""
+        footer_line = ""
     txt = rf"""
         ====
 
@@ -525,7 +635,7 @@ def _generate_title_slide_typst(metadata: dict[str, str]) -> list[str]:
           )
 
           #v(1.5cm)
-          #align(center)[#text(size: 32pt, weight: "bold", fill: rgb("#0066CC"))[{lesson_title}]]{people_line}{version_line}
+          #align(center)[#text(size: 32pt, weight: "bold", fill: rgb("#0066CC"))[{lesson_title}]]{people_line}{footer_line}
         ]
     """
     txt = hprint.dedent(txt)
@@ -1146,6 +1256,24 @@ def _parse() -> argparse.ArgumentParser:
         choices=["latex", "typst"],
         help="Output format (latex or typst)",
     )
+    parser.add_argument(
+        "--source_file",
+        action="store",
+        default="",
+        help=(
+            "File whose last change is shown on the title slide, when --input "
+            "is derived from it (e.g., filtered). Default: --input"
+        ),
+    )
+    parser.add_argument(
+        "--no_timestamps",
+        action="store_true",
+        default=False,
+        help=(
+            "Don't show the last modification and compilation dates on the "
+            "title slide, e.g., to get a reproducible output"
+        ),
+    )
     hselacti.add_action_arg(parser, _VALID_ACTIONS, _DEFAULT_ACTIONS)
     hparser.add_verbosity_arg(parser)
     return parser
@@ -1178,6 +1306,9 @@ def _main(parser: argparse.ArgumentParser) -> None:
         # A typo in the type (e.g., `ADIA_slide`) must not silently drop the
         # title slide.
         hdbg.dassert_in(slide_type, _SLIDE_TYPES, "Unknown `// type=` directive")
+        if not args.no_timestamps:
+            source_file = args.source_file or args.input
+            metadata.update(_get_timestamps(source_file))
         title_lines = _generate_title_slide(metadata, args.output_format)
         lines = title_lines + lines
     out = _preprocess_lines(

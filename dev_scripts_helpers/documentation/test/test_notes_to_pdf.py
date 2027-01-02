@@ -293,7 +293,7 @@ class Test_notes_to_pdf_py(hunitest.TestCase):
         # cleanup_before
         ## skipping this action
         # preprocess_notes
-        $GIT_ROOT/dev_scripts_helpers/documentation/preprocess_notes.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_py.test3/tmp.scratch/tmp.notes_to_pdf.filter_by_header.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_py.test3/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --type pdf --toc_type none --output_format latex
+        $GIT_ROOT/dev_scripts_helpers/documentation/preprocess_notes.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_py.test3/tmp.scratch/tmp.notes_to_pdf.filter_by_header.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_py.test3/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --type pdf --toc_type none --output_format latex --source_file $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_py.test3/tmp.scratch/input.md
         # render_images
         $GIT_ROOT/dev_scripts_helpers/documentation/render_images.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_py.test3/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_py.test3/tmp.scratch/tmp.notes_to_pdf.render_image.txt --action render
         # run_pandoc
@@ -474,7 +474,7 @@ class Test_notes_to_pdf_filters(hunitest.TestCase):
         # cleanup_before
         ## skipping this action
         # preprocess_notes
-        $GIT_ROOT/dev_scripts_helpers/documentation/preprocess_notes.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test1/tmp.scratch/tmp.notes_to_pdf.filter_by_lines.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test1/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --type pdf --toc_type none --output_format latex
+        $GIT_ROOT/dev_scripts_helpers/documentation/preprocess_notes.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test1/tmp.scratch/tmp.notes_to_pdf.filter_by_lines.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test1/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --type pdf --toc_type none --output_format latex --source_file $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test1/tmp.scratch/input.md
         # render_images
         $GIT_ROOT/dev_scripts_helpers/documentation/render_images.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test1/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test1/tmp.scratch/tmp.notes_to_pdf.render_image.txt --action render
         # run_pandoc
@@ -517,7 +517,7 @@ class Test_notes_to_pdf_filters(hunitest.TestCase):
         # cleanup_before
         ## skipping this action
         # preprocess_notes
-        $GIT_ROOT/dev_scripts_helpers/documentation/preprocess_notes.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test2/tmp.scratch/tmp.notes_to_pdf.filter_by_lines.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test2/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --type pdf --toc_type none --output_format latex
+        $GIT_ROOT/dev_scripts_helpers/documentation/preprocess_notes.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test2/tmp.scratch/tmp.notes_to_pdf.filter_by_lines.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test2/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --type pdf --toc_type none --output_format latex --source_file $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test2/tmp.scratch/input.md
         # render_images
         $GIT_ROOT/dev_scripts_helpers/documentation/render_images.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test2/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test2/tmp.scratch/tmp.notes_to_pdf.render_image.txt --action render
         # run_pandoc
@@ -560,7 +560,7 @@ class Test_notes_to_pdf_filters(hunitest.TestCase):
         # cleanup_before
         ## skipping this action
         # preprocess_notes
-        $GIT_ROOT/dev_scripts_helpers/documentation/preprocess_notes.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test3/tmp.scratch/tmp.notes_to_pdf.filter_by_lines.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test3/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --type pdf --toc_type none --output_format latex
+        $GIT_ROOT/dev_scripts_helpers/documentation/preprocess_notes.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test3/tmp.scratch/tmp.notes_to_pdf.filter_by_lines.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test3/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --type pdf --toc_type none --output_format latex --source_file $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test3/tmp.scratch/input.md
         # render_images
         $GIT_ROOT/dev_scripts_helpers/documentation/render_images.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test3/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test3/tmp.scratch/tmp.notes_to_pdf.render_image.txt --action render
         # run_pandoc
@@ -603,7 +603,7 @@ class Test_notes_to_pdf_filters(hunitest.TestCase):
         # cleanup_before
         ## skipping this action
         # preprocess_notes
-        $GIT_ROOT/dev_scripts_helpers/documentation/preprocess_notes.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test4/tmp.scratch/tmp.notes_to_pdf.filter_by_header.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test4/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --type pdf --toc_type none --output_format latex
+        $GIT_ROOT/dev_scripts_helpers/documentation/preprocess_notes.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test4/tmp.scratch/tmp.notes_to_pdf.filter_by_header.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test4/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --type pdf --toc_type none --output_format latex --source_file $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test4/tmp.scratch/input.md
         # render_images
         $GIT_ROOT/dev_scripts_helpers/documentation/render_images.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test4/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test4/tmp.scratch/tmp.notes_to_pdf.render_image.txt --action render
         # run_pandoc
@@ -646,7 +646,7 @@ class Test_notes_to_pdf_filters(hunitest.TestCase):
         # cleanup_before
         ## skipping this action
         # preprocess_notes
-        $GIT_ROOT/dev_scripts_helpers/documentation/preprocess_notes.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test5/tmp.scratch/tmp.notes_to_pdf.filter_by_slides.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test5/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --type slides --toc_type none --output_format latex
+        $GIT_ROOT/dev_scripts_helpers/documentation/preprocess_notes.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test5/tmp.scratch/tmp.notes_to_pdf.filter_by_slides.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test5/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --type slides --toc_type none --output_format latex --source_file $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test5/tmp.scratch/slides.md
         # render_images
         $GIT_ROOT/dev_scripts_helpers/documentation/render_images.py --input $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test5/tmp.scratch/tmp.notes_to_pdf.preprocess_notes.txt --output $GIT_ROOT/dev_scripts_helpers/documentation/test/outcomes/Test_notes_to_pdf_filters.test5/tmp.scratch/tmp.notes_to_pdf.render_image.txt --action render
         # run_pandoc
